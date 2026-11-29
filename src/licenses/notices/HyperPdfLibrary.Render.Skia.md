@@ -154,7 +154,7 @@ SOFTWARE.
 ````
 
 ### SkiaSharp
-- Version: 4.157.0
+- Version: 4.158.0
 - Origin: NuGet package
 - Copyright: © Microsoft Corporation. All rights reserved.
 - Link: https://go.microsoft.com/fwlink/?linkid=868515
@@ -182,7 +182,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
 ### SkiaSharp.NativeAssets.Linux
-- Version: 4.157.0
+- Version: 4.158.0
 - Origin: NuGet package
 - Copyright: © Microsoft Corporation. All rights reserved.
 - Link: https://go.microsoft.com/fwlink/?linkid=868515
@@ -210,7 +210,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
 ### SkiaSharp.NativeAssets.macOS
-- Version: 4.157.0
+- Version: 4.158.0
 - Origin: NuGet package
 - Copyright: © Microsoft Corporation. All rights reserved.
 - Link: https://go.microsoft.com/fwlink/?linkid=868515
@@ -238,7 +238,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
 ### SkiaSharp.NativeAssets.Win32
-- Version: 4.157.0
+- Version: 4.158.0
 - Origin: NuGet package
 - Copyright: © Microsoft Corporation. All rights reserved.
 - Link: https://go.microsoft.com/fwlink/?linkid=868515
