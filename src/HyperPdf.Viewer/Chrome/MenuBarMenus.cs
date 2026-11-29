@@ -60,6 +60,7 @@ internal static class MenuBarMenus
         {
             AddUndo(entries, main);
             entries.Add(MenuEntry.Item(UiText.Get("F_ind…"), "Ctrl+F", tab.FindCommand, null, true));
+            entries.Add(Item("Search _Options…", tab.Search.ShowOptionsCommand, "Search"));
             entries.Add(MenuEntry.Item(UiText.Get("Find and _Replace in the Pages…"), null, tab.FindAndReplaceCommand, null, true, "Replace"));
             entries.Add(MenuEntry.Separator());
             entries.Add(MenuEntry.Radio(UiText.Get("_Edit the Page's Own Content"), tab.ContentEdit.ToggleEditingCommand, null, tab.ContentEditIfMade is { IsEditing: true }));
@@ -134,6 +135,8 @@ internal static class MenuBarMenus
             MenuEntry.Submenu(UiText.Get("_More Marking Tools"), true, [.. ToolMenus.MoreMarks(marks)]),
             MenuEntry.Separator(),
             Item("Filter and _Sort the Notes…", marks.ShowFilterCommand, "Filter"),
+            Item("Save a Comment _Summary…", marks.SaveCommentSummaryCommand, "Save"),
+            MenuEntry.Item(UiText.Get("Comment Review _History…"), null, marks.ShowReviewHistoryCommand, null, marks.Selected is not null, "Note"),
             Item("Show Every Note Again", marks.ClearFilterCommand, "Note"),
             MenuEntry.Separator(),
             MenuEntry.Item(UiText.Get(UndoKey), null, marks.UndoCommand, null, marks.CanUndo),

@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Dialogs;
+using HyperPdf.ViewModels.Finding;
 using HyperPdf.ViewModels.Markup;
 using HyperPdf.ViewModels.Output;
 using HyperPdf.ViewModels.Preferences;
@@ -142,6 +143,8 @@ internal static class TabRequests
         TabCopyActionSet copies => FollowCopies(chrome, tab, copies),
         PageManagementViewModel pages => FollowPages(chrome, tab, pages),
         AnnotationsViewModel marks => FollowMarks(chrome, tab, marks),
+        SearchViewModel search => search.ShowOptionsInteraction.RegisterHandler(context =>
+            chrome.ShowForm(ToolForms.SearchOptions(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
         TextRecognitionViewModel text => text.ManageLanguagesInteraction.RegisterHandler(context => chrome.ShowForm(OcrLanguageForms.For(context.Input)).Do(context.SetOutput)),
         ReadAloudViewModel aloud => aloud.ShowSettingsInteraction.RegisterHandler(
             context => chrome.ShowForm(ToolForms.ReadAloudSettings(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
@@ -239,6 +242,7 @@ internal static class TabRequests
         marks.ChoosePictureInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), null).Do(context.SetOutput)),
         marks.TextPropertiesInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.TextProperties(context.Input)).Do(context.SetOutput)),
         marks.ShowFilterInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.NoteFilter(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
+        marks.ShowReviewHistoryInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.ReviewHistory(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
     ];
 
     /// <summary>Answers the questions of the page tools: which files to put in, where to write pages taken out, and their windows.</summary>

@@ -11,6 +11,7 @@ using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
+using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.Finding;
@@ -43,6 +44,9 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
     /// <summary>Whether a tab switch stopped a search before it finished.</summary>
     private bool _interrupted;
 
+    /// <summary>Whether the reader stopped the current run.</summary>
+    private bool _stopped;
+
     /// <summary>Initializes a new instance of the <see cref="SearchViewModel"/> class.</summary>
     /// <param name="owner">The owning tab.</param>
     public SearchViewModel(DocumentTabViewModel owner)
@@ -51,7 +55,9 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
         _subscriptions =
         [
 
-            this.WhenChanged(static x => x.Query, static x => x.MatchCase, static x => x.WholeWord, static x => x.IgnoreDiacritics, static x => x.FoldCompatibility)
+            Signal.Merge(
+                this.WhenChanged(static x => x.Query, static x => x.MatchCase, static x => x.WholeWord, static x => x.IgnoreDiacritics, static x => x.FoldCompatibility).AsSignal(),
+                this.WhenChanged(static x => x.Match, static x => x.IncludeBookmarks, static x => x.IncludeComments).AsSignal())
                 .Throttle(TypingDelay, RxSchedulers.MainThreadScheduler)
                 .SubscribeSafe(_ => StartSearch(), ErrorTrace.Write),
             this.WhenChanged(static x => x.SelectedResult)
@@ -236,8 +242,8 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
         var item = Results[index];
         SelectedResult = item;
         UpdateStatus();
-        var bounds = item.Hit.Bounds;
-        _owner.NavigateTo(item.PageIndex, bounds.Length > 0 ? bounds[0] : null, 0);
+        var bounds = item.Hit?.Bounds;
+        _owner.NavigateTo(item.PageIndex, bounds is { Length: > 0 } ? bounds[0] : item.Location, 0);
         HighlightVersion++;
     }
 
@@ -267,6 +273,7 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
     private void StartSearch()
     {
         _interrupted = false;
+        _stopped = false;
         Cancel();
         Clear();
         var document = _owner.TryGetDocument();
@@ -277,7 +284,7 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
 
         var options = SearchOptionChoices.Of(MatchCase, WholeWord, IgnoreDiacritics, FoldCompatibility);
         _search = new();
-        _run = RunSearch(document, Query, options, _owner.CurrentPageIndex, _search.Token).SubscribeSafe(static _ => { }, ErrorTrace.Write);
+        _run = RunSearch(document, Query, options, Math.Max(0, _owner.CurrentPageIndex), _search.Token).SubscribeSafe(static _ => { }, ErrorTrace.Write);
     }
 
     /// <summary>Runs a search, adding results on the UI thread as pages complete.</summary>
@@ -292,7 +299,10 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
         IsSearching = true;
         Status = UiText.Get("Searching…");
 
-        return DocumentSearch.Search(document, query, options, Math.Max(0, startPage))
+        var pages = Match == Phrase && !IncludeBookmarks && !IncludeComments
+            ? DocumentSearch.Search(document, query, options, startPage).Select(static page => new FindPage(page.PageIndex, page.Hits, null))
+            : new AdvancedFind(document, new(query, options, Match), IncludeBookmarks, IncludeComments, cancellationToken).Search(startPage);
+        return pages
             .TakeUntil(cancellationToken)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
 
@@ -306,16 +316,25 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
     /// <summary>Adds the hits of a searched page to the results.</summary>
     /// <param name="document">The document.</param>
     /// <param name="page">The page's hits.</param>
-    private void AddPage(IDocument document, SearchPageResult page)
+    private void AddPage(IDocument document, FindPage page)
     {
-        var list = new List<SearchHit>(page.Hits.Length);
-        foreach (var hit in page.Hits)
+        if (page.Text.Length > 0)
         {
-            list.Add(hit);
-            Results.Add(new(Results.Count, page.PageIndex, hit, GetContext(document, hit.Match)));
+            _hitsByPage.Add(page.Index, [.. page.Text]);
+            foreach (var hit in page.Text)
+            {
+                Results.Add(new(Results.Count, page.Index, hit, GetContext(document, hit.Match)));
+            }
         }
 
-        _hitsByPage[page.PageIndex] = list;
+        if (page.Landmarks is { } landmarks)
+        {
+            foreach (var hit in landmarks)
+            {
+                Results.Add(new(Results.Count, page.Index, null, hit.Context) { Location = hit.Location, IsBookmark = hit.IsBookmark });
+            }
+        }
+
         if (CurrentIndex < 0)
         {
             MoveTo(0);
@@ -341,7 +360,9 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
     }
 
     /// <summary>Updates the status text.</summary>
-    private void UpdateStatus() => Status = Results.Count switch
+    private void UpdateStatus() => Status = _stopped
+        ? UiText.Format("Stopped · {0} found", Results.Count)
+        : Results.Count switch
     {
         0 when IsSearching => UiText.Get("Searching…"),
         0 => UiText.Get("No results"),

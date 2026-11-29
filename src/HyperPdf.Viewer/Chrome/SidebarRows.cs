@@ -162,7 +162,7 @@ internal static class SidebarRows
                     _ = tab.Annotations.ShowItems();
                     foreach (var note in tab.Annotations.VisibleItems)
                     {
-                        rows.Add(new($"{note.Heading}: {note.Summary}", note, ReferenceEquals(note.Annotation, tab.Annotations.Selected), true, -1) { Icon = ChromeIcon.Note });
+                        rows.Add(new($"{note.Heading} · {note.ColorName}: {note.Summary}", note, ReferenceEquals(note.Annotation, tab.Annotations.Selected), true, -1) { Icon = ChromeIcon.Note });
                     }
 
                     break;
@@ -197,7 +197,7 @@ internal static class SidebarRows
                 {
                     foreach (var found in tab.Search.Results)
                     {
-                        rows.Add(new(UiText.Format("Page {0}: {1}", found.PageNumber, found.Context), found, ReferenceEquals(found, tab.Search.SelectedResult), true, -1) { Icon = ChromeIcon.Search });
+                        rows.Add(new(found.Caption, found, ReferenceEquals(found, tab.Search.SelectedResult), true, -1) { Icon = ChromeIcon.Search });
                     }
 
                     break;

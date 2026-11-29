@@ -3,9 +3,12 @@
 // See the LICENSE file in the project root for full license information.
 
 using BenchmarkDotNet.Attributes;
+using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Search;
 using HyperPdf.TestAssets;
+using HyperPdf.ViewModels.Finding;
+using HyperPdf.ViewModels.Output;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Benchmarks;
@@ -30,7 +33,13 @@ public class DocumentSearchAsyncBenchmarks
 
     /// <summary>Opens the 1,000 page document.</summary>
     [GlobalSetup]
-    public void Setup() => _document = new(TestPdf.Create(Pages));
+    public void Setup()
+    {
+        _document = new(TestPdf.Create(Pages));
+        var editor = DocumentFeature<IAnnotationEditor>.Get(_document.Document)!;
+        var note = editor.AddNote(0, default, $"{CommonTerm} {RareTerm}", 0);
+        _ = editor.AddReply(0, note, $"{CommonTerm} {RareTerm}", ReviewState.Completed);
+    }
 
     /// <summary>Closes the document.</summary>
     [GlobalCleanup]
@@ -45,6 +54,50 @@ public class DocumentSearchAsyncBenchmarks
     /// <returns>The number of hits.</returns>
     [Benchmark]
     public Task<int> SearchCommonTerm() => CountHitsAsync(CommonTerm);
+
+    /// <summary>Searches the same report through the opt-in word matching path.</summary>
+    /// <returns>The number of hits.</returns>
+    [Benchmark]
+    public async Task<int> SearchAdvancedCommonTerm()
+    {
+        var query = new FindQuery(CommonTerm, SearchOptions.None, SearchViewModel.AnyWord);
+        var hits = 0;
+        foreach (var page in await new AdvancedFind(_document.Document, query, false, false, CancellationToken.None).Search(StartPage).ToList().ToTask())
+        {
+            hits += page.Text.Length;
+        }
+
+        return hits;
+    }
+
+    /// <summary>Matches all terms across enabled sources and writes the resulting landmarks to CSV.</summary>
+    /// <returns>Whether the report was written.</returns>
+    [Benchmark]
+    public async Task<bool> SearchSourcesAndSaveCsv()
+    {
+        var query = new FindQuery($"{CommonTerm} {RareTerm}", SearchOptions.None, SearchViewModel.AllWords);
+        var pages = await new AdvancedFind(_document.Document, query, true, true, CancellationToken.None).Search(StartPage).ToList().ToTask();
+        var matches = new List<SearchResultItemViewModel>();
+        foreach (var page in pages)
+        {
+            foreach (var hit in page.Text)
+            {
+                matches.Add(new(matches.Count, page.Index, hit, $"{CommonTerm} {RareTerm}"));
+            }
+
+            if (page.Landmarks is not { } landmarks)
+            {
+                continue;
+            }
+
+            foreach (var landmark in landmarks)
+            {
+                matches.Add(new(matches.Count, page.Index, null, landmark.Context) { IsBookmark = landmark.IsBookmark });
+            }
+        }
+
+        return await LocalReviewReports.WriteSearchAsync(Stream.Null, [.. matches], CancellationToken.None);
+    }
 
     /// <summary>Searches every page for a word found on every page, as a folder search does, without the rectangles of the hits.</summary>
     /// <returns>The number of hits.</returns>

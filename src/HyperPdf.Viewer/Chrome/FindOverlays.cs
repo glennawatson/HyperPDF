@@ -54,6 +54,7 @@ internal static class FindOverlays
             Signal.Merge(
                 search.WhenChanged(static s => s.Query).AsSignal(),
                 search.WhenChanged(static s => s.Status).AsSignal(),
+                search.WhenChanged(static s => s.IsSearching).AsSignal(),
                 search.WhenChanged(static s => s.MatchCase).AsSignal(),
                 search.WhenChanged(static s => s.WholeWord).AsSignal(),
                 search.WhenChanged(static s => s.IgnoreDiacritics).AsSignal(),
@@ -131,6 +132,7 @@ internal static class FindOverlays
         row = row.Control(Toggle(ChromeIcon.Case, UiText.Get("Match case"), search.ToggleMatchCaseCommand, search.MatchCase));
         row = row.Control(Toggle(ChromeIcon.WholeWord, UiText.Get("Whole words"), search.ToggleWholeWordCommand, search.WholeWord));
         row = row.Control(Toggle(ChromeIcon.Accent, UiText.Get("Ignore accents"), search.ToggleIgnoreDiacriticsCommand, search.IgnoreDiacritics));
+        row = row.Control(new(ChromeItemKind.Button, search.ShowOptionsCommand, 0, UiText.Get("Search options…"), default, true, false));
         row = row.Label(search.Status.Length > 0 ? search.Status : UiText.Get("Type to find"));
         row = row.Control(new(ChromeItemKind.Button, OverlayAction.Cancel, 0, UiText.Get("Close"), default, true, false) { Icon = ChromeIcon.Close, HidesText = true });
         var right = 0;

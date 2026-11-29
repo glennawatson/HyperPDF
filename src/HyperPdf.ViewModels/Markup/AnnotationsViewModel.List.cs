@@ -46,6 +46,12 @@ public sealed partial class AnnotationsViewModel
     /// <summary>The sort order by type.</summary>
     private const int SortByType = 3;
 
+    /// <summary>The sort order by the colour name shown in the list.</summary>
+    private const int SortByColor = 4;
+
+    /// <summary>Builds the filter values from the review states after the all-states option.</summary>
+    private const int FirstReviewChoice = 1;
+
     /// <summary>The type filter each kind belongs to, by the kind's value.</summary>
     private static readonly int[] KindTypes =
     [
@@ -93,8 +99,17 @@ public sealed partial class AnnotationsViewModel
         "Page",
         "Newest first",
         "Author",
-        "Type"
+        "Type",
+        "Colour"
     ]);
+
+    /// <summary>Gets the choices for filtering a note's latest review status.</summary>
+    public static IReadOnlyList<string> ReviewFilterOptions { get; } = UiText.CreateChoices(
+        ["Any review status", "No review status", "Accepted", "Rejected", "Cancelled", "Completed"]);
+
+    /// <summary>Gets or sets the review status filter, where zero shows every status.</summary>
+    [Reactive]
+    public partial int FilterReview { get; set; }
 
     /// <summary>Gets every annotation of the document, in page order.</summary>
     public ObservableCollection<AnnotationItemViewModel> Items { get; } = [];
@@ -219,6 +234,7 @@ public sealed partial class AnnotationsViewModel
             SortByDate => Nullable.Compare(right.Annotation.Modified, left.Annotation.Modified),
             SortByAuthor => string.Compare(left.AuthorName, right.AuthorName, StringComparison.CurrentCultureIgnoreCase),
             SortByType => string.Compare(left.KindName, right.KindName, StringComparison.CurrentCulture),
+            SortByColor => string.Compare(left.ColorName, right.ColorName, StringComparison.CurrentCultureIgnoreCase),
             _ => 0,
         };
         if (first != 0)
@@ -236,6 +252,11 @@ public sealed partial class AnnotationsViewModel
     /// <returns><see langword="true"/> when it is shown.</returns>
     private bool Matches(AnnotationItemViewModel item, string text)
     {
+        if (FilterReview > 0 && (int)item.Status != FilterReview - FirstReviewChoice)
+        {
+            return false;
+        }
+
         if (!IsOfType(item.Annotation.Kind, FilterType))
         {
             return false;
@@ -246,19 +267,20 @@ public sealed partial class AnnotationsViewModel
             return false;
         }
 
-        if (FilterAuthor is { Length: > 0 } author && !IsEveryone(author) && !string.Equals(item.AuthorName, author, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        return text.Length == 0 || item.SearchText.Contains(text, StringComparison.CurrentCultureIgnoreCase);
+        return MatchesAuthor(item) && (text.Length == 0 || item.SearchText.Contains(text, StringComparison.CurrentCultureIgnoreCase));
     }
+
+    /// <summary>Checks the active author choice against the annotation.</summary>
+    /// <param name="item">The annotation to check.</param>
+    /// <returns>Whether the chosen author admits the annotation.</returns>
+    private bool MatchesAuthor(AnnotationItemViewModel item) =>
+        FilterAuthor is not { Length: > 0 } author || IsEveryone(author) || string.Equals(item.AuthorName, author, StringComparison.Ordinal);
 
     /// <summary>Determines whether every filter is at its show-everything choice.</summary>
     /// <param name="text">The trimmed filter text.</param>
     /// <returns><see langword="true"/> when nothing is filtered out.</returns>
     private bool ShowsEverything(string text) =>
-        text.Length == 0 && FilterType == AllTypes && FilterColor == 0 && (FilterAuthor is not { Length: > 0 } author || IsEveryone(author));
+        text.Length == 0 && FilterType == AllTypes && FilterColor == 0 && FilterReview == 0 && (FilterAuthor is not { Length: > 0 } author || IsEveryone(author));
 
     /// <summary>Makes a sidebar item for an annotation, with its replies.</summary>
     /// <param name="editor">The editor.</param>
@@ -444,6 +466,7 @@ public sealed partial class AnnotationsViewModel
         FilterText = string.Empty;
         FilterType = 0;
         FilterColor = 0;
+        FilterReview = 0;
         FilterAuthor = AuthorOptions[0];
     }
 

@@ -100,7 +100,7 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
                 .Skip(1)
                 .Throttle(TypingDelay, RxSchedulers.MainThreadScheduler)
                 .SubscribeSafe(_ => ApplyTextFilter(), ErrorTrace.Write),
-            this.WhenChanged(static x => x.FilterType, static x => x.FilterColor)
+            this.WhenChanged(static x => x.FilterType, static x => x.FilterColor, static x => x.FilterReview)
                 .Skip(1)
                 .SubscribeSafe(_ => ApplyFilter(), ErrorTrace.Write),
             this.WhenChanged(static x => x.FilterAuthor, static x => x.SortOrder)

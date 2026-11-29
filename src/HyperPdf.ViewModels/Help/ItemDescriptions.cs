@@ -38,7 +38,7 @@ public static class ItemDescriptions
     {
         ThumbnailItemViewModel { Colorant: { } colorant } separation => UiText.Format("{0}, {1} separation", DescribePage(separation.Label, separation.PageIndex, count), colorant),
         ThumbnailItemViewModel thumbnail => DescribePage(thumbnail.Label, thumbnail.PageIndex, count),
-        SearchResultItemViewModel result => UiText.Format("Page {0}: {1}", result.PageNumber, result.Context),
+        SearchResultItemViewModel result => result.Caption,
         AnnotationItemViewModel annotation => annotation.SpokenText,
         DocumentAttachment attachment => $"{attachment.Name}, {AttachmentsViewModel.FormatSize(attachment.Size)}",
         LayerItemViewModel layer => layer.SpokenName,
