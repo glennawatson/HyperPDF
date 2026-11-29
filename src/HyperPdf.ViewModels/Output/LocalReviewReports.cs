@@ -38,12 +38,15 @@ internal static class LocalReviewReports
     {
         await using var writer = new StreamWriter(stream, Encoding.UTF8, leaveOpen: true);
         Array.Sort(notes, CompareNotes);
+        var replies = new StringBuilder();
         foreach (var note in notes)
         {
             var heading = $"{note.Heading} · {note.AuthorName}";
             await writer.WriteLineAsync(heading.AsMemory(), token).ConfigureAwait(false);
             await writer.WriteLineAsync(note.Annotation.Contents.AsMemory(), token).ConfigureAwait(false);
-            await writer.WriteLineAsync(note.RepliesText.AsMemory(), token).ConfigureAwait(false);
+            _ = replies.Clear();
+            note.AppendReplies(replies);
+            await writer.WriteLineAsync(replies, token).ConfigureAwait(false);
         }
 
         return true;

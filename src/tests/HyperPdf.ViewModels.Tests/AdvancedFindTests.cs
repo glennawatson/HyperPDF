@@ -62,7 +62,7 @@ public sealed class AdvancedFindTests
     {
         using var test = new TestServices();
         using var main = new MainViewModel(test.Services);
-        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("find-note.pdf", 1)]);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("find-note.pdf", PageCount)]);
         var tab = main.SelectedTab!;
         var annotations = tab.Annotations;
         const string words = "remember the deadline";

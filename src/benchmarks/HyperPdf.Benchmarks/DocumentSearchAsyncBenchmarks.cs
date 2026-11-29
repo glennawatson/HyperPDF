@@ -70,6 +70,18 @@ public class DocumentSearchAsyncBenchmarks
         return hits;
     }
 
+    /// <summary>Stops an ongoing word search after its first result page.</summary>
+    /// <returns>The count of retained result pages.</returns>
+    [Benchmark]
+    public async Task<int> SearchUntilStopped()
+    {
+        using var stop = new CancellationTokenSource();
+        var query = new FindQuery(CommonTerm, SearchOptions.None, SearchViewModel.AnyWord);
+        var pages = await new AdvancedFind(_document.Document, query, false, false, stop.Token).Search(StartPage)
+            .Do(_ => stop.Cancel()).ToList().ToTask();
+        return pages.Count;
+    }
+
     /// <summary>Matches all terms across enabled sources and writes the resulting landmarks to CSV.</summary>
     /// <returns>Whether the report was written.</returns>
     [Benchmark]

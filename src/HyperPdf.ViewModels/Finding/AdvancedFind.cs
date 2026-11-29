@@ -45,6 +45,7 @@ internal sealed class AdvancedFind(IDocument document, FindQuery query, bool boo
     private IEnumerable<IObservable<FindPage>> ReadPages(int start, Dictionary<int, List<FindLandmark>> index)
     {
         var editor = comments ? DocumentFeature<IAnnotationEditor>.Get(document) : null;
+        var scratch = new PageScratch();
         var count = document.PageCount;
         var next = Math.Clamp(start, 0, Math.Max(0, count - 1));
         for (var offset = 0; offset < count && !cancellationToken.IsCancellationRequested; offset++)
@@ -53,7 +54,7 @@ internal sealed class AdvancedFind(IDocument document, FindQuery query, bool boo
             next = next == count - 1 ? 0 : next + 1;
             var found = index.GetValueOrDefault(page);
             yield return document.PreparePage(page)
-                .SwitchMap(_ => Signal.Start(() => ReadPage(page, found, editor), TaskPoolSequencer.Default))
+                .SwitchMap(_ => Signal.Start(() => ReadPage(page, found, editor, scratch), TaskPoolSequencer.Default))
                 .Where(static result => result.Text.Length != 0 || result.Landmarks is { Count: > 0 });
         }
     }
@@ -62,18 +63,19 @@ internal sealed class AdvancedFind(IDocument document, FindQuery query, bool boo
     /// <param name="page">The page index.</param>
     /// <param name="found">Matching bookmarks at this page.</param>
     /// <param name="editor">The optional source of comments.</param>
+    /// <param name="scratch">The buffers for one sequential search.</param>
     /// <returns>The page's matches.</returns>
-    private FindPage ReadPage(int page, List<FindLandmark>? found, IAnnotationEditor? editor)
+    private FindPage ReadPage(int page, List<FindLandmark>? found, IAnnotationEditor? editor, PageScratch scratch)
     {
         if (document.IsDisposed || cancellationToken.IsCancellationRequested)
         {
             return new(page, [], null);
         }
 
-        var text = ReadText(page);
+        var text = ReadText(page, scratch);
         if (editor is not null)
         {
-            found = AddComments(editor, page, found);
+            found = AddComments(editor, page, found, scratch);
         }
 
         return new(page, text, found);
@@ -81,10 +83,12 @@ internal sealed class AdvancedFind(IDocument document, FindQuery query, bool boo
 
     /// <summary>Collects each matching text location once and keeps it in reading order.</summary>
     /// <param name="page">The page index.</param>
+    /// <param name="scratch">The buffers for one sequential search.</param>
     /// <returns>The matched positions and their highlights.</returns>
-    private SearchHit[] ReadText(int page)
+    private SearchHit[] ReadText(int page, PageScratch scratch)
     {
-        var matches = new List<TextMatch>();
+        var matches = scratch.Matches;
+        matches.Clear();
         foreach (var term in query.Terms)
         {
             var before = matches.Count;
@@ -96,19 +100,20 @@ internal sealed class AdvancedFind(IDocument document, FindQuery query, bool boo
         }
 
         matches.Sort(static (left, right) => left.Start == right.Start ? left.Length.CompareTo(right.Length) : left.Start.CompareTo(right.Start));
-        return ReadBounds(page, matches);
+        return ReadBounds(page, scratch);
     }
 
     /// <summary>Gets the highlight rectangles, skipping repeated locations.</summary>
     /// <param name="page">The page index.</param>
-    /// <param name="matches">The positions in reading order.</param>
+    /// <param name="scratch">The positions in reading order and buffers for their bounds.</param>
     /// <returns>The distinct hits.</returns>
-    private SearchHit[] ReadBounds(int page, List<TextMatch> matches)
+    private SearchHit[] ReadBounds(int page, PageScratch scratch)
     {
-        var bounds = new List<PageRect>();
-        var hits = new List<SearchHit>(matches.Count);
+        var bounds = scratch.Bounds;
+        var hits = scratch.Hits;
+        hits.Clear();
         TextMatch? previous = null;
-        foreach (var match in matches)
+        foreach (var match in scratch.Matches)
         {
             if (cancellationToken.IsCancellationRequested)
             {
@@ -170,11 +175,13 @@ internal sealed class AdvancedFind(IDocument document, FindQuery query, bool boo
     /// <param name="editor">The document's annotation reader.</param>
     /// <param name="page">The page to search.</param>
     /// <param name="found">The matches already found here.</param>
+    /// <param name="scratch">The buffers for one sequential search.</param>
     /// <returns>The matches, including any notes just found.</returns>
-    private List<FindLandmark>? AddComments(IAnnotationEditor editor, int page, List<FindLandmark>? found)
+    private List<FindLandmark>? AddComments(IAnnotationEditor editor, int page, List<FindLandmark>? found, PageScratch scratch)
     {
-        var notes = new List<PageAnnotation>();
-        var replies = new List<AnnotationReply>();
+        var notes = scratch.Notes;
+        var replies = scratch.Replies;
+        notes.Clear();
         editor.GetAnnotations(page, notes);
         foreach (var note in notes)
         {
@@ -209,5 +216,24 @@ internal sealed class AdvancedFind(IDocument document, FindQuery query, bool boo
         }
 
         return found;
+    }
+
+    /// <summary>Buffers reused by the sequential page reader. Published matches own their arrays.</summary>
+    private sealed class PageScratch
+    {
+        /// <summary>Gets the positions of matches on the current page.</summary>
+        internal List<TextMatch> Matches { get; } = [];
+
+        /// <summary>Gets the rectangles of the current match.</summary>
+        internal List<PageRect> Bounds { get; } = [];
+
+        /// <summary>Gets the highlights to copy for the current page.</summary>
+        internal List<SearchHit> Hits { get; } = [];
+
+        /// <summary>Gets the annotations on the current page.</summary>
+        internal List<PageAnnotation> Notes { get; } = [];
+
+        /// <summary>Gets the replies to the current annotation.</summary>
+        internal List<AnnotationReply> Replies { get; } = [];
     }
 }
