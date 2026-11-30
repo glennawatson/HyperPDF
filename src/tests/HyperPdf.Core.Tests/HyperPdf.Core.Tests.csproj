@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="CsCheck" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\HyperPdf.Core\HyperPdf.Core.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Platform.Linux\HyperPdf.Platform.Linux.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Platform.MacOS\HyperPdf.Platform.MacOS.csproj" />

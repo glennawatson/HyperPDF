@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using CsCheck;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Layout;
 
@@ -36,6 +37,18 @@ public sealed class PageTransformTests
 
     /// <summary>The height of the rectangle the rectangle test maps.</summary>
     private const float RectHeight = 20F;
+
+    /// <summary>The smallest generated zoom percentage.</summary>
+    private const int MinimumZoomPercent = 10;
+
+    /// <summary>The largest generated zoom percentage.</summary>
+    private const int MaximumZoomPercent = 800;
+
+    /// <summary>Percentage units per unit of scale.</summary>
+    private const double Percent = 100;
+
+    /// <summary>Subtracting a page coordinate from the rotated extent rounds to single precision.</summary>
+    private const float PointTolerance = 0.00003F;
 
     /// <summary>Without rotation a point lands at the page origin plus its scaled offset.</summary>
     /// <returns>A task.</returns>
@@ -81,6 +94,29 @@ public sealed class PageTransformTests
         await Assert.That(back.X).IsEqualTo(PointX);
         await Assert.That(back.Y).IsEqualTo(PointY);
     }
+
+    /// <summary>Generated page points survive the canvas round trip across zoom levels and rotations.</summary>
+    /// <param name="rotation">The page rotation to test.</param>
+    [Test]
+    [Arguments(PageRotation.None)]
+    [Arguments(PageRotation.Rotate90)]
+    [Arguments(PageRotation.Rotate180)]
+    [Arguments(PageRotation.Rotate270)]
+    public void GeneratedPointsRoundTrip(PageRotation rotation) =>
+        Gen.Select(Gen.Float[0, Width], Gen.Float[0, Height], Gen.Int[MinimumZoomPercent, MaximumZoomPercent])
+            .Sample(
+                (x, y, zoom) =>
+                {
+                    var scale = zoom / Percent;
+                    var size = new PageSize(Width, Height);
+                    var rotated = size.Rotate(rotation);
+                    var bounds = new LayoutRect(Left, Top, rotated.Width * scale, rotated.Height * scale);
+                    var transform = new PageTransform(bounds, size, rotation, scale);
+                    var canvas = transform.MapToCanvas(new PagePoint(x, y));
+                    var page = transform.MapToPage(canvas.X, canvas.Y);
+                    return Math.Abs(page.X - x) <= PointTolerance && Math.Abs(page.Y - y) <= PointTolerance;
+                },
+                threads: 1);
 
     /// <summary>A rotated rectangle comes out with a positive width and height.</summary>
     /// <returns>A task.</returns>
