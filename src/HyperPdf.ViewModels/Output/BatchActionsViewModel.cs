@@ -174,6 +174,7 @@ public sealed partial class BatchActionsViewModel : ReactiveObject, IDisposable
             .Count()
             .Select(_ => Complete(token.IsCancellationRequested))
             .Catch<RxVoid, OperationCanceledException>(_ => Signal.Return(Complete(true)))
+            .Catch<RxVoid, Exception>(StoppedByError)
             .Finally(() => Finish(run));
     }
 
@@ -272,6 +273,15 @@ public sealed partial class BatchActionsViewModel : ReactiveObject, IDisposable
         var summary = stopped ? "Stopped. Saved {0} copies." : "Saved {0} copies.";
         var failed = Results.Count - _saved;
         return Show(failed == 0 ? UiText.Format(summary, _saved) : UiText.Format("{0} Could not save {1} files.", UiText.Format(summary, _saved), failed));
+    }
+
+    /// <summary>Logs an unexpected error and shows that the batch stopped early.</summary>
+    /// <param name="error">The error that stopped the run.</param>
+    /// <returns>A signal ending the batch.</returns>
+    private IObservable<RxVoid> StoppedByError(Exception error)
+    {
+        ErrorTrace.Write(error);
+        return Signal.Return(Show(UiText.Format("Stopped after an unexpected error. Saved {0} copies.", _saved)));
     }
 
     /// <summary>Presents a status message.</summary>

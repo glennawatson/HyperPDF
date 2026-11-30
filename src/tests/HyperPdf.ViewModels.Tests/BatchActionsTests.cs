@@ -65,6 +65,31 @@ public sealed class BatchActionsTests
         _ = await Assert.ThrowsAsync<InvalidOperationException>(() => BatchActions.ProcessAsync(engine, Unreadable, test.Directory, recipe, token));
     }
 
+    /// <summary>Explains why a run stopped and keeps its completed files and results.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task UnexpectedErrorShowsStoppedStatus(CancellationToken token)
+    {
+        using var test = new TestServices(new FailingEngine());
+        var first = test.CreateDocument("first.pdf", 1);
+        var fault = Path.Combine(test.Directory, Unreadable);
+        var last = test.CreateDocument("last.pdf", 1);
+        using var batch = new BatchActionsViewModel(test.Services) { RemoveMetadata = true, Optimize = false };
+        using var files = batch.InputsInteraction.RegisterHandler(context => context.SetOutput([first, fault, last]));
+        using var folder = batch.OutputFolderInteraction.RegisterHandler(context => context.SetOutput(test.Directory));
+        _ = await batch.ChooseInputsCommand.Execute().ToTask(token);
+        _ = await batch.ChooseOutputFolderCommand.Execute().ToTask(token);
+
+        _ = await batch.RunCommand.Execute().ToTask(token);
+
+        await Assert.That(await TestWait.UntilAsync(() => !batch.IsRunning).WaitAsync(token)).IsTrue();
+        await Assert.That(batch.Status).Contains("Stopped after an unexpected error.");
+        await Assert.That(batch.Results.Single()).Contains("first.pdf");
+        await Assert.That(File.Exists(Path.Combine(test.Directory, "first-processed.pdf"))).IsTrue();
+        await Assert.That(File.Exists(Path.Combine(test.Directory, "last-processed.pdf"))).IsFalse();
+    }
+
     /// <summary>Fails at file selection for one name and opens other files normally.</summary>
     private sealed class FailingEngine : IDocumentEngine
     {
