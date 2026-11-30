@@ -33,6 +33,7 @@ public class OfflineReviewToolsBenchmarks
 
     /// <summary>The document with a review comment.</summary>
     private IDocument _comments = null!;
+
     /// <summary>Creates the local inputs outside the measurement.</summary>
     [GlobalSetup]
     public void Setup()
