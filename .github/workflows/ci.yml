@@ -17,29 +17,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      required: ${{ steps.changes.outputs.required }}
+      required: ${{ steps.changes.outputs.macos }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Setup .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
-        with:
-          dotnet-version: '11.x'
       - name: Check for changes affecting macOS
         id: changes
-        env:
-          CI_BEFORE_SHA: ${{ github.event.before }}
-        run: dotnet run --file src/tools/RequiresMacOsCi.cs
+        uses: glennawatson/actions-common/.github/actions/detect-changes@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
+        with:
+          detect-macos: 'true'
   build:
     name: Build and test
     strategy:
       fail-fast: false
       matrix:
         runner: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm]
-    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@6c0a6f8ac8ac509e04581ee4b15e3a14aa7da7e9 # main
+    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
     with:
       runner: ${{ matrix.runner }}
       srcFolder: 'src'
@@ -56,11 +47,17 @@ jobs:
       fail-fast: false
       matrix:
         runner: [macos-latest, macos-15-intel]
-    uses: ./.github/workflows/macos-ci.yml
+    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
     with:
       runner: ${{ matrix.runner }}
       # If change detection fails, require the full macOS checks.
-      required: ${{ needs.macos-changes.outputs.required != 'false' }}
+      enabled: ${{ needs.macos-changes.outputs.required != 'false' }}
+      srcFolder: 'src'
+      solutionFile: HyperPdf.slnx
+      testTimeout: '45m'
+      dotnetVersions: |
+        11.x
+        10.x
   pdfa-validation:
     name: PDF/A output validation (veraPDF)
     runs-on: ubuntu-26.04
