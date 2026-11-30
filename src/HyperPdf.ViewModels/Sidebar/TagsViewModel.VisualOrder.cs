@@ -59,16 +59,15 @@ public sealed partial class TagsViewModel
 
         _owner.IsTagsMode = true;
         _owner.SidebarVisible = true;
-        _owner.SetNotice(LocalizedMessage.Get(UiText, "Select a numbered region. Use the Tags panel to change its order or type."));
     }
 
     /// <summary>Follows page navigation and tag edits while the overlay is active.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void FollowReadingOrder() => _subscriptions.Add(Signal.Merge(
-            _owner.WhenChanged(static tab => tab.CurrentPageIndex).AsSignal(),
-            this.WhenChanged(static tags => tags.EditVersion).AsSignal(),
-            this.WhenChanged(static tags => tags.ShowReadingOrder).AsSignal())
-        .SwitchMap(_ => ReadOrder())
+            _owner.WhenChanged(static tab => tab.CurrentPageIndex).Select(static _ => false),
+            this.WhenChanged(static tags => tags.EditVersion).Select(static _ => false),
+            this.WhenChanged(static tags => tags.ShowReadingOrder))
+        .SwitchMap(announce => announce ? ReadOrder().Do(AnnounceReadingOrder) : ReadOrder())
         .SubscribeSafe(order => ReadingOrderPage = order, ErrorTrace.Write));
 
     /// <summary>Reads the current page's ordered regions on the pool.</summary>
@@ -87,4 +86,10 @@ public sealed partial class TagsViewModel
             .Select(regions => regions.Length == 0 ? null : new TagReadingOrderPage(page, regions))
             .Catch<TagReadingOrderPage?, ObjectDisposedException>(static _ => Signal.Return<TagReadingOrderPage?>(null));
     }
+
+    /// <summary>Shows the overlay instructions once when it is turned on.</summary>
+    /// <param name="order">The current page's tagged regions, if any.</param>
+    private void AnnounceReadingOrder(TagReadingOrderPage? order) => _owner.SetNotice(order is null
+        ? LocalizedMessage.Get(UiText, "There are no editable tagged regions on this page.")
+        : LocalizedMessage.Get(UiText, "Select a numbered region. Use the Tags panel to change its order or type."));
 }

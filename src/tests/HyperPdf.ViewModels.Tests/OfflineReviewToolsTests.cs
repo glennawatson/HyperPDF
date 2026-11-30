@@ -32,6 +32,23 @@ public sealed class OfflineReviewToolsTests
         await Assert.That(Array.TrueForAll(regions, region => tags.Exists(tag => tag.Id == region.TagId))).IsTrue();
     }
 
+    /// <summary>Shows an explanation when reading order is opened on a page without editable tags.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task OpeningReadingOrderOnUntaggedPageShowsNotice(CancellationToken token)
+    {
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("untagged.pdf", 1)]);
+        var tab = main.SelectedTab!;
+
+        _ = await tab.Tags.ToggleReadingOrderCommand.Execute().ToTask(token);
+
+        await Assert.That(await TestWait.UntilAsync(() => tab.Notice == "There are no editable tagged regions on this page.").WaitAsync(token)).IsTrue();
+        await Assert.That(tab.Tags.ReadingOrderPage).IsNull();
+    }
+
     /// <summary>Marks one search hit while preserving the underlying page text until Apply Redactions.</summary>
     /// <param name="token">Cancels the test.</param>
     /// <returns>A task.</returns>
