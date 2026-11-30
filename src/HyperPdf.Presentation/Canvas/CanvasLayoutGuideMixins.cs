@@ -16,9 +16,6 @@ public static class CanvasLayoutGuideMixins
     /// <summary>The longest series of grid lines displayed along one axis.</summary>
     private const int GridLineLimit = 160;
 
-    /// <summary>The interval between short ruler ticks, in page points.</summary>
-    private const int TicksPerLabel = 6;
-
     /// <summary>The screen space needed between ruler labels.</summary>
     private const double MinimumLabelPixels = 52;
 
@@ -126,12 +123,14 @@ public static class CanvasLayoutGuideMixins
         var needed = Math.Max(MinimumLabelPixels / page.Scale, extent / GridLineLimit);
         var interval = guides.LabelInterval;
         var labelStride = Math.Max(1, (int)Math.Ceiling(needed / interval));
-        var smallStep = interval / TicksPerLabel;
+        var divisions = guides.RulerDivisions;
+        var smallStep = interval / divisions;
         var minor = smallStep * page.Scale >= MinimumGridPixels && extent / smallStep <= GridLineLimit;
-        var stride = minor ? 1 : labelStride * TicksPerLabel;
+        var labelTicks = labelStride * divisions;
+        var stride = minor ? 1 : labelTicks;
         for (var tick = 0; tick * smallStep < extent; tick += stride)
         {
-            var label = tick % (labelStride * TicksPerLabel) == 0 ? guides.Label(tick / TicksPerLabel) : string.Empty;
+            var label = tick % labelTicks == 0 ? guides.Label(tick / divisions) : string.Empty;
             DrawTick(painter, page, horizontal, tick * smallStep, label);
         }
     }

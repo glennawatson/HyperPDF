@@ -23,8 +23,17 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
     /// <summary>The distance between labels on a millimetre ruler.</summary>
     private const int MillimetresPerLabel = 25;
 
-    /// <summary>How close an object's leading edge must be to snap to a guide.</summary>
-    private const float GuideSnapDistance = 6F;
+    /// <summary>How close an object edge must be to a guide, in screen pixels.</summary>
+    private const double GuideSnapPixels = 6;
+
+    /// <summary>Divides a 72-point interval into 12-point steps.</summary>
+    private const int PointDivisions = 6;
+
+    /// <summary>Divides 25 millimetres into 5-millimetre steps.</summary>
+    private const int MillimetreDivisions = 5;
+
+    /// <summary>Divides an inch into eighths.</summary>
+    private const int InchDivisions = 8;
 
     /// <summary>Half of the page dimension.</summary>
     private const float Half = 0.5F;
@@ -84,6 +93,14 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
     /// <summary>Gets the ruler distance between labelled ticks, in points.</summary>
     public float LabelInterval => RulerUnit == PageRulerUnit.Millimetres ? PointsPerInch * MillimetresPerLabel / MillimetresPerInch : PointsPerInch;
 
+    /// <summary>Gets the number of equal steps between labelled ticks.</summary>
+    public int RulerDivisions => RulerUnit switch
+    {
+        PageRulerUnit.Millimetres => MillimetreDivisions,
+        PageRulerUnit.Inches => InchDivisions,
+        _ => PointDivisions,
+    };
+
     /// <summary>Gets the grid spacing in page points.</summary>
     [Reactive]
     public partial int GridSpacing { get; private set; } = DefaultSpacing;
@@ -124,8 +141,9 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
     /// <param name="page">The page being edited.</param>
     /// <param name="origin">The object's original rectangle.</param>
     /// <param name="delta">The proposed drag distance.</param>
+    /// <param name="pixelsPerPoint">The current page's scale on screen.</param>
     /// <returns>The snapped drag distance.</returns>
-    public PagePoint Snap(int page, PageRect origin, PagePoint delta)
+    public PagePoint Snap(int page, PageRect origin, PagePoint delta, double pixelsPerPoint)
     {
         var grid = SnapToGrid ? Snap(origin, delta) : delta;
         if (!SnapToGuides)
@@ -134,11 +152,12 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
         }
 
         var lines = GetPageGuides(page);
+        var tolerance = (float)(GuideSnapPixels / pixelsPerPoint);
         var left = origin.Left + delta.X;
         var top = origin.Top + delta.Y;
         return new(
-            SnapAxis(lines, true, left, origin.Left + grid.X) - origin.Left,
-            SnapAxis(lines, false, top, origin.Top + grid.Y) - origin.Top);
+            SnapAxis(lines, true, left, origin.Right + delta.X, tolerance, origin.Left + grid.X) - origin.Left,
+            SnapAxis(lines, false, top, origin.Bottom + delta.Y, tolerance, origin.Top + grid.Y) - origin.Top);
     }
 
     /// <summary>Places a guide at the chosen point on the page.</summary>
@@ -172,26 +191,34 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
         return true;
     }
 
-    /// <summary>Finds the nearest applicable guide around one edge.</summary>
+    /// <summary>Aligns the closest of the two edges on one axis.</summary>
     /// <param name="lines">The guides on the current page.</param>
     /// <param name="vertical">The guide orientation.</param>
-    /// <param name="position">The edge's unsnapped position.</param>
-    /// <param name="fallback">The position when no guide is close.</param>
-    /// <returns>The snapped position.</returns>
-    private static float SnapAxis(IReadOnlyList<PageGuide> lines, bool vertical, float position, float fallback)
+    /// <param name="leading">The position of the left or top edge.</param>
+    /// <param name="trailing">The position of the right or bottom edge.</param>
+    /// <param name="tolerance">The maximum distance to a guide in points.</param>
+    /// <param name="fallback">The leading edge's position when no guide is close.</param>
+    /// <returns>The leading edge after snapping either edge.</returns>
+    private static float SnapAxis(IReadOnlyList<PageGuide> lines, bool vertical, float leading, float trailing, float tolerance, float fallback)
     {
-        var closest = GuideSnapDistance;
+        var closest = tolerance;
         for (var i = 0; i < lines.Count; i++)
         {
             var line = lines[i];
-            var distance = MathF.Abs(position - line.Points);
-            if (line.Vertical != vertical || distance > closest)
+            if (line.Vertical != vertical)
             {
                 continue;
             }
 
-            closest = distance;
-            fallback = line.Points;
+            var leadShift = line.Points - leading;
+            var trailShift = line.Points - trailing;
+            var shift = MathF.Abs(leadShift) <= MathF.Abs(trailShift) ? leadShift : trailShift;
+            var distance = MathF.Abs(shift);
+            if (distance <= closest)
+            {
+                closest = distance;
+                fallback = leading + shift;
+            }
         }
 
         return fallback;

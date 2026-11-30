@@ -201,7 +201,13 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
 
     /// <summary>Moves the outline of the dragged object with the pointer.</summary>
     /// <param name="point">The pointer in page space, on the page the drag began on.</param>
-    public void DragTo(PagePoint point)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void DragTo(PagePoint point) => DragTo(point, 1F);
+
+    /// <summary>Moves the outline and snaps it within the same screen distance at every zoom.</summary>
+    /// <param name="point">The pointer position on the page.</param>
+    /// <param name="pixelsPerPoint">The current page's scale on screen.</param>
+    public void DragTo(PagePoint point, double pixelsPerPoint)
     {
         if (_dragPage < 0)
         {
@@ -211,7 +217,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         var delta = new PagePoint(point.X - _dragStart.X, point.Y - _dragStart.Y);
         DragDelta = _owner.GuidesIfMade is { } guides && (guides.SnapToGrid || guides.SnapToGuides) && Selected is { } selected
             && MathF.Abs(delta.X) + MathF.Abs(delta.Y) > DragThreshold
-            ? guides.Snap(_dragPage, selected.Object.Bounds, delta)
+            ? guides.Snap(_dragPage, selected.Object.Bounds, delta, pixelsPerPoint)
             : delta;
         MarksVersion++;
     }
