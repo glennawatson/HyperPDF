@@ -41,37 +41,30 @@ static async Task<bool> RequiresMacOsAsync(string? baseCommit, CancellationToken
         return true;
     }
 
-    string[] inputs =
+    // Git's default wildcards span directory separators, so these cover both files and project directories.
+    string[] pathspecs =
     [
-        "src/HyperPdf.Head.MacOS/",
-        "src/HyperPdf.Platform.MacOS/",
-        "src/HyperPdf.Rendering.Metal/",
-        "src/HyperPdf.Viewer/HyperPdf.Viewer.csproj",
-        "src/HyperPdf.Viewer/Services/DesktopPlatforms.cs",
-        "src/HyperPdf.Viewer/Services/SpellCheckers.cs",
-        "src/tests/HyperPdf.CocoaWindowRun/",
-        "src/tests/HyperPdf.Windowing.Tests/CocoaWindowTests.cs",
-        "src/tests/HyperPdf.Windowing.Tests/CocoaShortcutTests.cs",
-        "src/tests/HyperPdf.Windowing.Tests/MetalRenderBackendTests.cs",
-        "packaging/macos/",
-        ".editorconfig",
-        "src/Directory.Build.props",
-        "src/Directory.Build.targets",
-        "src/Directory.Packages.props",
-        "src/HyperPdf.slnx",
-        "src/global.json",
-        "src/testconfig.json",
-        ".github/workflows/ci.yml",
-        ".github/workflows/macos-ci.yml",
-        ".github/workflows/release.yml",
-        "src/tools/RequiresMacOsCi.cs",
-        "src/tools/ScriptProcess.cs",
+        ":(icase)src/*macos*",
+        ":(icase)src/*cocoa*",
+        ":(icase)src/*metal*",
+        ":(icase)packaging/*macos*",
+        ":(glob)src/HyperPdf.Viewer*/*.csproj",
+        ":(glob)src/**/Services/*Platform*.cs",
+        ":(glob)src/**/Services/*SpellCheck*.cs",
+        ":(glob)src/tools/Script*.cs",
+        ":(glob)**/Directory.*",
+        ":(glob)**/*.sln*",
+        ":(glob)**/global.json",
+        ":(glob)**/testconfig.json",
+        ":(glob)**/.editorconfig",
+        ":(glob).github/workflows/*ci*.y*ml",
+        ":(glob).github/workflows/*release*.y*ml",
     ];
 
     // Disable rename detection so a file moved out of a macOS project still counts as a change.
     var status = await ScriptProcess.RunAsync(
         "git",
-        ["diff", "--quiet", "--no-ext-diff", "--no-renames", "--end-of-options", baseCommit, "HEAD", "--", .. inputs],
+        ["diff", "--quiet", "--no-ext-diff", "--no-renames", "--end-of-options", baseCommit, "HEAD", "--", .. pathspecs],
         ScriptProcess.Root(),
         cancellationToken);
 
