@@ -12,12 +12,33 @@ concurrency:
   group: build-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  macos-changes:
+    name: Check for macOS changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      required: ${{ steps.changes.outputs.required }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: '11.x'
+      - name: Check for changes affecting macOS
+        id: changes
+        env:
+          CI_BEFORE_SHA: ${{ github.event.before }}
+        run: dotnet run --file src/tools/RequiresMacOsCi.cs
   build:
     name: Build and test
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest, macos-15-intel]
+        runner: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm]
     uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@6c0a6f8ac8ac509e04581ee4b15e3a14aa7da7e9 # main
     with:
       runner: ${{ matrix.runner }}
@@ -27,6 +48,19 @@ jobs:
       dotnetVersions: |
         11.x
         10.x
+  build-macos:
+    name: Build and test
+    needs: macos-changes
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
+    uses: ./.github/workflows/macos-ci.yml
+    with:
+      runner: ${{ matrix.runner }}
+      # If change detection fails, require the full macOS checks.
+      required: ${{ needs.macos-changes.outputs.required != 'false' }}
   pdfa-validation:
     name: PDF/A output validation (veraPDF)
     runs-on: ubuntu-26.04
