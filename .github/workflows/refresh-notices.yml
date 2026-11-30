@@ -27,7 +27,7 @@ jobs:
           ref: ${{ github.ref_name }}
           token: ${{ steps.notices-token.outputs.token }}
       - name: Setup .NET
-        uses: glennawatson/actions-common/.github/actions/dotnet-environment@30b315e660afe50d71de7b6b419a704f126ee9ac # main
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@6c0a6f8ac8ac509e04581ee4b15e3a14aa7da7e9 # main
         with:
           src-folder: '.'
           stamp-version: 'false'
