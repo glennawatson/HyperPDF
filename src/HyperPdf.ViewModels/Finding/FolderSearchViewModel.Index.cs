@@ -153,7 +153,6 @@ public sealed partial class FolderSearchViewModel
     {
         if (run.Version == _version)
         {
-            UseLocalIndex = progress.WithMatches > 0 || UseLocalIndex;
             SetStatus(LocalizedMessage.Format(
                 UiText,
                 run.Token.IsCancellationRequested ? "Index stopped. {0} of {1} PDFs are indexed." : "Local index ready for {0} of {1} PDFs.",

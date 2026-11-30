@@ -306,6 +306,7 @@ internal static class ToolForms
         FormSettings.Toggle<FolderSearchViewModel>("Treat look-alike characters as the same", static m => m.FoldCompatibility, static (m, on) => m.FoldCompatibility = on),
         FormSettings.Toggle<FolderSearchViewModel>("Look in folders inside it too", static m => m.IncludeSubfolders, static (m, on) => m.IncludeSubfolders = on),
         FormSettings.Toggle<FolderSearchViewModel>("Use the saved local index when available", static m => m.UseLocalIndex, static (m, on) => m.UseLocalIndex = on),
+        FormSettings.Note<FolderSearchViewModel>("The index stores unencrypted text in local app data under hyperpdf/search-index. Clear it to remove text from moved or deleted PDFs."),
         FormSettings.Action<FolderSearchViewModel>("Build or Refresh Local Index", static m => m.BuildLocalIndexCommand).EnabledWhen(static m => !m.IsSearching && m.Folder.Length > 0),
         FormSettings.Action<FolderSearchViewModel>("Clear Saved Index for This Folder", static m => m.ClearLocalIndexCommand).EnabledWhen(static m => !m.IsSearching && m.Folder.Length > 0),
         FormSettings.Action<FolderSearchViewModel>("Stop", static m => m.StopCommand).With(ChromeIcon.Stop).When(static m => m.IsSearching),
