@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Text;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
@@ -24,6 +25,9 @@ public sealed partial class DocumentTabViewModel
 
     /// <summary>Gets the interaction asking which FDF or XFDF file to read a form's answers from.</summary>
     public Interaction<RxVoid, string?> ImportInteraction { get; } = new();
+
+    /// <summary>Gets the interaction that selects local FDF or XFDF responses to combine.</summary>
+    public Interaction<RxVoid, string[]> FormResponsesInteraction { get; } = new();
 
     /// <summary>Gets the name the document's exports start with: its file name without the extension.</summary>
     private string ExportName => Path.GetFileNameWithoutExtension(FilePath) is { Length: > 0 } name ? name : UiText.Get("document");
@@ -65,6 +69,15 @@ public sealed partial class DocumentTabViewModel
 
         return path;
     }
+
+    /// <summary>Combines the chosen form responses into a local CSV file.</summary>
+    /// <returns>A signal that completes when the choice or export ends.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ExportFormResponses() => FormResponsesInteraction.Handle(RxVoid.Default).ToSignal()
+        .SwitchMap(paths => paths.Length == 0
+            ? Signal.Return(RxVoid.Default)
+            : SaveLocalExport("-responses.csv", "Saved the combined form responses to {0}.", (stream, token) => FormResponsesCsv.WriteAsync(stream, paths, token)));
 
     /// <summary>Shows the document's title, author, subject and keywords to change, then writes them as one step that can be undone.</summary>
     /// <returns>A signal that ends once the details are written or the window is closed.</returns>
