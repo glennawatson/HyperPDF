@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Globalization;
 using HyperPdf.Core.Platform;
 
 namespace HyperPdf.ViewModels.Output;
@@ -59,5 +60,31 @@ internal sealed class TemporaryCopy : IDisposable
         Stream.Dispose();
         FileReplacement.Replace(_temporary, path);
         _moved = true;
+    }
+
+    /// <summary>Moves the complete file into place, adding a number when the name is taken.</summary>
+    /// <param name="path">The preferred destination.</param>
+    /// <param name="token">Cancels the search for a free name.</param>
+    internal void MoveToAvailableName(string path, CancellationToken token)
+    {
+        Stream.Dispose();
+        var original = path;
+        var suffix = 1;
+        while (true)
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                File.Move(_temporary, path);
+                _moved = true;
+                return;
+            }
+            catch (IOException) when (File.Exists(path) || Directory.Exists(path))
+            {
+                suffix++;
+                var extension = Path.GetExtension(original);
+                path = string.Create(CultureInfo.InvariantCulture, $"{original.AsSpan(0, original.Length - extension.Length)}-{suffix}{extension}");
+            }
+        }
     }
 }

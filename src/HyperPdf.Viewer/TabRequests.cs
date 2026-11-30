@@ -72,6 +72,7 @@ internal static class TabRequests
     [
         main.ConvertPicturesInteraction.RegisterHandler(context => chrome.PickFiles(FolderOf(main.SelectedTab)).Do(context.SetOutput)),
         main.ConvertDestinationInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(main.SelectedTab), Path.GetFileName(context.Input)).Do(context.SetOutput)),
+        main.BatchActionsInteraction.RegisterHandler(context => ShowBatchActions(chrome, main, context.Input).Do(context.SetOutput)),
         main.ShowFolderSearchInteraction.RegisterHandler(context =>
         {
             var choosing = context.Input.ChooseFolderInteraction.RegisterHandler(where => chrome.PickFolder(FolderOf(main.SelectedTab)).Do(where.SetOutput));
@@ -112,6 +113,25 @@ internal static class TabRequests
             .Take(1)
             .SwitchMap(part => Signal.Using(() => follow(part), static _ => Signal.Never<RxVoid>()))
             .SubscribeSafe(static _ => { }, ErrorTrace.Write);
+
+    /// <summary>Shows a batch action with its local file choosers.</summary>
+    /// <param name="chrome">The window's controls.</param>
+    /// <param name="main">The window's tabs.</param>
+    /// <param name="actions">The current action settings.</param>
+    /// <returns>A signal ending when the action window closes.</returns>
+    private static IObservable<RxVoid> ShowBatchActions(ViewerChrome chrome, MainViewModel main, BatchActionsViewModel actions)
+    {
+        var folder = FolderOf(main.SelectedTab);
+        MultipleDisposable choices =
+        [
+            actions.InputsInteraction.RegisterHandler(context => chrome.PickFiles(folder).Do(context.SetOutput)),
+            actions.InputFolderInteraction.RegisterHandler(context => chrome.PickFolder(folder).Do(context.SetOutput)),
+            actions.OutputFolderInteraction.RegisterHandler(context => chrome.PickFolder(folder).Do(context.SetOutput)),
+            actions.LoadInteraction.RegisterHandler(context => chrome.PickFile(folder, null).Do(context.SetOutput)),
+            actions.SaveInteraction.RegisterHandler(context => chrome.PickFile(folder, context.Input).Do(context.SetOutput)),
+        ];
+        return chrome.ShowForm(BatchActionsForm.For(actions)).AsSignal().Finally(choices.Dispose);
+    }
 
     /// <summary>
     /// Follows every part of the tab that is made on first use, from when it is made until the tab is left. One subscription to
