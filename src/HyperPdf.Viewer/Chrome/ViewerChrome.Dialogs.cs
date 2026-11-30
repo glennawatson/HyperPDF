@@ -189,6 +189,22 @@ public sealed partial class ViewerChrome
         return dialog.Answer;
     });
 
+    /// <summary>Shows the scan and its recognised words for correction.</summary>
+    /// <param name="review">The page's text review.</param>
+    /// <returns>Whether to add the reviewed text.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal IObservable<bool> ShowOcrWordReview(OcrReviewViewModel review) => Signal.Using(
+        () => new ReviewImageSurface(_window.Backend.Surfaces),
+        image => ShowForm(OcrWordReviewForm.For(review, image)));
+
+    /// <summary>Shows the original and cleaned scan previews.</summary>
+    /// <param name="review">The scan cleanup settings.</param>
+    /// <returns>Whether to save a cleaned PDF.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal IObservable<bool> ShowScanCleanup(ScanCleanupViewModel review) => Signal.Using(
+        () => new ReviewImageSurface(_window.Backend.Surfaces),
+        image => ShowForm(ScanCleanupForm.For(review, image)));
+
     /// <summary>Opens a typing box over a form field or a text box on the page, so its text is typed where it lies.</summary>
     /// <param name="target">What is typed into.</param>
     /// <param name="canvas">The page canvas, which knows where the page lies in the window.</param>
