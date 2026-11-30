@@ -6,7 +6,6 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using ReactiveUI.Binding;
-using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.Sidebar;
@@ -89,6 +88,7 @@ public sealed partial class TagsViewModel
 
     /// <summary>Shows the overlay instructions once when it is turned on.</summary>
     /// <param name="order">The current page's tagged regions, if any.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void AnnounceReadingOrder(TagReadingOrderPage? order) => _owner.SetNotice(order is null
         ? LocalizedMessage.Get(UiText, "There are no editable tagged regions on this page.")
         : LocalizedMessage.Get(UiText, "Select a numbered region. Use the Tags panel to change its order or type."));
