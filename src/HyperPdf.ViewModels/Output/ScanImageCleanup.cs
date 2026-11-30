@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 
@@ -46,6 +47,7 @@ internal static class ScanImageCleanup
     /// <param name="maximumSide">The longest pixel side to render.</param>
     /// <param name="token">Stops the render.</param>
     /// <returns>The source scan, or an empty picture when it could not be rendered.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static PageImageSource Capture(IDocument document, int page, int maximumSide, CancellationToken token) =>
         Capture(document, page, maximumSide, CompactScale, token);
 
@@ -57,28 +59,6 @@ internal static class ScanImageCleanup
     /// <returns>The source scan, or an empty picture when it could not be rendered.</returns>
     internal static PageImageSource CaptureForExport(IDocument document, int page, bool keepTextSharp, CancellationToken token) =>
         keepTextSharp ? Capture(document, page, DetailSize, DetailScale, token) : Capture(document, page, CompactSize, CompactScale, token);
-
-    /// <summary>Renders an image at the selected scale and bounds.</summary>
-    /// <param name="document">The document.</param>
-    /// <param name="page">The page to capture.</param>
-    /// <param name="maximumSide">The longest pixel side to render.</param>
-    /// <param name="requestedScale">The selected pixels per point.</param>
-    /// <param name="token">Stops the render.</param>
-    /// <returns>The source scan, or an empty picture when it could not be rendered.</returns>
-    private static PageImageSource Capture(IDocument document, int page, int maximumSide, float requestedScale, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        var size = document.GetPageSize(page);
-        var scale = Math.Min(requestedScale, maximumSide / Math.Max(size.Width, size.Height));
-        var width = Math.Max(1, (int)MathF.Ceiling(size.Width * scale));
-        var height = Math.Max(1, (int)MathF.Ceiling(size.Height * scale));
-        var stride = width * PixelBytes;
-        var pixels = new byte[stride * height];
-        pixels.AsSpan().Fill(byte.MaxValue);
-        return document.Render(new(page, scale, PageRotation.None, 0, 0, RenderFlags.None), new(pixels, width, height, stride))
-            ? new(pixels, width, height)
-            : default;
-    }
 
     /// <summary>Applies the chosen small rotation and background cleanup.</summary>
     /// <param name="source">The original page pixels.</param>
@@ -123,6 +103,28 @@ internal static class ScanImageCleanup
         }
 
         return new(result, source.Width, source.Height);
+    }
+
+    /// <summary>Renders an image at the selected scale and bounds.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="page">The page to capture.</param>
+    /// <param name="maximumSide">The longest pixel side to render.</param>
+    /// <param name="requestedScale">The selected pixels per point.</param>
+    /// <param name="token">Stops the render.</param>
+    /// <returns>The source scan, or an empty picture when it could not be rendered.</returns>
+    private static PageImageSource Capture(IDocument document, int page, int maximumSide, float requestedScale, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var size = document.GetPageSize(page);
+        var scale = Math.Min(requestedScale, maximumSide / Math.Max(size.Width, size.Height));
+        var width = Math.Max(1, (int)MathF.Ceiling(size.Width * scale));
+        var height = Math.Max(1, (int)MathF.Ceiling(size.Height * scale));
+        var stride = width * PixelBytes;
+        var pixels = new byte[stride * height];
+        pixels.AsSpan().Fill(byte.MaxValue);
+        return document.Render(new(page, scale, PageRotation.None, 0, 0, RenderFlags.None), new(pixels, width, height, stride))
+            ? new(pixels, width, height)
+            : default;
     }
 
     /// <summary>Resamples one rotated row from the original scan.</summary>
