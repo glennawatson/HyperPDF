@@ -4,6 +4,7 @@
 
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Layout;
+using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Extensions;
@@ -93,6 +94,13 @@ public static class CanvasTabMixins
             tab.PartChanges<TagsViewModel>(static tags => Signal.Merge(
                 tags.WhenChanged(static m => m.ReadingOrderPage).Skip(1).AsSignal(),
                 tags.WhenChanged(static m => m.SelectedItem).Skip(1).AsSignal())),
+            tab.PartChanges<PageGuidesViewModel>(static guides => guides.GetChangedObservable().AsSignal()),
+            tab.PartChanges<FormDesignViewModel>(static design => design.WhenChanged(static d => d.TabOrderPreview).SwitchMap(static order => order is null
+                ? Signal.Return(RxVoid.Default)
+                : order.WhenChanged(static m => m.SelectedIndex, static m => m.Version, static (selected, _) => selected).AsSignal())),
+            tab.PartChanges<FormDesignViewModel>(static design => design.WhenChanged(static d => d.DetectedFieldsPreview).SwitchMap(static review => review is null
+                ? Signal.Return(RxVoid.Default)
+                : review.WhenChanged(static m => m.SelectedCount).AsSignal())),
             tab.Forms.WhenChanged(static forms => forms.Focused).Skip(1).AsSignal());
 
         /// <summary>Gets a new signal of the changes to how the pages are laid out.</summary>

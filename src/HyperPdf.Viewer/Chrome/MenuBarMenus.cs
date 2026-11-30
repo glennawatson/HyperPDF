@@ -38,6 +38,8 @@ internal static class MenuBarMenus
             MenuEntry.Item(UiText.Get("Reopen _Closed Tab"), null, main.ReopenClosedTabCommand, null, true),
             MenuEntry.Item(UiText.Get("_New Window"), "Ctrl+N", main.NewWindowCommand, null, true),
             Item("Convert _Pictures to a PDF…", main.ConvertPicturesCommand),
+            Item("Create PDF from Clipboard _Text…", main.CreatePdfFromClipboardTextCommand),
+            Item("Local _Batch Actions…", main.ShowBatchActionsCommand),
         ];
         if (main.SelectedTab is { } tab)
         {
@@ -84,6 +86,7 @@ internal static class MenuBarMenus
         var entries = MainMenu.View(main, tab);
         entries.Add(MenuEntry.Separator());
         entries.Add(MenuEntry.Submenu(UiText.Get("Page _Layout and Zoom"), true, [.. ToolMenus.Layout(tab)]));
+        entries.Add(MenuEntry.Submenu(UiText.Get("Rulers, Guides and _Grid"), true, [.. ToolMenus.LayoutGuides(tab.Guides)]));
         entries.Add(MenuEntry.Submenu(UiText.Get("_Go"), true, [.. MainMenu.Go(tab)]));
         entries.Add(MenuEntry.Submenu(UiText.Get("_Reading Aids"), true, [.. ToolMenus.Reading(tab)]));
         entries.Add(MenuEntry.Separator());
@@ -159,6 +162,7 @@ internal static class MenuBarMenus
         entries.Add(MenuEntry.Item(UiText.Get("_Load Answers from a File…"), null, tab.ImportFormDataCommand, null, true, "Open"));
         entries.Add(MenuEntry.Item(UiText.Get("Save the Answers as _FDF…"), null, tab.ExportFormDataCommand, MenuParameters.Of(FormDataFormat.Fdf), true, "Save"));
         entries.Add(MenuEntry.Item(UiText.Get("Save the Answers as _XFDF…"), null, tab.ExportFormDataCommand, MenuParameters.Of(FormDataFormat.Xfdf), true, "Save"));
+        entries.Add(Item("Combine Form _Responses into CSV…", tab.ExportFormResponsesCommand, "Save"));
         return entries;
     }
 
@@ -173,6 +177,8 @@ internal static class MenuBarMenus
         entries.AddRange(ToolMenus.Measuring(tab));
         entries.Add(MenuEntry.Radio(UiText.Get("_Snapshot"), tab.PageTools.ToggleSnapshotToolCommand, null, tab.PageTools.IsSnapshotTool));
         entries.Add(Item("Recognise _Text", tab.TextRecognition.RecognizeCommand));
+        entries.Add(Item("Review and Correct Recognised Text…", tab.TextRecognition.ReviewPageTextCommand));
+        entries.Add(Item("Clean Up This Scanned Page…", tab.CleanScannedPageCommand));
         entries.Add(Item("Recognise Text in Another _Language…", tab.TextRecognition.ChooseLanguageCommand));
         entries.Add(MenuEntry.Separator());
         entries.Add(MenuEntry.Submenu(UiText.Get("_Edit the Page's Own Content"), true, [.. ToolMenus.ContentEditing(tab)]));
@@ -232,6 +238,7 @@ internal static class MenuBarMenus
         entries.Add(MenuEntry.Item(UiText.Get("Save _As…"), null, tab.SaveAsCommand, null, loaded));
         entries.Add(MenuEntry.Submenu(UiText.Get("Save a Cop_y"), loaded, loaded ? [.. ToolMenus.Copies(tab)] : []));
         entries.Add(MenuEntry.Submenu(UiText.Get("E_xport the Text"), loaded, [.. TextExports(tab)]));
+        entries.Add(MenuEntry.Item(UiText.Get("Export Embedded _Images…"), null, tab.ExportEmbeddedImagesCommand, null, loaded, "Save"));
         entries.Add(MenuEntry.Item(UiText.Get("Re_load"), null, tab.ReloadCommand, null, loaded));
         entries.Add(MenuEntry.Separator());
         entries.Add(MenuEntry.Item(UiText.Get("_Print…"), "Ctrl+P", tab.Printing.PrintCommand, null, loaded));

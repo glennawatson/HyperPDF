@@ -42,12 +42,7 @@ internal static class TextSearch
         var buffer = capacity <= StackQueryChars ? stackalloc char[StackQueryChars] : (rented = ArrayPool<char>.Shared.Rent(capacity));
         try
         {
-            var length = TextFolding.Fold(query, buffer, options);
-            var pattern = buffer[..CollapseWhiteSpace(buffer[..length])];
-            if (!pattern.IsEmpty)
-            {
-                Scan(folded, pattern, options, state, visit);
-            }
+            FindPrepared(folded, buffer[..Prepare(query, buffer, options)], options, state, visit);
         }
         finally
         {
@@ -56,6 +51,32 @@ internal static class TextSearch
                 ArrayPool<char>.Shared.Return(rented);
             }
         }
+    }
+
+    /// <summary>Folds a query and normalises its whitespace.</summary>
+    /// <param name="query">The original query.</param>
+    /// <param name="buffer">Storage for the decomposed query.</param>
+    /// <param name="options">The search options.</param>
+    /// <returns>The length of the prepared query.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static int Prepare(ReadOnlySpan<char> query, Span<char> buffer, PdfTextSearchOptions options) =>
+        CollapseWhiteSpace(buffer[..TextFolding.Fold(query, buffer, options)]);
+
+    /// <summary>Finds matches for a query that has already been prepared.</summary>
+    /// <typeparam name="TState">The caller's state.</typeparam>
+    /// <param name="folded">The folded page text.</param>
+    /// <param name="query">The folded and whitespace-normalised query.</param>
+    /// <param name="options">The search options.</param>
+    /// <param name="state">The value passed to the prepared-query visitor.</param>
+    /// <param name="visit">Receives the first and last character indexes in the original text.</param>
+    internal static void FindPrepared<TState>(FoldedView folded, ReadOnlySpan<char> query, PdfTextSearchOptions options, TState state, Action<TState, int, int> visit)
+    {
+        if (query.IsEmpty)
+        {
+            return;
+        }
+
+        Scan(folded, query, options, state, visit);
     }
 
     /// <summary>Replaces each run of white space with one space and removes white space at both ends.</summary>

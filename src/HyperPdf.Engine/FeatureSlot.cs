@@ -156,4 +156,10 @@ internal enum FeatureSlot
 
     /// <summary>Reading and writing editable comments.</summary>
     CommentDataExchange = 48,
+
+    /// <summary>Writing each embedded picture to a file.</summary>
+    EmbeddedImageExporter = 49,
+
+    /// <summary>The writer for processed PDF copies.</summary>
+    DocumentCopyWriter = 51,
 }

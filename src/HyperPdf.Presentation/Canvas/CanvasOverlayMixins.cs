@@ -52,6 +52,8 @@ public static class CanvasOverlayMixins
             state.DrawPlacement(painter, tab);
             state.DrawEditing(painter, tab);
             state.DrawFieldFocus(painter, tab);
+            state.DrawFieldOrder(painter, tab);
+            state.DrawDetectedFields(painter, tab);
             state.DrawReadingOrder(painter, tab);
             state.DrawStroke(painter, tab);
             state.DrawPickedOutline(painter, tab);
@@ -151,6 +153,42 @@ public static class CanvasOverlayMixins
                 var bounds = state.GetCanvasRect(order.PageIndex, region.Bounds);
                 painter.DrawRectangle(selected == region.TagId ? OverlayInk.HoveredSuggestion : OverlayInk.Suggestion, bounds);
                 painter.DrawLabel(OverlayInk.Hit, order.Number(i), new(bounds.X, bounds.Y));
+            }
+        }
+
+        /// <summary>Numbers the fields while the form author reviews their keyboard order.</summary>
+        /// <param name="painter">The toolkit's painter.</param>
+        /// <param name="tab">The tab being drawn.</param>
+        private void DrawFieldOrder(IOverlayPainter painter, DocumentTabViewModel tab)
+        {
+            if (tab.FormDesignIfMade?.TabOrderPreview is not { } order || (uint)order.PageIndex >= (uint)state.Sizes.Length)
+            {
+                return;
+            }
+
+            for (var i = 0; i < order.Stops.Count; i++)
+            {
+                var bounds = state.GetCanvasRect(order.PageIndex, order.Stops[i].Bounds);
+                painter.DrawRectangle(i == order.SelectedIndex ? OverlayInk.HoveredSuggestion : OverlayInk.Suggestion, bounds);
+                painter.DrawLabel(OverlayInk.Hit, order.Number(i), new(bounds.X, bounds.Y));
+            }
+        }
+
+        /// <summary>Numbers the suggested fields while they are being reviewed.</summary>
+        /// <param name="painter">The toolkit's painter.</param>
+        /// <param name="tab">The tab being drawn.</param>
+        private void DrawDetectedFields(IOverlayPainter painter, DocumentTabViewModel tab)
+        {
+            if (tab.FormDesignIfMade?.DetectedFieldsPreview is not { } review || (uint)review.PageIndex >= (uint)state.Sizes.Length)
+            {
+                return;
+            }
+
+            for (var i = 0; i < review.Regions.Count; i++)
+            {
+                var bounds = state.GetCanvasRect(review.PageIndex, review.Regions[i].Bounds);
+                painter.DrawRectangle(review.IsSelected(i) ? OverlayInk.HoveredSuggestion : OverlayInk.Suggestion, bounds);
+                painter.DrawLabel(OverlayInk.Hit, review.Number(i), new(bounds.X, bounds.Y));
             }
         }
 

@@ -90,7 +90,7 @@ public static class CanvasObjectEditMixins
                 return false;
             }
 
-            edit.DragTo(state.ToPage(tab, edit.DragPage, position));
+            edit.DragTo(state.ToPage(tab, edit.DragPage, position), state.Layout.Options.Scale);
             fx.Cursor = ViewerCursor.Move;
             return true;
         }

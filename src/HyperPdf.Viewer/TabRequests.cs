@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Finding;
+using HyperPdf.ViewModels.FormFilling;
 using HyperPdf.ViewModels.Markup;
 using HyperPdf.ViewModels.Output;
 using HyperPdf.ViewModels.Preferences;
@@ -55,6 +56,10 @@ internal static class TabRequests
         tab.PageTools.SaveImageInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), Path.GetFileName(context.Input)).Do(context.SetOutput)),
         tab.ExportInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), Path.GetFileName(context.Input)).Do(context.SetOutput)),
         tab.ImportInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), null).Do(context.SetOutput)),
+        tab.EmbeddedImageMinimumInteraction.RegisterHandler(context => chrome.Prompt(PromptOf(context.Input)).Do(context.SetOutput)),
+        tab.EmbeddedImageFolderInteraction.RegisterHandler(context => chrome.PickFolder(FolderOf(tab)).Do(context.SetOutput)),
+        tab.FormResponsesInteraction.RegisterHandler(context => chrome.PickFiles(FolderOf(tab)).Do(context.SetOutput)),
+        tab.ScanCleanupInteraction.RegisterHandler(context => chrome.ShowScanCleanup(context.Input).Do(context.SetOutput)),
         tab.DocumentInfoInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.DocumentInfo(context.Input)).Do(context.SetOutput)),
         tab.FindReplaceInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.FindReplace(context.Input)).Do(context.SetOutput)),
 
@@ -69,7 +74,9 @@ internal static class TabRequests
     internal static MultipleDisposable Follow(ViewerChrome chrome, MainViewModel main) =>
     [
         main.ConvertPicturesInteraction.RegisterHandler(context => chrome.PickFiles(FolderOf(main.SelectedTab)).Do(context.SetOutput)),
+        main.ClipboardTextInteraction.RegisterHandler(context => context.SetOutput(chrome.ReadClipboardText())),
         main.ConvertDestinationInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(main.SelectedTab), Path.GetFileName(context.Input)).Do(context.SetOutput)),
+        main.BatchActionsInteraction.RegisterHandler(context => ShowBatchActions(chrome, main, context.Input).Do(context.SetOutput)),
         main.ShowFolderSearchInteraction.RegisterHandler(context =>
         {
             var choosing = context.Input.ChooseFolderInteraction.RegisterHandler(where => chrome.PickFolder(FolderOf(main.SelectedTab)).Do(where.SetOutput));
@@ -111,6 +118,25 @@ internal static class TabRequests
             .SwitchMap(part => Signal.Using(() => follow(part), static _ => Signal.Never<RxVoid>()))
             .SubscribeSafe(static _ => { }, ErrorTrace.Write);
 
+    /// <summary>Shows a batch action with its local file choosers.</summary>
+    /// <param name="chrome">The window's controls.</param>
+    /// <param name="main">The window's tabs.</param>
+    /// <param name="actions">The current action settings.</param>
+    /// <returns>A signal ending when the action window closes.</returns>
+    private static IObservable<RxVoid> ShowBatchActions(ViewerChrome chrome, MainViewModel main, BatchActionsViewModel actions)
+    {
+        var folder = FolderOf(main.SelectedTab);
+        MultipleDisposable choices =
+        [
+            actions.InputsInteraction.RegisterHandler(context => chrome.PickFiles(folder).Do(context.SetOutput)),
+            actions.InputFolderInteraction.RegisterHandler(context => chrome.PickFolder(folder).Do(context.SetOutput)),
+            actions.OutputFolderInteraction.RegisterHandler(context => chrome.PickFolder(folder).Do(context.SetOutput)),
+            actions.LoadInteraction.RegisterHandler(context => chrome.PickFile(folder, null).Do(context.SetOutput)),
+            actions.SaveInteraction.RegisterHandler(context => chrome.PickFile(folder, context.Input).Do(context.SetOutput)),
+        ];
+        return chrome.ShowForm(BatchActionsForm.For(actions)).AsSignal().Finally(choices.Dispose);
+    }
+
     /// <summary>
     /// Follows every part of the tab that is made on first use, from when it is made until the tab is left. One subscription to
     /// the parts the tab makes serves them all, so showing a tab costs the same however many kinds of part there are.
@@ -144,7 +170,9 @@ internal static class TabRequests
         PageManagementViewModel pages => FollowPages(chrome, tab, pages),
         AnnotationsViewModel marks => FollowMarks(chrome, tab, marks),
         SearchViewModel search => FollowSearch(chrome, search),
-        TextRecognitionViewModel text => text.ManageLanguagesInteraction.RegisterHandler(context => chrome.ShowForm(OcrLanguageForms.For(context.Input)).Do(context.SetOutput)),
+        PageGuidesViewModel guides => guides.PositionInteraction.RegisterHandler(context => chrome.Prompt(PromptOf(context.Input)).Do(context.SetOutput)),
+        FormDesignViewModel design => FollowFormDesign(chrome, design),
+        TextRecognitionViewModel text => FollowTextRecognition(chrome, text),
         ReadAloudViewModel aloud => aloud.ShowSettingsInteraction.RegisterHandler(
             context => chrome.ShowForm(ToolForms.ReadAloudSettings(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
         FocusModeViewModel focus => focus.ShowSettingsInteraction.RegisterHandler(
@@ -241,6 +269,26 @@ internal static class TabRequests
         search.RedactionMatchesInteraction.RegisterHandler(context => chrome.ShowForm(RedactionMatchForm.For(context.Input)).Do(context.SetOutput)),
     ];
 
+    /// <summary>Shows OCR languages and the text review dialog.</summary>
+    /// <param name="chrome">The window's controls.</param>
+    /// <param name="text">The text recognition tools.</param>
+    /// <returns>What ends the answering.</returns>
+    private static MultipleDisposable FollowTextRecognition(ViewerChrome chrome, TextRecognitionViewModel text) =>
+    [
+        text.ManageLanguagesInteraction.RegisterHandler(context => chrome.ShowForm(OcrLanguageForms.For(context.Input)).Do(context.SetOutput)),
+        text.CorrectWordsInteraction.RegisterHandler(context => chrome.ShowOcrWordReview(context.Input).Do(context.SetOutput)),
+    ];
+
+    /// <summary>Shows the field detection and keyboard order editors.</summary>
+    /// <param name="chrome">The window's controls.</param>
+    /// <param name="design">The form design tools.</param>
+    /// <returns>What ends the answering.</returns>
+    private static MultipleDisposable FollowFormDesign(ViewerChrome chrome, FormDesignViewModel design) =>
+    [
+        design.ReviewDetectedFieldsInteraction.RegisterHandler(context => chrome.ShowForm(DetectedFieldsForm.For(context.Input)).Do(context.SetOutput)),
+        design.ReviewTabOrderInteraction.RegisterHandler(context => chrome.ShowForm(FormTabOrderForm.For(context.Input)).Do(context.SetOutput)),
+    ];
+
     /// <summary>Answers the questions of the annotation tools: which picture to stamp, and their text and filter windows.</summary>
     /// <param name="chrome">The window's controls, which show the dialogs.</param>
     /// <param name="tab">The tab shown.</param>
@@ -266,6 +314,7 @@ internal static class TabRequests
         pages.InsertImagesInteraction.RegisterHandler(context => chrome.PickFiles(FolderOf(tab)).Do(context.SetOutput)),
         pages.ExtractInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), Path.GetFileName(context.Input)).Do(context.SetOutput)),
         pages.SplitFolderInteraction.RegisterHandler(context => chrome.PickFolder(FolderOf(tab)).Do(context.SetOutput)),
+        pages.SplitRuleInteraction.RegisterHandler(context => chrome.Prompt(PromptOf(context.Input)).Do(context.SetOutput)),
         pages.Compare.ChooseFileInteraction.RegisterHandler(context => chrome.PickFiles(FolderOf(tab)).Select(static files => files.Length > 0 ? files[0] : null).Do(context.SetOutput)),
         pages.Compare.ShowInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.Compare(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
         pages.Sanitize.ShowInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.Sanitize(context.Input)).Do(context.SetOutput)),
