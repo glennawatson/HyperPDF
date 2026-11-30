@@ -28,7 +28,7 @@ jobs:
           token: ${{ steps.notices-token.outputs.token }}
           submodules: true
       - name: Setup .NET
-        uses: glennawatson/actions-common/.github/actions/dotnet-environment@927f58aac5ffe9096108af8d10e48572c6dfc8f7 # main
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@70345898b3fe342a63454782630ee3d2a942a860 # main
         with:
           src-folder: '.'
           stamp-version: 'false'
