@@ -169,12 +169,13 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
     private IObservable<RxVoid> Run(string folder, string query, SearchOptions options, bool subfolders, FolderSearchRun run)
     {
         var progress = new FolderSearchProgress();
+        var index = UseLocalIndex ? FolderTextIndex.DirectoryFor(folder) : null;
         return Signal.Defer(() =>
             {
                 IsSearching = true;
                 return Signal.Start(() => FolderSearch.FindFiles(folder, subfolders), TaskPoolSequencer.Default).ObserveOn(RxSchedulers.MainThreadScheduler);
             })
-            .SwitchMap(files => SearchFiles(files, query, options, run, progress))
+            .SwitchMap(files => SearchFiles(files, query, options, run, progress, index))
             .Catch<RxVoid, OperationCanceledException>(_ => Cancelled(run, progress))
             .Finally(() => EndSearch(run));
     }
@@ -185,12 +186,13 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
     /// <param name="options">The options.</param>
     /// <param name="run">Stops the search, and says which search it is.</param>
     /// <param name="progress">The counts so far.</param>
+    /// <param name="index">The folder's local index directory, or null.</param>
     /// <returns>A signal that completes once the files are done or the search was stopped.</returns>
-    private IObservable<RxVoid> SearchFiles(List<string> files, string query, SearchOptions options, FolderSearchRun run, FolderSearchProgress progress)
+    private IObservable<RxVoid> SearchFiles(List<string> files, string query, SearchOptions options, FolderSearchRun run, FolderSearchProgress progress, string? index)
     {
         progress.Total = files.Count;
         var token = run.Token;
-        return LazySequence.Concat(FileSearches(files, query, options))
+        return LazySequence.Concat(FileSearches(files, query, options, index))
             .TakeUntil(token)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
 
@@ -205,12 +207,13 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
     /// <param name="files">The files.</param>
     /// <param name="query">The words.</param>
     /// <param name="options">The options.</param>
+    /// <param name="index">The folder's local index directory, or null.</param>
     /// <returns>A cold signal per file.</returns>
-    private IEnumerable<IObservable<FolderSearchFile>> FileSearches(List<string> files, string query, SearchOptions options)
+    private IEnumerable<IObservable<FolderSearchFile>> FileSearches(List<string> files, string query, SearchOptions options, string? index)
     {
         foreach (var path in files)
         {
-            yield return FolderSearch.Search(_services.Engine, path, query, options, MaxMatchesPerFile);
+            yield return SearchOne(index, path, query, options);
         }
     }
 
