@@ -27,17 +27,17 @@ public sealed partial class PageManagementViewModel
     /// <param name="name">The base file name.</param>
     /// <param name="pageCount">The number of pages to split.</param>
     /// <param name="rule">The limit and whether it is a size in mebibytes.</param>
-    /// <param name="cancellationToken">Stops the export.</param>
     /// <param name="progress">Reports the first page of each part as work starts.</param>
+    /// <param name="cancellationToken">Stops the export.</param>
     /// <returns>The completed and oversized file counts.</returns>
     internal static async Task<PageSplitResult> WriteSplitAsync(
         IPageManager manager,
         string folder,
         string name,
         int pageCount,
-        (int Limit, bool BySize) rule,
-        CancellationToken cancellationToken,
-        IProgress<int>? progress)
+        PageSplitRule rule,
+        IProgress<int>? progress,
+        CancellationToken cancellationToken)
     {
         var written = 0;
         var oversized = 0;
@@ -185,7 +185,7 @@ public sealed partial class PageManagementViewModel
         return SplitFolderInteraction.Handle(RxVoid.Default).ToSignal()
             .SwitchMap(folder => string.IsNullOrWhiteSpace(folder)
                 ? Signal.Return(default(PageManagementOperationResult))
-                : Signal.FromAsync(token => WriteSplitAsync(manager, folder, name, total, (limit, bySize), token, progress))
+                : Signal.FromAsync(token => WriteSplitAsync(manager, folder, name, total, new(limit, bySize), progress, token))
                     .SubscribeOn(TaskPoolSequencer.Default)
                     .TakeUntil(_lifetime)
                     .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -233,6 +233,12 @@ public sealed partial class PageManagementViewModel
             : LocalizedMessage.Format(UiText, "Saved {0} PDF parts in {1}. Saved {2} pages over the limit as individual files.", result.Written, folder, result.Oversized));
         return default;
     }
+
+    /// <summary>The limit for each PDF part.</summary>
+    /// <param name="Limit">The page count or size in mebibytes.</param>
+    /// <param name="BySize">Whether the limit is a file size.</param>
+    [System.Diagnostics.DebuggerDisplay("PageSplitRule: {Limit}, by size {BySize}")]
+    internal readonly record struct PageSplitRule(int Limit, bool BySize);
 
     /// <summary>The output of splitting a PDF.</summary>
     /// <param name="Written">The number of parts saved.</param>
