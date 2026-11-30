@@ -16,17 +16,27 @@ public sealed partial class DocumentTabViewModel
     /// <returns>A signal that ends when saving ends.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal IObservable<RxVoid> SaveLocalReport(string suffix, Func<Stream, CancellationToken, Task<bool>> write) =>
+        SaveLocalExport(suffix, "Saved the report to {0}.", write);
+
+    /// <summary>Saves a local export and reports the name of the completed file.</summary>
+    /// <param name="suffix">The export's suggested suffix.</param>
+    /// <param name="savedMessage">The message naming the saved file.</param>
+    /// <param name="write">Writes the export to a temporary stream.</param>
+    /// <returns>A signal that ends when saving ends.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> SaveLocalExport(string suffix, string savedMessage, Func<Stream, CancellationToken, Task<bool>> write) =>
         ExportInteraction.Handle(string.Concat(ExportName, suffix)).ToSignal()
-            .SwitchMap(path => SaveReportTo(path, Path.GetExtension(suffix), write))
+            .SwitchMap(path => SaveReportTo(path, Path.GetExtension(suffix), savedMessage, write))
             .Catch<RxVoid, IOException>(error => ExportFailed(error.Message))
             .Catch<RxVoid, UnauthorizedAccessException>(error => ExportFailed(error.Message));
 
     /// <summary>Writes the report to the path the reader chose.</summary>
     /// <param name="path">The destination, or null if cancelled.</param>
     /// <param name="extension">The extension the writer produces.</param>
+    /// <param name="savedMessage">The message naming the saved file.</param>
     /// <param name="write">Writes the report to a temporary stream.</param>
     /// <returns>A signal ending after the report is written.</returns>
-    private IObservable<RxVoid> SaveReportTo(string? path, string extension, Func<Stream, CancellationToken, Task<bool>> write)
+    private IObservable<RxVoid> SaveReportTo(string? path, string extension, string savedMessage, Func<Stream, CancellationToken, Task<bool>> write)
     {
         if (string.IsNullOrEmpty(path))
         {
@@ -35,8 +45,20 @@ public sealed partial class DocumentTabViewModel
 
         return string.Equals(Path.GetExtension(path), extension, StringComparison.OrdinalIgnoreCase)
             ? CopyFile.WriteSignal(path, $".{Guid.NewGuid():N}.tmp", stream => Signal.FromAsync(token => write(stream, token)), static saved => saved)
-                .Do(_ => SetNotice(LocalizedMessage.Format(UiText, "Saved the report to {0}.", Path.GetFileName(path))))
+                .Do(saved => ShowSavedExport(saved, savedMessage, path))
                 .AsSignal()
-            : ExportFailed(UiText.Format("Use the {0} file extension for this report.", extension));
+            : ExportFailed(UiText.Format("Use the {0} file extension.", extension));
+    }
+
+    /// <summary>Names the completed export.</summary>
+    /// <param name="saved">Whether the writer completed.</param>
+    /// <param name="message">The message naming the saved file.</param>
+    /// <param name="path">The completed file.</param>
+    private void ShowSavedExport(bool saved, string message, string path)
+    {
+        if (saved)
+        {
+            SetNotice(LocalizedMessage.Format(UiText, message, Path.GetFileName(path)));
+        }
     }
 }

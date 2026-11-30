@@ -53,6 +53,16 @@ internal sealed class TaggedBlockWalker
     /// <summary>Gets how many characters the blocks cover.</summary>
     internal int Covered { get; private set; }
 
+    /// <summary>Determines whether the reading order visits the node's children individually.</summary>
+    /// <param name="node">The tagged content node.</param>
+    /// <returns>Whether the node is a group.</returns>
+    internal static bool IsGroup(PdfSemanticNode node)
+    {
+        var type = (int)(node.Element?.Type ?? PdfStructureType.Unknown);
+        var code = (uint)type < (uint)Codes.Length ? Codes[type] : Unlisted;
+        return code == Grouping || (code == Unlisted && HasElementChildren(node));
+    }
+
     /// <summary>Starts a walk, so one walker and its index buffers serve every page a thread reads.</summary>
     /// <param name="map">Each glyph's characters.</param>
     /// <param name="blocks">Receives the blocks, in logical order.</param>

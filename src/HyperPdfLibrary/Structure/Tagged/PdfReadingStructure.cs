@@ -132,23 +132,12 @@ public static class PdfReadingStructure
         return new(pageIndex, PdfNodeOrigin.Ocr, nodes, null);
     }
 
-    /// <summary>Reads tagged nodes or infers their layout with the operation's cancellation token.</summary>
-    /// <param name="document">The document.</param>
-    /// <param name="pageIndex">The zero based page index.</param>
-    /// <param name="cancellationToken">Cancels structure traversal and layout inference.</param>
-    /// <returns>The page's reading nodes.</returns>
-    private static PdfSemanticPage Read(PdfDocument document, int pageIndex, CancellationToken cancellationToken)
-    {
-        var tagged = ReadTagged(document, pageIndex, cancellationToken);
-        return tagged.Nodes.Count > 0 ? tagged : InferLayout(document, pageIndex, PdfLayoutInference.Default, cancellationToken);
-    }
-
     /// <summary>Builds tagged reading nodes using the operation's cancellation token.</summary>
     /// <param name="document">The document.</param>
     /// <param name="pageIndex">The zero based page index.</param>
     /// <param name="cancellationToken">Cancels structure traversal.</param>
     /// <returns>The page's tagged reading nodes.</returns>
-    private static PdfSemanticPage ReadTagged(PdfDocument document, int pageIndex, CancellationToken cancellationToken)
+    internal static PdfSemanticPage ReadTagged(PdfDocument document, int pageIndex, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         Validate(document, pageIndex);
@@ -160,6 +149,17 @@ public static class PdfReadingStructure
         }
 
         return new(pageIndex, PdfNodeOrigin.Tagged, nodes, builder.Content);
+    }
+
+    /// <summary>Reads tagged nodes or infers their layout with the operation's cancellation token.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="pageIndex">The zero based page index.</param>
+    /// <param name="cancellationToken">Cancels structure traversal and layout inference.</param>
+    /// <returns>The page's reading nodes.</returns>
+    private static PdfSemanticPage Read(PdfDocument document, int pageIndex, CancellationToken cancellationToken)
+    {
+        var tagged = ReadTagged(document, pageIndex, cancellationToken);
+        return tagged.Nodes.Count > 0 ? tagged : InferLayout(document, pageIndex, PdfLayoutInference.Default, cancellationToken);
     }
 
     /// <summary>Checks the arguments.</summary>

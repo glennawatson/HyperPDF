@@ -532,6 +532,7 @@ internal static class ToolMenus
             Copy(tab.Copies.Validation, "Certificate"),
             MenuEntry.Separator(),
             Item("Check the _Accessibility Tags", tab.Tags.CheckCommand),
+            MenuEntry.Radio(UiText.Get("Show Reading _Order on the Page"), tab.Tags.ToggleReadingOrderCommand, null, tab.Tags.ShowReadingOrder),
             Item("_Edit the Selected Tag…", tab.Tags.EditCommand),
             Item("Write the Tag Changes to the Document", tab.Tags.ApplyCommand),
         ];

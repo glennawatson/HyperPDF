@@ -143,8 +143,7 @@ internal static class TabRequests
         TabCopyActionSet copies => FollowCopies(chrome, tab, copies),
         PageManagementViewModel pages => FollowPages(chrome, tab, pages),
         AnnotationsViewModel marks => FollowMarks(chrome, tab, marks),
-        SearchViewModel search => search.ShowOptionsInteraction.RegisterHandler(context =>
-            chrome.ShowForm(ToolForms.SearchOptions(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
+        SearchViewModel search => FollowSearch(chrome, search),
         TextRecognitionViewModel text => text.ManageLanguagesInteraction.RegisterHandler(context => chrome.ShowForm(OcrLanguageForms.For(context.Input)).Do(context.SetOutput)),
         ReadAloudViewModel aloud => aloud.ShowSettingsInteraction.RegisterHandler(
             context => chrome.ShowForm(ToolForms.ReadAloudSettings(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
@@ -230,6 +229,16 @@ internal static class TabRequests
                 saving.Dispose();
             });
         }),
+    ];
+
+    /// <summary>Shows the search settings and the review of matches for redaction.</summary>
+    /// <param name="chrome">The window's controls.</param>
+    /// <param name="search">The tab's search.</param>
+    /// <returns>What ends the answering.</returns>
+    private static MultipleDisposable FollowSearch(ViewerChrome chrome, SearchViewModel search) =>
+    [
+        search.ShowOptionsInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.SearchOptions(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
+        search.RedactionMatchesInteraction.RegisterHandler(context => chrome.ShowForm(RedactionMatchForm.For(context.Input)).Do(context.SetOutput)),
     ];
 
     /// <summary>Answers the questions of the annotation tools: which picture to stamp, and their text and filter windows.</summary>

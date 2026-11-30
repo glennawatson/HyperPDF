@@ -88,6 +88,7 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
         _lifetime = lifetime.Token;
         _subscriptions.Add(lifetime);
         _subscriptions.Add(this.WhenChanged(static vm => vm.SelectedItem).Skip(1).SubscribeSafe(_ => ChooseSelected(), ErrorTrace.Write));
+        FollowReadingOrder();
         _subscriptions.Add(this.WhenChanged(static vm => vm.MoveTargetIndex).SubscribeSafe(_ => CanMoveInto = CanChange && MoveTargetIndex >= 0, ErrorTrace.Write));
         _subscriptions.Add(this.WhenChanged(static vm => vm.SelectedProblem).Where(static problem => problem is not null).SubscribeSafe(_ => ShowProblem(), ErrorTrace.Write));
         _subscriptions.Add(owner.WhenChanged(static tab => tab.IsLoaded).Where(static loaded => loaded).SubscribeSafe(_ => Refresh(), ErrorTrace.Write));

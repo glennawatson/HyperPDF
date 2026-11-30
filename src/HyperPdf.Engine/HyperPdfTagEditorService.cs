@@ -68,6 +68,10 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public IObservable<TagReadingRegion[]> ReadRegions(int pageIndex) => Signal.FromAsync(token => HyperPdfVisualReadingOrder.ReadAsync(_owner, pageIndex, token));
+
+    /// <inheritdoc/>
     public DocumentRoleMapping[] GetRoleMap()
     {
         using var access = HyperPdfNavigation.EnterPageRead(_owner);
