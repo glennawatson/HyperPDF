@@ -90,6 +90,12 @@ public static class CanvasTabMixins
                 marks.WhenChanged(static annotations => annotations.Selected).Skip(1).AsSignal(),
                 marks.WhenChanged(static annotations => annotations.RegionsVersion, static annotations => annotations.Tool, static (version, _) => version).Skip(1).AsSignal())),
             tab.PartChanges<FillAndSignViewModel>(static filling => filling.WhenChanged(static f => f.Placement).Skip(1).AsSignal()),
+            tab.PartChanges<FormDesignViewModel>(static design => design.WhenChanged(static d => d.TabOrderPreview).SwitchMap(static order => order is null
+                ? Signal.Return(RxVoid.Default)
+                : order.WhenChanged(static m => m.SelectedIndex, static m => m.Version, static (selected, _) => selected).AsSignal())),
+            tab.PartChanges<FormDesignViewModel>(static design => design.WhenChanged(static d => d.DetectedFieldsPreview).SwitchMap(static review => review is null
+                ? Signal.Return(RxVoid.Default)
+                : review.WhenChanged(static m => m.SelectedCount).AsSignal())),
             tab.Forms.WhenChanged(static forms => forms.Focused).Skip(1).AsSignal());
 
         /// <summary>Gets a new signal of the changes to how the pages are laid out.</summary>

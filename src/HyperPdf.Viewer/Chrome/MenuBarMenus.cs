@@ -39,6 +39,7 @@ internal static class MenuBarMenus
             MenuEntry.Item(UiText.Get("_New Window"), "Ctrl+N", main.NewWindowCommand, null, true),
             Item("Convert _Pictures to a PDF…", main.ConvertPicturesCommand),
             Item("Create PDF from Clipboard _Text…", main.CreatePdfFromClipboardTextCommand),
+            Item("Local _Batch Actions…", main.ShowBatchActionsCommand),
         ];
         if (main.SelectedTab is { } tab)
         {
@@ -157,6 +158,7 @@ internal static class MenuBarMenus
         entries.Add(MenuEntry.Item(UiText.Get("_Load Answers from a File…"), null, tab.ImportFormDataCommand, null, true, "Open"));
         entries.Add(MenuEntry.Item(UiText.Get("Save the Answers as _FDF…"), null, tab.ExportFormDataCommand, MenuParameters.Of(FormDataFormat.Fdf), true, "Save"));
         entries.Add(MenuEntry.Item(UiText.Get("Save the Answers as _XFDF…"), null, tab.ExportFormDataCommand, MenuParameters.Of(FormDataFormat.Xfdf), true, "Save"));
+        entries.Add(Item("Combine Form _Responses into CSV…", tab.ExportFormResponsesCommand, "Save"));
         return entries;
     }
 

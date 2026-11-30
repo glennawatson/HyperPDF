@@ -416,6 +416,9 @@ internal static class ToolMenus
         var design = tab.FormDesign;
         return
         [
+            Item("Detect Fillable _Fields on This Page…", design.DetectFieldsCommand),
+            Item("Edit Field _Tab Order on This Page…", design.EditTabOrderCommand),
+            MenuEntry.Separator(),
             Item("Add a Form _Text Field", design.AddTextFieldCommand),
             Item("Add a Form Check _Box", design.AddCheckBoxCommand),
             Item("Add a Form Drop-_Down List", design.AddDropDownCommand),
