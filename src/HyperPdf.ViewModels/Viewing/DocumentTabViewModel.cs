@@ -475,6 +475,9 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets the document's tags and the edits to them.</summary>
     public TagsViewModel Tags => _tags ?? Made(out _tags, Owned(new TagsViewModel(this)));
 
+    /// <summary>Gets the Tags panel after its first use.</summary>
+    public TagsViewModel? TagsIfMade => _tags;
+
     /// <summary>Gets the colour separation details of the current page, for a preseparated document.</summary>
     public PageSeparationViewModel Separations => _separations ??= Owned(new PageSeparationViewModel(this));
 

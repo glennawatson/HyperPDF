@@ -196,7 +196,7 @@ public sealed class ListContinuationReadingTests
     {
         const string attributes = "/A << /O /List /ContinuedList true /ContinuedFrom <00ff3132> >>";
         using var document = await PdfDocumentReader.OpenAsync(Build(attributes, string.Empty, string.Empty, string.Empty), null, cancellationToken);
-        var page = PdfReadingStructure.ReadTagged(document, 0);
+        var page = PdfReadingStructure.ReadTagged(document, 0, cancellationToken);
         var list = page.Nodes.Single().Children.Single().Children.Single();
         await Assert.That(list.Role).IsEqualTo(PdfSemanticRole.List);
         await Assert.That(list.Element!.Attributes.ContinuedList).IsTrue();

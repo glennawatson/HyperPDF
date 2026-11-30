@@ -54,6 +54,7 @@ public static class CanvasOverlayMixins
             state.DrawFieldFocus(painter, tab);
             state.DrawFieldOrder(painter, tab);
             state.DrawDetectedFields(painter, tab);
+            state.DrawReadingOrder(painter, tab);
             state.DrawStroke(painter, tab);
             state.DrawPickedOutline(painter, tab);
         }
@@ -131,6 +132,27 @@ public static class CanvasOverlayMixins
             if (tab.IsCaretMode && painter.CanDraw(OverlayInk.Caret) && state.TryGetCaretArea(out var area))
             {
                 painter.FillRectangle(OverlayInk.Caret, area);
+            }
+        }
+
+        /// <summary>Numbers selectable content regions in their reading order.</summary>
+        /// <param name="painter">The toolkit's painter.</param>
+        /// <param name="tab">The tab being drawn.</param>
+        private void DrawReadingOrder(IOverlayPainter painter, DocumentTabViewModel tab)
+        {
+            if (!tab.IsTagsMode || tab.TagsIfMade is not { ShowReadingOrder: true, ReadingOrderPage: { } order } tags
+                || (uint)order.PageIndex >= (uint)state.Sizes.Length)
+            {
+                return;
+            }
+
+            var selected = tags.SelectedItem?.Id;
+            for (var i = 0; i < order.Regions.Count; i++)
+            {
+                var region = order.Regions[i];
+                var bounds = state.GetCanvasRect(order.PageIndex, region.Bounds);
+                painter.DrawRectangle(selected == region.TagId ? OverlayInk.HoveredSuggestion : OverlayInk.Suggestion, bounds);
+                painter.DrawLabel(OverlayInk.Hit, order.Number(i), new(bounds.X, bounds.Y));
             }
         }
 

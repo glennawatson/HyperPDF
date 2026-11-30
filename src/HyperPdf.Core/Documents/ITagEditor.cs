@@ -2,6 +2,8 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using ReactiveUI.Primitives.Signals;
+
 namespace HyperPdf.Core.Documents;
 
 /// <summary>
@@ -17,6 +19,11 @@ public interface ITagEditor : IDocumentFeature
     /// <summary>Gets the tags in reading order; empty when the document is not tagged.</summary>
     /// <returns>The tags.</returns>
     List<DocumentTag> GetTags();
+
+    /// <summary>Gets the tagged regions of a page in reading order.</summary>
+    /// <param name="pageIndex">The zero-based page.</param>
+    /// <returns>A cold signal giving the regions.</returns>
+    IObservable<TagReadingRegion[]> ReadRegions(int pageIndex) => Signal.Return(Array.Empty<TagReadingRegion>());
 
     /// <summary>Gets what a person should look at, such as a picture with no description.</summary>
     /// <param name="cancellationToken">Cancels the check.</param>
