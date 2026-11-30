@@ -542,7 +542,7 @@ SOFTWARE.
 ````
 
 ### ReactiveUI
-- Version: 28.0.0
+- Version: 28.1.0
 - Origin: NuGet package
 - Copyright: Copyright (c) .NET Foundation and Contributors
 - Link: https://reactiveui.net/
@@ -550,7 +550,7 @@ SOFTWARE.
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) .NET Foundation and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -602,7 +602,7 @@ SOFTWARE.
 ````
 
 ### ReactiveUI.Core
-- Version: 28.0.0
+- Version: 28.1.0
 - Origin: NuGet package
 - Copyright: Copyright (c) .NET Foundation and Contributors
 - Link: https://reactiveui.net/
@@ -610,7 +610,7 @@ SOFTWARE.
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) .NET Foundation and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
