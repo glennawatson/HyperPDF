@@ -21,26 +21,25 @@ public sealed partial class DocumentTabViewModel
 
     /// <summary>Writes a cleaned raster page at the original size.</summary>
     /// <param name="document">The source document.</param>
-    /// <param name="page">The source page.</param>
-    /// <param name="degrees">The adjustment to the angle.</param>
-    /// <param name="cleanPaper">Whether to reduce the background noise.</param>
+    /// <param name="save">The reviewed page and export choices.</param>
     /// <param name="stream">The new PDF stream.</param>
     /// <param name="token">Cancels rendering and writing.</param>
     /// <returns>Whether the page could be saved.</returns>
-    private static async Task<bool> WriteCleanScanAsync(IDocument document, int page, float degrees, bool cleanPaper, Stream stream, CancellationToken token)
+    private static async Task<bool> WriteCleanScanAsync(IDocument document, ScanSave save, Stream stream, CancellationToken token)
     {
-        var source = ScanImageCleanup.Capture(document, page, ScanImageCleanup.ExportSize, token);
+        var source = ScanImageCleanup.CaptureForExport(document, save.Page, save.KeepTextSharp, token);
         if (source.Pixels.IsEmpty)
         {
             return false;
         }
 
-        var cleaned = ScanImageCleanup.Apply(source, degrees, cleanPaper, token);
-        var size = document.GetPageSize(page);
+        var cleaned = ScanImageCleanup.Apply(source, save.Degrees, save.CleanPaper, token);
+        var size = document.GetPageSize(save.Page);
         var creator = new PdfDocumentCreator(new());
         var raster = new PdfRasterImage(PdfRasterFormat.Bgra32, cleaned.Width, cleaned.Height, cleaned.Pixels);
-        var jpeg = PdfJpegEncoder.Encode(raster, PdfJpegOptions.Default with { Quality = CleanScanQuality }, token);
-        var image = creator.AddJpeg(jpeg, PdfImageOptions.Default);
+        var image = save.KeepTextSharp
+            ? creator.AddRaster(raster, PdfImageOptions.Default, token)
+            : creator.AddJpeg(PdfJpegEncoder.Encode(raster, PdfJpegOptions.Default with { Quality = CleanScanQuality }, token), PdfImageOptions.Default);
         using (var output = creator.BeginPage(size.Width, size.Height))
         {
             output.DrawImage(image, 0, 0, size.Width, size.Height);
@@ -86,7 +85,7 @@ public sealed partial class DocumentTabViewModel
         : Signal.Using(
             () => new ScanCleanupViewModel(original),
             model => ScanCleanupInteraction.Handle(model).ToSignal().SwitchMap(accepted => accepted && model.TryGetAngle(out var degrees)
-                ? SaveCleanScan(document, new(page, degrees, model.CleanPaper, sourceId, content))
+                ? SaveCleanScan(document, new(page, degrees, model.CleanPaper, model.KeepTextSharp, sourceId, content))
                 : Signal.Return(RxVoid.Default)));
 
     /// <summary>Asks for a separate PDF file and saves the cleaned image.</summary>
@@ -120,7 +119,7 @@ public sealed partial class DocumentTabViewModel
             : CopyFile.WriteSignal(
                 path,
                 $".{Guid.NewGuid():N}.tmp",
-                stream => Signal.FromAsync(token => WriteCleanScanAsync(document, save.Page, save.Degrees, save.CleanPaper, stream, token)),
+                stream => Signal.FromAsync(token => WriteCleanScanAsync(document, save, stream, token)),
                 static saved => saved)
                 .Select(saved => ShowCleanScanOutcome(saved, path));
     }
@@ -141,7 +140,8 @@ public sealed partial class DocumentTabViewModel
     /// <param name="Page">The page to clean.</param>
     /// <param name="Degrees">The adjustment in degrees.</param>
     /// <param name="CleanPaper">Whether to reduce paper noise.</param>
+    /// <param name="KeepTextSharp">Whether to save a high-resolution lossless image.</param>
     /// <param name="SourceId">The source PDF's identifier.</param>
     /// <param name="ContentVersion">The version of the reviewed image.</param>
-    private readonly record struct ScanSave(int Page, float Degrees, bool CleanPaper, int SourceId, int ContentVersion);
+    private readonly record struct ScanSave(int Page, float Degrees, bool CleanPaper, bool KeepTextSharp, int SourceId, int ContentVersion);
 }

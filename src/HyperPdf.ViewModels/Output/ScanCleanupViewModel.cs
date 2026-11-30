@@ -49,6 +49,10 @@ public sealed partial class ScanCleanupViewModel : ReactiveObject, IDisposable
     [Reactive]
     public partial bool ShowOriginal { get; set; }
 
+    /// <summary>Gets or sets whether the copy uses a high-resolution lossless image.</summary>
+    [Reactive]
+    public partial bool KeepTextSharp { get; set; } = true;
+
     /// <summary>Gets the cleaned preview.</summary>
     [Reactive]
     public partial PageImageSource Cleaned { get; private set; }

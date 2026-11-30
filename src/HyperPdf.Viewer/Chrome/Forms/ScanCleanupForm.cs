@@ -17,6 +17,7 @@ internal static class ScanCleanupForm
         FormSettings.Field<ScanCleanupViewModel>("Straighten (degrees, −5 to 5)", static m => m.Angle, static (m, text) => m.Angle = text),
         FormSettings.Toggle<ScanCleanupViewModel>("Reduce paper background marks", static m => m.CleanPaper, static (m, on) => m.CleanPaper = on),
         FormSettings.Toggle<ScanCleanupViewModel>("Show original for comparison", static m => m.ShowOriginal, static (m, on) => m.ShowOriginal = on),
+        FormSettings.Toggle<ScanCleanupViewModel>("Keep text sharp (up to 300 dpi, larger file)", static m => m.KeepTextSharp, static (m, on) => m.KeepTextSharp = on),
     ];
 
     /// <summary>Makes the scan cleanup review dialog.</summary>

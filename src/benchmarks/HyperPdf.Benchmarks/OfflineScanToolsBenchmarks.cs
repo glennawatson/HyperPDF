@@ -65,6 +65,16 @@ public class OfflineScanToolsBenchmarks
     [Benchmark]
     public PageImageSource CleanScannedPage() => ScanImageCleanup.Apply(_scanImage, 1F, true, CancellationToken.None);
 
+    /// <summary>Renders a scan at the compact export resolution.</summary>
+    /// <returns>The raster for the JPEG copy.</returns>
+    [Benchmark]
+    public PageImageSource CaptureCompactScan() => ScanImageCleanup.CaptureForExport(_scan, 0, false, CancellationToken.None);
+
+    /// <summary>Renders a scan at the export resolution for text detail.</summary>
+    /// <returns>The raster for the lossless copy.</returns>
+    [Benchmark]
+    public PageImageSource CaptureDetailedScan() => ScanImageCleanup.CaptureForExport(_scan, 0, true, CancellationToken.None);
+
     /// <summary>Opens a generated local fixture.</summary>
     /// <param name="name">The new file name.</param>
     /// <param name="bytes">The generated PDF.</param>

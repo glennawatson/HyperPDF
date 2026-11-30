@@ -13,14 +13,20 @@ internal static class ScanImageCleanup
     /// <summary>The preview's largest side.</summary>
     internal const int PreviewSize = 720;
 
-    /// <summary>The longest side the export will render.</summary>
-    internal const int ExportSize = 2400;
+    /// <summary>The longest side of a compact export.</summary>
+    private const int CompactSize = 2400;
+
+    /// <summary>The longest side of a detailed export, enough for an A3 page at 300 dpi.</summary>
+    private const int DetailSize = 5000;
 
     /// <summary>Bytes per BGRA pixel.</summary>
     private const int PixelBytes = 4;
 
-    /// <summary>The target scan render scale, in pixels per point.</summary>
-    private const float Scale = 2F;
+    /// <summary>The preview and compact export scale, in pixels per point.</summary>
+    private const float CompactScale = 2F;
+
+    /// <summary>The scale of a detailed export, in pixels per point.</summary>
+    private const float DetailScale = 300F / 72F;
 
     /// <summary>Half of a distance.</summary>
     private const float Half = 0.5F;
@@ -40,11 +46,30 @@ internal static class ScanImageCleanup
     /// <param name="maximumSide">The longest pixel side to render.</param>
     /// <param name="token">Stops the render.</param>
     /// <returns>The source scan, or an empty picture when it could not be rendered.</returns>
-    internal static PageImageSource Capture(IDocument document, int page, int maximumSide, CancellationToken token)
+    internal static PageImageSource Capture(IDocument document, int page, int maximumSide, CancellationToken token) =>
+        Capture(document, page, maximumSide, CompactScale, token);
+
+    /// <summary>Renders at the resolution selected for the saved copy.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="page">The page to capture.</param>
+    /// <param name="keepTextSharp">Whether to capture fine text detail.</param>
+    /// <param name="token">Stops the render.</param>
+    /// <returns>The source scan, or an empty picture when it could not be rendered.</returns>
+    internal static PageImageSource CaptureForExport(IDocument document, int page, bool keepTextSharp, CancellationToken token) =>
+        keepTextSharp ? Capture(document, page, DetailSize, DetailScale, token) : Capture(document, page, CompactSize, CompactScale, token);
+
+    /// <summary>Renders an image at the selected scale and bounds.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="page">The page to capture.</param>
+    /// <param name="maximumSide">The longest pixel side to render.</param>
+    /// <param name="requestedScale">The selected pixels per point.</param>
+    /// <param name="token">Stops the render.</param>
+    /// <returns>The source scan, or an empty picture when it could not be rendered.</returns>
+    private static PageImageSource Capture(IDocument document, int page, int maximumSide, float requestedScale, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var size = document.GetPageSize(page);
-        var scale = Math.Min(Scale, maximumSide / Math.Max(size.Width, size.Height));
+        var scale = Math.Min(requestedScale, maximumSide / Math.Max(size.Width, size.Height));
         var width = Math.Max(1, (int)MathF.Ceiling(size.Width * scale));
         var height = Math.Max(1, (int)MathF.Ceiling(size.Height * scale));
         var stride = width * PixelBytes;

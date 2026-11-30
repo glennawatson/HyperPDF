@@ -5,6 +5,9 @@
 using HyperPdf.Core.Ocr;
 using HyperPdf.ViewModels.Output;
 using HyperPdf.ViewModels.Preferences;
+using HyperPdfLibrary.Creation;
+using HyperPdfLibrary.Document;
+using HyperPdfLibrary.Objects;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.ViewModels.Tests;
@@ -12,6 +15,51 @@ namespace HyperPdf.ViewModels.Tests;
 /// <summary>Checks local file and page workflows with a real PDF engine.</summary>
 public sealed class OfflineScanToolsTests
 {
+    /// <summary>Writes the selected resolution and compression to the saved PDF.</summary>
+    /// <param name="sharp">Whether to keep text detail.</param>
+    /// <param name="expectedPixels">The output width and height in pixels.</param>
+    /// <param name="filter">The image's compression filter.</param>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    [Arguments(true, 300, KnownName.FlateDecode)]
+    [Arguments(false, 144, KnownName.DCTDecode)]
+    public async Task CleanupSavesTheSelectedImageQuality(bool sharp, int expectedPixels, KnownName filter, CancellationToken token)
+    {
+        const int PointsPerInch = 72;
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        var source = new PdfDocumentCreator(new());
+        var sample = source.AddRaster(new(PdfRasterFormat.Gray8, 1, 1, new byte[1]), PdfImageOptions.Default, token);
+        using (var page = source.BeginPage(PointsPerInch, PointsPerInch))
+        {
+            page.DrawImage(sample, 0, 0, PointsPerInch, PointsPerInch);
+            _ = page.Finish();
+        }
+
+        await using var bytes = new MemoryStream();
+        _ = await source.SaveAsync(bytes, token);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("scan.pdf", bytes.ToArray())]);
+        var tab = main.SelectedTab!;
+        var output = Path.Combine(test.Directory, "cleaned.pdf");
+        using var review = tab.ScanCleanupInteraction.RegisterHandler(context =>
+        {
+            context.Input.KeepTextSharp = sharp;
+            context.SetOutput(true);
+        });
+        using var save = tab.ExportInteraction.RegisterHandler(context => context.SetOutput(output));
+
+        _ = await tab.CleanScannedPageCommand.Execute().ToTask(token);
+
+        using var result = PdfDocumentReader.Open(await File.ReadAllBytesAsync(output, token), null);
+        var images = PdfDocumentPages.GetPage(result, 0).Resources!.GetDictionary(KnownName.XObject)!;
+        var image = images.GetStream(images.GetKeyAt(0))!.Dictionary;
+        await Assert.That(result.PageCount).IsEqualTo(1);
+        await Assert.That(image.GetInt32(KnownName.Width)).IsEqualTo(expectedPixels);
+        await Assert.That(image.GetInt32(KnownName.Height)).IsEqualTo(expectedPixels);
+        await Assert.That(image.IsName(KnownName.Filter, filter)).IsTrue();
+    }
+
     /// <summary>Checks pale scan marks are cleaned without changing the input or dark text.</summary>
     /// <param name="token">Cancels the test.</param>
     /// <returns>A task.</returns>
