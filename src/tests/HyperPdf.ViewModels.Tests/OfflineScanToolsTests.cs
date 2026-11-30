@@ -17,20 +17,25 @@ public sealed class OfflineScanToolsTests
 {
     /// <summary>Writes the selected resolution and compression to the saved PDF.</summary>
     /// <param name="sharp">Whether to keep text detail.</param>
+    /// <param name="coloured">Whether the scan contains a coloured pixel.</param>
     /// <param name="expectedPixels">The output width and height in pixels.</param>
     /// <param name="filter">The image's compression filter.</param>
+    /// <param name="colourSpace">The image's colour space.</param>
     /// <param name="token">Cancels the test.</param>
     /// <returns>A task.</returns>
     [Test]
-    [Arguments(true, 300, KnownName.FlateDecode)]
-    [Arguments(false, 144, KnownName.DCTDecode)]
-    public async Task CleanupSavesTheSelectedImageQuality(bool sharp, int expectedPixels, KnownName filter, CancellationToken token)
+    [Arguments(true, false, 300, KnownName.FlateDecode, KnownName.DeviceGray)]
+    [Arguments(true, true, 300, KnownName.FlateDecode, KnownName.DeviceRGB)]
+    [Arguments(false, false, 144, KnownName.DCTDecode, KnownName.DeviceRGB)]
+    public async Task CleanupSavesTheSelectedImageQuality(bool sharp, bool coloured, int expectedPixels, KnownName filter, KnownName colourSpace, CancellationToken token)
     {
         const int PointsPerInch = 72;
         using var test = new TestServices();
         using var main = new MainViewModel(test.Services);
         var source = new PdfDocumentCreator(new());
-        var sample = source.AddRaster(new(PdfRasterFormat.Gray8, 1, 1, new byte[1]), PdfImageOptions.Default, token);
+        byte[] pixels = coloured ? [byte.MaxValue, 0, 0] : [0];
+        var format = coloured ? PdfRasterFormat.Rgb24 : PdfRasterFormat.Gray8;
+        var sample = source.AddRaster(new(format, 1, 1, pixels), PdfImageOptions.Default, token);
         using (var page = source.BeginPage(PointsPerInch, PointsPerInch))
         {
             page.DrawImage(sample, 0, 0, PointsPerInch, PointsPerInch);
@@ -58,6 +63,7 @@ public sealed class OfflineScanToolsTests
         await Assert.That(image.GetInt32(KnownName.Width)).IsEqualTo(expectedPixels);
         await Assert.That(image.GetInt32(KnownName.Height)).IsEqualTo(expectedPixels);
         await Assert.That(image.IsName(KnownName.Filter, filter)).IsTrue();
+        await Assert.That(image.IsName(KnownName.ColorSpace, colourSpace)).IsTrue();
     }
 
     /// <summary>Checks pale scan marks are cleaned without changing the input or dark text.</summary>

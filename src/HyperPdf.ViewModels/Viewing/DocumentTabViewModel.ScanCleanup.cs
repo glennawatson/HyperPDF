@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Buffers;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdfLibrary;
@@ -38,7 +39,7 @@ public sealed partial class DocumentTabViewModel
         var creator = new PdfDocumentCreator(new());
         var raster = new PdfRasterImage(PdfRasterFormat.Bgra32, cleaned.Width, cleaned.Height, cleaned.Pixels);
         var image = save.KeepTextSharp
-            ? creator.AddRaster(raster, PdfImageOptions.Default, token)
+            ? AddSharpScan(creator, cleaned, raster, token)
             : creator.AddJpeg(PdfJpegEncoder.Encode(raster, PdfJpegOptions.Default with { Quality = CleanScanQuality }, token), PdfImageOptions.Default);
         using (var output = creator.BeginPage(size.Width, size.Height))
         {
@@ -48,6 +49,31 @@ public sealed partial class DocumentTabViewModel
 
         _ = await creator.SaveAsync(stream, token).ConfigureAwait(false);
         return true;
+    }
+
+    /// <summary>Stores opaque greys as one-channel pixels and keeps colour and transparency when present.</summary>
+    /// <param name="creator">The PDF receiving the image.</param>
+    /// <param name="source">The cleaned BGRA image.</param>
+    /// <param name="raster">The image to write when it needs colour or alpha.</param>
+    /// <param name="token">Cancels the scan and image write.</param>
+    /// <returns>The saved image.</returns>
+    private static PdfCreatedImage AddSharpScan(PdfDocumentCreator creator, in PageImageSource source, PdfRasterImage raster, CancellationToken token)
+    {
+        var count = source.Width * source.Height;
+        var grey = ArrayPool<byte>.Shared.Rent(count);
+        try
+        {
+            if (ScanImageCleanup.TryCopyOpaqueGrey(source, grey.AsSpan(0, count), token))
+            {
+                return creator.AddRaster(new(PdfRasterFormat.Gray8, source.Width, source.Height, grey.AsMemory(0, count)), PdfImageOptions.Default, token);
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(grey);
+        }
+
+        return creator.AddRaster(raster, PdfImageOptions.Default, token);
     }
 
     /// <summary>Prepares the current page for scan cleanup.</summary>

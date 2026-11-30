@@ -105,6 +105,27 @@ internal static class ScanImageCleanup
         return new(result, source.Width, source.Height);
     }
 
+    /// <summary>Copies the greys of a fully opaque image with equal colour channels.</summary>
+    /// <param name="source">The cleaned BGRA pixels.</param>
+    /// <param name="grey">Storage for one byte per pixel.</param>
+    /// <param name="token">Stops the check between rows.</param>
+    /// <returns>Whether the entire image can be stored losslessly as greyscale.</returns>
+    internal static bool TryCopyOpaqueGrey(in PageImageSource source, Span<byte> grey, CancellationToken token)
+    {
+        var pixels = source.Pixels.Span;
+        for (var row = 0; row < source.Height; row++)
+        {
+            token.ThrowIfCancellationRequested();
+            var next = row * source.Width;
+            if (!TryCopyGreyRow(pixels.Slice(next * PixelBytes, source.Width * PixelBytes), grey.Slice(next, source.Width)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Renders an image at the selected scale and bounds.</summary>
     /// <param name="document">The document.</param>
     /// <param name="page">The page to capture.</param>
@@ -125,6 +146,29 @@ internal static class ScanImageCleanup
         return document.Render(new(page, scale, PageRotation.None, 0, 0, RenderFlags.None), new(pixels, width, height, stride))
             ? new(pixels, width, height)
             : default;
+    }
+
+    /// <summary>Checks for colour or transparency while copying a row's greys.</summary>
+    /// <param name="bgra">The row's BGRA pixels.</param>
+    /// <param name="grey">The destination row.</param>
+    /// <returns>Whether the row is opaque greyscale.</returns>
+    private static bool TryCopyGreyRow(ReadOnlySpan<byte> bgra, Span<byte> grey)
+    {
+        const int Red = 2;
+        const int Alpha = 3;
+        for (var x = 0; x < grey.Length; x++)
+        {
+            var start = x * PixelBytes;
+            var value = bgra[start];
+            if (value != bgra[start + 1] || value != bgra[start + Red] || bgra[start + Alpha] != byte.MaxValue)
+            {
+                return false;
+            }
+
+            grey[x] = value;
+        }
+
+        return true;
     }
 
     /// <summary>Resamples one rotated row from the original scan.</summary>
