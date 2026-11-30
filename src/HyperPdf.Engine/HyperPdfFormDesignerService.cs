@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Geometry;
+using HyperPdfLibrary.Document;
 using HyperPdfLibrary.Editing;
 using HyperPdfLibrary.Forms;
 using ReactiveUI.Primitives.Signals;
@@ -32,6 +33,16 @@ internal sealed class HyperPdfFormDesignerService : IFormDesigner
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IObservable<DocumentEditResult> CreateField(FormFieldDesign design) => Signal.FromAsync(token => CreateFieldAsync(design, token).AsTask());
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public IObservable<DocumentEditResult> CreateFields(FormFieldDesign[] designs) => Signal.FromAsync(token => HyperPdfDocumentEdits.RunCheckedAsync(
+        _owner,
+        new DesignBatch(designs, token),
+        HyperPdfEditPrefetch.PagesAsync,
+        ApplyBatch,
+        PdfCacheScopes.Structure,
+        token).AsTask());
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -204,12 +215,29 @@ internal sealed class HyperPdfFormDesignerService : IFormDesigner
             cancellationToken);
     }
 
+    /// <summary>Writes all approved fields in one edit.</summary>
+    /// <param name="document">The library document.</param>
+    /// <param name="batch">The field designs and token.</param>
+    /// <returns>The reason for declining an empty batch, or null.</returns>
+    private static string? ApplyBatch(PdfDocument document, DesignBatch batch)
+    {
+        ArgumentNullException.ThrowIfNull(batch.Fields);
+        var definitions = new PdfFieldDefinition[batch.Fields.Length];
+        for (var i = 0; i < definitions.Length; i++)
+        {
+            batch.Token.ThrowIfCancellationRequested();
+            definitions[i] = HyperPdfFormDesignMapping.ToDefinition(document, batch.Fields[i]);
+        }
+
+        return PdfFormFieldCreation.CreateFields(document, definitions, batch.Token).Length > 0 ? null : "Choose fields to add first.";
+    }
+
     /// <summary>Finds a field by its fully qualified name.</summary>
     /// <param name="document">The library document.</param>
     /// <param name="name">The name.</param>
     /// <param name="cancellationToken">Cancels the walk.</param>
     /// <returns>The field, or <see langword="null"/>.</returns>
-    private static PdfFieldDetails? FindField(HyperPdfLibrary.Document.PdfDocument document, string name, CancellationToken cancellationToken)
+    private static PdfFieldDetails? FindField(PdfDocument document, string name, CancellationToken cancellationToken)
     {
         var fields = PdfFormFieldEditing.GetFields(document, cancellationToken);
         foreach (var field in fields)
@@ -244,6 +272,11 @@ internal sealed class HyperPdfFormDesignerService : IFormDesigner
     /// <param name="Design">The field.</param>
     /// <param name="CancellationToken">Cancels the edit.</param>
     private readonly record struct DesignStep(FormFieldDesign Design, CancellationToken CancellationToken);
+
+    /// <summary>Fields being created in one edit.</summary>
+    /// <param name="Fields">The field designs.</param>
+    /// <param name="Token">Cancels the edit.</param>
+    private readonly record struct DesignBatch(FormFieldDesign[] Fields, CancellationToken Token);
 
     /// <summary>The arguments of an edit that names one field.</summary>
     /// <param name="Name">The field.</param>

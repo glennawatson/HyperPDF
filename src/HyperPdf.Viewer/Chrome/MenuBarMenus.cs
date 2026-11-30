@@ -156,6 +156,7 @@ internal static class MenuBarMenus
         entries.Add(MenuEntry.Item(UiText.Get("_Load Answers from a File…"), null, tab.ImportFormDataCommand, null, true, "Open"));
         entries.Add(MenuEntry.Item(UiText.Get("Save the Answers as _FDF…"), null, tab.ExportFormDataCommand, MenuParameters.Of(FormDataFormat.Fdf), true, "Save"));
         entries.Add(MenuEntry.Item(UiText.Get("Save the Answers as _XFDF…"), null, tab.ExportFormDataCommand, MenuParameters.Of(FormDataFormat.Xfdf), true, "Save"));
+        entries.Add(Item("Combine Form _Responses into CSV…", tab.ExportFormResponsesCommand, "Save"));
         return entries;
     }
 
