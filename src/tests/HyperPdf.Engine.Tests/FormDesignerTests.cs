@@ -98,4 +98,33 @@ public sealed class FormDesignerTests
         await Assert.That(missing.Problem).IsNotNull();
         await Assert.That(offPage.Succeeded).IsFalse();
     }
+
+    /// <summary>Persists a reordered form while leaving a note in its annotation slot.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task SetsKeyboardOrderWithoutMovingTheNote(CancellationToken token)
+    {
+        using var pair = new HyperPdfTestDocument(TestPdf.CreateWithFreeText());
+        var designer = DocumentFeature<IFormDesigner>.Get(pair.Document)!;
+        var order = DocumentFeature<IFormOrder>.Get(pair.Document)!;
+        var first = new FormFieldDesign(FormFieldKind.Text, TextName, [new(0, new(Left, Top, Width, Height))]);
+        var second = first with { Name = PersonName, Widgets = [new(0, new(Left, Top + Height, Width, Height))] };
+
+        var created = await designer.CreateFields([first, second]).ToTask(token);
+        var before = await designer.GetFields().ToTask(token);
+        var sequence = new List<int>();
+        order.GetTabOrder(0, sequence);
+        sequence.Reverse();
+        var changed = await order.SetTabOrder(0, [.. sequence]).ToTask(token);
+        var bytes = HyperPdfTestDocument.Save(pair.Editor);
+        using var reopened = new HyperPdfTestDocument(bytes);
+        var after = await DocumentFeature<IFormDesigner>.Get(reopened.Document)!.GetFields().ToTask(token);
+
+        await Assert.That(created.Succeeded).IsTrue();
+        await Assert.That(changed.Succeeded).IsTrue();
+        await Assert.That(after.Single(static field => field.Name == TextName).Widgets.Single().Index)
+            .IsEqualTo(before.Single(static field => field.Name == PersonName).Widgets.Single().Index);
+        await Assert.That(HyperPdfTestDocument.Read(reopened.Editor, 0)[0].Kind).IsEqualTo(HyperPdf.Core.Annotations.AnnotationKind.TextBox);
+    }
 }

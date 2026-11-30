@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Documents;
+using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Core.Forms;
 
@@ -17,4 +18,11 @@ public interface IFormOrder : IDocumentFeature
     /// <param name="pageIndex">The zero based page index.</param>
     /// <param name="output">The list receiving the widget indexes.</param>
     void GetTabOrder(int pageIndex, List<int> output);
+
+    /// <summary>Sets the keyboard order of the form widgets on one page.</summary>
+    /// <param name="pageIndex">The zero-based page index.</param>
+    /// <param name="widgetIndexes">The existing widget indexes in their new order.</param>
+    /// <returns>A cold signal giving the outcome once.</returns>
+    IObservable<DocumentEditResult> SetTabOrder(int pageIndex, int[] widgetIndexes) =>
+        Signal.Return(DocumentEditResult.Refused("This form's tab order cannot be changed."));
 }

@@ -27,4 +27,13 @@ public enum OverlayInk
 
     /// <summary>The fill of the text caret; nothing is drawn where the toolkit has none.</summary>
     Caret = 6,
+
+    /// <summary>A subdued line in the page layout grid.</summary>
+    LayoutGrid = 7,
+
+    /// <summary>A manually placed reference line.</summary>
+    LayoutGuide = 8,
+
+    /// <summary>A tick or label on a page ruler.</summary>
+    LayoutRuler = 9,
 }

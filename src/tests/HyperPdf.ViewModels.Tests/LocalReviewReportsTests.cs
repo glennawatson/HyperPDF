@@ -4,7 +4,9 @@
 
 using System.Text;
 using HyperPdf.ViewModels.Finding;
+using HyperPdf.ViewModels.FormFilling;
 using HyperPdf.ViewModels.Output;
+using HyperPdfLibrary.Interchange;
 
 namespace HyperPdf.ViewModels.Tests;
 
@@ -24,5 +26,31 @@ public sealed class LocalReviewReportsTests
 
         await Assert.That(written).IsTrue();
         await Assert.That(text).Contains("\"1\",\"Bookmark\",\"' =1+\"\"quoted\"\"\"");
+    }
+
+    /// <summary>Combines both response formats with one named column per field.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task CombinesFdfAndXfdfResponses(CancellationToken token)
+    {
+        using var test = new TestServices();
+        var first = new PdfInterchangeData();
+        first.Fields.Add(new("Name", ["Lana, Jr."]));
+        var second = new PdfInterchangeData();
+        second.Fields.Add(new("Other", ["=4"]));
+        var fdf = Path.Combine(test.Directory, "first.fdf");
+        var xfdf = Path.Combine(test.Directory, "second.xfdf");
+        await File.WriteAllBytesAsync(fdf, FdfWriter.Write(first), token);
+        await File.WriteAllBytesAsync(xfdf, XfdfWriter.Write(second), token);
+        await using var output = new MemoryStream();
+
+        var saved = await FormResponsesCsv.WriteAsync(output, [fdf, xfdf], token);
+        var csv = Encoding.UTF8.GetString(output.ToArray());
+
+        await Assert.That(saved).IsTrue();
+        await Assert.That(csv).Contains("\"Source file\",\"Name\",\"Other\"");
+        await Assert.That(csv).Contains("\"first.fdf\",\"Lana, Jr.\",\"\"");
+        await Assert.That(csv).Contains("\"second.xfdf\",\"\",\"'=4\"");
     }
 }

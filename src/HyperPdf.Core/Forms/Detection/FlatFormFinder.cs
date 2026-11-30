@@ -4,6 +4,7 @@
 
 using System.Buffers;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 
@@ -36,10 +37,19 @@ public sealed class FlatFormFinder
     /// <param name="document">The document.</param>
     /// <param name="pageIndex">The zero based page index.</param>
     /// <param name="output">Receives the places, in page space.</param>
-    public void Find(IDocument document, int pageIndex, List<FormRegion> output)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Find(IDocument document, int pageIndex, List<FormRegion> output) => Find(document, pageIndex, output, CancellationToken.None);
+
+    /// <summary>Finds places to fill in on one page.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="pageIndex">The zero-based page index.</param>
+    /// <param name="output">Receives the detected areas.</param>
+    /// <param name="cancellationToken">Stops the work between render and detection stages.</param>
+    public void Find(IDocument document, int pageIndex, List<FormRegion> output, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(output);
+        cancellationToken.ThrowIfCancellationRequested();
         var sizes = document.GetPageSizes();
         if ((uint)pageIndex >= (uint)sizes.Length)
         {
@@ -61,9 +71,11 @@ public sealed class FlatFormFinder
                 return;
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             DarkPixels.ToLuminance(bgra, luma.AsSpan(0, width * height));
             lock (_gate)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 _detector.Detect(luma.AsSpan(0, width * height), (width, height, width), scale, output);
             }
         }

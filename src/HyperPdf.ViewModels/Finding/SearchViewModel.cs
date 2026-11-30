@@ -283,6 +283,9 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
         }
 
         var options = SearchOptionChoices.Of(MatchCase, WholeWord, IgnoreDiacritics, FoldCompatibility);
+        _foundDocumentId = _owner.Source.Id;
+        _foundContentVersion = _owner.ContentVersion;
+        _foundStructureVersion = _owner.PagesInUse?.StructureVersion ?? 0;
         _search = new();
         _run = RunSearch(document, Query, options, Math.Max(0, _owner.CurrentPageIndex), _search.Token).SubscribeSafe(static _ => { }, ErrorTrace.Write);
     }

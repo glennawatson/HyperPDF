@@ -172,7 +172,7 @@ public sealed class PrintFieldReadingTests
             ]),
             null,
             cancellationToken);
-        var page = PdfReadingStructure.ReadTagged(document, 0);
+        var page = PdfReadingStructure.ReadTagged(document, 0, cancellationToken);
         var field = page.Nodes.Single().Children.Single();
         await Assert.That(field.Role).IsEqualTo(PdfSemanticRole.FormField);
         await Assert.That(field.Element!.Attributes.PrintField).IsEqualTo(new("cb", "on", "Accept terms"));

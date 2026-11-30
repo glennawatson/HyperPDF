@@ -188,6 +188,29 @@ public sealed class AssetExtractionTests
         await Assert.That(PdfImageExtraction.GetImages(document, 1).Length).IsEqualTo(1);
     }
 
+    /// <summary>The minimum size checks the image pixels and preserves deduplication.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task ImageWalk_FiltersByEmbeddedPixelSize(CancellationToken token)
+    {
+        using var document = PdfDocumentReader.Open(CreateDocument(), null);
+        var matching = new List<PdfExtractedFile>();
+        await foreach (var file in PdfImageExtraction.GetImagesAsync(document, ImageSize, token))
+        {
+            matching.Add(file);
+        }
+
+        var larger = new List<PdfExtractedFile>();
+        await foreach (var file in PdfImageExtraction.GetImagesAsync(document, ImageSize + 1, token))
+        {
+            larger.Add(file);
+        }
+
+        await Assert.That(matching.Count).IsEqualTo(ImagesOnFirstPage);
+        await Assert.That(larger).IsEmpty();
+    }
+
     /// <summary>Verifies that the embedded font a page's text uses is written with its program's own extension.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

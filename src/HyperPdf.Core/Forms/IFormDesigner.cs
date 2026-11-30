@@ -4,6 +4,7 @@
 
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
+using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Core.Forms;
 
@@ -22,6 +23,12 @@ public interface IFormDesigner : IDocumentFeature
     /// <param name="design">The field.</param>
     /// <returns>A cold signal giving the outcome once; unsubscribing cancels the work.</returns>
     IObservable<DocumentEditResult> CreateField(FormFieldDesign design);
+
+    /// <summary>Adds several fields as one undoable edit.</summary>
+    /// <param name="designs">The fields to add.</param>
+    /// <returns>A cold signal giving the outcome once.</returns>
+    IObservable<DocumentEditResult> CreateFields(FormFieldDesign[] designs) =>
+        Signal.Return(DocumentEditResult.Refused("This form cannot add fields as a group."));
 
     /// <summary>Removes a field, the fields below it and all their widgets, leaving no reference to them.</summary>
     /// <param name="name">The fully qualified name.</param>

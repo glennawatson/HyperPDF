@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using HyperPdfLibrary.Document;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.ViewModels.Tests;
@@ -17,6 +18,12 @@ public sealed class PagePartsTests
 
     /// <summary>The pages of the document split at bookmarks.</summary>
     private const int BookPages = 4;
+
+    /// <summary>The source file for the split tests.</summary>
+    private const string BookName = "book.pdf";
+
+    /// <summary>The folder receiving the split parts.</summary>
+    private const string PartsFolder = "parts";
 
     /// <summary>Where the file's pages land: after the document's first and second pages.</summary>
     private static readonly int[] ShuffledIn = [1, 3];
@@ -53,9 +60,9 @@ public sealed class PagePartsTests
     {
         using var test = new TestServices();
         using var main = new MainViewModel(test.Services);
-        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("book.pdf", BookPages)]);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument(BookName, BookPages)]);
         var tab = main.SelectedTab!;
-        var folder = Path.Combine(test.Directory, "parts");
+        var folder = Path.Combine(test.Directory, PartsFolder);
         _ = Directory.CreateDirectory(folder);
         using var choose = tab.Pages.SplitFolderInteraction.RegisterHandler(context => context.SetOutput(folder));
 
@@ -67,5 +74,53 @@ public sealed class PagePartsTests
         }
 
         await Assert.That(written).IsEquivalentTo(Parts);
+    }
+
+    /// <summary>Splits a document by a fixed number of pages and keeps the final short part.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task SavesThePartsByPageCount(CancellationToken token)
+    {
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument(BookName, OwnPages)]);
+        var tab = main.SelectedTab!;
+        var folder = Path.Combine(test.Directory, PartsFolder);
+        _ = Directory.CreateDirectory(folder);
+        using var rule = tab.Pages.SplitRuleInteraction.RegisterHandler(static context => context.SetOutput("2"));
+        using var choose = tab.Pages.SplitFolderInteraction.RegisterHandler(context => context.SetOutput(folder));
+
+        _ = await tab.Pages.SplitByPageCountCommand.Execute().ToTask(token);
+        using var first = PdfDocumentReader.Open(await File.ReadAllBytesAsync(Path.Combine(folder, Parts[0]), token), null);
+        using var last = PdfDocumentReader.Open(await File.ReadAllBytesAsync(Path.Combine(folder, Parts[1]), token), null);
+
+        await Assert.That(first.PageCount).IsEqualTo(FilePages);
+        await Assert.That(last.PageCount).IsEqualTo(1);
+        await Assert.That(tab.PageCount).IsEqualTo(OwnPages);
+    }
+
+    /// <summary>Uses the written PDF length to enforce a file size limit.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task SavesThePartsWithinTheFileSizeLimit(CancellationToken token)
+    {
+        const int Maximum = 1_048_576;
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument(BookName, OwnPages)]);
+        var tab = main.SelectedTab!;
+        var folder = Path.Combine(test.Directory, PartsFolder);
+        _ = Directory.CreateDirectory(folder);
+        using var rule = tab.Pages.SplitRuleInteraction.RegisterHandler(static context => context.SetOutput("1"));
+        using var choose = tab.Pages.SplitFolderInteraction.RegisterHandler(context => context.SetOutput(folder));
+
+        _ = await tab.Pages.SplitByFileSizeCommand.Execute().ToTask(token);
+        var file = new DirectoryInfo(folder).GetFiles().Single();
+        using var document = PdfDocumentReader.Open(await File.ReadAllBytesAsync(file.FullName, token), null);
+
+        await Assert.That(file.Length).IsLessThanOrEqualTo(Maximum);
+        await Assert.That(document.PageCount).IsEqualTo(OwnPages);
     }
 }

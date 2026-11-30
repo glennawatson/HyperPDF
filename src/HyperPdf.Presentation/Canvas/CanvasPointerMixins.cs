@@ -161,12 +161,33 @@ public static class CanvasPointerMixins
             return fx;
         }
 
+        /// <summary>Selects a tagged block when the visual reading order is active.</summary>
+        /// <param name="tab">The tab.</param>
+        /// <param name="press">The press.</param>
+        /// <returns>Whether a tagged block was selected.</returns>
+        private bool ChooseReadingRegion(DocumentTabViewModel tab, in ViewerPress press)
+        {
+            if (!tab.IsTagsMode || press.Buttons != ViewerButtons.Left || tab.TagsIfMade is not { ShowReadingOrder: true } tags)
+            {
+                return false;
+            }
+
+            var page = state.Layout.HitTest(press.Position.X, press.Position.Y);
+            return page >= 0 && tags.SelectReadingRegion(page, state.ToPage(tab, page, press.Position));
+        }
+
         /// <summary>Handles a press claimed by a page tool: stopping auto-scroll, moving the pages, dragging an area, or measuring.</summary>
         /// <param name="tab">The tab.</param>
         /// <param name="press">The press.</param>
         /// <param name="fx">What the toolkit must do.</param>
         private void PressPageTool(DocumentTabViewModel tab, in ViewerPress press, InputEffects fx)
         {
+            if (state.ChooseReadingRegion(tab, press))
+            {
+                fx.Handled = true;
+                return;
+            }
+
             switch (PointerRouting.GetPageToolPress(tab, press.Buttons, state.Host.HasScroller, state.Tools.SpaceHeld))
             {
                 case PageToolPressKind.StopAutoScroll:

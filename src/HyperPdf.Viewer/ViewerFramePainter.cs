@@ -302,7 +302,7 @@ internal sealed class ViewerFramePainter : ITilePainter, IOverlayPainter, IMarks
     internal static double WidthOf(OverlayInk ink) => ink switch
     {
         OverlayInk.FocusRing or OverlayInk.HoveredSuggestion => StrongOutlineWidth,
-        OverlayInk.Suggestion => 1,
+        OverlayInk.Suggestion or OverlayInk.LayoutGrid or OverlayInk.LayoutRuler => 1,
         _ => OutlineWidth,
     };
 
@@ -428,5 +428,10 @@ internal sealed class ViewerFramePainter : ITilePainter, IOverlayPainter, IMarks
     /// <summary>Gets the colour of an overlay ink.</summary>
     /// <param name="ink">The ink.</param>
     /// <returns>The colour.</returns>
-    private uint ColorOf(OverlayInk ink) => ink is OverlayInk.Stroke ? _colors.Ink : _colors.Accent;
+    private uint ColorOf(OverlayInk ink) => ink switch
+    {
+        OverlayInk.LayoutGrid => 0x48000000U | (_colors.Ink & 0x00FFFFFFU),
+        OverlayInk.Stroke or OverlayInk.LayoutRuler => _colors.Ink,
+        _ => _colors.Accent,
+    };
 }

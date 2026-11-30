@@ -28,6 +28,9 @@ internal static class ToolMenus
     /// <summary>The name of the icon of an entry that adds pages.</summary>
     private const string AddIcon = "Add";
 
+    /// <summary>The icon used for saving parts of a document.</summary>
+    private const string SplitIcon = "Split";
+
     /// <summary>The pages Swap works on: two.</summary>
     private const int PairOfPages = 2;
 
@@ -161,14 +164,16 @@ internal static class ToolMenus
             Item("Add the Page I Am On to the Selection", pages.AddCurrentToSelectionCommand),
             MenuEntry.Separator(),
             Item("E_xtract Pages…", pages.ExtractCommand),
-            Item("Save Each Page as Its Own _File…", pages.SplitPagesCommand, "Split"),
+            Item("Save Each Page as Its Own _File…", pages.SplitPagesCommand, SplitIcon),
             Item("Add a _Blank Page", pages.InsertBlankPageCommand, AddIcon),
             Item("Re_place Pages with Pages from Files…", pages.ReplaceCommand, "Replace"),
             Item("_Insert Pages from Files…", pages.InsertFilesCommand),
             Item("Insert _Pictures as Pages…", pages.InsertImagesCommand),
             Item("_Merge Files…", pages.MergeFilesCommand),
             Item("S_huffle In the Pages of a File…", pages.InterleaveCommand, AddIcon),
-            Item("Save the Parts Between _Bookmarks as Files…", pages.SplitAtBookmarksCommand, "Split"),
+            Item("Save the Parts Between _Bookmarks as Files…", pages.SplitAtBookmarksCommand, SplitIcon),
+            Item("Split by Page _Count…", pages.SplitByPageCountCommand, SplitIcon),
+            Item("Split by File Si_ze…", pages.SplitByFileSizeCommand, SplitIcon),
             MenuEntry.Separator(),
             MenuEntry.Item(pages.UndoText, null, pages.UndoCommand, null, ((ICommand)pages.UndoCommand).CanExecute(null), "Undo"),
             MenuEntry.Item(pages.RedoText, null, pages.RedoCommand, null, ((ICommand)pages.RedoCommand).CanExecute(null), "Redo"),
@@ -309,6 +314,21 @@ internal static class ToolMenus
         return entries;
     }
 
+    /// <summary>Lists the optional aids used when laying out a page.</summary>
+    /// <param name="guides">The tab's layout aids.</param>
+    /// <returns>The layout aid commands.</returns>
+    internal static List<MenuEntry> LayoutGuides(PageGuidesViewModel guides) =>
+    [
+        MenuEntry.Radio(UiText.Get("Show _Rulers"), guides.ToggleRulersCommand, null, guides.ShowRulers),
+        MenuEntry.Radio(UiText.Get("Show the _Grid"), guides.ToggleGridCommand, null, guides.ShowGrid),
+        MenuEntry.Radio(UiText.Get("_Snap Dragged Objects to Grid"), guides.ToggleSnapCommand, null, guides.SnapToGrid),
+        Item("Set Grid Spacing…", guides.SetGridSpacingCommand),
+        MenuEntry.Separator(),
+        Item("Add a _Horizontal Guide…", guides.AddHorizontalGuideCommand),
+        Item("Add a _Vertical Guide…", guides.AddVerticalGuideCommand),
+        Item("Clear Guides on This Page", guides.ClearPageGuidesCommand),
+    ];
+
     /// <summary>Lists every voice that can read aloud, whichever engine speaks it, marking the one chosen. A rule sets each engine's voices apart.</summary>
     /// <param name="aloud">Reading aloud.</param>
     /// <returns>The voices.</returns>
@@ -411,6 +431,9 @@ internal static class ToolMenus
         var design = tab.FormDesign;
         return
         [
+            Item("Detect Fillable _Fields on This Page…", design.DetectFieldsCommand),
+            Item("Edit Field _Tab Order on This Page…", design.EditTabOrderCommand),
+            MenuEntry.Separator(),
             Item("Add a Form _Text Field", design.AddTextFieldCommand),
             Item("Add a Form Check _Box", design.AddCheckBoxCommand),
             Item("Add a Form Drop-_Down List", design.AddDropDownCommand),
@@ -532,6 +555,7 @@ internal static class ToolMenus
             Copy(tab.Copies.Validation, "Certificate"),
             MenuEntry.Separator(),
             Item("Check the _Accessibility Tags", tab.Tags.CheckCommand),
+            MenuEntry.Radio(UiText.Get("Show Reading _Order on the Page"), tab.Tags.ToggleReadingOrderCommand, null, tab.Tags.ShowReadingOrder),
             Item("_Edit the Selected Tag…", tab.Tags.EditCommand),
             Item("Write the Tag Changes to the Document", tab.Tags.ApplyCommand),
         ];

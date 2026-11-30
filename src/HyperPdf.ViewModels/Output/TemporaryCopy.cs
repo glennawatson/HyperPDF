@@ -60,4 +60,13 @@ internal sealed class TemporaryCopy : IDisposable
         FileReplacement.Replace(_temporary, path);
         _moved = true;
     }
+
+    /// <summary>Moves the complete file into place when the destination is unused.</summary>
+    /// <param name="path">The destination.</param>
+    internal void MoveToNew(string path)
+    {
+        Stream.Dispose();
+        File.Move(_temporary, path);
+        _moved = true;
+    }
 }

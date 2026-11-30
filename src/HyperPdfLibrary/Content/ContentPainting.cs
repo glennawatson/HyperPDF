@@ -111,6 +111,11 @@ internal static class ContentPainting
     /// <param name="state">The graphics state.</param>
     internal static void PaintShading(ContentInterpreter self, PdfShading shading, ref GraphicsState state)
     {
+        if (self.Cache.ProofColorant is not null)
+        {
+            return;
+        }
+
         if (self.Colorants is null && self.Cache.HiddenColorants.Length == 0)
         {
             self.Device.PaintShading(shading, ref state);
@@ -132,6 +137,7 @@ internal static class ContentPainting
         self.TextObjects is not null
         || (state.Transfer is null
             && self.Colorants is null
+            && self.Cache.ProofColorant is null
             && self.Cache.HiddenColorants.Length == 0
             && !(self.Cache.SimulateOverprint && (state.FillOverprint || state.StrokeOverprint)));
 
@@ -146,6 +152,7 @@ internal static class ContentPainting
         var rendering = state.ColorRendering;
         var blend = ContentPainting.Blend(self, ref state, fills, strokes);
         var transfer = state.Transfer;
+        var proof = self.Cache.ProofColorant;
         if (fills)
         {
             var fill = state.Fill;
@@ -155,7 +162,7 @@ internal static class ContentPainting
                 return false;
             }
 
-            state.Fill = ContentPainting.Transfer(transfer, fill);
+            state.Fill = ContentPainting.Transfer(transfer, proof is null ? fill : ContentColorants.Prove(fill, proof));
         }
 
         if (strokes)
@@ -167,7 +174,7 @@ internal static class ContentPainting
                 return false;
             }
 
-            state.Stroke = ContentPainting.Transfer(transfer, stroke);
+            state.Stroke = ContentPainting.Transfer(transfer, proof is null ? stroke : ContentColorants.Prove(stroke, proof));
         }
 
         state.BlendMode = blend;

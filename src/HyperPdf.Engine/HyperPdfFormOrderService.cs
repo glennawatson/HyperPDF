@@ -5,6 +5,9 @@
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
+using HyperPdfLibrary.Editing;
+using HyperPdfLibrary.Forms;
+using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Engine;
 
@@ -33,4 +36,29 @@ internal sealed class HyperPdfFormOrderService : IFormOrder
             _owner,
             pageIndex,
             output);
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public IObservable<DocumentEditResult> SetTabOrder(int pageIndex, int[] widgetIndexes) => Signal.FromAsync(token => HyperPdfDocumentEdits.RunCheckedAsync(
+        _owner,
+        new TabOrderEdit(pageIndex, widgetIndexes, token),
+        HyperPdfEditPrefetch.PagesAsync,
+        (document, edit) =>
+        {
+            var problem = PdfFormTabOrderEditing.Set(document, edit.Page, edit.Widgets, edit.Token);
+            if (problem is null && _owner.AnnotationState is { } annotations)
+            {
+                HyperPdfAnnotationReading.InvalidatePages(annotations);
+            }
+
+            return problem;
+        },
+        PdfCacheScopes.None,
+        token).AsTask());
+
+    /// <summary>The tab order the user chose.</summary>
+    /// <param name="Page">The selected page.</param>
+    /// <param name="Widgets">The widget indexes.</param>
+    /// <param name="Token">Cancels the edit.</param>
+    private readonly record struct TabOrderEdit(int Page, int[] Widgets, CancellationToken Token);
 }
