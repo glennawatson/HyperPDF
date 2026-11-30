@@ -28,6 +28,9 @@ internal static class ToolMenus
     /// <summary>The name of the icon of an entry that adds pages.</summary>
     private const string AddIcon = "Add";
 
+    /// <summary>The icon used for saving parts of a document.</summary>
+    private const string SplitIcon = "Split";
+
     /// <summary>The pages Swap works on: two.</summary>
     private const int PairOfPages = 2;
 
@@ -161,14 +164,16 @@ internal static class ToolMenus
             Item("Add the Page I Am On to the Selection", pages.AddCurrentToSelectionCommand),
             MenuEntry.Separator(),
             Item("E_xtract Pages…", pages.ExtractCommand),
-            Item("Save Each Page as Its Own _File…", pages.SplitPagesCommand, "Split"),
+            Item("Save Each Page as Its Own _File…", pages.SplitPagesCommand, SplitIcon),
             Item("Add a _Blank Page", pages.InsertBlankPageCommand, AddIcon),
             Item("Re_place Pages with Pages from Files…", pages.ReplaceCommand, "Replace"),
             Item("_Insert Pages from Files…", pages.InsertFilesCommand),
             Item("Insert _Pictures as Pages…", pages.InsertImagesCommand),
             Item("_Merge Files…", pages.MergeFilesCommand),
             Item("S_huffle In the Pages of a File…", pages.InterleaveCommand, AddIcon),
-            Item("Save the Parts Between _Bookmarks as Files…", pages.SplitAtBookmarksCommand, "Split"),
+            Item("Save the Parts Between _Bookmarks as Files…", pages.SplitAtBookmarksCommand, SplitIcon),
+            Item("Split by Page _Count…", pages.SplitByPageCountCommand, SplitIcon),
+            Item("Split by File Si_ze…", pages.SplitByFileSizeCommand, SplitIcon),
             MenuEntry.Separator(),
             MenuEntry.Item(pages.UndoText, null, pages.UndoCommand, null, ((ICommand)pages.UndoCommand).CanExecute(null), "Undo"),
             MenuEntry.Item(pages.RedoText, null, pages.RedoCommand, null, ((ICommand)pages.RedoCommand).CanExecute(null), "Redo"),

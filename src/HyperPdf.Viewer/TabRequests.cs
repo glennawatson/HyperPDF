@@ -56,6 +56,8 @@ internal static class TabRequests
         tab.PageTools.SaveImageInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), Path.GetFileName(context.Input)).Do(context.SetOutput)),
         tab.ExportInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), Path.GetFileName(context.Input)).Do(context.SetOutput)),
         tab.ImportInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), null).Do(context.SetOutput)),
+        tab.EmbeddedImageMinimumInteraction.RegisterHandler(context => chrome.Prompt(PromptOf(context.Input)).Do(context.SetOutput)),
+        tab.EmbeddedImageFolderInteraction.RegisterHandler(context => chrome.PickFolder(FolderOf(tab)).Do(context.SetOutput)),
         tab.FormResponsesInteraction.RegisterHandler(context => chrome.PickFiles(FolderOf(tab)).Do(context.SetOutput)),
         tab.DocumentInfoInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.DocumentInfo(context.Input)).Do(context.SetOutput)),
         tab.FindReplaceInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.FindReplace(context.Input)).Do(context.SetOutput)),
@@ -71,6 +73,7 @@ internal static class TabRequests
     internal static MultipleDisposable Follow(ViewerChrome chrome, MainViewModel main) =>
     [
         main.ConvertPicturesInteraction.RegisterHandler(context => chrome.PickFiles(FolderOf(main.SelectedTab)).Do(context.SetOutput)),
+        main.ClipboardTextInteraction.RegisterHandler(context => context.SetOutput(chrome.ReadClipboardText())),
         main.ConvertDestinationInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(main.SelectedTab), Path.GetFileName(context.Input)).Do(context.SetOutput)),
         main.BatchActionsInteraction.RegisterHandler(context => ShowBatchActions(chrome, main, context.Input).Do(context.SetOutput)),
         main.ShowFolderSearchInteraction.RegisterHandler(context =>
@@ -290,6 +293,7 @@ internal static class TabRequests
         pages.InsertImagesInteraction.RegisterHandler(context => chrome.PickFiles(FolderOf(tab)).Do(context.SetOutput)),
         pages.ExtractInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), Path.GetFileName(context.Input)).Do(context.SetOutput)),
         pages.SplitFolderInteraction.RegisterHandler(context => chrome.PickFolder(FolderOf(tab)).Do(context.SetOutput)),
+        pages.SplitRuleInteraction.RegisterHandler(context => chrome.Prompt(PromptOf(context.Input)).Do(context.SetOutput)),
         pages.Compare.ChooseFileInteraction.RegisterHandler(context => chrome.PickFiles(FolderOf(tab)).Select(static files => files.Length > 0 ? files[0] : null).Do(context.SetOutput)),
         pages.Compare.ShowInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.Compare(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
         pages.Sanitize.ShowInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.Sanitize(context.Input)).Do(context.SetOutput)),

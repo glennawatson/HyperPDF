@@ -31,7 +31,9 @@ public static class PdfImageExtraction
     public static PdfExtractedFile[] GetImages(PdfDocument document, int pageIndex)
     {
         var files = new List<PdfExtractedFile>();
-        Collect(document, pageIndex, [], files);
+        var content = PdfDocumentPageContent.GetPageContent(document, pageIndex);
+        var count = 0;
+        CollectFrom(content, pageIndex, new([], files, 0, CancellationToken.None), ref count, 0);
         return [.. files];
     }
 
@@ -40,21 +42,20 @@ public static class PdfImageExtraction
     /// <param name="cancellationToken">Cancels the walk.</param>
     /// <returns>The image files, page by page.</returns>
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
-    public static async IAsyncEnumerable<PdfExtractedFile> GetImagesAsync(PdfDocument document, [EnumeratorCancellation] CancellationToken cancellationToken)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static IAsyncEnumerable<PdfExtractedFile> GetImagesAsync(PdfDocument document, CancellationToken cancellationToken) =>
+        GetImagesAsync(document, 0, cancellationToken);
+
+    /// <summary>Gets each embedded image whose width and height meet a minimum pixel size.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="minimumPixels">The minimum width and height in pixels.</param>
+    /// <param name="cancellationToken">Cancels the walk.</param>
+    /// <returns>The matching image files, page by page.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The minimum size is negative.</exception>
+    public static IAsyncEnumerable<PdfExtractedFile> GetImagesAsync(PdfDocument document, int minimumPixels, CancellationToken cancellationToken)
     {
-        HashSet<PdfObjectId> seen = [];
-        var files = new List<PdfExtractedFile>();
-        for (var page = 0; page < document.PageCount; page++)
-        {
-            await PdfDocumentPages.PrefetchPageAsync(document, page, cancellationToken).ConfigureAwait(false);
-            cancellationToken.ThrowIfCancellationRequested();
-            files.Clear();
-            Collect(document, page, seen, files);
-            foreach (var file in files)
-            {
-                yield return file;
-            }
-        }
+        ArgumentOutOfRangeException.ThrowIfNegative(minimumPixels);
+        return WalkAsync(document, minimumPixels, cancellationToken);
     }
 
     /// <summary>Makes a file from one image object of a page: the stored JPEG, JPEG 2000, JBIG2 or CCITT data as it is, or a PNG of the decoded pixels.</summary>
@@ -70,42 +71,57 @@ public static class PdfImageExtraction
         return Encode(image, content.Resources) is { } file ? new(pageIndex, Name(pageIndex, 1, file.Extension), PdfExtractedFileKind.Image, file.Data) : null;
     }
 
-    /// <summary>Collects the images of a page.</summary>
+    /// <summary>Walks the distinct images on the document's pages.</summary>
     /// <param name="document">The document.</param>
-    /// <param name="pageIndex">The page.</param>
-    /// <param name="seen">The image streams already taken, which are not taken again.</param>
-    /// <param name="files">Receives the files.</param>
-    private static void Collect(PdfDocument document, int pageIndex, HashSet<PdfObjectId> seen, List<PdfExtractedFile> files)
+    /// <param name="minimumPixels">The minimum width and height.</param>
+    /// <param name="cancellationToken">Cancels the walk.</param>
+    /// <returns>The matching images, page by page.</returns>
+    private static async IAsyncEnumerable<PdfExtractedFile> WalkAsync(PdfDocument document, int minimumPixels, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        var content = PdfDocumentPageContent.GetPageContent(document, pageIndex);
-        var count = 0;
-        CollectFrom(content, pageIndex, seen, files, ref count, 0);
+        HashSet<PdfObjectId> seen = [];
+        var files = new List<PdfExtractedFile>();
+        var walk = new ImageWalk(seen, files, minimumPixels, cancellationToken);
+        for (var page = 0; page < document.PageCount; page++)
+        {
+            await PdfDocumentPages.PrefetchPageAsync(document, page, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            files.Clear();
+            var content = PdfDocumentPageContent.GetPageContent(document, page);
+            var count = 0;
+            CollectFrom(content, page, walk, ref count, 0);
+            foreach (var file in files)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                yield return file;
+            }
+        }
     }
 
     /// <summary>Collects the images of one content, and of the forms it draws.</summary>
     /// <param name="content">The page or form content.</param>
     /// <param name="pageIndex">The page.</param>
-    /// <param name="seen">The image streams already taken.</param>
-    /// <param name="files">Receives the files.</param>
+    /// <param name="walk">The output, filter and cancellation state.</param>
     /// <param name="count">The images taken on this page so far, for naming.</param>
     /// <param name="depth">How many forms deep this content is.</param>
-    private static void CollectFrom(PdfPageContent content, int pageIndex, HashSet<PdfObjectId> seen, List<PdfExtractedFile> files, ref int count, int depth)
+    private static void CollectFrom(PdfPageContent content, int pageIndex, in ImageWalk walk, ref int count, int depth)
     {
         foreach (var item in content.Objects)
         {
-            if (item is PdfImageObject image && Encode(image, content.Resources) is { } file)
+            walk.CancellationToken.ThrowIfCancellationRequested();
+            if (item is PdfImageObject image && (walk.MinimumPixels == 0 || Math.Min(image.Width, image.Height) >= walk.MinimumPixels)
+                && Encode(image, content.Resources) is { } file)
             {
-                if (image.Stream is { Id.IsValid: true } stream && !seen.Add(stream.Id))
+                if (image.Stream is { Id.IsValid: true } stream && !walk.Seen.Add(stream.Id))
                 {
                     continue;
                 }
 
                 count++;
-                files.Add(new(pageIndex, Name(pageIndex, count, file.Extension), PdfExtractedFileKind.Image, file.Data));
+                walk.Files.Add(new(pageIndex, Name(pageIndex, count, file.Extension), PdfExtractedFileKind.Image, file.Data));
             }
             else if (item is PdfFormObject form && depth < MaxFormDepth)
             {
-                CollectFrom(form.GetContent(), pageIndex, seen, files, ref count, depth + 1);
+                CollectFrom(form.GetContent(), pageIndex, walk, ref count, depth + 1);
             }
         }
     }
@@ -154,4 +170,12 @@ public static class PdfImageExtraction
     /// <param name="Extension">The extension without a dot.</param>
     /// <param name="Data">The bytes.</param>
     private readonly record struct ImageFile(string Extension, byte[] Data);
+
+    /// <summary>The inputs and outputs of one image walk.</summary>
+    /// <param name="Seen">The image streams already exported.</param>
+    /// <param name="Files">The output files for the current page.</param>
+    /// <param name="MinimumPixels">The minimum width and height.</param>
+    /// <param name="CancellationToken">Cancels the walk.</param>
+    [System.Diagnostics.DebuggerDisplay("ImageWalk: {Seen.Count} exported, minimum {MinimumPixels} pixels")]
+    private readonly record struct ImageWalk(HashSet<PdfObjectId> Seen, List<PdfExtractedFile> Files, int MinimumPixels, CancellationToken CancellationToken);
 }
