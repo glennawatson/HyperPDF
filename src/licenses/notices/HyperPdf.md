@@ -632,15 +632,15 @@ SOFTWARE.
 ````
 
 ### ReactiveUI.Disposables
-- Version: 10.3.0
+- Version: 10.4.0
 - Origin: NuGet package
-- Copyright: Copyright (c) ReactiveUI Association Inc 2026
+- Copyright: Copyright (c) ReactiveUI and Contributors
 - Link: https://github.com/reactiveui/Primitives
 
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) ReactiveUI and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -662,15 +662,15 @@ SOFTWARE.
 ````
 
 ### ReactiveUI.Primitives
-- Version: 10.3.0
+- Version: 10.4.0
 - Origin: NuGet package
-- Copyright: Copyright (c) ReactiveUI Association Inc 2026
+- Copyright: Copyright (c) ReactiveUI and Contributors
 - Link: https://github.com/reactiveui/Primitives
 
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) ReactiveUI and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -692,15 +692,15 @@ SOFTWARE.
 ````
 
 ### ReactiveUI.Primitives.Core
-- Version: 10.3.0
+- Version: 10.4.0
 - Origin: NuGet package
-- Copyright: Copyright (c) ReactiveUI Association Inc 2026
+- Copyright: Copyright (c) ReactiveUI and Contributors
 - Link: https://github.com/reactiveui/Primitives
 
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) ReactiveUI and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
