@@ -41,10 +41,7 @@ public class FolderIndexBenchmarks
 
     /// <summary>Closes the documents and removes their generated files.</summary>
     [GlobalCleanup]
-    public void Cleanup()
-    {
-        _test.Dispose();
-    }
+    public void Cleanup() => _test.Dispose();
 
     /// <summary>Loads and searches a saved local text index.</summary>
     /// <returns>The number of matches.</returns>
