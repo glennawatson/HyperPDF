@@ -27,7 +27,7 @@ namespace HyperPdf.Engine;
 internal static class HyperPdfFeatureRegistry
 {
     /// <summary>The number of feature slots a document holds.</summary>
-    private const int SlotCount = (int)FeatureSlot.FormDataImporter + 1;
+    private const int SlotCount = (int)FeatureSlot.PageInkPreview + 1;
 
     /// <summary>Gets a stable service while leaving feature resources lazy.</summary>
     /// <param name="owner">The owning document.</param>
@@ -142,6 +142,7 @@ internal static class HyperPdfFeatureRegistry
         _ when featureType == typeof(IFormDesigner) => FeatureSlot.FormDesigner,
         _ when featureType == typeof(IFormDataExporter) => FeatureSlot.FormDataExporter,
         _ when featureType == typeof(IFormDataImporter) => FeatureSlot.FormDataImporter,
+        _ when featureType == typeof(IPageInkPreview) => FeatureSlot.PageInkPreview,
         _ => FeatureSlot.None,
     };
 
@@ -176,6 +177,7 @@ internal static class HyperPdfFeatureRegistry
         FeatureSlot.FormDataExporter => new HyperPdfFormDataExporterService(owner),
         FeatureSlot.DocumentTextExporter => new HyperPdfDocumentTextExporterService(owner),
         FeatureSlot.FormDataImporter => new HyperPdfFormDataImporter(owner),
+        FeatureSlot.PageInkPreview => new HyperPdfPageInkPreview(owner),
         <=FeatureSlot.TextLayout => HyperPdfFeatureRegistry.CreateDocumentService(owner, slot),
         <= FeatureSlot.PageExporter => HyperPdfFeatureRegistry.CreateEditingService(owner, slot),
         _ => HyperPdfFeatureRegistry.CreateFormService(owner, slot),

@@ -597,6 +597,18 @@ public static class TestPdf
         return Serialize(objects, catalog, info);
     }
 
+    /// <summary>Creates a page with ink coverage of 250 percent over its left half.</summary>
+    /// <returns>The PDF bytes.</returns>
+    public static byte[] CreateInkProofPage()
+    {
+        const string Paint = "1 0.5 0 1 k 0 0 100 200 re f\n";
+        List<string> objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"];
+        _ = Add(objects, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << >> /Contents 4 0 R >>");
+        _ = Add(objects, string.Create(CultureInfo.InvariantCulture, $"<< /Length {Paint.Length} >>\nstream\n{Paint}endstream"));
+        var info = Add(objects, "<< /Title (Ink proof) >>");
+        return Serialize(objects, 1, info);
+    }
+
     /// <summary>Creates a one page document with one embedded text file, <see cref="AttachmentName"/>.</summary>
     /// <returns>The PDF bytes.</returns>
     public static byte[] CreateWithAttachment()

@@ -189,6 +189,14 @@ public sealed partial class ViewerChrome
         return dialog.Answer;
     });
 
+    /// <summary>Shows the ink plates and estimated coverage for one page.</summary>
+    /// <param name="proof">The ink proof settings.</param>
+    /// <returns>The answer from closing the dialog.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal IObservable<bool> ShowInkProof(InkProofViewModel proof) => Signal.Using(
+        () => new ReviewImageSurface(_window.Backend.Surfaces),
+        image => ShowForm(InkProofForm.For(proof, image)));
+
     /// <summary>Opens a typing box over a form field or a text box on the page, so its text is typed where it lies.</summary>
     /// <param name="target">What is typed into.</param>
     /// <param name="canvas">The page canvas, which knows where the page lies in the window.</param>

@@ -102,6 +102,9 @@ internal sealed class PdfRenderCache
     /// <summary>Gets the colorants pages recorded from now on leave out; empty for none. <see cref="HideColorants"/> sets it before the cache is shared.</summary>
     internal string[] HiddenColorants { get; private set; } = [];
 
+    /// <summary>Gets or sets the ink to preview, when recording a solid-paint proof.</summary>
+    internal string? ProofColorant { get; set; }
+
     /// <summary>Gets the transfer tables of the function values graphics states name.</summary>
     internal ObjectCache<PdfValue, PdfTransfer> Transfers => LazyCaches.Get(ref _transfers);
 
