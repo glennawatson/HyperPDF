@@ -171,6 +171,7 @@ internal static class TabRequests
         AnnotationsViewModel marks => FollowMarks(chrome, tab, marks),
         SearchViewModel search => search.ShowOptionsInteraction.RegisterHandler(context =>
             chrome.ShowForm(ToolForms.SearchOptions(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
+        PageGuidesViewModel guides => guides.PositionInteraction.RegisterHandler(context => chrome.Prompt(PromptOf(context.Input)).Do(context.SetOutput)),
         FormDesignViewModel design => FollowFormDesign(chrome, design),
         TextRecognitionViewModel text => FollowTextRecognition(chrome, text),
         ReadAloudViewModel aloud => aloud.ShowSettingsInteraction.RegisterHandler(

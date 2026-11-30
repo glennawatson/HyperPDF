@@ -161,12 +161,33 @@ public static class CanvasPointerMixins
             return fx;
         }
 
+        /// <summary>Places a guide when the pointer is over a page and placement is active.</summary>
+        /// <param name="tab">The document tab.</param>
+        /// <param name="press">The pointer press.</param>
+        /// <returns>Whether the guide was placed.</returns>
+        private bool PlacePageGuide(DocumentTabViewModel tab, in ViewerPress press)
+        {
+            if (press.Buttons != ViewerButtons.Left || tab.GuidesIfMade is not { PlaceVerticalGuide: not null } guides)
+            {
+                return false;
+            }
+
+            var page = state.Layout.HitTest(press.Position.X, press.Position.Y);
+            return page >= 0 && guides.PlaceGuide(page, state.ToPage(tab, page, press.Position));
+        }
+
         /// <summary>Handles a press claimed by a page tool: stopping auto-scroll, moving the pages, dragging an area, or measuring.</summary>
         /// <param name="tab">The tab.</param>
         /// <param name="press">The press.</param>
         /// <param name="fx">What the toolkit must do.</param>
         private void PressPageTool(DocumentTabViewModel tab, in ViewerPress press, InputEffects fx)
         {
+            if (state.PlacePageGuide(tab, press))
+            {
+                fx.Handled = true;
+                return;
+            }
+
             switch (PointerRouting.GetPageToolPress(tab, press.Buttons, state.Host.HasScroller, state.Tools.SpaceHeld))
             {
                 case PageToolPressKind.StopAutoScroll:
