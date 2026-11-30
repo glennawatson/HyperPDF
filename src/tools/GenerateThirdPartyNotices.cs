@@ -62,8 +62,14 @@ namespace HyperPdf.Scripts
                 Console.Error.WriteLine(problem);
             }
 
-            WriteIfChanged(options.Out, Render(components));
-            return problems.Count == 0 ? Success : MissingLicence;
+            if (problems.Count != 0)
+            {
+                return MissingLicence;
+            }
+
+            var tables = File.ReadAllText(Path.Combine(options.Licences, "derived-tables.md"));
+            WriteIfChanged(options.Out, $"{Render(components)}\n{tables}".ReplaceLineEndings("\n"));
+            return Success;
         }
 
         /// <summary>Makes the entry for this application's own licence.</summary>

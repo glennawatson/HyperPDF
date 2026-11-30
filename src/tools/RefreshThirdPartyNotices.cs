@@ -20,6 +20,10 @@ string[] appProjects = ["src/HyperPdf.Head.Linux/HyperPdf.Head.Linux.csproj", "s
 
 const string CommitMessage = "chore(deps): refresh third-party notices";
 
+const string ViewerNotices = "src/licenses/notices/HyperPdf.md";
+
+const string RepositoryNotices = "LICENSE_THIRDPARTY";
+
 var root = ScriptProcess.Root();
 
 var push = args.Contains("--push");
@@ -69,7 +73,7 @@ async Task<int> GenerateAsync(string[] projects)
     var generate = new List<string>
     {
         "run", "--file", Path.Combine(root, "src", "tools", "GenerateThirdPartyNotices.cs"), "--",
-        "--out", Path.Combine(root, "src", "licenses", "notices", "HyperPdf.md"),
+        "--out", Path.Combine(root, ViewerNotices),
         "--licences", Path.Combine(root, "src", "licenses"),
         "--project-licence", Path.Combine(root, "LICENSE"),
         "--project-name", "HyperPDF",
@@ -86,13 +90,19 @@ async Task<int> GenerateAsync(string[] projects)
         generate.Add(id);
     }
 
-    return await ScriptProcess.RunAsync(ScriptProcess.Dotnet, generate, root, token);
+    var result = await ScriptProcess.RunAsync(ScriptProcess.Dotnet, generate, root, token);
+    if (result == 0)
+    {
+        File.Copy(Path.Combine(root, ViewerNotices), Path.Combine(root, RepositoryNotices), overwrite: true);
+    }
+
+    return result;
 }
 
 // Commits and pushes the notices when they changed.
 async Task<int> PushAsync()
 {
-    var changed = (await ScriptProcess.CaptureAsync("git", ["status", "--porcelain", "--", "src/licenses/notices"], root, token)).Trim();
+    var changed = (await ScriptProcess.CaptureAsync("git", ["status", "--porcelain", "--", ViewerNotices, RepositoryNotices], root, token)).Trim();
     if (changed.Length == 0)
     {
         Console.WriteLine("The notices are already current.");
@@ -104,7 +114,7 @@ async Task<int> PushAsync()
     [
         ["config", "user.name", "github-actions[bot]"],
         ["config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
-        ["add", "src/licenses/notices"],
+        ["add", "--", ViewerNotices, RepositoryNotices],
         ["commit", "-m", CommitMessage],
         ["push", "origin", $"HEAD:{branch}"],
     ];
