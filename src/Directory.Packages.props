@@ -21,7 +21,7 @@
     <PackageVersion Include="ReactiveUI.Binding" Version="12.1.0" />
     <PackageVersion Include="ReactiveUI.Primitives" Version="10.4.0" />
     <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="10.4.0" />
-    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.1.0" />
+    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.2.0" />
   </ItemGroup>
 
   <ItemGroup Label="Platform / HTTP">
