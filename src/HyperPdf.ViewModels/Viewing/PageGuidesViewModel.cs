@@ -212,13 +212,16 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
 
             var leadShift = line.Points - leading;
             var trailShift = line.Points - trailing;
-            var shift = MathF.Abs(leadShift) <= MathF.Abs(trailShift) ? leadShift : trailShift;
-            var distance = MathF.Abs(shift);
-            if (distance <= closest)
+            var leadDistance = MathF.Abs(leadShift);
+            var trailDistance = MathF.Abs(trailShift);
+            var distance = MathF.Min(leadDistance, trailDistance);
+            if (distance > closest)
             {
-                closest = distance;
-                fallback = leading + shift;
+                continue;
             }
+
+            closest = distance;
+            fallback = leading + (leadDistance <= trailDistance ? leadShift : trailShift);
         }
 
         return fallback;
