@@ -500,7 +500,10 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public PageDecorationViewModel Decorations => _decorations ?? Made(out _decorations, Owned(new PageDecorationViewModel(this)));
 
     /// <summary>Gets the preparation of the form: adding, removing and changing fields.</summary>
-    public FormDesignViewModel FormDesign => _formDesign ??= Owned(new FormDesignViewModel(this));
+    public FormDesignViewModel FormDesign => _formDesign ?? Made(out _formDesign, Owned(new FormDesignViewModel(this)));
+
+    /// <summary>Gets the form design tools after their first use.</summary>
+    public FormDesignViewModel? FormDesignIfMade => _formDesign;
 
     /// <summary>Gets the selection and undoable actions for the document's pages.</summary>
     public PageManagementViewModel Pages => PagesInUse ?? Announced(PagesInUse = Owned(new PageManagementViewModel(this)));

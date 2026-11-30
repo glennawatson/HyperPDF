@@ -287,7 +287,13 @@ public static class TestPdf
     /// combo box "Colour" offering Red, Green and Blue.
     /// </summary>
     /// <returns>The PDF bytes.</returns>
-    public static byte[] CreateForm()
+    public static byte[] CreateForm() => CreateForm(string.Empty, false);
+
+    /// <summary>Creates a form with an optional tab order and PDF/UA claim.</summary>
+    /// <param name="tabs">A page dictionary entry for tab order, or an empty string.</param>
+    /// <param name="claimUa">Whether metadata claims PDF/UA-1.</param>
+    /// <returns>The PDF bytes.</returns>
+    public static byte[] CreateForm(string tabs, bool claimUa)
     {
         var objects = new List<string>();
         var catalog = Reserve(objects);
@@ -322,11 +328,12 @@ public static class TestPdf
         var contentId = Add(objects, string.Create(CultureInfo.InvariantCulture, $"<< /Length {Encoding.ASCII.GetByteCount(stream)} >>\nstream\n{stream}endstream"));
         objects[page - 1] = string.Create(CultureInfo.InvariantCulture, $$"""
             << /Type /Page /Parent {{pages}} 0 R /MediaBox [0 0 {{PortraitWidth}} {{PortraitHeight}}]
-               /Resources << /Font << /F1 {{font}} 0 R >> >> /Contents {{contentId}} 0 R /Annots [{{name}} 0 R {{agree}} 0 R {{colour}} 0 R] >>
+               /Resources << /Font << /F1 {{font}} 0 R >> >> /Contents {{contentId}} 0 R /Annots [{{name}} 0 R {{agree}} 0 R {{colour}} 0 R] {{tabs}} >>
             """);
         objects[pages - 1] = string.Create(CultureInfo.InvariantCulture, $"<< /Type /Pages /Kids [{page} 0 R] /Count 1 >>");
+        var metadata = claimUa ? AddPdfUaClaim(objects) : string.Empty;
         objects[catalog - 1] = string.Create(CultureInfo.InvariantCulture, $$"""
-            << /Type /Catalog /Pages {{pages}} 0 R
+            << /Type /Catalog /Pages {{pages}} 0 R {{metadata}}
                /AcroForm << /Fields [{{name}} 0 R {{agree}} 0 R {{colour}} 0 R] /NeedAppearances true /DA (/Helv 12 Tf 0 g)
                             /DR << /Font << /Helv {{font}} 0 R /ZaDb {{zapf}} 0 R >> >> >> >>
             """);
@@ -1038,6 +1045,24 @@ public static class TestPdf
     {
         objects.Add(body);
         return objects.Count;
+    }
+
+    /// <summary>Adds a PDF/UA-1 claim to the form fixture.</summary>
+    /// <param name="objects">The object list.</param>
+    /// <returns>The entry to put in the document catalog.</returns>
+    private static string AddPdfUaClaim(List<string> objects)
+    {
+        const string Xmp = """
+            <x:xmpmeta xmlns:x="adobe:ns:meta/">
+              <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+                <rdf:Description rdf:about="" xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/">
+                  <pdfuaid:part>1</pdfuaid:part>
+                </rdf:Description>
+              </rdf:RDF>
+            </x:xmpmeta>
+            """;
+        var reference = Add(objects, string.Create(CultureInfo.InvariantCulture, $"<< /Type /Metadata /Subtype /XML /Length {Xmp.Length} >>\nstream\n{Xmp}\nendstream"));
+        return string.Create(CultureInfo.InvariantCulture, $"/Metadata {reference} 0 R");
     }
 
     /// <summary>Encodes cross-reference rows with the PNG Up predictor: each row is a filter byte, then its bytes minus the row above.</summary>
