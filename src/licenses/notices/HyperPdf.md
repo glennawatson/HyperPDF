@@ -752,7 +752,7 @@ SOFTWARE.
 ````
 
 ### Refit
-- Version: 17.0.0
+- Version: 17.1.0
 - Origin: NuGet package
 - Copyright: Copyright (c) ReactiveUI and Contributors
 - Link: https://github.com/reactiveui/refit
@@ -760,7 +760,7 @@ SOFTWARE.
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) ReactiveUI and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
