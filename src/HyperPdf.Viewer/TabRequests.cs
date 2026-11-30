@@ -55,6 +55,7 @@ internal static class TabRequests
         tab.PageTools.SaveImageInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), Path.GetFileName(context.Input)).Do(context.SetOutput)),
         tab.ExportInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), Path.GetFileName(context.Input)).Do(context.SetOutput)),
         tab.ImportInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), null).Do(context.SetOutput)),
+        tab.ScanCleanupInteraction.RegisterHandler(context => chrome.ShowScanCleanup(context.Input).Do(context.SetOutput)),
         tab.DocumentInfoInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.DocumentInfo(context.Input)).Do(context.SetOutput)),
         tab.FindReplaceInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.FindReplace(context.Input)).Do(context.SetOutput)),
 
@@ -145,7 +146,7 @@ internal static class TabRequests
         AnnotationsViewModel marks => FollowMarks(chrome, tab, marks),
         SearchViewModel search => search.ShowOptionsInteraction.RegisterHandler(context =>
             chrome.ShowForm(ToolForms.SearchOptions(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
-        TextRecognitionViewModel text => text.ManageLanguagesInteraction.RegisterHandler(context => chrome.ShowForm(OcrLanguageForms.For(context.Input)).Do(context.SetOutput)),
+        TextRecognitionViewModel text => FollowTextRecognition(chrome, text),
         ReadAloudViewModel aloud => aloud.ShowSettingsInteraction.RegisterHandler(
             context => chrome.ShowForm(ToolForms.ReadAloudSettings(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
         FocusModeViewModel focus => focus.ShowSettingsInteraction.RegisterHandler(
@@ -230,6 +231,16 @@ internal static class TabRequests
                 saving.Dispose();
             });
         }),
+    ];
+
+    /// <summary>Shows OCR languages and the text review dialog.</summary>
+    /// <param name="chrome">The window's controls.</param>
+    /// <param name="text">The text recognition tools.</param>
+    /// <returns>What ends the answering.</returns>
+    private static MultipleDisposable FollowTextRecognition(ViewerChrome chrome, TextRecognitionViewModel text) =>
+    [
+        text.ManageLanguagesInteraction.RegisterHandler(context => chrome.ShowForm(OcrLanguageForms.For(context.Input)).Do(context.SetOutput)),
+        text.CorrectWordsInteraction.RegisterHandler(context => chrome.ShowOcrWordReview(context.Input).Do(context.SetOutput)),
     ];
 
     /// <summary>Answers the questions of the annotation tools: which picture to stamp, and their text and filter windows.</summary>
