@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Optimizing;
@@ -76,13 +77,17 @@ internal static class BatchActions
         {
             token.ThrowIfCancellationRequested();
             ErrorTrace.Write(exception);
-            return exception switch
-            {
-                DocumentOpenException or PdfException or InvalidDataException => UiText.Get("This PDF could not be read or processed."),
-                _ => UiText.Get("Check that the source is readable and the output folder is writable."),
-            };
+            return DescribeFileFailure(exception);
         }
     }
+
+    /// <summary>Gives a short explanation for a file failure the batch can recover from.</summary>
+    /// <param name="exception">The failure reported by the engine or filesystem.</param>
+    /// <returns>The explanation shown with the file.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static string DescribeFileFailure(Exception exception) => exception is DocumentOpenException or PdfException or InvalidDataException
+        ? UiText.Get("This PDF could not be read or processed.")
+        : UiText.Get("Check that the source is readable and the output folder is writable.");
 
     /// <summary>Applies the requested cleanup to the isolated input document.</summary>
     /// <param name="document">The document for this file only.</param>
