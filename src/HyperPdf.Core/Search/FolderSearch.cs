@@ -119,6 +119,22 @@ public static class FolderSearch
                 : Signal.Return(opened.Failure!));
     }
 
+    /// <summary>Formats a match in already extracted page text.</summary>
+    /// <param name="pageText">The indexed page's text.</param>
+    /// <param name="hit">The match in that text.</param>
+    /// <returns>The match with the surrounding text on one line.</returns>
+    public static FolderSearchMatch DescribeMatch(ReadOnlySpan<char> pageText, TextMatch hit)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(hit.Start);
+        ArgumentOutOfRangeException.ThrowIfNegative(hit.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(hit.Start, pageText.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(hit.Length, pageText.Length - hit.Start);
+        var start = Math.Max(0, hit.Start - ContextLength);
+        var end = hit.Start + hit.Length;
+        end += Math.Min(ContextLength, pageText.Length - end);
+        return Snippet(pageText[start..end], hit with { Start = hit.Start - start });
+    }
+
     /// <summary>Searches an open file, keeping the matches until there are too many.</summary>
     /// <param name="document">The open file.</param>
     /// <param name="path">The file.</param>
@@ -186,13 +202,22 @@ public static class FolderSearch
         var start = Math.Max(0, hit.Start - ContextLength);
         var end = Math.Min(document.GetCharacterCount(hit.PageIndex), hit.Start + hit.Length + ContextLength);
         var raw = document.GetText(hit.PageIndex, start, end - start);
+        return Snippet(raw, hit with { Start = hit.Start - start });
+    }
+
+    /// <summary>Makes a display line from a match and the requested context.</summary>
+    /// <param name="raw">The match with its context.</param>
+    /// <param name="hit">The match's location within that context.</param>
+    /// <returns>The match on one display line.</returns>
+    private static FolderSearchMatch Snippet(ReadOnlySpan<char> raw, TextMatch hit)
+    {
         var builder = new StringBuilder(raw.Length);
         var matchStart = -1;
         var matchEnd = -1;
         for (var i = 0; i < raw.Length; i++)
         {
-            matchStart = i == hit.Start - start ? builder.Length : matchStart;
-            matchEnd = i == hit.Start - start + hit.Length ? builder.Length : matchEnd;
+            matchStart = i == hit.Start ? builder.Length : matchStart;
+            matchEnd = i == hit.Start + hit.Length ? builder.Length : matchEnd;
             var c = char.IsWhiteSpace(raw[i]) ? ' ' : raw[i];
             if (c != ' ' || (builder.Length > 0 && builder[^1] != ' '))
             {

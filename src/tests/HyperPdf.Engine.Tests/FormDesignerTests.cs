@@ -6,6 +6,9 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Geometry;
 using HyperPdf.TestAssets;
+using HyperPdfLibrary.Document;
+using HyperPdfLibrary.Objects;
+using HyperPdfLibrary.Writing;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Engine.Tests;
@@ -97,5 +100,89 @@ public sealed class FormDesignerTests
         await Assert.That(missing.Succeeded).IsFalse();
         await Assert.That(missing.Problem).IsNotNull();
         await Assert.That(offPage.Succeeded).IsFalse();
+    }
+
+    /// <summary>Persists a reordered form while leaving a note in its annotation slot.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task SetsKeyboardOrderWithoutMovingTheNote(CancellationToken token)
+    {
+        using var pair = new HyperPdfTestDocument(TestPdf.CreateWithFreeText());
+        var designer = DocumentFeature<IFormDesigner>.Get(pair.Document)!;
+        var order = DocumentFeature<IFormOrder>.Get(pair.Document)!;
+        var first = new FormFieldDesign(FormFieldKind.Text, TextName, [new(0, new(Left, Top, Width, Height))]);
+        var second = first with { Name = PersonName, Widgets = [new(0, new(Left, Top + Height, Width, Height))] };
+
+        var created = await designer.CreateFields([first, second]).ToTask(token);
+        var before = await designer.GetFields().ToTask(token);
+        var sequence = new List<int>();
+        order.GetTabOrder(0, sequence);
+        sequence.Reverse();
+        var changed = await order.SetTabOrder(0, [.. sequence]).ToTask(token);
+        var bytes = HyperPdfTestDocument.Save(pair.Editor);
+        using var reopened = new HyperPdfTestDocument(bytes);
+        var after = await DocumentFeature<IFormDesigner>.Get(reopened.Document)!.GetFields().ToTask(token);
+
+        await Assert.That(created.Succeeded).IsTrue();
+        await Assert.That(changed.Succeeded).IsTrue();
+        await Assert.That(after.Single(static field => field.Name == TextName).Widgets.Single().Index)
+            .IsEqualTo(before.Single(static field => field.Name == PersonName).Widgets.Single().Index);
+        await Assert.That(HyperPdfTestDocument.Read(reopened.Editor, 0)[0].Kind).IsEqualTo(HyperPdf.Core.Annotations.AnnotationKind.TextBox);
+    }
+
+    /// <summary>Uses annotation order in the syntax supported by the PDF version.</summary>
+    /// <param name="pdf20">Whether the file is PDF 2.0.</param>
+    /// <param name="token">Cancels the edit.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task TabOrderUsesVersionSpecificSyntax(bool pdf20, CancellationToken token)
+    {
+        using var test = new HyperPdfTestDocument(TestPdf.CreateForm("/Tabs /R", false));
+        if (pdf20)
+        {
+            _ = PdfDocumentVersioning.RaiseVersion(test.Document.Document, PdfVersion.Pdf20);
+        }
+
+        var order = DocumentFeature<IFormOrder>.Get(test.Document)!;
+        List<int> widgets = [];
+        order.GetTabOrder(0, widgets);
+        widgets.Reverse();
+
+        var changed = await order.SetTabOrder(0, [.. widgets]).ToTask(token);
+        using var reopened = PdfDocumentReader.Open(HyperPdfTestDocument.Save(test.Editor), null);
+        var page = PdfDocumentPages.GetPage(reopened, 0).Dictionary;
+
+        await Assert.That(changed.Succeeded).IsTrue();
+        await Assert.That(page.IsName(KnownName.Tabs, KnownName.A)).IsEqualTo(pdf20);
+        await Assert.That(page.Get(KnownName.Tabs).IsNull).IsEqualTo(!pdf20);
+    }
+
+    /// <summary>Refuses annotation order changes for structure order and for a PDF/UA claim.</summary>
+    /// <param name="tabs">The existing tab entry.</param>
+    /// <param name="claimUa">Whether metadata names PDF/UA.</param>
+    /// <param name="token">Cancels the edit.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    [Arguments("/Tabs /S", false)]
+    [Arguments("/Tabs /R", true)]
+    public async Task RefusesStructureOrderAndAccessibilityClaims(string tabs, bool claimUa, CancellationToken token)
+    {
+        using var test = new HyperPdfTestDocument(TestPdf.CreateForm(tabs, claimUa));
+        var order = DocumentFeature<IFormOrder>.Get(test.Document)!;
+        List<int> before = [];
+        order.GetTabOrder(0, before);
+        var requested = before.ToArray();
+        Array.Reverse(requested);
+
+        var refused = await order.SetTabOrder(0, requested).ToTask(token);
+        List<int> after = [];
+        order.GetTabOrder(0, after);
+
+        await Assert.That(refused.Succeeded).IsFalse();
+        await Assert.That(refused.Problem).Contains("Tags panel");
+        await Assert.That(after.SequenceEqual(before)).IsTrue();
     }
 }

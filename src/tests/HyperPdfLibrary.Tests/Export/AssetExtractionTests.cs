@@ -188,6 +188,59 @@ public sealed class AssetExtractionTests
         await Assert.That(PdfImageExtraction.GetImages(document, 1).Length).IsEqualTo(1);
     }
 
+    /// <summary>The minimum size checks the image pixels and preserves deduplication.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task ImageWalk_FiltersByEmbeddedPixelSize(CancellationToken token)
+    {
+        using var document = PdfDocumentReader.Open(CreateDocument(), null);
+        var matching = new List<PdfExtractedFile>();
+        await foreach (var file in PdfImageExtraction.GetImagesAsync(document, ImageSize, token))
+        {
+            matching.Add(file);
+        }
+
+        var larger = new List<PdfExtractedFile>();
+        await foreach (var file in PdfImageExtraction.GetImagesAsync(document, ImageSize + 1, token))
+        {
+            larger.Add(file);
+        }
+
+        await Assert.That(matching.Count).IsEqualTo(ImagesOnFirstPage);
+        await Assert.That(larger).IsEmpty();
+    }
+
+    /// <summary>Both embedded dimensions must independently meet the requested minimum.</summary>
+    /// <param name="token">Cancels walking the images.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task ImageWalk_AppliesMinimumToBothDimensions(CancellationToken token)
+    {
+        const int ShortSide = ImageSize - 1;
+        var creator = new PdfDocumentCreator(new());
+        var shortPixels = new byte[ImageSize * ShortSide * RgbChannels];
+        var landscape = creator.AddRaster(new(PdfRasterFormat.Rgb24, ImageSize, ShortSide, shortPixels), PdfImageOptions.Default, token);
+        var portrait = creator.AddRaster(new(PdfRasterFormat.Rgb24, ShortSide, ImageSize, shortPixels), PdfImageOptions.Default, token);
+        using (var page = creator.BeginPage(PageSize, PageSize))
+        {
+            page.DrawImage(landscape, Margin, Margin, DrawnSize, DrawnSize);
+            page.DrawImage(portrait, Margin + Step, Margin, DrawnSize, DrawnSize);
+            _ = page.Finish();
+        }
+
+        await using var stream = new MemoryStream();
+        _ = await creator.SaveAsync(stream, token);
+        using var document = PdfDocumentReader.Open(stream.ToArray(), null);
+        var matched = 0;
+        await foreach (var unused in PdfImageExtraction.GetImagesAsync(document, ImageSize, token))
+        {
+            matched++;
+        }
+
+        await Assert.That(matched).IsEqualTo(0);
+    }
+
     /// <summary>Verifies that the embedded font a page's text uses is written with its program's own extension.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

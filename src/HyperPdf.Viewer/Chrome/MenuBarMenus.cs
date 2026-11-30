@@ -38,6 +38,8 @@ internal static class MenuBarMenus
             MenuEntry.Item(UiText.Get("Reopen _Closed Tab"), null, main.ReopenClosedTabCommand, null, true),
             MenuEntry.Item(UiText.Get("_New Window"), "Ctrl+N", main.NewWindowCommand, null, true),
             Item("Convert _Pictures to a PDF…", main.ConvertPicturesCommand),
+            Item("Create PDF from Clipboard _Text…", main.CreatePdfFromClipboardTextCommand),
+            Item("Local _Batch Actions…", main.ShowBatchActionsCommand),
         ];
         if (main.SelectedTab is { } tab)
         {
@@ -156,6 +158,7 @@ internal static class MenuBarMenus
         entries.Add(MenuEntry.Item(UiText.Get("_Load Answers from a File…"), null, tab.ImportFormDataCommand, null, true, "Open"));
         entries.Add(MenuEntry.Item(UiText.Get("Save the Answers as _FDF…"), null, tab.ExportFormDataCommand, MenuParameters.Of(FormDataFormat.Fdf), true, "Save"));
         entries.Add(MenuEntry.Item(UiText.Get("Save the Answers as _XFDF…"), null, tab.ExportFormDataCommand, MenuParameters.Of(FormDataFormat.Xfdf), true, "Save"));
+        entries.Add(Item("Combine Form _Responses into CSV…", tab.ExportFormResponsesCommand, "Save"));
         return entries;
     }
 
@@ -231,6 +234,7 @@ internal static class MenuBarMenus
         entries.Add(MenuEntry.Item(UiText.Get("Save _As…"), null, tab.SaveAsCommand, null, loaded));
         entries.Add(MenuEntry.Submenu(UiText.Get("Save a Cop_y"), loaded, loaded ? [.. ToolMenus.Copies(tab)] : []));
         entries.Add(MenuEntry.Submenu(UiText.Get("E_xport the Text"), loaded, [.. TextExports(tab)]));
+        entries.Add(MenuEntry.Item(UiText.Get("Export Embedded _Images…"), null, tab.ExportEmbeddedImagesCommand, null, loaded, "Save"));
         entries.Add(MenuEntry.Item(UiText.Get("Re_load"), null, tab.ReloadCommand, null, loaded));
         entries.Add(MenuEntry.Separator());
         entries.Add(MenuEntry.Item(UiText.Get("_Print…"), "Ctrl+P", tab.Printing.PrintCommand, null, loaded));

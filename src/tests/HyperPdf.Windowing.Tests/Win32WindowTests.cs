@@ -42,6 +42,9 @@ public sealed class Win32WindowTests
     /// <summary>How long to wait for events in the test, in milliseconds.</summary>
     private const int WaitMilliseconds = 100;
 
+    /// <summary>How long to allow other processes to release the clipboard.</summary>
+    private static readonly TimeSpan ClipboardTimeout = TimeSpan.FromSeconds(5);
+
     /// <summary>A window opens, shows a frame, handles messages and closes cleanly.</summary>
     /// <returns>A task.</returns>
     [Test]
@@ -128,6 +131,7 @@ public sealed class Win32WindowTests
             return;
         }
 
+        var sample = $"{ClipboardSample} {Guid.NewGuid():N}";
         var typed = new List<uint>();
         string? copied;
         string? pasted;
@@ -135,9 +139,22 @@ public sealed class Win32WindowTests
         using (var window = new Win32Window(RenderBackendPreference.Cpu, new RecordingAccessibilityBridge()))
         {
             window.Show();
-            window.SetClipboardText(ClipboardSample);
-            copied = Win32ClipboardReader.ReadText((nint)window.WindowHandle);
-            pasted = window.GetClipboardText();
+            using var timeout = new CancellationTokenSource(ClipboardTimeout);
+            do
+            {
+                // Another process can hold the desktop clipboard during any of these calls.
+                window.SetClipboardText(sample);
+                copied = Win32ClipboardReader.ReadText((nint)window.WindowHandle);
+                pasted = window.GetClipboardText();
+                if (copied == sample && pasted == sample)
+                {
+                    break;
+                }
+
+                window.PumpEvents(WaitMilliseconds);
+            }
+            while (!timeout.IsCancellationRequested);
+
             scale = window.Scale;
             _ = NativeMethods.PostMessage((nint)window.WindowHandle, CharacterMessage, TypedCharacter, 0);
             using var typing = window.Events
@@ -146,8 +163,8 @@ public sealed class Win32WindowTests
             window.PumpEvents(WaitMilliseconds);
         }
 
-        await Assert.That(copied).IsEqualTo(ClipboardSample);
-        await Assert.That(pasted).IsEqualTo(ClipboardSample);
+        await Assert.That(copied).IsEqualTo(sample);
+        await Assert.That(pasted).IsEqualTo(sample);
         await Assert.That(scale).IsGreaterThan(0);
         await Assert.That(typed).Contains((uint)TypedCharacter);
     }
