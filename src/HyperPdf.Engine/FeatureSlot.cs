@@ -153,4 +153,7 @@ internal enum FeatureSlot
 
     /// <summary>Reading a form's answers from an FDF or XFDF file.</summary>
     FormDataImporter = 47,
+
+    /// <summary>The writer for processed PDF copies.</summary>
+    DocumentCopyWriter = 51,
 }

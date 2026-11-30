@@ -72,15 +72,14 @@ internal static class BatchActions
             copy.MoveToAvailableName(Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(input)}-processed.pdf"), token);
             return null;
         }
-        catch (Exception exception) when (exception is not OutOfMemoryException)
+        catch (Exception exception) when (exception is DocumentOpenException or PdfException or InvalidDataException or IOException or UnauthorizedAccessException)
         {
             token.ThrowIfCancellationRequested();
             ErrorTrace.Write(exception);
             return exception switch
             {
                 DocumentOpenException or PdfException or InvalidDataException => UiText.Get("This PDF could not be read or processed."),
-                IOException or UnauthorizedAccessException => UiText.Get("Check that the source is readable and the output folder is writable."),
-                _ => UiText.Get("An unexpected error prevented processing this file."),
+                _ => UiText.Get("Check that the source is readable and the output folder is writable."),
             };
         }
     }

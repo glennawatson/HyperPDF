@@ -19,19 +19,20 @@ public sealed class BatchActionsTests
     /// <param name="token">Cancels the test.</param>
     /// <returns>A task.</returns>
     [Test]
-    public async Task UnexpectedFileErrorDoesNotStopTheBatch(CancellationToken token)
+    public async Task MalformedPdfDoesNotStopTheBatch(CancellationToken token)
     {
-        using var test = new TestServices(new FailingEngine());
+        using var test = new TestServices();
+        var bad = test.CreateDocument(Unreadable, "Invalid PDF"u8.ToArray());
         var good = test.CreateDocument("good.pdf", 1);
         using var batch = new BatchActionsViewModel(test.Services) { RemoveMetadata = true, Optimize = false };
-        using var files = batch.InputsInteraction.RegisterHandler(context => context.SetOutput([Path.Combine(test.Directory, Unreadable), good]));
+        using var files = batch.InputsInteraction.RegisterHandler(context => context.SetOutput([bad, good]));
         using var folder = batch.OutputFolderInteraction.RegisterHandler(context => context.SetOutput(test.Directory));
         _ = await batch.ChooseInputsCommand.Execute().ToTask(token);
         _ = await batch.ChooseOutputFolderCommand.Execute().ToTask(token);
 
         _ = await batch.RunCommand.Execute().ToTask(token);
 
-        await Assert.That(batch.Results[0]).Contains("unexpected error");
+        await Assert.That(batch.Results[0]).Contains("could not be read or processed");
         await Assert.That(batch.Results[^1]).Contains("saved");
         await Assert.That(File.Exists(Path.Combine(test.Directory, "good-processed.pdf"))).IsTrue();
         await Assert.That(Directory.GetFiles(test.Directory, "*.tmp")).IsEmpty();
@@ -48,7 +49,20 @@ public sealed class BatchActionsTests
         await cancel.CancelAsync();
         var recipe = new BatchActionRecipe(BatchActionRecipe.CurrentVersion, true, false, false, false);
 
-        _ = await Assert.ThrowsAsync<OperationCanceledException>(() => BatchActions.ProcessAsync(new FailingEngine(), Unreadable, test.Directory, recipe, cancel.Token));
+        _ = await Assert.ThrowsAsync<OperationCanceledException>(() => BatchActions.ProcessAsync(test.Services.Engine, Unreadable, test.Directory, recipe, cancel.Token));
+    }
+
+    /// <summary>Lets an unexpected engine fault reach the command's error handler.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task UnexpectedEngineErrorPropagates(CancellationToken token)
+    {
+        using var test = new TestServices();
+        var engine = new FailingEngine();
+        var recipe = new BatchActionRecipe(BatchActionRecipe.CurrentVersion, true, false, false, false);
+
+        _ = await Assert.ThrowsAsync<InvalidOperationException>(() => BatchActions.ProcessAsync(engine, Unreadable, test.Directory, recipe, token));
     }
 
     /// <summary>Fails at file selection for one name and opens other files normally.</summary>
@@ -62,7 +76,7 @@ public sealed class BatchActionsTests
 
         /// <inheritdoc/>
         public bool CanOpen(string path) => Path.GetFileName(path) == Unreadable
-            ? throw new NotSupportedException("The source could not be opened.")
+            ? throw new InvalidOperationException("Unexpected engine error.")
             : _engine.CanOpen(path);
 
         /// <inheritdoc/>

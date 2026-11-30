@@ -35,10 +35,7 @@ public class BatchActionBenchmarks
 
     /// <summary>Closes the documents and removes their generated files.</summary>
     [GlobalCleanup]
-    public void Cleanup()
-    {
-        _test.Dispose();
-    }
+    public void Cleanup() => _test.Dispose();
 
     /// <summary>Cleans document metadata with a saved batch recipe.</summary>
     /// <returns>The processing error, when any.</returns>
