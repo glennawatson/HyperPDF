@@ -50,7 +50,7 @@ internal static class FormDataFiles
     /// <param name="path">The file.</param>
     /// <returns>A cold signal giving the bytes once, or <see langword="null"/> when the file is too long or cannot be read; the read runs on the pool.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static IObservable<byte[]?> Read(string path) => Signal.Start(() => ReadNow(path), TaskPoolSequencer.Default);
+    internal static IObservable<byte[]?> Read(string path) => Signal.FromAsync(token => ReadAsync(path, token));
 
     /// <summary>Describes what an import did, in plain words.</summary>
     /// <param name="name">The file's name.</param>
@@ -73,21 +73,22 @@ internal static class FormDataFiles
         return skipped == 0 ? summary : UiText.Format("{0} {1} {2} ignored.", summary, skipped, (skipped == 1 ? UiText.Get("entry was") : UiText.Get("entries were")));
     }
 
-    /// <summary>Reads a file the reader chose on the calling thread.</summary>
+    /// <summary>Reads a bounded local FDF or XFDF file.</summary>
     /// <param name="path">The file.</param>
+    /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The bytes, or <see langword="null"/> when the file is too long or cannot be read.</returns>
-    private static byte[]? ReadNow(string path)
+    internal static async Task<byte[]?> ReadAsync(string path, CancellationToken cancellationToken)
     {
         try
         {
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1, FileOptions.SequentialScan);
+            await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1, FileOptions.Asynchronous | FileOptions.SequentialScan);
             if (stream.Length > MaxBytes)
             {
                 return null;
             }
 
             var data = new byte[(int)stream.Length];
-            stream.ReadExactly(data);
+            await stream.ReadExactlyAsync(data, cancellationToken).ConfigureAwait(false);
             return data;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

@@ -154,6 +154,12 @@ internal enum FeatureSlot
     /// <summary>Reading a form's answers from an FDF or XFDF file.</summary>
     FormDataImporter = 47,
 
+    /// <summary>Writing each embedded picture to a file.</summary>
+    EmbeddedImageExporter = 49,
+
     /// <summary>Shows a local ink proof.</summary>
     PageInkPreview = 50,
+
+    /// <summary>The writer for processed PDF copies.</summary>
+    DocumentCopyWriter = 51,
 }

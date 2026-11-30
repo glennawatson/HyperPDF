@@ -385,6 +385,11 @@ public sealed partial class ViewerChrome : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void ResetSidebarScroll() => _sidebar = _sidebar with { First = 0, FollowedTab = null, FollowedPage = -1 };
 
+    /// <summary>Reads text from the current window's clipboard.</summary>
+    /// <returns>The copied text, or null when none is available.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal string? ReadClipboardText() => _window.GetClipboardText();
+
     /// <summary>Marks the bars as changed and asks for a frame, which lays them out again.</summary>
     internal void InvalidateBars()
     {
