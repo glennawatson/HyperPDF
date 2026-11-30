@@ -1,0 +1,71 @@
+// Copyright (c) Glenn Watson and Contributors. All rights reserved.
+// Glenn Watson and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using HyperPdf.Core.Documents;
+using HyperPdf.Engine;
+using HyperPdf.ViewModels.Output;
+using ReactiveUI.Primitives;
+
+namespace HyperPdf.ViewModels.Tests;
+
+/// <summary>Checks that batch failures affect one file and cancellation stops the run.</summary>
+public sealed class BatchActionsTests
+{
+    /// <summary>The first document in the batch fails before it opens.</summary>
+    private const string Unreadable = "unreadable.pdf";
+
+    /// <summary>Records a failure for one file and still saves the next PDF.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task UnexpectedFileErrorDoesNotStopTheBatch(CancellationToken token)
+    {
+        using var test = new TestServices(new FailingEngine());
+        var good = test.CreateDocument("good.pdf", 1);
+        using var batch = new BatchActionsViewModel(test.Services) { RemoveMetadata = true, Optimize = false };
+        using var files = batch.InputsInteraction.RegisterHandler(context => context.SetOutput([Path.Combine(test.Directory, Unreadable), good]));
+        using var folder = batch.OutputFolderInteraction.RegisterHandler(context => context.SetOutput(test.Directory));
+        _ = await batch.ChooseInputsCommand.Execute().ToTask(token);
+        _ = await batch.ChooseOutputFolderCommand.Execute().ToTask(token);
+
+        _ = await batch.RunCommand.Execute().ToTask(token);
+
+        await Assert.That(batch.Results[0]).Contains("unexpected error");
+        await Assert.That(batch.Results[^1]).Contains("saved");
+        await Assert.That(File.Exists(Path.Combine(test.Directory, "good-processed.pdf"))).IsTrue();
+        await Assert.That(Directory.GetFiles(test.Directory, "*.tmp")).IsEmpty();
+    }
+
+    /// <summary>Propagates user cancellation before the first file is opened.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task CancelledFileIsNotReportedAsFailed(CancellationToken token)
+    {
+        using var test = new TestServices();
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(token);
+        await cancel.CancelAsync();
+        var recipe = new BatchActionRecipe(BatchActionRecipe.CurrentVersion, true, false, false, false);
+
+        _ = await Assert.ThrowsAsync<OperationCanceledException>(() => BatchActions.ProcessAsync(new FailingEngine(), Unreadable, test.Directory, recipe, cancel.Token));
+    }
+
+    /// <summary>Fails at file selection for one name and opens other files normally.</summary>
+    private sealed class FailingEngine : IDocumentEngine
+    {
+        /// <summary>The engine handling the remaining files.</summary>
+        private readonly HyperPdfEngine _engine = new();
+
+        /// <inheritdoc/>
+        public string Name => _engine.Name;
+
+        /// <inheritdoc/>
+        public bool CanOpen(string path) => Path.GetFileName(path) == Unreadable
+            ? throw new NotSupportedException("The source could not be opened.")
+            : _engine.CanOpen(path);
+
+        /// <inheritdoc/>
+        public IDocument Open(string path, string? password) => _engine.Open(path, password);
+    }
+}

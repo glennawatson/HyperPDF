@@ -20,7 +20,7 @@ namespace HyperPdf.Engine;
 /// Safe to call from any thread.
 /// </summary>
 [DebuggerDisplay("HyperPdfDocument: {FilePath}")]
-public sealed class HyperPdfDocument : IDocument, IHyperPdfGpuRenderer
+public sealed class HyperPdfDocument : IDocument, IHyperPdfGpuRenderer, IDocumentCopyWriter
 {
     /// <summary>The managed document.</summary>
     private readonly PdfDocument _document;
@@ -327,6 +327,15 @@ public sealed class HyperPdfDocument : IDocument, IHyperPdfGpuRenderer
     public IDocumentFeature? GetFeature(Type featureType)
     {
         ArgumentNullException.ThrowIfNull(featureType);
-        return HyperPdfFeatureRegistry.Get(this, featureType);
+        ObjectDisposedException.ThrowIf(IsDisposed, this);
+        return featureType == typeof(IDocumentCopyWriter) ? this : HyperPdfFeatureRegistry.Get(this, featureType);
     }
+
+    /// <inheritdoc/>
+    IDocument IDocumentFeature.Document => this;
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    ValueTask<bool> IDocumentCopyWriter.WriteCopyAsync(Stream destination, CancellationToken token) =>
+        HyperPdfDocumentAnnotationEditing.SaveAsync(this, destination, null, token);
 }

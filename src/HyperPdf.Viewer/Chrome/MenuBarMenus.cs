@@ -38,6 +38,7 @@ internal static class MenuBarMenus
             MenuEntry.Item(UiText.Get("Reopen _Closed Tab"), null, main.ReopenClosedTabCommand, null, true),
             MenuEntry.Item(UiText.Get("_New Window"), "Ctrl+N", main.NewWindowCommand, null, true),
             Item("Convert _Pictures to a PDF…", main.ConvertPicturesCommand),
+            Item("Local _Batch Actions…", main.ShowBatchActionsCommand),
         ];
         if (main.SelectedTab is { } tab)
         {
