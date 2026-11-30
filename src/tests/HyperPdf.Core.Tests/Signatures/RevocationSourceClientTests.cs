@@ -174,18 +174,23 @@ public sealed class RevocationSourceClientTests
         await Assert.That(await client.GetCrl(certificates.Leaf.RawData).ToTask(cancellationToken)).IsNull();
     }
 
-    /// <summary>A caller that cancels still sees the cancellation, not an empty result.</summary>
+    /// <summary>Caller cancellation ends an active request and surfaces to the caller.</summary>
     /// <param name="cancellationToken">Cancels the test.</param>
     /// <returns>A task.</returns>
     [Test]
     public async Task CallersCancellationIsNotHidden(CancellationToken cancellationToken)
     {
         using var certificates = new Chain();
-        using var client = new RevocationSourceClient(new HangingHandler());
-        using var cancelled = new CancellationTokenSource(ShortTimeout);
+        using var handler = new HangingHandler();
+        using var client = new RevocationSourceClient(handler, Timeout.InfiniteTimeSpan);
+        using var cancelled = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
-        await Assert.That(async () => await client.GetCrl(certificates.Leaf.RawData).ToTask(cancelled.Token)).Throws<OperationCanceledException>();
-        await Assert.That(cancellationToken.IsCancellationRequested).IsFalse();
+        var reply = client.GetCrl(certificates.Leaf.RawData).ToTask(cancelled.Token);
+        await handler.Started.Task.WaitAsync(cancellationToken);
+        await cancelled.CancelAsync();
+
+        await Assert.That(async () => await reply.WaitAsync(cancellationToken)).Throws<OperationCanceledException>();
+        await handler.Stopped.Task.WaitAsync(cancellationToken);
     }
 
     /// <summary>Requests that start together for one host all work, and a request after the dispose is refused.</summary>
@@ -277,10 +282,25 @@ public sealed class RevocationSourceClientTests
     /// <summary>A handler that never answers until the request is cancelled.</summary>
     private sealed class HangingHandler : HttpMessageHandler
     {
+        /// <summary>Gets the signal that the request has reached the transport.</summary>
+        internal TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>Gets the signal that the transport stopped waiting for a reply.</summary>
+        internal TaskCompletionSource Stopped { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
         /// <inheritdoc/>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            await Task.Delay(Timeout.Infinite, cancellationToken);
+            _ = Started.TrySetResult();
+            try
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+            finally
+            {
+                _ = Stopped.TrySetResult();
+            }
+
             return new();
         }
     }

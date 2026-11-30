@@ -11,7 +11,8 @@ using ReactiveUI.Primitives;
 
 namespace HyperPdf.Windowing.Tests;
 
-/// <summary>Opens a real Win32 window. The tests skip on other operating systems.</summary>
+/// <summary>Uses the Windows desktop, clipboard and graphics backends without overlapping other tests.</summary>
+[NotInParallel]
 public sealed class Win32WindowTests
 {
     /// <summary>The white used to clear the frame.</summary>
@@ -53,6 +54,8 @@ public sealed class Win32WindowTests
         }
 
         var bridge = new RecordingAccessibilityBridge();
+        bool hasClientArea;
+        bool backendIsAlive;
         using (var window = new Win32Window(RenderBackendPreference.Gpu, bridge))
         {
             window.SetTitle("HyperPDF window test");
@@ -64,11 +67,12 @@ public sealed class Win32WindowTests
             }
 
             window.PumpEvents(WaitMilliseconds);
-
-            await Assert.That(window.ClientSize.IsEmpty).IsFalse();
-            await Assert.That(window.Backend.IsAlive).IsTrue();
+            hasClientArea = !window.ClientSize.IsEmpty;
+            backendIsAlive = window.Backend.IsAlive;
         }
 
+        await Assert.That(hasClientArea).IsTrue();
+        await Assert.That(backendIsAlive).IsTrue();
         await Assert.That(bridge.Disposed).IsTrue();
     }
 
@@ -89,24 +93,28 @@ public sealed class Win32WindowTests
             return;
         }
 
-        using var window = new Win32Window(preference, new RecordingAccessibilityBridge());
-        window.Show();
-        using (var pass = window.Backend.BeginFrame())
+        RenderBackendKind actual;
+        using (var window = new Win32Window(preference, new RecordingAccessibilityBridge()))
         {
-            pass.Clear(White);
-        }
+            window.Show();
+            using (var pass = window.Backend.BeginFrame())
+            {
+                pass.Clear(White);
+            }
 
-        window.PumpEvents(WaitMilliseconds);
+            window.PumpEvents(WaitMilliseconds);
+            actual = window.Backend.Kind;
+        }
 
         // A session with no display adapter, such as a virtual machine's service session, cannot present Direct3D or Vulkan to a window. The window then
         // falls to the next backend, which is the documented behaviour, so only a machine that can present is held to its choice.
-        if (window.Backend.Kind != expected && expected != RenderBackendKind.Cpu)
+        if (actual != expected && expected != RenderBackendKind.Cpu)
         {
             Skip.Test($"This machine cannot present {expected} to a window.");
             return;
         }
 
-        await Assert.That(window.Backend.Kind).IsEqualTo(expected);
+        await Assert.That(actual).IsEqualTo(expected);
     }
 
     /// <summary>Text the window copies can be read back from the Windows clipboard, and a character message becomes a typed text event.</summary>
@@ -155,14 +163,17 @@ public sealed class Win32WindowTests
             return;
         }
 
-        using var bridge = new UiaAccessibilityBridge();
-        using var window = new Win32Window(RenderBackendPreference.Gpu, bridge);
-        bridge.Attach(new FakeAccessibleTree(window.WindowHandle));
-        window.Show();
-        window.PumpEvents(WaitMilliseconds);
-
-        var name = UiaClient.ReadString(window.WindowHandle, NameProperty);
-        var controlType = UiaClient.ReadInt32(window.WindowHandle, ControlTypeProperty);
+        string? name;
+        int? controlType;
+        using (var bridge = new UiaAccessibilityBridge())
+        using (var window = new Win32Window(RenderBackendPreference.Gpu, bridge))
+        {
+            bridge.Attach(new FakeAccessibleTree(window.WindowHandle));
+            window.Show();
+            window.PumpEvents(WaitMilliseconds);
+            name = UiaClient.ReadString(window.WindowHandle, NameProperty);
+            controlType = UiaClient.ReadInt32(window.WindowHandle, ControlTypeProperty);
+        }
 
         await Assert.That(name).IsEqualTo("Document window");
         await Assert.That(controlType).IsEqualTo(WindowControlType);

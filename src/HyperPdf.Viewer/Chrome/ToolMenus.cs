@@ -488,6 +488,8 @@ internal static class ToolMenus
         entries.Add(Item("_Finish Typing the Text", marks.FinishTextCommand));
         entries.Add(Item("_Edit the Picked Note…", marks.EditNoteCommand));
         entries.Add(Item("Filter and _Sort the Notes…", marks.ShowFilterCommand));
+        entries.Add(Item("Save a Comment _Summary…", marks.SaveCommentSummaryCommand));
+        entries.Add(MenuEntry.Item(UiText.Get("Comment Review _History…"), null, marks.ShowReviewHistoryCommand, null, marks.Selected is not null, "Note"));
         entries.Add(MenuEntry.Separator());
         entries.Add(MenuEntry.Radio(UiText.Get("Bol_d"), marks.ToggleBoldCommand, null, marks.IsBold));
         entries.Add(MenuEntry.Radio(UiText.Get("_Italic"), marks.ToggleItalicCommand, null, marks.IsItalic));

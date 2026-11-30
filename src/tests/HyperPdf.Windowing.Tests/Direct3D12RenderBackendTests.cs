@@ -7,6 +7,7 @@ using HyperPdf.Rendering.Direct3D12;
 namespace HyperPdf.Windowing.Tests;
 
 /// <summary>Draws the same frame with the CPU backend and the Direct3D 12 backend and compares the pixels. On Windows without a GPU the software rasteriser stands in.</summary>
+[NotInParallel]
 public sealed class Direct3D12RenderBackendTests
 {
     /// <summary>The side of the first, smaller frame of the resize test.</summary>

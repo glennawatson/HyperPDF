@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Glenn Watson. All rights reserved.
+// Glenn Watson licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using ReactiveUI.SourceGenerators;
+
+namespace HyperPdf.ViewModels.Markup;
+
+/// <summary>Gives the reader a local summary and the history of a picked comment.</summary>
+public sealed partial class AnnotationsViewModel
+{
+    /// <summary>Gets the interaction that shows the selected note's review history.</summary>
+    public Interaction<AnnotationItemViewModel, RxVoid> ShowReviewHistoryInteraction { get; } = new();
+
+    /// <summary>Saves a text summary of the comments shown by the current filters.</summary>
+    /// <returns>A signal that ends when saving finishes.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> SaveCommentSummary()
+    {
+        _ = ShowItems();
+        if (VisibleItems.Count == 0)
+        {
+            _owner.SetNotice(LocalizedMessage.Get(UiText, "There are no visible comments to save."));
+            return Signal.Return(RxVoid.Default);
+        }
+
+        AnnotationItemViewModel[] snapshot = [.. VisibleItems];
+        return _owner.SaveLocalReport("-comment-summary.txt", (stream, token) => LocalReviewReports.WriteCommentsAsync(stream, snapshot, token));
+    }
+
+    /// <summary>Shows review status changes and replies for the picked comment in recording order.</summary>
+    /// <returns>A signal that ends when the history closes.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> ShowReviewHistory() =>
+        Selected is { } note && Editor is { } editor
+            ? ShowReviewHistoryInteraction.Handle(CreateItem(editor, note, _owner.GetPageDisplay(note.PageIndex))).ToSignal()
+            : Signal.Return(RxVoid.Default);
+}

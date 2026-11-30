@@ -361,6 +361,30 @@ public sealed class ViewerToolbarTests
         await Assert.That(outcome.NextRunsTheSearchCommand).IsTrue();
     }
 
+    /// <summary>Verifies the search options preserve the query and can take the reader straight to the results.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task SearchOptionsKeepTheQuery()
+    {
+        const string options = "Search options…";
+        const string query = "quick";
+        const string showResults = "Show results in the sidebar";
+        var preserved = await WithTab(WideWidth, static (session, tab) =>
+        {
+            var chrome = session.Chrome;
+            chrome.ShowFind();
+            tab.Search.Query = query;
+            return chrome.PressControl(true, IndexOf(chrome.OverlayItems, options))
+                && PumpUntil(session, () => IndexOf(chrome.OverlayItems, showResults) >= 0)
+                && chrome.PressControl(true, IndexOf(chrome.OverlayItems, showResults))
+                && PumpUntil(session, () => tab.SidebarVisible && IndexOf(chrome.OverlayItems, showResults) < 0)
+                && tab.Search.IsOpen
+                && string.Equals(tab.Search.Query, query, StringComparison.Ordinal);
+        });
+
+        await Assert.That(preserved).IsTrue();
+    }
+
     /// <summary>Finds the buttons of the toolbar: those from the line of its Open button to the line of its Fit page button.</summary>
     /// <param name="session">The session.</param>
     /// <returns>The buttons.</returns>

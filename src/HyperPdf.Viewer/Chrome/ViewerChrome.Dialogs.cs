@@ -279,7 +279,7 @@ public sealed partial class ViewerChrome
     /// <param name="extra">What else lives as long as the overlay is open: what made it, and what follows its answer.</param>
     private void Show(Overlay overlay, IDisposable extra)
     {
-        if (_overlay is { } open && ((open.IsModal && overlay.IsModal) || open.StaysUnder) && _overlayLinks is { } links)
+        if (_overlay is { } open && (((open.IsModal || open.Kind == OverlayKind.Find) && overlay.IsModal) || open.StaysUnder) && _overlayLinks is { } links)
         {
             // A dialog opened by a dialog, such as the file dialog a tool window asks for, goes over it. So does anything opened over
             // focus mode or the start view. The first one waits, without input, and comes back when the second one closes.

@@ -48,11 +48,7 @@ public sealed record AnnotationItemViewModel(PageAnnotation Annotation, string P
         get
         {
             var text = new StringBuilder();
-            foreach (var reply in Replies)
-            {
-                AppendReply(text, reply);
-            }
-
+            AppendReplies(text);
             return text.ToString();
         }
     }
@@ -112,6 +108,16 @@ public sealed record AnnotationItemViewModel(PageAnnotation Annotation, string P
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited) => _searchText = null;
+
+    /// <summary>Appends the replies to a buffer the caller can reuse.</summary>
+    /// <param name="text">The destination for the reply lines.</param>
+    internal void AppendReplies(StringBuilder text)
+    {
+        foreach (var reply in Replies)
+        {
+            AppendReply(text, reply);
+        }
+    }
 
     /// <summary>Appends one reply as "author: text"; bare status changes are left out.</summary>
     /// <param name="text">The text so far.</param>

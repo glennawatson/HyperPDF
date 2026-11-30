@@ -376,8 +376,25 @@ internal static class ToolForms
         FormSettings.Choice<AnnotationsViewModel>("Type", AnnotationsViewModel.TypeFilterOptions, static m => m.FilterType, static (m, value) => m.FilterType = value),
         FormSettings.Choice<AnnotationsViewModel>("Colour", AnnotationsViewModel.ColorFilterOptions, static m => m.FilterColor, static (m, value) => m.FilterColor = value),
         FormSettings.Pick<AnnotationsViewModel, string>("Author", static m => m.AuthorOptions, static name => name, static m => m.FilterAuthor, static (m, name) => m.FilterAuthor = name),
+        FormSettings.Choice<AnnotationsViewModel>("Review status", AnnotationsViewModel.ReviewFilterOptions, static m => m.FilterReview, static (m, value) => m.FilterReview = value),
         FormSettings.Choice<AnnotationsViewModel>("Sort by", AnnotationsViewModel.SortOptions, static m => m.SortOrder, static (m, value) => m.SortOrder = value),
         FormSettings.Action<AnnotationsViewModel>("Show all the notes", static m => m.ClearFilterCommand).With(ChromeIcon.Filter),
+        FormSettings.Action<AnnotationsViewModel>("Save visible comments as a summary…", static m => m.SaveCommentSummaryCommand).With(ChromeIcon.Save),
+    ];
+
+    /// <summary>Advanced options for the existing find bar.</summary>
+    private static readonly FormSetting<SearchViewModel>[] SearchRows =
+    [
+        FormSettings.Field<SearchViewModel>("Words to find", static m => m.Query, static (m, text) => m.Query = text),
+        FormSettings.Choice<SearchViewModel>("Match", SearchViewModel.MatchChoices, static m => m.Match, static (m, value) => m.Match = value),
+        FormSettings.Note<SearchViewModel>("All words together finds terms on the same page, in one bookmark, or in one note or reply."),
+        FormSettings.Toggle<SearchViewModel>("Include bookmark titles", static m => m.IncludeBookmarks, static (m, on) => m.IncludeBookmarks = on),
+        FormSettings.Toggle<SearchViewModel>("Include notes and replies", static m => m.IncludeComments, static (m, on) => m.IncludeComments = on),
+        FormSettings.Status<SearchViewModel>(static m => m.Status),
+        FormSettings.Action<SearchViewModel>("Show results in the sidebar", static m => m.ShowResultsCommand),
+        FormSettings.Action<SearchViewModel>("Stop and keep results", static m => m.StopSearchCommand).EnabledWhen(static m => m.IsSearching),
+        FormSettings.Action<SearchViewModel>("Save results as CSV…", static m => m.SaveResultsCommand)
+            .With(ChromeIcon.Save).EnabledWhen(static m => m.Results.Count > 0 && !m.IsSearching),
     ];
 
     /// <summary>The rows of the window that finds a tab among many: every open document, to go to with one press.</summary>
@@ -430,6 +447,47 @@ internal static class ToolForms
     /// <returns>What the window shows.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static FormRequest NoteFilter(AnnotationsViewModel marks) => FormSettings.Window(UiText.Get("Filter and sort the notes"), marks, NoteFilterRows);
+
+    /// <summary>Makes the search options window, keeping results available underneath it.</summary>
+    /// <param name="search">The current tab's search.</param>
+    /// <returns>The window request.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static FormRequest SearchOptions(SearchViewModel search) => FormSettings.Window(
+        UiText.Get("Search options"),
+        search,
+        SearchRows,
+        Signal.Merge(search.WhenChanged(static m => m.Status).AsSignal(), search.WhenChanged(static m => m.IsSearching).AsSignal())) with
+    {
+        Answered = search.ShowResultsCommand,
+    };
+
+    /// <summary>Shows replies and status changes without disturbing the selected page or changing the document.</summary>
+    /// <param name="note">The selected note and its history.</param>
+    /// <returns>The history window.</returns>
+    internal static FormRequest ReviewHistory(AnnotationItemViewModel note) => new(
+        UiText.Get("Comment review history"),
+        form =>
+        {
+            form.Text(note.Heading);
+            form.Text(note.Summary);
+            if (note.Replies.Length == 0)
+            {
+                form.Text(UiText.Get("There are no replies or review changes yet."));
+            }
+
+            foreach (var reply in note.Replies)
+            {
+                var author = string.IsNullOrWhiteSpace(reply.Author) ? UiText.Get("Unknown author") : reply.Author;
+                var change = reply.State == ReviewState.None ? UiText.Get("Reply") : UiText.Get(reply.State.ToString());
+                form.Text(UiText.Format("{0} · {1}", change, author));
+                form.Text(reply.Contents);
+            }
+        },
+        null,
+        null,
+        Signal.Never<RxVoid>(),
+        null,
+        static _ => EmptyDisposable.Instance);
 
     /// <summary>Makes the window that finds a tab among many. It closes when a tab is chosen.</summary>
     /// <param name="main">The main view model.</param>

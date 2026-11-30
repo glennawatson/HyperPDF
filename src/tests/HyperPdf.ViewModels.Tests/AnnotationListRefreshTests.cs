@@ -2,6 +2,7 @@
 // Glenn Watson licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels;
 using ReactiveUI.Primitives;
@@ -124,5 +125,31 @@ public sealed class AnnotationListRefreshTests
 
         await Assert.That(ReferenceEquals(item.SearchText, item.SearchText)).IsTrue();
         await Assert.That(item.SearchText.Contains(RememberText, StringComparison.Ordinal)).IsTrue();
+    }
+
+    /// <summary>Verifies that the review filter follows each note's latest recorded state.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task FilterReview_UsesTheLatestStatus(CancellationToken token)
+    {
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("review-filter.pdf", Pages)]);
+        var tab = main.SelectedTab!;
+        var notes = tab.Annotations;
+        using var prompt = notes.PromptInteraction.RegisterHandler(static context => context.SetOutput(RememberText));
+        _ = await notes.AddNote(0, NoteAt).ToTask(token);
+        _ = await notes.AddNote(1, NoteAt).ToTask(token);
+        var marked = notes.Items[0].Annotation;
+        _ = notes.SetStatus(marked, ReviewState.Accepted);
+        _ = notes.SetStatus(marked, ReviewState.Completed);
+
+        notes.FilterReview = (int)ReviewState.Completed + 1;
+        await Assert.That(notes.VisibleItems.Single().Annotation.PageIndex).IsEqualTo(0);
+        notes.FilterReview = (int)ReviewState.Accepted + 1;
+        await Assert.That(notes.VisibleItems.Count).IsEqualTo(0);
+        notes.FilterReview = 0;
+        await Assert.That(notes.VisibleItems.Count).IsEqualTo(Two);
     }
 }

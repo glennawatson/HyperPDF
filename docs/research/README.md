@@ -8,6 +8,7 @@ Short summaries of the sources used for the viewer. Original PDFs and web guidan
 | [ADHD and autism presentation preferences](presentation-preferences.md) | Short instructions and adjustable appearance |
 | [Print navigation](print-navigation.md) | Clear headings and stable routes |
 | [Visible navigation](visible-navigation.md) | Named actions and fewer hidden controls |
+| [Offline search and comment review](offline-search-review.md) | Named search choices, clear results and local summaries |
 | [Access guidance](access-guidance.md) | Labels, keyboard access and alternatives to dragging |
 | [Low vision](low-vision-and-cognitive-access.md) | Contrast, larger text, dark alternatives and keeping your place |
 
