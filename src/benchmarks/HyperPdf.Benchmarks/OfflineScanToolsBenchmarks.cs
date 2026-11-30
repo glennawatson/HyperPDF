@@ -32,6 +32,7 @@ public class OfflineScanToolsBenchmarks
 
     /// <summary>The document with embedded images.</summary>
     private IDocument _scan = null!;
+
     /// <summary>Creates the local inputs outside the measurement.</summary>
     [GlobalSetup]
     public void Setup()
