@@ -10,20 +10,15 @@
 
 using HyperPdf.Scripts;
 
-// Rebuilds every checked-in notices file (src/licenses/notices/*.md) from the restored NuGet graph, so a package bump never
-// needs a hand edit. With --push, a changed result is committed and pushed to the current branch. The workflow uses a
-// repository's GitHub App so the push can update main and start CI.
+// Rebuilds the viewer's notices from the restored NuGet graph. With --push, a changed result is committed and
+// pushed to the current branch using the repository's GitHub App.
 // Usage: dotnet run --file src/tools/RefreshThirdPartyNotices.cs -- [--push]
 const int TimeoutMinutes = 20;
 
 // The three heads share one notices file, so its packages are the union of what each head restores. The Linux head names the data components.
 string[] appProjects = ["src/HyperPdf.Head.Linux/HyperPdf.Head.Linux.csproj", "src/HyperPdf.Head.Windows/HyperPdf.Head.Windows.csproj", "src/HyperPdf.Head.MacOS/HyperPdf.Head.MacOS.csproj"];
 
-const string AppNotices = "HyperPdf";
-
 const string CommitMessage = "chore(deps): refresh third-party notices";
-
-string[] libraryProjects = ["src/HyperPdfLibrary/HyperPdfLibrary.csproj", "src/HyperPdfLibrary.Render.Skia/HyperPdfLibrary.Render.Skia.csproj"];
 
 var root = ScriptProcess.Root();
 
@@ -37,13 +32,7 @@ var token = cancellation.Token;
 
 try
 {
-    var status = await GenerateAsync(appProjects, AppNotices, "HyperPDF");
-    foreach (var project in libraryProjects)
-    {
-        var name = Path.GetFileNameWithoutExtension(project);
-        status = status == 0 ? await GenerateAsync([project], name, name) : status;
-    }
-
+    var status = await GenerateAsync(appProjects);
     return status == 0 && push ? await PushAsync() : status;
 }
 finally
@@ -57,7 +46,7 @@ finally
 // Restores the projects, keeps a copy of each assets file, then writes the notices of all of them into one file. The assets files
 // stay in their default places: moving them with a global MSBuildProjectExtensionsPath would also move every referenced
 // project's file to the same path. The first project names the data components.
-async Task<int> GenerateAsync(string[] projects, string file, string name)
+async Task<int> GenerateAsync(string[] projects)
 {
     var assets = new List<string>();
     foreach (var project in projects)
@@ -80,10 +69,10 @@ async Task<int> GenerateAsync(string[] projects, string file, string name)
     var generate = new List<string>
     {
         "run", "--file", Path.Combine(root, "src", "tools", "GenerateThirdPartyNotices.cs"), "--",
-        "--out", Path.Combine(root, "src", "licenses", "notices", $"{file}.md"),
+        "--out", Path.Combine(root, "src", "licenses", "notices", "HyperPdf.md"),
         "--licences", Path.Combine(root, "src", "licenses"),
         "--project-licence", Path.Combine(root, "LICENSE"),
-        "--project-name", name,
+        "--project-name", "HyperPDF",
     };
     foreach (var assetsFile in assets)
     {

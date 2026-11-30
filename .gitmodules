@@ -1,0 +1,3 @@
+[submodule "dependencies/HyperPDFLibrary"]
+	path = dependencies/HyperPDFLibrary
+	url = https://github.com/glennawatson/HyperPDFLibrary.git

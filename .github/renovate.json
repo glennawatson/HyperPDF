@@ -38,16 +38,6 @@
       "matchStrings": ["(?m)^#:sdk\\s+(?<depName>[^@\\s]+)@(?<currentValue>\\S+)"],
       "datasourceTemplate": "nuget",
       "depTypeTemplate": "msbuild-sdk"
-    },
-    {
-      "customType": "regex",
-      "description": "The veraPDF release src/tools/InstallVeraPdf.cs installs for the PDF/A tests.",
-      "managerFilePatterns": ["/^verapdf\\.json$/"],
-      "matchStrings": ["\"version\":\\s*\"(?<currentValue>[^\"]+)\""],
-      "depNameTemplate": "veraPDF/veraPDF-apps",
-      "datasourceTemplate": "github-tags",
-      "extractVersionTemplate": "^v(?<version>.+)$",
-      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d*[02468])\\.(?<patch>\\d+)$"
     }
   ],
   "vulnerabilityAlerts": {
@@ -96,11 +86,6 @@
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["glennawatson/actions-common"],
       "groupName": "shared actions"
-    },
-    {
-      "description": "veraPDF tags odd minors as development builds and posts release installers after tagging.",
-      "matchDepNames": ["veraPDF/veraPDF-apps"],
-      "minimumReleaseAge": "3 days"
     },
     {
       "description": "Keep .NET 10 package entries on 10.x.",

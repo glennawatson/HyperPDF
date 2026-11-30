@@ -18,7 +18,7 @@
     "licence": "Apache-2.0 AND OFL-1.1",
     "copyright": "Copyright the font authors; see the font notices.",
     "link": "https://github.com/google/fonts",
-    "textFile": "../HyperPdfLibrary/Fonts/Data/Faces/LICENSE.txt"
+    "textFile": "../../dependencies/HyperPDFLibrary/src/HyperPdfLibrary/Fonts/Data/Faces/LICENSE.txt"
   },
   {
     "id": "adobe-cmaps",
@@ -28,7 +28,7 @@
     "licence": "BSD-3-Clause",
     "copyright": "Copyright 1990-2009 Adobe Systems Incorporated. All rights reserved.",
     "link": "https://github.com/mozilla/pdf.js/tree/master/external/bcmaps",
-    "textFile": "../HyperPdfLibrary/Fonts/Data/CMaps/LICENSE.txt"
+    "textFile": "../../dependencies/HyperPDFLibrary/src/HyperPdfLibrary/Fonts/Data/CMaps/LICENSE.txt"
   },
   {
     "id": "opus-reference-decoder",

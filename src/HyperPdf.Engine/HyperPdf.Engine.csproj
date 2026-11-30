@@ -4,8 +4,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\HyperPdfLibrary\HyperPdfLibrary.csproj" />
-    <ProjectReference Include="..\HyperPdfLibrary.Render.Managed\HyperPdfLibrary.Render.Managed.csproj" />
+    <ProjectReference Include="$(HyperPdfLibrarySource)HyperPdfLibrary/HyperPdfLibrary.csproj" />
+    <ProjectReference Include="$(HyperPdfLibrarySource)HyperPdfLibrary.Render.Managed/HyperPdfLibrary.Render.Managed.csproj" />
     <ProjectReference Include="..\HyperPdf.Core\HyperPdf.Core.csproj" />
   </ItemGroup>
 

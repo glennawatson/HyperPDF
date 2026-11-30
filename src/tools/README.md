@@ -16,15 +16,11 @@ Each entry point targets .NET 11. Files named `*Builder.cs`, `ScriptProcess.cs` 
 | Read the viewer as JAWS or ZoomText do on Windows, as a UI Automation client: set focus on every control, check each is named, takes focus and raises a focus event, and read the page through the Text pattern. Run it in a logged-in desktop session; a service or SSH session has no desktop, so UI Automation delivers no events there | `CheckUiaReader.cs <viewer exe> <PDF>` on Windows |
 | Write the accessibility check PDF or walk an existing AT-SPI tree | `AccessibilityCheck.cs` |
 | Pack the Noto fonts the app draws Khmer, Myanmar, Indic, Sinhala, Tibetan, Mongolian and other scripts with when no installed font has them (reads `Noto*-Regular.ttf`, writes the `.ttf.z` files the engine embeds) | `PackScriptFonts.cs <font folder> <output folder>` |
-| Fetch reference PDFs and check PDF 2.0 copies | `FetchReferencePdfs.cs`, `CheckPdf20Copies.cs` |
-| Install veraPDF and record PDF/A validation results | `InstallVeraPdf.cs`, `FetchVeraPdfTestFiles.cs`, `FetchVeraPdfProfiles.cs`, `RecordVeraPdfResults.cs` |
-| Extract the Isartor PDF/A test files | `ExtractIsartorSuite.cs` |
-| Refresh generated lookup tables | `KnownNameTableGenerator.cs`, `UnicodeTextTableGenerator.cs`, `JpxHtTableGenerator.cs` |
-| Refresh the PDF/UA, tagged PDF, Well-Tagged PDF and WCAG rule table from veraPDF's profile files | `StandardsRuleTableGenerator.cs <folder of PDF_UA profile XML files>` |
-| Refresh dependency notices for every project (`.github/workflows/refresh-notices.yml` runs it with `--push` on every pull request and commits any change) | `RefreshThirdPartyNotices.cs [--push]` |
+| Fetch reference PDFs for viewer tests | `FetchReferencePdfs.cs` |
+| Refresh the viewer's dependency notices | `RefreshThirdPartyNotices.cs [--push]` |
 | Write one notices file from chosen assets files | `GenerateThirdPartyNotices.cs` |
 
-The tests that compare the PDF/UA, parent-child and WCAG rule reports with veraPDF's own profiles read the profile XML files (CC BY 4.0, from `veraPDF-validation-profiles`, folder `PDF_UA`) from the folder named by `HYPERPDF_VERAPDF_PROFILES`, and veraPDF's PDF/UA test files from `HYPERPDF_VERAPDF_TEST_FILES`. Without them the tests skip.
+PDF/A and PDF 2.0 conformance tools are maintained in the library repo. [HyperPDFLibrary tools](https://github.com/glennawatson/HyperPDFLibrary/tree/main/src/tools)
 
 Allocation and comparison evidence stays under `~/.cache/hyperpdf`. Set `BENCHMARK_FRAMEWORK=net10.0` to measure the other supported runtime. The default is `net11.0`.
 

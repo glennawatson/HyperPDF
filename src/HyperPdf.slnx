@@ -4,10 +4,12 @@
     <Project Path="benchmarks/HyperPdf.Localisation.Benchmarks/HyperPdf.Localisation.Benchmarks.csproj" />
     <Project Path="benchmarks/HyperPdf.Benchmarks.Generator/HyperPdf.Benchmarks.Generator.csproj" />
   </Folder>
+  <Folder Name="/dependencies/">
+    <Project Path="../dependencies/HyperPDFLibrary/src/HyperPdfLibrary.Render.Managed/HyperPdfLibrary.Render.Managed.csproj" />
+    <Project Path="../dependencies/HyperPDFLibrary/src/HyperPdfLibrary.Render.Skia/HyperPdfLibrary.Render.Skia.csproj" />
+    <Project Path="../dependencies/HyperPDFLibrary/src/HyperPdfLibrary/HyperPdfLibrary.csproj" />
+  </Folder>
   <Folder Name="/src/">
-    <Project Path="HyperPdfLibrary.Render.Managed/HyperPdfLibrary.Render.Managed.csproj" />
-    <Project Path="HyperPdfLibrary.Render.Skia/HyperPdfLibrary.Render.Skia.csproj" />
-    <Project Path="HyperPdfLibrary/HyperPdfLibrary.csproj" />
     <Project Path="HyperPdf.Viewer/HyperPdf.Viewer.csproj" />
     <Project Path="HyperPdf.Viewer.Generator/HyperPdf.Viewer.Generator.csproj" />
     <Project Path="HyperPdf.Head.MacOS/HyperPdf.Head.MacOS.csproj" />
@@ -32,10 +34,8 @@
     <Project Path="HyperPdf.Platform.Linux/HyperPdf.Platform.Linux.csproj" />
     <Project Path="HyperPdf.Platform.MacOS/HyperPdf.Platform.MacOS.csproj" />
     <Project Path="HyperPdf.Platform.Windows/HyperPdf.Platform.Windows.csproj" />
-    <Project Path="examples/HyperPdf.Examples.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/HyperPdfLibrary.Tests/HyperPdfLibrary.Tests.csproj" />
     <Project Path="tests/HyperPdf.Engine.Tests/HyperPdf.Engine.Tests.csproj" />
     <Project Path="tests/HyperPdf.Core.Tests/HyperPdf.Core.Tests.csproj" />
     <Project Path="tests/HyperPdf.Presentation.Tests/HyperPdf.Presentation.Tests.csproj" />

@@ -181,7 +181,14 @@ Report a problem with the [bug form](https://github.com/glennawatson/HyperPDF/is
 
 ## For developers
 
-The PDF engine behind the viewer is published on NuGet as `HyperPdfLibrary`. See its [package page](docs/hyperpdf/PACKAGE-README.md).
+The viewer uses [HyperPDFLibrary](https://github.com/glennawatson/HyperPDFLibrary) to read, render and edit PDFs, and [HyperCodecs](https://github.com/glennawatson/HyperCodecs) to decode audio and video. Both projects publish NuGet packages.
+
+Before building the viewer from source, initialise its pinned HyperPDFLibrary checkout.
+
+```sh
+git submodule update --init
+dotnet build src/HyperPdf.slnx -c Release
+```
 
 ## Research
 

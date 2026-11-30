@@ -35,7 +35,7 @@ HyperPDF is a local PDF viewer for Linux, Windows and macOS. Primary users are p
 
 ## Layout
 
-- `src/HyperPdfLibrary` — managed PDF engine (`Syntax`, `Objects`, `Structure`, `Content`, `Graphics`, `Filters`, `Fonts`, `Text`, `Rendering`, `Creation`, `Writing`, `Editing`, `Signing`, `Security`, `Conformance`, `PdfUa`, `Forms`, `Annotations`). `HyperPdfLibrary.Render.Skia` is its Skia rasteriser, kept for library users.
+- `dependencies/HyperPDFLibrary` holds the pinned PDF engine and renderers. Initialise it with `git submodule update --init`. Make library changes in the standalone repository. [HyperPDFLibrary](https://github.com/glennawatson/HyperPDFLibrary)
 - `src/HyperPdf.Engine` adapts the library to the app. `src/HyperPdf.Core` is viewer domain logic.
 - `src/HyperPdf.ViewModels` — toolkit-free view models and services; what a head supplies comes through `IRenderHead`.
 - `src/HyperPdf.Presentation` — toolkit-free input vocabulary, key and pointer routing and page canvas state through `ICanvasHost` and `ITilePainter`. UI state such as scroll offsets lives here, never in a view model.
@@ -61,11 +61,11 @@ Always pass `-v q --nologo` (and `--no-restore` after the first build). Filter t
 
 ```console
 dotnet build src/HyperPdf.slnx -v q --nologo
-dotnet test --project "$PWD/src/tests/HyperPdfLibrary.Tests/HyperPdfLibrary.Tests.csproj" -f net11.0 -v q --nologo --no-restore -- --treenode-filter '/*/*/ClassName/*'
+dotnet test --project "$PWD/src/tests/HyperPdf.Engine.Tests/HyperPdf.Engine.Tests.csproj" -f net11.0 -v q --nologo --no-restore -- --treenode-filter '/*/*/ClassName/*'
 dotnet run -c Release -f net11.0 --project src/benchmarks/HyperPdf.Benchmarks -- --filter '*Relevant*'
 dotnet run --file src/tools/AuditAllocations.cs -- '*Relevant*'
 ```
 
-Every change to a writer, editor or the optimiser must keep PDF/A output valid. The `HyperPdfLibrary.Tests.Conformance.VeraPdf` tests check this with veraPDF (a separate Java process) and skip without it. Set up with `src/tools/InstallVeraPdf.cs`, `FetchReferencePdfs.cs` and `FetchVeraPdfTestFiles.cs`, then set `HYPERPDF_VERAPDF`, `HYPERPDF_PDFA_SAMPLES` and `HYPERPDF_VERAPDF_TEST_FILES`. `PdfAValidator` must agree with veraPDF on every rule it checks; re-record with `src/tools/RecordVeraPdfResults.cs` after a veraPDF update.
+Every change to a writer, editor or the optimiser must keep PDF/A output valid. CI checks this with veraPDF in the pinned library checkout. The standalone library repo owns the conformance tests, test files and tools. [HyperPDFLibrary tools](https://github.com/glennawatson/HyperPDFLibrary/tree/main/src/tools)
 
 Keep `README.md` for end users. Add no attribution trailers. Follow the user's current commit and publishing instructions.

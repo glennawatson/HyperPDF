@@ -3,6 +3,7 @@
     <!-- Libraries and tests build for .NET 10 (LTS) and .NET 11; the AOT app ships on .NET 11. -->
     <LibraryTargetFrameworks>net10.0;net11.0</LibraryTargetFrameworks>
     <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
+    <HyperPdfLibrarySource>$(MSBuildThisFileDirectory)../dependencies/HyperPDFLibrary/src/</HyperPdfLibrarySource>
     <MinVerTagPrefix></MinVerTagPrefix>
     <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
     <MinVerAutoIncrement>patch</MinVerAutoIncrement>
@@ -29,7 +30,6 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <WarningsAsErrors>nullable;CS4014</WarningsAsErrors>
     <Deterministic>true</Deterministic>
-    <!-- Only HyperPdfLibrary ships as a NuGet package; it opts back in. -->
     <IsPackable>false</IsPackable>
 
     <IsTestProject Condition="'$(IsTestProject)' == ''">$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '(^|\.)Tests$'))</IsTestProject>

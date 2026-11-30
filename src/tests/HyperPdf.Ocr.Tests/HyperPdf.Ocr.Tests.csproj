@@ -11,8 +11,8 @@
 
   <ItemGroup>
     <!-- Caps the tests running at once in this process, which shares a small CI runner with other test processes. -->
-    <Compile Include="..\HyperPdfLibrary.Tests\TestParallelLimit.cs" Link="TestParallelLimit.cs" />
+    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/TestParallelLimit.cs" Link="TestParallelLimit.cs" />
     <!-- A random number generator with a fixed seed, so a failing test can be run again. -->
-    <Compile Include="..\HyperPdfLibrary.Tests\Robustness\SeededRandom.cs" Link="SeededRandom.cs" />
+    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Robustness/SeededRandom.cs" Link="SeededRandom.cs" />
   </ItemGroup>
 </Project>

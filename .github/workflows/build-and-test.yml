@@ -1,0 +1,48 @@
+name: Build and test on one runner
+on:
+  workflow_call:
+    inputs:
+      runner:
+        type: string
+        required: true
+      enabled:
+        type: boolean
+        default: true
+
+jobs:
+  build-and-test:
+    if: inputs.enabled
+    runs-on: ${{ inputs.runner }}
+    env:
+      DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: 1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+      - name: Setup .NET environment
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
+        with:
+          src-folder: src
+          solution-file: HyperPdf.slnx
+          minver-tag-prefix: ''
+          dotnet-versions: |
+            11.x
+            10.x
+      - name: Build
+        uses: glennawatson/actions-common/.github/actions/dotnet-build@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
+        with:
+          configuration: Release
+          src-folder: src
+          solution-file: HyperPdf.slnx
+          create-packages: 'false'
+      - name: Test
+        uses: glennawatson/actions-common/.github/actions/dotnet-test@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
+        with:
+          configuration: Release
+          src-folder: src
+          solution-file: HyperPdf.slnx
+          test-timeout: '45m'
+          artifact-suffix: '-${{ inputs.runner }}'

@@ -30,15 +30,9 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm]
-    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
+    uses: ./.github/workflows/build-and-test.yml
     with:
       runner: ${{ matrix.runner }}
-      srcFolder: 'src'
-      solutionFile: HyperPdf.slnx
-      testTimeout: '45m'
-      dotnetVersions: |
-        11.x
-        10.x
   build-macos:
     name: Build and test
     needs: macos-changes
@@ -47,24 +41,24 @@ jobs:
       fail-fast: false
       matrix:
         runner: [macos-latest, macos-15-intel]
-    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
+    uses: ./.github/workflows/build-and-test.yml
     with:
       runner: ${{ matrix.runner }}
       # If change detection fails, require the full macOS checks.
       enabled: ${{ needs.macos-changes.outputs.required != 'false' }}
-      srcFolder: 'src'
-      solutionFile: HyperPdf.slnx
-      testTimeout: '45m'
-      dotnetVersions: |
-        11.x
-        10.x
   pdfa-validation:
     name: PDF/A output validation (veraPDF)
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: dependencies/HyperPDFLibrary
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
       - name: Setup .NET
         uses: glennawatson/actions-common/.github/actions/dotnet-environment@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
         with:
@@ -88,6 +82,7 @@ jobs:
         id: profiles
         run: dotnet run --file src/tools/FetchVeraPdfProfiles.cs -- "${{ runner.temp }}/verapdf-profiles"
       - name: Validate PDF/A output with veraPDF
+        working-directory: dependencies/HyperPDFLibrary/src
         env:
           HYPERPDF_VERAPDF: ${{ steps.verapdf.outputs.verapdf-home }}
           HYPERPDF_REQUIRE_VERAPDF: '1'
@@ -95,7 +90,7 @@ jobs:
           HYPERPDF_VERAPDF_TEST_FILES: ${{ steps.testfiles.outputs.test-files-dir }}
           HYPERPDF_VERAPDF_PROFILES: ${{ steps.profiles.outputs.profiles-dir }}
           HYPERPDF_PDFA_OUTPUT: ${{ runner.temp }}/pdfa-output
-        run: dotnet run --project "${{ github.workspace }}/src/tests/HyperPdfLibrary.Tests/HyperPdfLibrary.Tests.csproj" -c Release -f net11.0 -- --treenode-filter '/*/HyperPdfLibrary.Tests.Conformance.VeraPdf/*/*' --report-trx --results-directory "${{ runner.temp }}/pdfa-output"
+        run: dotnet test --project "${{ github.workspace }}/dependencies/HyperPDFLibrary/src/tests/HyperPdfLibrary.Tests/HyperPdfLibrary.Tests.csproj" -c Release -f net11.0 -v q --nologo -- --treenode-filter '/*/HyperPdfLibrary.Tests.Conformance.VeraPdf/*/*' --report-trx --results-directory "${{ runner.temp }}/pdfa-output"
       - name: Upload PDF/A outputs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -110,6 +105,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
       - name: Setup .NET
         uses: glennawatson/actions-common/.github/actions/dotnet-environment@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
         with:
@@ -123,6 +121,7 @@ jobs:
       - name: Fetch verified reference PDFs
         run: dotnet run --file src/tools/FetchReferencePdfs.cs -- src/tests/reference-pdfs/manifest.json "${{ runner.temp }}/reference-pdfs" usgs-lost-city-2023 verapdf-ua-headings verapdf-ua-tables verapdf-ua-notes pdfjs-textfields pdfjs-js-buttons pdfjs-annotation-attachment pypdf-latex-forms pypdf-libreoffice-form pypdf-outline pypdf-arabic pypdf-arabic-oneline-cmap pypdf-arabic-rotated commons-apna-aap pypdf-annotations pypdf-attachment
       - name: Save PDF 2.0 copies and check them with qpdf
+        working-directory: dependencies/HyperPDFLibrary
         run: dotnet run --file src/tools/CheckPdf20Copies.cs -- "${{ runner.temp }}/reference-pdfs" "${{ runner.temp }}/pdf20-copies"
       - name: Upload PDF 2.0 copies
         if: always()

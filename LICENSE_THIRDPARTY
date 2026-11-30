@@ -4,14 +4,10 @@ HyperPDF is licensed under the MIT License in the LICENSE file. This file
 lists the third-party code, data and models that HyperPDF includes or
 downloads.
 
-The full notices, with each licence text, are in src/licenses/notices/:
-
-    HyperPdf.md                        the HyperPDF application
-    HyperPdfLibrary.md                 the HyperPdfLibrary package
-    HyperPdfLibrary.Render.Skia.md     the HyperPdfLibrary.Render.Skia package
-
-The refresh-notices workflow rebuilds those files from the restored NuGet
-packages and src/licenses/components.json on every push to main.
+The full notices for the application are in src/licenses/notices/HyperPdf.md.
+The refresh-notices workflow rebuilds that file from the restored NuGet
+packages and src/licenses/components.json on every push to main. Library
+package notices live at https://github.com/glennawatson/HyperPDFLibrary.
 
 -------------------------------------------------------------------------------
 
@@ -39,13 +35,13 @@ Data and models
 Tables derived from other projects
 
     Font encodings, CFF charsets and standard font aliases in
-    src/HyperPdfLibrary/Fonts/Data/ follow PDF.js
+    HyperPdfLibrary's Fonts/Data/ follow PDF.js
     (https://github.com/mozilla/pdf.js), Apache-2.0, Copyright Mozilla
     Foundation.
 
-    The Adobe Glyph List in src/HyperPdfLibrary/Fonts/Data/GlyphListData.cs,
+    The Adobe Glyph List in HyperPdfLibrary's Fonts/Data/GlyphListData.cs,
     BSD-3-Clause, Copyright Adobe. The file keeps Adobe's notice.
 
     The standard 14 font metrics in
-    src/HyperPdfLibrary/Fonts/Data/StandardFontsData.cs come from Adobe's
+    HyperPdfLibrary's Fonts/Data/StandardFontsData.cs come from Adobe's
     Core14 AFM files, Copyright Adobe Systems Incorporated.
