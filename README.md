@@ -181,6 +181,8 @@ Report a problem with the [bug form](https://github.com/glennawatson/HyperPDF/is
 
 ## For developers
 
+See the [contributor guide](CONTRIBUTING.md) to run tests and submit a change to the viewer.
+
 The viewer uses [HyperPDFLibrary](https://github.com/glennawatson/HyperPDFLibrary) to read, render and edit PDFs, and [HyperCodecs](https://github.com/glennawatson/HyperCodecs) to decode audio and video. Both projects publish NuGet packages.
 
 Before building the viewer from source, initialise its pinned HyperPDFLibrary checkout.
