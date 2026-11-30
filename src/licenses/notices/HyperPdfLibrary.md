@@ -6,13 +6,13 @@ HyperPdfLibrary is released under the MIT licence below. It includes or download
 
 ### HyperPdfLibrary
 - Origin: This application
-- Copyright: Copyright (c) 2026 Glenn Watson
+- Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPDF
 
 ````text
 MIT License
 
-Copyright (c) 2026 Glenn Watson
+Copyright (c) Glenn Watson and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

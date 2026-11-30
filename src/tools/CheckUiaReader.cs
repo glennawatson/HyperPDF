@@ -6,8 +6,8 @@
 #:property PublishAot=false
 #:include UiaNative.cs
 
-// Copyright (c) 2026 Glenn Watson. All rights reserved.
-// Glenn Watson licenses this file to you under the MIT license.
+// Copyright (c) Glenn Watson and Contributors. All rights reserved.
+// Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 // A headless stand-in for a Windows screen reader or magnifier such as JAWS or ZoomText: a UI Automation client. It starts the viewer, reads the window the way those

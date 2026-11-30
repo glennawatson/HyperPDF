@@ -1,0 +1,51 @@
+Third-party notices for HyperPDF
+
+HyperPDF is licensed under the MIT License in the LICENSE file. This file
+lists the third-party code, data and models that HyperPDF includes or
+downloads.
+
+The full notices, with each licence text, are in src/licenses/notices/:
+
+    HyperPdf.md                        the HyperPDF application
+    HyperPdfLibrary.md                 the HyperPdfLibrary package
+    HyperPdfLibrary.Render.Skia.md     the HyperPdfLibrary.Render.Skia package
+
+The refresh-notices workflow rebuilds those files from the restored NuGet
+packages and src/licenses/components.json on every push to main.
+
+-------------------------------------------------------------------------------
+
+Data and models
+
+    Unicode Character Database tables      Unicode-3.0       Copyright Unicode, Inc.
+    Open font pack (Arimo, Tinos, Cousine,  Apache-2.0 AND    Copyright the font authors
+      Noto symbols and Noto Emoji)          OFL-1.1
+    Binary CMap resource pack (PDF.js)     BSD-3-Clause      Copyright Adobe Systems Incorporated
+    Opus reference decoder (RFC 6716)      BSD-3-Clause      Copyright IETF Trust, Xiph.Org and others
+    PacketVideo AAC decoder tables         Apache-2.0        Copyright PacketVideo
+    Tesseract language data                Apache-2.0        Copyright the Tesseract OCR authors
+    Kokoro-82M speech model and voices     Apache-2.0        Copyright hexgrad
+    distilvit picture description model    Apache-2.0        Copyright Mozilla
+    Misaki pronunciation dictionaries      Apache-2.0        Copyright hexgrad
+    MeloTTS-English speech model           MIT               Copyright MyShell.ai
+    BERT base uncased                      Apache-2.0        Copyright Google LLC
+    g2p_en spelling-to-sound network       Apache-2.0        Copyright Kyubyong Park and Jongseok Kim
+    CMU Pronouncing Dictionary             CMU-0.6 AND       Copyright Carnegie Mellon University
+                                           BSD-2-Clause
+    veraPDF rule descriptions              CC-BY-4.0         Copyright veraPDF Consortium
+
+-------------------------------------------------------------------------------
+
+Tables derived from other projects
+
+    Font encodings, CFF charsets and standard font aliases in
+    src/HyperPdfLibrary/Fonts/Data/ follow PDF.js
+    (https://github.com/mozilla/pdf.js), Apache-2.0, Copyright Mozilla
+    Foundation.
+
+    The Adobe Glyph List in src/HyperPdfLibrary/Fonts/Data/GlyphListData.cs,
+    BSD-3-Clause, Copyright Adobe. The file keeps Adobe's notice.
+
+    The standard 14 font metrics in
+    src/HyperPdfLibrary/Fonts/Data/StandardFontsData.cs come from Adobe's
+    Core14 AFM files, Copyright Adobe Systems Incorporated.

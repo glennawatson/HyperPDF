@@ -9,10 +9,10 @@
     <MinVerDefaultPreReleaseIdentifiers>alpha.0</MinVerDefaultPreReleaseIdentifiers>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DebugType>embedded</DebugType>
-    <Authors>Glenn Watson</Authors>
-    <Company>Glenn Watson</Company>
+    <Authors>Glenn Watson and Contributors</Authors>
+    <Company>Glenn Watson and Contributors</Company>
     <Product>HyperPDF</Product>
-    <Copyright>Copyright (c) 2026 Glenn Watson</Copyright>
+    <Copyright>Copyright (c) Glenn Watson and Contributors</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/glennawatson/HyperPDF</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -87,5 +87,10 @@
     <PackageReference Include="StyleSharp.Analyzers" PrivateAssets="all" />
     <PackageReference Include="PerformanceSharp.Analyzers" PrivateAssets="all" />
     <PackageReference Include="SecuritySharp.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- Ship the licence and the third-party notices inside every package. -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\LICENSE" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)..\LICENSE_THIRDPARTY" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 </Project>
