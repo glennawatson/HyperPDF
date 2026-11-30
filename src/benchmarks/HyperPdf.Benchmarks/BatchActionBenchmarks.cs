@@ -22,6 +22,7 @@ public class BatchActionBenchmarks
 
     /// <summary>The output folder used for a single benchmark operation.</summary>
     private string _output = string.Empty;
+
     /// <summary>Creates the local inputs outside the measurement.</summary>
     [GlobalSetup]
     public void Setup()
