@@ -192,7 +192,13 @@ public static class PdfDocumentRendering
         {
             ObjectDisposedException.ThrowIf(document.IsDisposed, document);
             var hidden = PdfRenderCacheKey.Normalize(options.HiddenColorants);
-            var key = new PdfRenderCacheKey(options.ImageCacheBytes, options.SimulateOverprint, options.FormHighlight, PdfRenderCacheKey.Join(hidden), options.Quality);
+            var key = new PdfRenderCacheKey(
+                options.ImageCacheBytes,
+                options.SimulateOverprint,
+                options.FormHighlight,
+                PdfRenderCacheKey.Join(hidden),
+                options.Quality,
+                options.ProofColorant);
             var caches = outputIntent
                 ? document.State.IntentRendererCaches ??= []
                 : document.State.RendererCaches ??= [];
@@ -207,6 +213,7 @@ public static class PdfDocumentRendering
             cache.SimulateOverprint = key.SimulateOverprint;
             cache.FormHighlight = key.FormHighlight;
             cache.HideColorants(hidden);
+            cache.ProofColorant = key.ProofColorant;
             cache.Quality = key.Quality;
             var created = new PdfRenderCacheEntry(key, cache, outputIntent);
             caches.Add(key, created);

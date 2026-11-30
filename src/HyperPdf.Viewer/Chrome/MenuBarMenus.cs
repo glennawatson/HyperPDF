@@ -176,6 +176,7 @@ internal static class MenuBarMenus
         entries.Add(Item("Recognise _Text", tab.TextRecognition.RecognizeCommand));
         entries.Add(Item("Review and Correct Recognised Text…", tab.TextRecognition.ReviewPageTextCommand));
         entries.Add(Item("Clean Up This Scanned Page…", tab.CleanScannedPageCommand));
+        entries.Add(Item("Preview Ink Coverage…", tab.PreviewPageInksCommand));
         entries.Add(Item("Recognise Text in Another _Language…", tab.TextRecognition.ChooseLanguageCommand));
         entries.Add(MenuEntry.Separator());
         entries.Add(MenuEntry.Submenu(UiText.Get("_Edit the Page's Own Content"), true, [.. ToolMenus.ContentEditing(tab)]));

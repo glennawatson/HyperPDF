@@ -57,4 +57,7 @@ public sealed record PdfRenderOptions(long ImageCacheBytes, bool SimulateOverpri
     /// is drawn whole, because its pixels are not split by colorant. None by default.
     /// </summary>
     public string[] HiddenColorants { get; init; } = [];
+
+    /// <summary>Gets the ink to render in greyscale for a solid-paint proof.</summary>
+    internal string? ProofColorant { get; init; }
 }

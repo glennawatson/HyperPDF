@@ -60,6 +60,7 @@ internal static class TabRequests
         tab.EmbeddedImageFolderInteraction.RegisterHandler(context => chrome.PickFolder(FolderOf(tab)).Do(context.SetOutput)),
         tab.FormResponsesInteraction.RegisterHandler(context => chrome.PickFiles(FolderOf(tab)).Do(context.SetOutput)),
         tab.ScanCleanupInteraction.RegisterHandler(context => chrome.ShowScanCleanup(context.Input).Do(context.SetOutput)),
+        tab.InkProofInteraction.RegisterHandler(context => chrome.ShowInkProof(context.Input).Do(context.SetOutput)),
         tab.DocumentInfoInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.DocumentInfo(context.Input)).Do(context.SetOutput)),
         tab.FindReplaceInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.FindReplace(context.Input)).Do(context.SetOutput)),
 

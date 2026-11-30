@@ -134,6 +134,11 @@ internal static class ContentColorants
     /// <returns><see langword="true"/> when the image is drawn.</returns>
     internal static bool ImageVisible(ContentInterpreter self, PdfDictionary image)
     {
+        if (self.Cache.ProofColorant is not null)
+        {
+            return false;
+        }
+
         if (self.Colorants is null && self.Cache.HiddenColorants.Length == 0)
         {
             return true;
@@ -153,6 +158,25 @@ internal static class ContentColorants
         var space = self.Cache.GetColorSpace(value, ContentExecution.CurrentResources(self)?.GetDictionary(KnownName.ColorSpace));
         self.Colorants?.Painted(space, Vector4.One, false);
         return ContentColorants.AnyVisible(self.Cache.HiddenColorants, space);
+    }
+
+    /// <summary>Shows the selected ink in greyscale, preserving the tints of named colorants.</summary>
+    /// <param name="colour">The paint to convert.</param>
+    /// <param name="name">The selected ink.</param>
+    /// <returns>The paint with the selected ink represented by black.</returns>
+    internal static ColorState Prove(in ColorState colour, string name)
+    {
+        if (colour.Pattern is not null)
+        {
+            return colour;
+        }
+
+        var ink = Names(colour.Space) is { } names
+            ? NamedTint(colour, names, name)
+            : ProcessTint(colour, name);
+        const float White = byte.MaxValue;
+        const uint GreyChannels = 0x010101;
+        return colour with { Rgb = (uint)MathF.Round((1F - Math.Clamp(ink, 0F, 1F)) * White) * GreyChannels };
     }
 
     /// <summary>Determines whether a space paints a colorant that is not hidden, or paints none at all.</summary>
@@ -175,6 +199,43 @@ internal static class ContentColorants
         }
 
         return false;
+    }
+
+    /// <summary>Reads an ink's original tint from a named space.</summary>
+    /// <param name="colour">The original paint.</param>
+    /// <param name="names">The names in component order.</param>
+    /// <param name="name">The ink to preview.</param>
+    /// <returns>The portion of that ink on paper.</returns>
+    private static float NamedTint(in ColorState colour, IReadOnlyList<string> names, string name)
+    {
+        var components = colour.Components;
+        for (var i = 0; i < Math.Min(KeptComponents, names.Count); i++)
+        {
+            if (names[i] == name || names[i] == All)
+            {
+                return IsLight(colour.Space) ? 1F - components[i] : components[i];
+            }
+        }
+
+        return 0F;
+    }
+
+    /// <summary>Estimates the process contribution from a paint already converted to RGB.</summary>
+    /// <param name="colour">The RGB paint.</param>
+    /// <param name="name">The ink to preview.</param>
+    /// <returns>The estimated ink on paper.</returns>
+    private static float ProcessTint(in ColorState colour, string name)
+    {
+        const float Channel = byte.MaxValue;
+        var lightest = Math.Max(colour.Red, Math.Max(colour.Green, colour.Blue));
+        return name switch
+        {
+            Cyan => (lightest - colour.Red) / Channel,
+            Magenta => (lightest - colour.Green) / Channel,
+            Yellow => (lightest - colour.Blue) / Channel,
+            Black => (Channel - lightest) / Channel,
+            _ => 0F,
+        };
     }
 
     /// <summary>Clears the components of the hidden colorants.</summary>

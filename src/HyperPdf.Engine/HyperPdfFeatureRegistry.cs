@@ -143,6 +143,7 @@ internal static class HyperPdfFeatureRegistry
         _ when featureType == typeof(IFormDesigner) => FeatureSlot.FormDesigner,
         _ when featureType == typeof(IFormDataExporter) => FeatureSlot.FormDataExporter,
         _ when featureType == typeof(IFormDataImporter) => FeatureSlot.FormDataImporter,
+        _ when featureType == typeof(IPageInkPreview) => FeatureSlot.PageInkPreview,
         _ when featureType == typeof(IEmbeddedImageExporter) => FeatureSlot.EmbeddedImageExporter,
         _ => FeatureSlot.None,
     };
@@ -179,6 +180,7 @@ internal static class HyperPdfFeatureRegistry
         FeatureSlot.DocumentTextExporter => new HyperPdfDocumentTextExporterService(owner),
         FeatureSlot.DocumentCopyWriter => new HyperPdfDocumentCopyWriter(owner),
         FeatureSlot.FormDataImporter => new HyperPdfFormDataImporter(owner),
+        FeatureSlot.PageInkPreview => new HyperPdfPageInkPreview(owner),
         FeatureSlot.EmbeddedImageExporter => new HyperPdfEmbeddedImageExporter(owner),
         <=FeatureSlot.TextLayout => HyperPdfFeatureRegistry.CreateDocumentService(owner, slot),
         <= FeatureSlot.PageExporter => HyperPdfFeatureRegistry.CreateEditingService(owner, slot),
