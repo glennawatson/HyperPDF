@@ -51,10 +51,11 @@ public sealed class AudioOutputTests
         var clip = new SpeechAudio(Tone(ClipSeconds), Hertz);
         var watch = Stopwatch.GetTimestamp();
 
-        await output.Play(clip).ToTask();
+        await PlayAsync(output, clip);
 
-        await Assert.That(Stopwatch.GetElapsedTime(watch)).IsGreaterThan(clip.Duration * MinimumShare);
-        await Assert.That(Stopwatch.GetElapsedTime(watch)).IsLessThan(clip.Duration + Overrun);
+        var elapsed = Stopwatch.GetElapsedTime(watch);
+        await Assert.That(elapsed).IsGreaterThan(clip.Duration * MinimumShare);
+        await Assert.That(elapsed).IsLessThan(clip.Duration + Overrun);
     }
 
     /// <summary>Stopping takes effect at once, discarding what is buffered, and the output plays again afterwards.</summary>
@@ -68,9 +69,11 @@ public sealed class AudioOutputTests
 
         _ = await output.Play(new(Tone(LongSeconds), Hertz)).TakeUntil(cancellation.Token).ToList().ToTask();
 
-        await Assert.That(Stopwatch.GetElapsedTime(watch)).IsLessThan(StopAfter + StopWithin);
+        var stopped = Stopwatch.GetElapsedTime(watch);
+        await Assert.That(cancellation.IsCancellationRequested).IsTrue();
+        await Assert.That(stopped).IsLessThan(StopAfter + StopWithin);
         var again = Stopwatch.GetTimestamp();
-        await output.Play(new(Tone(ClipSeconds), Hertz)).ToTask();
+        await PlayAsync(output, new(Tone(ClipSeconds), Hertz));
         await Assert.That(Stopwatch.GetElapsedTime(again)).IsLessThan(TimeSpan.FromSeconds(ClipSeconds) + Overrun);
     }
 
@@ -82,8 +85,8 @@ public sealed class AudioOutputTests
         using var output = await RequireServerAsync();
         const int OtherRate = 16_000;
 
-        await output.Play(new(new float[OtherRate / Tenths], OtherRate)).ToTask();
-        await output.Play(new(new float[Hertz / Tenths], Hertz)).ToTask();
+        await PlayAsync(output, new(new float[OtherRate / Tenths], OtherRate));
+        await PlayAsync(output, new(new float[Hertz / Tenths], Hertz));
 
         await Assert.That(output.IsAvailable).IsTrue();
     }
@@ -118,15 +121,53 @@ public sealed class AudioOutputTests
         var output = CreateOutput();
         if (output.IsAvailable)
         {
-            // Read Aloud keeps one stream open across sentences; a silent sink takes a moment to start a new one, so the
-            // timings are measured on a warm stream.
-            await output.Play(new(new float[Hertz / Tenths], Hertz)).ToTask();
-            return output;
+            try
+            {
+                // A silent sink takes a moment to start a new stream, so the timings are measured after a warm-up.
+                var warmup = new SpeechAudio(new float[Hertz / Tenths], Hertz);
+                if (OperatingSystem.IsMacOS() && output is AudioQueueOutput coreAudio)
+                {
+                    var status = await coreAudio.PlayWithStatus(warmup).ToTask();
+                    if (status is AudioQueueOutput.CannotStart or AudioQueueOutput.InvalidDevice)
+                    {
+                        throw new TUnit.Core.Exceptions.SkipTestException($"CoreAudio cannot start playback ({status}).");
+                    }
+
+                    await Assert.That(status).IsEqualTo(0);
+                }
+                else
+                {
+                    await output.Play(warmup).ToTask();
+                }
+
+                return output;
+            }
+            catch
+            {
+                output.Dispose();
+                throw;
+            }
         }
 
         output.Dispose();
         throw new TUnit.Core.Exceptions.SkipTestException("This machine has no audio output device.");
 #endif
+    }
+
+    /// <summary>Plays a clip on the platform's output.</summary>
+    /// <param name="output">The audio output.</param>
+    /// <param name="audio">The clip to play.</param>
+    /// <returns>A task.</returns>
+    private static async Task PlayAsync(IAudioOutput output, SpeechAudio audio)
+    {
+        if (OperatingSystem.IsMacOS() && output is AudioQueueOutput coreAudio)
+        {
+            var status = await coreAudio.PlayWithStatus(audio).ToTask();
+            await Assert.That(status).IsEqualTo(0);
+            return;
+        }
+
+        await output.Play(audio).ToTask();
     }
 
 #if !NET11_0_OR_GREATER

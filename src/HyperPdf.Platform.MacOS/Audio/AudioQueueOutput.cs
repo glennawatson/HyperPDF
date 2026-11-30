@@ -20,6 +20,12 @@ namespace HyperPdf.Platform.MacOS.Audio;
 [DebuggerDisplay("AudioQueueOutput: CoreAudio")]
 public sealed unsafe class AudioQueueOutput : IAudioOutput
 {
+    /// <summary>CoreAudio could not start the output queue.</summary>
+    internal const int CannotStart = -66_681;
+
+    /// <summary>The selected CoreAudio device is unavailable.</summary>
+    internal const int InvalidDevice = -66_680;
+
     /// <summary>The samples in each queued buffer, a quarter of a second at 24 kHz.</summary>
     private const int BufferSamples = 6_000;
 
@@ -49,8 +55,7 @@ public sealed unsafe class AudioQueueOutput : IAudioOutput
     {
         get
         {
-            var queue = Create(BufferSamples, null);
-            if (queue == 0)
+            if (Create(BufferSamples, null, out var queue) != 0)
             {
                 return false;
             }
@@ -70,7 +75,7 @@ public sealed unsafe class AudioQueueOutput : IAudioOutput
             "HyperPdf speech",
             token =>
             {
-                PlayBlocking(audio, token);
+                _ = PlayBlocking(audio, token);
                 return RxVoid.Default;
             });
     }
@@ -79,6 +84,15 @@ public sealed unsafe class AudioQueueOutput : IAudioOutput
     public void Dispose()
     {
         // Each clip disposes its own queue.
+    }
+
+    /// <summary>Plays a clip and returns the CoreAudio status.</summary>
+    /// <param name="audio">The audio.</param>
+    /// <returns>The playback status.</returns>
+    internal IObservable<int> PlayWithStatus(SpeechAudio audio)
+    {
+        ArgumentNullException.ThrowIfNull(audio);
+        return DedicatedThread.Run("HyperPdf speech", token => PlayBlocking(audio, token));
     }
 
     /// <summary>Called by CoreAudio as each buffer finishes playing; counts it. The buffers are freed with the queue.</summary>
@@ -97,12 +111,15 @@ public sealed unsafe class AudioQueueOutput : IAudioOutput
     /// <summary>Creates an output queue for float samples at a rate.</summary>
     /// <param name="rate">The sample rate.</param>
     /// <param name="played">Where to count played buffers, or <see langword="null"/>.</param>
-    /// <returns>The queue, or zero.</returns>
-    private static nint Create(int rate, int* played)
+    /// <param name="queue">The output queue.</param>
+    /// <returns>The CoreAudio status.</returns>
+    private static int Create(int rate, int* played, out nint queue)
     {
         var format = StreamDescription.MonoFloat(rate);
-        nint queue = 0;
-        return NativeMethods.NewOutputQueue(&format, &OnBufferDone, (nint)played, 0, 0, 0, &queue) == 0 ? queue : 0;
+        nint handle = 0;
+        var status = NativeMethods.NewOutputQueue(&format, &OnBufferDone, (nint)played, 0, 0, 0, &handle);
+        queue = handle;
+        return status;
     }
 
     /// <summary>Waits until every queued buffer has played, the clip has long overrun, or playback is cancelled.</summary>
@@ -152,39 +169,42 @@ public sealed unsafe class AudioQueueOutput : IAudioOutput
     /// <summary>Queues every sample in short buffers.</summary>
     /// <param name="queue">The queue.</param>
     /// <param name="samples">The samples.</param>
-    /// <returns><see langword="true"/> when everything was queued.</returns>
+    /// <returns>The CoreAudio status.</returns>
     /// <remarks>The number of buffers is the samples divided into <see cref="BufferSamples"/>, rounded up.</remarks>
-    private static bool Enqueue(nint queue, ReadOnlySpan<float> samples)
+    private static int Enqueue(nint queue, ReadOnlySpan<float> samples)
     {
         for (var start = 0; start < samples.Length; start += BufferSamples)
         {
             var piece = samples.Slice(start, Math.Min(BufferSamples, samples.Length - start));
             var bytes = (uint)(piece.Length * sizeof(float));
             nint buffer = 0;
-            if (NativeMethods.AllocateBuffer(queue, bytes, &buffer) != 0)
+            var status = NativeMethods.AllocateBuffer(queue, bytes, &buffer);
+            if (status != 0)
             {
-                return false;
+                return status;
             }
 
             piece.CopyTo(new(*(void**)(buffer + DataOffset), piece.Length));
             *(uint*)(buffer + SizeOffset) = bytes;
-            if (NativeMethods.EnqueueBuffer(queue, buffer, 0, 0) != 0)
+            status = NativeMethods.EnqueueBuffer(queue, buffer, 0, 0);
+            if (status != 0)
             {
-                return false;
+                return status;
             }
         }
 
-        return true;
+        return 0;
     }
 
     /// <summary>Plays the clip and waits for it to finish.</summary>
     /// <param name="audio">The audio.</param>
     /// <param name="cancellationToken">Stops at once.</param>
-    private void PlayBlocking(SpeechAudio audio, CancellationToken cancellationToken)
+    /// <returns>The CoreAudio status.</returns>
+    private int PlayBlocking(SpeechAudio audio, CancellationToken cancellationToken)
     {
         if (audio.Samples.Length == 0)
         {
-            return;
+            return 0;
         }
 
         lock (_gate)
@@ -192,17 +212,24 @@ public sealed unsafe class AudioQueueOutput : IAudioOutput
             // CoreAudio counts played buffers here from its own thread; the queue is disposed synchronously before this
             // frame returns, so no callback outlives it.
             var played = 0;
-            var queue = Create(audio.SampleRate, &played);
-            if (queue == 0)
+            var status = Create(audio.SampleRate, &played, out var queue);
+            if (status != 0)
             {
-                return;
+                return status;
             }
 
             try
             {
-                if (!Enqueue(queue, audio.Samples) || NativeMethods.StartQueue(queue, 0) != 0)
+                status = Enqueue(queue, audio.Samples);
+                if (status != 0)
                 {
-                    return;
+                    return status;
+                }
+
+                status = NativeMethods.StartQueue(queue, 0);
+                if (status != 0)
+                {
+                    return status;
                 }
 
                 _ = NativeMethods.FlushQueue(queue);
@@ -211,11 +238,12 @@ public sealed unsafe class AudioQueueOutput : IAudioOutput
                 if (cancellationToken.IsCancellationRequested)
                 {
                     _ = NativeMethods.StopQueue(queue, 1);
-                    return;
+                    return 0;
                 }
 
                 _ = NativeMethods.StopQueue(queue, 0);
                 WaitToDrain(queue, cancellationToken);
+                return 0;
             }
             finally
             {
