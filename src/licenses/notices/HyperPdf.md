@@ -572,15 +572,15 @@ SOFTWARE.
 ````
 
 ### ReactiveUI.Binding
-- Version: 12.1.0
+- Version: 12.2.0
 - Origin: NuGet package
-- Copyright: Copyright (c) 2026 ReactiveUI and Contributors
+- Copyright: Copyright (c) ReactiveUI and Contributors
 - Link: https://github.com/reactiveui/ReactiveUI.Binding.SourceGenerators
 
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) ReactiveUI and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -722,15 +722,15 @@ SOFTWARE.
 ````
 
 ### ReactiveUI.SourceGenerators
-- Version: 7.1.0
+- Version: 7.2.0
 - Origin: NuGet package
-- Copyright: Copyright (c) 2026 ReactiveUI and Contributors
+- Copyright: Copyright (c) ReactiveUI and Contributors
 - Link: https://github.com/reactiveui/ReactiveUI.Binding.SourceGenerators
 
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) ReactiveUI and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -782,15 +782,15 @@ SOFTWARE.
 ````
 
 ### Splat
-- Version: 22.0.1
+- Version: 22.1.0
 - Origin: NuGet package
-- Copyright: Copyright (c) .NET Foundation and Contributors
+- Copyright: Copyright (c) ReactiveUI and Contributors
 - Link: https://github.com/reactiveui/splat/
 
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) ReactiveUI and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -812,15 +812,15 @@ SOFTWARE.
 ````
 
 ### Splat.Builder
-- Version: 22.0.1
+- Version: 22.1.0
 - Origin: NuGet package
-- Copyright: Copyright (c) .NET Foundation and Contributors
+- Copyright: Copyright (c) ReactiveUI and Contributors
 - Link: https://github.com/reactiveui/splat/
 
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) ReactiveUI and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -842,15 +842,15 @@ SOFTWARE.
 ````
 
 ### Splat.Core
-- Version: 22.0.1
+- Version: 22.1.0
 - Origin: NuGet package
-- Copyright: Copyright (c) .NET Foundation and Contributors
+- Copyright: Copyright (c) ReactiveUI and Contributors
 - Link: https://github.com/reactiveui/splat/
 
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) ReactiveUI and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -872,15 +872,15 @@ SOFTWARE.
 ````
 
 ### Splat.Logging
-- Version: 22.0.1
+- Version: 22.1.0
 - Origin: NuGet package
-- Copyright: Copyright (c) .NET Foundation and Contributors
+- Copyright: Copyright (c) ReactiveUI and Contributors
 - Link: https://github.com/reactiveui/splat/
 
 ````text
 MIT License
 
-Copyright (c) <year> <copyright holders>
+Copyright (c) ReactiveUI and Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
