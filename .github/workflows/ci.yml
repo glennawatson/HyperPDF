@@ -7,7 +7,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: write
 concurrency:
   group: build-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -21,7 +20,7 @@ jobs:
     steps:
       - name: Check for changes affecting macOS
         id: changes
-        uses: glennawatson/actions-common/.github/actions/detect-changes@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
+        uses: glennawatson/actions-common/.github/actions/detect-changes@927f58aac5ffe9096108af8d10e48572c6dfc8f7 # main
         with:
           detect-macos: 'true'
   build:
@@ -48,7 +47,7 @@ jobs:
       enabled: ${{ needs.macos-changes.outputs.required != 'false' }}
   pdfa-validation:
     name: PDF/A output validation (veraPDF)
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
       run:
@@ -60,7 +59,7 @@ jobs:
           submodules: true
           persist-credentials: false
       - name: Setup .NET
-        uses: glennawatson/actions-common/.github/actions/dotnet-environment@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@927f58aac5ffe9096108af8d10e48572c6dfc8f7 # main
         with:
           src-folder: 'src'
           stamp-version: 'false'
@@ -100,7 +99,7 @@ jobs:
           if-no-files-found: warn
   pdf20-syntax:
     name: PDF 2.0 copy syntax check (qpdf)
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -109,7 +108,7 @@ jobs:
           submodules: true
           persist-credentials: false
       - name: Setup .NET
-        uses: glennawatson/actions-common/.github/actions/dotnet-environment@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@927f58aac5ffe9096108af8d10e48572c6dfc8f7 # main
         with:
           src-folder: 'src'
           stamp-version: 'false'

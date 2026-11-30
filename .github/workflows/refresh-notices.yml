@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: refresh-notices-${{ github.ref }}
   cancel-in-progress: true
@@ -11,7 +11,7 @@ jobs:
   refresh:
     name: Refresh notices
     environment: notices_generate
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Create notices push token
@@ -28,7 +28,7 @@ jobs:
           token: ${{ steps.notices-token.outputs.token }}
           submodules: true
       - name: Setup .NET
-        uses: glennawatson/actions-common/.github/actions/dotnet-environment@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@927f58aac5ffe9096108af8d10e48572c6dfc8f7 # main
         with:
           src-folder: '.'
           stamp-version: 'false'
