@@ -208,7 +208,11 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
             return;
         }
 
-        DragDelta = new(point.X - _dragStart.X, point.Y - _dragStart.Y);
+        var delta = new PagePoint(point.X - _dragStart.X, point.Y - _dragStart.Y);
+        DragDelta = _owner.GuidesIfMade is { } guides && (guides.SnapToGrid || guides.SnapToGuides) && Selected is { } selected
+            && MathF.Abs(delta.X) + MathF.Abs(delta.Y) > DragThreshold
+            ? guides.Snap(_dragPage, selected.Object.Bounds, delta)
+            : delta;
         MarksVersion++;
     }
 

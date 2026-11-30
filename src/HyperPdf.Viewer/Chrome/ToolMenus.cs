@@ -309,6 +309,32 @@ internal static class ToolMenus
         return entries;
     }
 
+    /// <summary>Lists the optional aids used when laying out a page.</summary>
+    /// <param name="guides">The tab's layout aids.</param>
+    /// <returns>The layout aid commands.</returns>
+    internal static List<MenuEntry> LayoutGuides(PageGuidesViewModel guides) =>
+    [
+        MenuEntry.Radio(UiText.Get("Show _Rulers"), guides.ToggleRulersCommand, null, guides.ShowRulers),
+        MenuEntry.Submenu(
+            UiText.Get("Ruler _Units"),
+            true,
+            [
+                MenuEntry.Radio(UiText.Get("Points"), guides.ChangeRulerUnitCommand, PageRulerUnit.Points, guides.RulerUnit == PageRulerUnit.Points),
+                MenuEntry.Radio(UiText.Get("Millimetres"), guides.ChangeRulerUnitCommand, PageRulerUnit.Millimetres, guides.RulerUnit == PageRulerUnit.Millimetres),
+                MenuEntry.Radio(UiText.Get("Inches"), guides.ChangeRulerUnitCommand, PageRulerUnit.Inches, guides.RulerUnit == PageRulerUnit.Inches),
+            ]),
+        MenuEntry.Radio(UiText.Get("Show the _Grid"), guides.ToggleGridCommand, null, guides.ShowGrid),
+        MenuEntry.Radio(UiText.Get("_Snap Dragged Objects to Grid"), guides.ToggleSnapCommand, null, guides.SnapToGrid),
+        MenuEntry.Radio(UiText.Get("Snap Dragged Objects to _Guides"), guides.ToggleGuideSnapCommand, null, guides.SnapToGuides),
+        Item("Set Grid Spacing…", guides.SetGridSpacingCommand),
+        MenuEntry.Separator(),
+        MenuEntry.Item(UiText.Get("Place a Horizontal Guide with a Click"), null, guides.StartGuidePlacementCommand, false, true),
+        MenuEntry.Item(UiText.Get("Place a Vertical Guide with a Click"), null, guides.StartGuidePlacementCommand, true, true),
+        Item("Add a _Horizontal Guide…", guides.AddHorizontalGuideCommand),
+        Item("Add a _Vertical Guide…", guides.AddVerticalGuideCommand),
+        Item("Clear Guides on This Page", guides.ClearPageGuidesCommand),
+    ];
+
     /// <summary>Lists every voice that can read aloud, whichever engine speaks it, marking the one chosen. A rule sets each engine's voices apart.</summary>
     /// <param name="aloud">Reading aloud.</param>
     /// <returns>The voices.</returns>

@@ -83,6 +83,7 @@ internal static class MenuBarMenus
         var entries = MainMenu.View(main, tab);
         entries.Add(MenuEntry.Separator());
         entries.Add(MenuEntry.Submenu(UiText.Get("Page _Layout and Zoom"), true, [.. ToolMenus.Layout(tab)]));
+        entries.Add(MenuEntry.Submenu(UiText.Get("Rulers, Guides and _Grid"), true, [.. ToolMenus.LayoutGuides(tab.Guides)]));
         entries.Add(MenuEntry.Submenu(UiText.Get("_Go"), true, [.. MainMenu.Go(tab)]));
         entries.Add(MenuEntry.Submenu(UiText.Get("_Reading Aids"), true, [.. ToolMenus.Reading(tab)]));
         entries.Add(MenuEntry.Separator());

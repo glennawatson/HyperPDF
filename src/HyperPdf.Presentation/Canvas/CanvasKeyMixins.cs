@@ -157,7 +157,7 @@ public static class CanvasKeyMixins
 
             return key switch
             {
-                ViewerKey.Escape => state.EscapePageTool(tab, fx),
+                ViewerKey.Escape => tab.GuidesIfMade?.CancelGuidePlacement() == true || state.EscapePageTool(tab, fx),
                 ViewerKey.Space => !tab.IsCaretMode && state.HoldSpace(key, modifiers, fx),
                 _ => false,
             };

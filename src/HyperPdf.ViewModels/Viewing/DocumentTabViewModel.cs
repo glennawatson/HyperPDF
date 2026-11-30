@@ -55,6 +55,9 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Whether Forward has somewhere to go.</summary>
     private readonly IObservable<bool> _canGoForward;
 
+    /// <summary>The optional page rulers, guides and grid.</summary>
+    private PageGuidesViewModel? _guides;
+
     /// <summary>Whether the sidebar was shown before read mode put it away.</summary>
     private bool _sidebarBeforeReading;
 
@@ -501,6 +504,12 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Gets the selection and undoable actions for the document's pages.</summary>
     public PageManagementViewModel Pages => PagesInUse ?? Announced(PagesInUse = Owned(new PageManagementViewModel(this)));
+
+    /// <summary>Gets the layout aids for this tab.</summary>
+    public PageGuidesViewModel Guides => _guides ?? Made(out _guides, new(this));
+
+    /// <summary>Gets the layout aids after the first use.</summary>
+    public PageGuidesViewModel? GuidesIfMade => _guides;
 
     /// <summary>Gets the name recorded as the author of new comments: the one chosen in Preferences, or empty for the user name.</summary>
     public string CommentAuthor => _services.Settings.CommentAuthor;

@@ -693,6 +693,7 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
         State.DrawPages(painter, frame);
         State.DrawMarks(painter, tab, area);
         State.DrawAnnotationOverlay(painter, tab, area);
+        State.DrawLayoutGuides(painter, tab, area);
         State.DrawRegions(painter, tab, area);
         State.DrawMeasurement(painter, tab);
         State.DrawArea(painter);
