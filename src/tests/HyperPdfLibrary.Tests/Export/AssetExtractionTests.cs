@@ -229,7 +229,7 @@ public sealed class AssetExtractionTests
             _ = page.Finish();
         }
 
-        using var stream = new MemoryStream();
+        await using var stream = new MemoryStream();
         _ = await creator.SaveAsync(stream, token);
         using var document = PdfDocumentReader.Open(stream.ToArray(), null);
         var matched = 0;
