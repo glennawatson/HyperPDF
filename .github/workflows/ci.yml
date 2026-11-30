@@ -66,7 +66,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup .NET
-        uses: glennawatson/actions-common/.github/actions/dotnet-environment@6c0a6f8ac8ac509e04581ee4b15e3a14aa7da7e9 # main
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
         with:
           src-folder: 'src'
           stamp-version: 'false'
@@ -111,7 +111,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup .NET
-        uses: glennawatson/actions-common/.github/actions/dotnet-environment@6c0a6f8ac8ac509e04581ee4b15e3a14aa7da7e9 # main
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@92ee5b6f51c1d93d34f5b4deda0bdcc8e206901e # main
         with:
           src-folder: 'src'
           stamp-version: 'false'
