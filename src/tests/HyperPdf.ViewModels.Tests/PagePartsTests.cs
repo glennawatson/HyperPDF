@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Security.Cryptography;
+using HyperPdf.Core.Documents;
 using HyperPdfLibrary.Creation;
 using HyperPdfLibrary.Document;
 using ReactiveUI.Primitives;
@@ -151,6 +152,25 @@ public sealed class PagePartsTests
         }
 
         await Assert.That(pages).IsEqualTo(OwnPages);
+    }
+
+    /// <summary>A cancelled progress notification stops the split before any part is written.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task SplitWaitsForProgressBeforeWriting(CancellationToken token)
+    {
+        using var test = new TestServices();
+        using var source = test.Services.Engine.Open(test.CreateDocument(BookName, OwnPages), null);
+        var manager = DocumentFeature<IPageManagementSource>.Get(source)!.PageManager;
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var progress = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var split = PageManagementViewModel.WriteSplitAsync(manager, test.Directory, "part", OwnPages, new(1, false), (_, ct) => progress.Task.WaitAsync(ct), cancellation.Token);
+
+        await cancellation.CancelAsync();
+
+        await Assert.That(async () => await split).Throws<OperationCanceledException>();
+        await Assert.That(Directory.GetFiles(test.Directory, "part-*.pdf")).IsEmpty();
     }
 
     /// <summary>Exports every page and isolates pages that exceed the size limit by themselves.</summary>

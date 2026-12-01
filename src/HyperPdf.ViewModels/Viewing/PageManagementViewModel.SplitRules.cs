@@ -27,7 +27,7 @@ public sealed partial class PageManagementViewModel
     /// <param name="name">The base file name.</param>
     /// <param name="pageCount">The number of pages to split.</param>
     /// <param name="rule">The limit and whether it is a size in mebibytes.</param>
-    /// <param name="progress">Reports the first page of each part as work starts.</param>
+    /// <param name="reportProgressAsync">Shows the first page of each part before that part is written.</param>
     /// <param name="cancellationToken">Stops the export.</param>
     /// <returns>The completed and oversized file counts.</returns>
     internal static async Task<PageSplitResult> WriteSplitAsync(
@@ -36,7 +36,7 @@ public sealed partial class PageManagementViewModel
         string name,
         int pageCount,
         PageSplitRule rule,
-        IProgress<int>? progress,
+        Func<int, CancellationToken, Task>? reportProgressAsync,
         CancellationToken cancellationToken)
     {
         var written = 0;
@@ -45,7 +45,11 @@ public sealed partial class PageManagementViewModel
         while (start < pageCount)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            progress?.Report(start + 1);
+            if (reportProgressAsync is not null)
+            {
+                await reportProgressAsync(start + 1, cancellationToken).ConfigureAwait(false);
+            }
+
             using var copy = new TemporaryCopy(Path.Combine(folder, $".{Guid.NewGuid():N}.tmp"));
             var count = rule.BySize
                 ? await FitPartAsync(manager, copy.Stream, start, pageCount - start, rule.Limit * BytesPerMebibyte, cancellationToken).ConfigureAwait(false)
@@ -181,11 +185,13 @@ public sealed partial class PageManagementViewModel
 
         var name = Path.GetFileNameWithoutExtension(_owner.FileName);
         var total = _owner.PageCount;
-        var progress = new Progress<int>(page => ReportSplitProgress(page, total));
+        Task ReportProgressAsync(int page, CancellationToken token) =>
+            Signal.Return(page).ObserveOn(RxSchedulers.MainThreadScheduler).Do(value => ReportSplitProgress(value, total)).ToTask(token);
+
         return SplitFolderInteraction.Handle(RxVoid.Default).ToSignal()
             .SwitchMap(folder => string.IsNullOrWhiteSpace(folder)
                 ? Signal.Return(default(PageManagementOperationResult))
-                : Signal.FromAsync(token => WriteSplitAsync(manager, folder, name, total, new(limit, bySize), progress, token))
+                : Signal.FromAsync(token => WriteSplitAsync(manager, folder, name, total, new(limit, bySize), ReportProgressAsync, token))
                     .SubscribeOn(TaskPoolSequencer.Default)
                     .TakeUntil(_lifetime)
                     .ObserveOn(RxSchedulers.MainThreadScheduler)
