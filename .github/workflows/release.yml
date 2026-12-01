@@ -409,7 +409,7 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: glennawatson/actions-common
-        ref: 927f58aac5ffe9096108af8d10e48572c6dfc8f7 # main
+        ref: 2125e79bf09dea49223118573fb75c24ea63a507 # main
         path: .actions-common
         persist-credentials: false
     - name: Write the AUR PKGBUILD and .SRCINFO
