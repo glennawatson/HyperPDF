@@ -29,7 +29,7 @@ internal static class ReadingText
     /// <param name="c">The character.</param>
     /// <returns><see langword="true"/> for a right-to-left letter.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static bool IsRightToLeft(char c) => c is (>= '֐' and <= 'ࣿ') or (>= 'יִ' and <= '﷿') or (>= 'ﹰ' and <= '﻿');
+    internal static bool IsRightToLeft(char c) => c is (>= '֐' and <= 'ࣿ') or (>= 'יִ' and <= '﷿') or (>= 'ﹰ' and <= '\uFEFF');
 
     /// <summary>Determines whether a line is only a page number, such as "12", "Page 3 of 9", "- 4 -" or "xii".</summary>
     /// <param name="text">The line.</param>

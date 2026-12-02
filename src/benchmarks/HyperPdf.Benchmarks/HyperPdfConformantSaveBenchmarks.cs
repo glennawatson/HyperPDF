@@ -120,7 +120,7 @@ public class HyperPdfConformantSaveBenchmarks
     private static byte[] Claimed(int part, string catalogEntries)
     {
         var pdf = new RenderTestPdf(PageSize, PageSize) { Content = "0 0 1 rg 10 10 80 80 re f" };
-        var packet = "<?xpacket begin=\"﻿\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?><x:xmpmeta xmlns:x=\"adobe:ns:meta/\">"
+        var packet = "<?xpacket begin=\"\uFEFF\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?><x:xmpmeta xmlns:x=\"adobe:ns:meta/\">"
             + "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><rdf:Description rdf:about=\"\""
             + " xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\">"
             + "<dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">Claimed</rdf:li></rdf:Alt></dc:title>"

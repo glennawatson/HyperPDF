@@ -48,7 +48,7 @@ public sealed class SrtCaptionsTests
     public async Task ReadsWebVttCaptions()
     {
         var cues = SrtCaptions.Parse(
-            "﻿WEBVTT - title\n\nNOTE a comment\n\nintro\n00:00.500 --> 00:01.500 align:start\nTom &amp; Jerry &lt;3 &bogus;\n\n"
+            "\uFEFFWEBVTT - title\n\nNOTE a comment\n\nintro\n00:00.500 --> 00:01.500 align:start\nTom &amp; Jerry &lt;3 &bogus;\n\n"
             + "00:01:02.250 --> 00:01:03.000\n<v Bob>World</v>\n");
 
         await Assert.That(cues.Count).IsEqualTo(TwoCaptions);

@@ -24,7 +24,7 @@ public static class SrtCaptions
     public static List<CaptionCue> Parse(ReadOnlySpan<char> text)
     {
         // A caption takes at least three lines, and counting one character is a single vectorised pass, so the first buffer is sized for the most captions there can be.
-        var reader = new CueReader(Math.Min((text.Count('\n') / MinimumCueLines) + 1, MaxCues), text.TrimStart('﻿').StartsWith("WEBVTT", StringComparison.Ordinal));
+        var reader = new CueReader(Math.Min((text.Count('\n') / MinimumCueLines) + 1, MaxCues), text.TrimStart('\uFEFF').StartsWith("WEBVTT", StringComparison.Ordinal));
         foreach (var line in text.EnumerateLines())
         {
             reader.Read(line.Trim());
@@ -185,9 +185,9 @@ public static class SrtCaptions
                 "amp" => '&',
                 "lt" => '<',
                 "gt" => '>',
-                "lrm" => '‎',
-                "rlm" => '‏',
-                "nbsp" => ' ',
+                "lrm" => '\u200E',
+                "rlm" => '\u200F',
+                "nbsp" => '\u00A0',
                 _ => '\0',
             };
             return decoded != '\0';
