@@ -10,8 +10,8 @@
 
 using HyperPdf.Scripts;
 
-// Rebuilds the viewer's notices from the restored NuGet graph. With --push, a changed result is committed and
-// pushed to the current branch using the repository's GitHub App.
+// Rebuilds the viewer's notices from the restored NuGet graph. With --push, a changed result is committed to a branch
+// and sent as an auto-merging pull request using the repository's GitHub App.
 // Usage: dotnet run --file src/tools/RefreshThirdPartyNotices.cs -- [--push]
 const int TimeoutMinutes = 20;
 
@@ -19,6 +19,19 @@ const int TimeoutMinutes = 20;
 string[] appProjects = ["src/HyperPdf.Head.Linux/HyperPdf.Head.Linux.csproj", "src/HyperPdf.Head.Windows/HyperPdf.Head.Windows.csproj", "src/HyperPdf.Head.MacOS/HyperPdf.Head.MacOS.csproj"];
 
 const string CommitMessage = "chore(deps): refresh third-party notices";
+
+const string NoticesBranch = "chore/refresh-third-party-notices";
+
+const string PullRequestBody = """
+    ## Summary
+    Refreshes the third-party notices from the packages the viewer restores now.
+
+    ## Why
+    A change on `main` altered the package set or versions, so the notices no longer matched.
+
+    ## Breaking changes
+    None.
+    """;
 
 const string ViewerNotices = "src/licenses/notices/HyperPdf.md";
 
@@ -99,7 +112,7 @@ async Task<int> GenerateAsync(string[] projects)
     return result;
 }
 
-// Commits and pushes the notices when they changed.
+// Commits the notices when they changed and opens a pull request that merges itself once CI passes.
 async Task<int> PushAsync()
 {
     var changed = (await ScriptProcess.CaptureAsync("git", ["status", "--porcelain", "--", ViewerNotices, RepositoryNotices], root, token)).Trim();
@@ -109,14 +122,16 @@ async Task<int> PushAsync()
         return 0;
     }
 
-    var branch = (await ScriptProcess.CaptureAsync("git", ["rev-parse", "--abbrev-ref", "HEAD"], root, token)).Trim();
+    var baseBranch = (await ScriptProcess.CaptureAsync("git", ["rev-parse", "--abbrev-ref", "HEAD"], root, token)).Trim();
+
+    // The branch ruleset blocks direct pushes. Reusing one branch means a newer refresh replaces the open pull request instead of opening another.
     string[][] steps =
     [
         ["config", "user.name", "github-actions[bot]"],
         ["config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
         ["add", "--", ViewerNotices, RepositoryNotices],
         ["commit", "-m", CommitMessage],
-        ["push", "origin", $"HEAD:{branch}"],
+        ["push", "--force", "origin", $"HEAD:refs/heads/{NoticesBranch}"],
     ];
     foreach (var step in steps)
     {
@@ -127,5 +142,15 @@ async Task<int> PushAsync()
         }
     }
 
-    return 0;
+    var open = (await ScriptProcess.CaptureAsync("gh", ["pr", "list", "--head", NoticesBranch, "--base", baseBranch, "--state", "open", "--json", "number", "--jq", "length"], root, token)).Trim();
+    if (open == "0")
+    {
+        var created = await ScriptProcess.RunAsync("gh", ["pr", "create", "--head", NoticesBranch, "--base", baseBranch, "--title", CommitMessage, "--body", PullRequestBody], root, token);
+        if (created != 0)
+        {
+            return created;
+        }
+    }
+
+    return await ScriptProcess.RunAsync("gh", ["pr", "merge", NoticesBranch, "--auto", "--squash"], root, token);
 }

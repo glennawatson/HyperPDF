@@ -21,6 +21,7 @@ jobs:
           client-id: ${{ secrets.NOTICES_APP_CLIENT_ID }}
           private-key: ${{ secrets.NOTICES_APP_PRIVATE_KEY }}
           permission-contents: write
+          permission-pull-requests: write
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,5 +36,7 @@ jobs:
           dotnet-versions: |
             11.x
             10.x
-      - name: Rebuild the notices from the restored packages and push any change
+      - name: Rebuild the notices and open an auto-merging pull request for any change
+        env:
+          GH_TOKEN: ${{ steps.notices-token.outputs.token }}
         run: dotnet run --file src/tools/RefreshThirdPartyNotices.cs -- --push
