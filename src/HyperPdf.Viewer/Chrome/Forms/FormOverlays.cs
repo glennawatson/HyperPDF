@@ -445,7 +445,7 @@ internal static class FormOverlays
         var last = Math.Min(lines.Count, first + shown);
         var lineLook = new FormLineLook(labelWidth, metrics.Padding, metrics.Gap, runs, fit.Style) { ResetRoom = resetRoom, ResetName = UiText.Get("Reset") };
         FormLayout.AddLines(items, lines.GetRange(first, last - first), new(rowsLeft, y, rowsWidth, metrics.RowHeight), in lineLook);
-        FormLayout.AddScrollBar(items, new(rowsLeft + rowsWidth - metrics.Padding, y, metrics.Gap, metrics.RowHeight * shown), first, shown, lines.Count, place.Theme);
+        FormLayout.AddScrollBar(items, new(rowsLeft + rowsWidth - metrics.Padding, y, metrics.OverlayScrollWidth, metrics.RowHeight * shown), first, shown, lines.Count, place.Theme);
 
         var buttonsTop = top + height - metrics.ToolbarHeight - metrics.Padding + metrics.Gap;
         var buttonRow = new ChromeRow(items, runs, metrics, rowsLeft + metrics.Padding, buttonsTop, metrics.ToolbarHeight - metrics.Gap - metrics.Gap)

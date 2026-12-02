@@ -69,9 +69,9 @@ internal readonly record struct ChromeRow(List<ChromeItem> Items, TextRuns Runs,
     {
         // The button is wider by the mark drawn after its words, which says it opens a menu. The room is part of its width
         // when the row decides whether it still fits on the line.
-        var named = this with { ShowLabels = true, Trailing = ChromePainter.MenuMarkRoom(icon, Metrics) };
+        var named = this with { ShowLabels = true, Trailing = ChromePainter.MenuMarkRoom(Metrics) };
         var next = named.Place(text, icon, false, out var placed);
-        Items.Add(new(ChromeItemKind.Button, command, 0, text, placed.Bounds, enabled, false) { Icon = icon, Help = help, Trait = ChromeItemTrait.OpensMore });
+        Items.Add(new(ChromeItemKind.Button, command, 0, text, placed.Bounds, enabled, false) { Icon = icon, Help = help, Trait = ChromeItemTrait.OpensMore, ShowsMenuMark = true });
         return next with { ShowLabels = ShowLabels, Trailing = 0 };
     }
 

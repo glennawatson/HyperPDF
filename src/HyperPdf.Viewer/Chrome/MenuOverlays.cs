@@ -237,7 +237,7 @@ internal static class MenuOverlays
             y += metrics.RowHeight;
         }
 
-        var barWidth = count < state.Shown.Length ? metrics.Gap + metrics.Line : 0;
+        var barWidth = count < state.Shown.Length ? metrics.OverlayScrollWidth + metrics.Line + metrics.Line : 0;
         for (var i = first; i < first + count; i++)
         {
             var bounds = new LayoutRect(left, y, width - barWidth, RowHeight(state.Shown[i], in metrics));
@@ -247,7 +247,7 @@ internal static class MenuOverlays
 
         FormLayout.AddScrollBar(
             items,
-            new(left + width - metrics.Gap - metrics.Line, top + back, metrics.Gap, height - back),
+            new(left + width - barWidth, top + back, metrics.OverlayScrollWidth, height - back),
             first,
             count,
             state.Shown.Length,

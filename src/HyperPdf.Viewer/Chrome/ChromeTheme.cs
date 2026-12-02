@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using HyperPdf.Core.Theming;
 using HyperPdf.Viewer.Icons;
 
@@ -32,11 +33,26 @@ public readonly record struct ChromeTheme(uint Bar, uint Surface, uint Text, uin
     /// <summary>The scrim: a see-through black that dims the window without hiding it.</summary>
     private const uint ScrimColor = 0x66000000;
 
+    /// <summary>The contrast needed for outlines, focus marks and icons.</summary>
+    private const double ControlContrast = 3;
+
+    /// <summary>The contrast needed for labels.</summary>
+    private const double TextContrast = 4.5;
+
+    /// <summary>The amount of ink in a recessed track or a strengthened outline.</summary>
+    private const double InkMix = 0.25;
+
     /// <summary>Gets the colours of icons by what their action does, as 0xRRGGBB. A colour of zero stands for the text colour.</summary>
     public IconTints Tints { get; init; }
 
     /// <summary>Gets the opaque theme background for a button under the pointer.</summary>
     internal uint ButtonHover { get; init; }
+
+    /// <summary>Gets the scrollbar track colour.</summary>
+    internal uint ScrollTrack { get; init; }
+
+    /// <summary>Gets the scrollbar thumb colour.</summary>
+    internal uint ScrollThumb { get; init; }
 
     /// <summary>Makes the colours of a colour scheme.</summary>
     /// <param name="scheme">The scheme.</param>
@@ -44,15 +60,41 @@ public readonly record struct ChromeTheme(uint Bar, uint Surface, uint Text, uin
     public static ChromeTheme From(ColorScheme scheme)
     {
         ArgumentNullException.ThrowIfNull(scheme);
+        var text = scheme.Text;
+        if (ContrastOnChrome(text, scheme) < TextContrast)
+        {
+            text = ContrastOnChrome(0, scheme) > ContrastOnChrome(ColorMask, scheme) ? 0 : ColorMask;
+        }
+
+        var hover = ColorMath.Contrast(text, scheme.Selection) >= TextContrast ? scheme.Selection : scheme.View;
+        var border = OutlineOf(scheme, hover, text);
+        var accent = ControlInk(scheme.Accent, scheme, hover, text);
+        var track = ColorMath.Mix(text, scheme.View, InkMix);
+        var thumb = text;
+        if (ColorMath.Contrast(thumb, track) < ControlContrast)
+        {
+            thumb = ColorMath.Contrast(0, track) > ColorMath.Contrast(ColorMask, track) ? 0 : ColorMask;
+        }
+
         return new(
             Opaque | (scheme.Header & ColorMask),
             Opaque | (scheme.View & ColorMask),
-            Opaque | (scheme.Text & ColorMask),
-            Opaque | (scheme.InactiveText & ColorMask),
-            Opaque | (scheme.Border & ColorMask),
-            Opaque | (scheme.Accent & ColorMask),
-            HoverAlpha | (scheme.Accent & ColorMask),
-            ScrimColor) { Tints = scheme.Tints, ButtonHover = Opaque | (scheme.Selection & ColorMask) };
+            Opaque | (text & ColorMask),
+            Opaque | (ControlInk(scheme.InactiveText, scheme, hover, text) & ColorMask),
+            Opaque | (border & ColorMask),
+            Opaque | (accent & ColorMask),
+            HoverAlpha | (accent & ColorMask),
+            ScrimColor)
+        {
+            Tints = new(
+                ControlInk(scheme.Tints.Navigation, scheme, hover, 0),
+                ControlInk(scheme.Tints.Add, scheme, hover, 0),
+                ControlInk(scheme.Tints.Edit, scheme, hover, 0),
+                ControlInk(scheme.Tints.Remove, scheme, hover, 0)),
+            ButtonHover = Opaque | (hover & ColorMask),
+            ScrollTrack = Opaque | track,
+            ScrollThumb = Opaque | thumb,
+        };
     }
 
     /// <summary>Gets the colour an icon is drawn in.</summary>
@@ -69,5 +111,33 @@ public readonly record struct ChromeTheme(uint Bar, uint Surface, uint Text, uin
             _ => 0U,
         };
         return tint == 0 ? Text : Opaque | (tint & ColorMask);
+    }
+
+    /// <summary>Gets the lower contrast against the two chrome surfaces.</summary>
+    /// <param name="ink">The foreground colour.</param>
+    /// <param name="scheme">The surface colours.</param>
+    /// <returns>The lower ratio.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double ContrastOnChrome(uint ink, ColorScheme scheme) =>
+        Math.Min(ColorMath.Contrast(ink, scheme.Header), ColorMath.Contrast(ink, scheme.View));
+
+    /// <summary>Keeps a control colour only if it shows on the bars, dialogs and highlighted buttons.</summary>
+    /// <param name="ink">The preferred colour.</param>
+    /// <param name="scheme">The surface colours.</param>
+    /// <param name="hover">The highlighted button fill.</param>
+    /// <param name="fallback">The alternative colour.</param>
+    /// <returns>The control colour.</returns>
+    private static uint ControlInk(uint ink, ColorScheme scheme, uint hover, uint fallback) =>
+        ContrastOnChrome(ink, scheme) >= ControlContrast && ColorMath.Contrast(ink, hover) >= ControlContrast ? ink : fallback;
+
+    /// <summary>Strengthens a faint border without making every outline as bright as text.</summary>
+    /// <param name="scheme">The preferred colours.</param>
+    /// <param name="hover">The highlighted button fill.</param>
+    /// <param name="text">The readable text colour.</param>
+    /// <returns>The border colour.</returns>
+    private static uint OutlineOf(ColorScheme scheme, uint hover, uint text)
+    {
+        var stronger = ControlInk(ColorMath.Mix(text, scheme.Border, InkMix), scheme, hover, text);
+        return ControlInk(scheme.Border, scheme, hover, stronger);
     }
 }

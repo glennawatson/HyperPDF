@@ -74,6 +74,21 @@ public sealed class MenuBarTests
         await Assert.That(bar.OnOneLine).IsTrue();
     }
 
+    /// <summary>The menu bar shows names alone; a toolbar menu still has a trailing chevron.</summary>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task OnlyToolbarMenusHaveChevronMarks()
+    {
+        var correct = Run(static (_, session) =>
+        {
+            var bars = session.Chrome.Bars;
+            return bars.Exists(static item => item.ShowsMenuMark)
+                && !bars.Exists(static item => item is { Kind: ChromeItemKind.Button, Parameter: int, Trait: ChromeItemTrait.OpensMore, ShowsMenuMark: true });
+        });
+
+        await Assert.That(correct).IsTrue();
+    }
+
     /// <summary>Alt and D opens Document. Right moves to Comment, Left twice goes back past Document to View, and Escape closes it.</summary>
     /// <returns>A task.</returns>
     [Test]

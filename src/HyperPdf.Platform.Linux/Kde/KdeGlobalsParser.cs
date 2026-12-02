@@ -73,9 +73,6 @@ public static class KdeGlobalsParser
         }
 
         var windowForeground = GetColor(ini, WindowSection, ForegroundKey, OpaqueAlpha);
-        var accent = TryGetColor(ini, GeneralSection, "AccentColor", out var generalAccent)
-            ? generalAccent
-            : GetColor(ini, "Colors:Selection", BackgroundKey, OpaqueAlpha | 0x3DAEE9U);
         ParseFont(Get(ini, GeneralSection, "font"), out var family, out var size);
         var animation = double.TryParse(Get(ini, KdeSection, "AnimationDurationFactor"), NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) ? factor : (double?)null;
         var blink = int.TryParse(Get(ini, KdeSection, "CursorBlinkRate"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var rate) ? rate : (int?)null;
@@ -89,7 +86,7 @@ public static class KdeGlobalsParser
             ButtonBackground = GetColor(ini, "Colors:Button", BackgroundKey, windowBackground),
             ButtonForeground = GetColor(ini, "Colors:Button", ForegroundKey, windowForeground),
             HeaderBackground = GetColor(ini, "Colors:Header", BackgroundKey, windowBackground),
-            Accent = accent,
+            Accent = AccentOf(ini),
             AccentForeground = GetColor(ini, "Colors:Selection", ForegroundKey, OpaqueAlpha | 0xFFFFFFU),
             InactiveForeground = GetColor(ini, WindowSection, "ForegroundInactive", windowForeground),
             FontFamily = family,
@@ -135,6 +132,14 @@ public static class KdeGlobalsParser
         argb = (channels[RgbComponents] << AlphaShift) | (channels[0] << RedShift) | (channels[1] << GreenShift) | channels[2];
         return true;
     }
+
+    /// <summary>Gets the visible focus colour, which KDE can set separately from the selection background.</summary>
+    /// <param name="ini">The parsed file.</param>
+    /// <returns>The accent colour.</returns>
+    private static uint AccentOf(Dictionary<string, Dictionary<string, string>> ini) =>
+        TryGetColor(ini, GeneralSection, "AccentColor", out var accent) || TryGetColor(ini, WindowSection, "DecorationFocus", out accent)
+            ? accent
+            : GetColor(ini, "Colors:Selection", BackgroundKey, OpaqueAlpha | 0x3DAEE9U);
 
     /// <summary>Parses a Qt font description such as <c>Noto Sans,10,-1,5,50,0,0,0,0,0</c>.</summary>
     /// <param name="value">The value.</param>

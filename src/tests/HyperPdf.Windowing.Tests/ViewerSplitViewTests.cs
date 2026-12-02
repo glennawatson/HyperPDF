@@ -3,10 +3,12 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Windows.Input;
 using HyperPdf.Core.Layout;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
+using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
@@ -88,6 +90,37 @@ public sealed class ViewerSplitViewTests
         await Assert.That(outcome.Second).IsGreaterThan(0);
     }
 
+    /// <summary>Dragging a thumb past the neighbouring pane scrolls only the pane where the drag started.</summary>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task ScrollbarDragStaysWithItsPane()
+    {
+        var outcome = Run(static (window, session) =>
+        {
+            Run(session, split: true);
+            var first = session.Canvas;
+            var second = first.Neighbour!;
+            first.ScrollOffset = default;
+            second.ScrollOffset = default;
+            first.DrawFrame();
+
+            var edge = (int)(first.Bounds.X + first.ViewportSize.Width) + 1;
+            var thumbRow = (int)first.Bounds.Y + 1;
+            var thumb = MemoryMarshal.Cast<byte, uint>(window.Cpu.FramePixels)[(thumbRow * Width) + edge];
+            var across = (int)second.Bounds.X + PointerOffset;
+            var below = (int)first.Bounds.Bottom + PointerOffset;
+            window.Send(new(WindowEventKind.PointerDown, edge, thumbRow, (uint)ViewerButtons.Left, 0));
+            window.Send(new(WindowEventKind.PointerMoved, across, below, (uint)ViewerButtons.Left, 0));
+            window.Send(new(WindowEventKind.PointerUp, across, below, (uint)ViewerButtons.Left, 0));
+            _ = session.PumpOnce(PumpMilliseconds);
+            return new ScrollDragOutcome(thumb == session.Chrome.Theme.ScrollThumb, first.ExtentSize.Height - first.ViewportSize.Height - first.Offset.Y, second.Offset.Y);
+        });
+
+        await Assert.That(outcome.Visible).IsTrue();
+        await Assert.That(outcome.DistanceToBottom).IsEqualTo(0);
+        await Assert.That(outcome.SecondOffset).IsEqualTo(0);
+    }
+
     /// <summary>Splits or joins the view, and pumps until the window shows it.</summary>
     /// <param name="session">The session.</param>
     /// <param name="split">Whether the view should be split.</param>
@@ -161,4 +194,10 @@ public sealed class ViewerSplitViewTests
     /// <param name="First">How far the first view scrolled.</param>
     /// <param name="Second">How far the second view scrolled.</param>
     private readonly record struct WheelOutcome(double First, double Second);
+
+    /// <summary>The rendered thumb and scroll positions after a drag.</summary>
+    /// <param name="Visible">Whether the frame showed the thumb.</param>
+    /// <param name="DistanceToBottom">How much further the dragged pane can move down.</param>
+    /// <param name="SecondOffset">The scroll position of the other pane.</param>
+    private readonly record struct ScrollDragOutcome(bool Visible, double DistanceToBottom, double SecondOffset);
 }

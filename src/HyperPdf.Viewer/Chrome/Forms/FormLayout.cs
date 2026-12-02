@@ -2,7 +2,6 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Runtime.CompilerServices;
 using HyperPdf.Core.Layout;
 using HyperPdf.Viewer.Icons;
 
@@ -21,11 +20,11 @@ internal static class FormLayout
     /// <summary>The paddings a button's box adds to the width of its words: two on each side.</summary>
     private const int ButtonPaddings = 4;
 
-    /// <summary>The colour of the bar's track: a faint grey that shows on a light and on a dark dialog.</summary>
-    private const uint TrackColor = 0x30808080;
+    /// <summary>The track colour when no theme is supplied.</summary>
+    private const uint TrackColor = 0xFF565350;
 
-    /// <summary>The colour of the bar's thumb: a stronger grey.</summary>
-    private const uint ThumbColor = 0xB0909090;
+    /// <summary>The thumb colour when no theme is supplied.</summary>
+    private const uint ThumbColor = 0xFFD2CDC5;
 
     /// <summary>Adds the lines in view, one under another.</summary>
     /// <param name="items">Receives the controls.</param>
@@ -71,16 +70,6 @@ internal static class FormLayout
         }
     }
 
-    /// <summary>Adds a bar down the side of the lines when there are more lines than are in view, with a thumb where the lines in view lie.</summary>
-    /// <param name="items">Receives the bar.</param>
-    /// <param name="track">Where the bar goes.</param>
-    /// <param name="first">The first line in view.</param>
-    /// <param name="shown">The lines in view.</param>
-    /// <param name="count">All the lines.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static void AddScrollBar(List<ChromeItem> items, in LayoutRect track, int first, int shown, int count) =>
-        AddScrollBar(items, in track, first, shown, count, default);
-
     /// <summary>Adds a bar down the side of the lines when there are more lines than are in view, in the colours of the window's theme.</summary>
     /// <param name="items">Receives the bar.</param>
     /// <param name="track">Where the bar goes.</param>
@@ -95,12 +84,12 @@ internal static class FormLayout
             return;
         }
 
-        var trackColor = theme.Bar != 0 && theme.Bar != theme.Surface ? theme.Bar : TrackColor;
-        var thumbColor = theme.Faded != 0 ? theme.Faded : ThumbColor;
+        var trackColor = theme.ScrollTrack != 0 ? theme.ScrollTrack : TrackColor;
+        var thumbColor = theme.ScrollThumb != 0 ? theme.ScrollThumb : ThumbColor;
         items.Add(new(ChromeItemKind.Panel, null, 0, string.Empty, track, false, false) { Ground = trackColor });
-        var top = track.Y + (track.Height * first / count);
-        var height = Math.Max(track.Width, track.Height * shown / count);
-        items.Add(new(ChromeItemKind.Panel, null, 0, string.Empty, new(track.X, Math.Min(top, track.Bottom - height), track.Width, height), false, false) { Ground = thumbColor });
+        var height = Math.Min(track.Height, Math.Max(track.Width, track.Height * shown / count));
+        var top = track.Y + ((track.Height - height) * first / (count - shown));
+        items.Add(new(ChromeItemKind.Panel, null, 0, string.Empty, new(track.X, top, track.Width, height), false, false) { Ground = thumbColor });
     }
 
     /// <summary>

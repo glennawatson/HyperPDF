@@ -378,7 +378,7 @@ internal static class FileOverlays
         var iconRoom = metrics.IconSize + ChromePainter.IconGap(metrics);
         var first = Math.Clamp(state.First, 0, Math.Max(0, state.Names.Length - shown));
         var listTop = y;
-        var barWidth = state.Names.Length > shown ? metrics.Gap + metrics.Line : 0;
+        var barWidth = state.Names.Length > shown ? metrics.Padding : 0;
         for (var row = 0; row < shown; row++)
         {
             var index = first + row;
@@ -394,7 +394,7 @@ internal static class FileOverlays
             y += metrics.RowHeight;
         }
 
-        FormLayout.AddScrollBar(items, new(width - metrics.Padding, listTop, metrics.Gap, metrics.RowHeight * shown), first, shown, state.Names.Length, place.Theme);
+        FormLayout.AddScrollBar(items, new(width - metrics.Padding, listTop, metrics.OverlayScrollWidth, metrics.RowHeight * shown), first, shown, state.Names.Length, place.Theme);
         return y;
     }
 

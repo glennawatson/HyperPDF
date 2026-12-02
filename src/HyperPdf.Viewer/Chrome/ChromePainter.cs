@@ -124,15 +124,11 @@ internal static class ChromePainter
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static int IconGap(in ChromeMetrics metrics) => metrics.Gap + (metrics.Gap >> 1);
 
-    /// <summary>
-    /// Gets the room after the words of a button that opens a menu, for the mark that says so. A button whose own icon is
-    /// already that mark, as the zoom button's is, gets no second one.
-    /// </summary>
-    /// <param name="icon">The button's own icon.</param>
+    /// <summary>Gets the room for a toolbar button's trailing chevron.</summary>
     /// <param name="metrics">The sizes.</param>
     /// <returns>The room in device pixels, or 0 for a button that needs no mark.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static int MenuMarkRoom(ChromeIcon icon, in ChromeMetrics metrics) => icon == ChromeIcon.PageDown ? 0 : metrics.Gap + metrics.TextSize;
+    internal static int MenuMarkRoom(in ChromeMetrics metrics) => metrics.Gap + metrics.TextSize;
 
     /// <summary>
     /// Draws the box of a control that is boxed at rest. The button that agrees to a dialog is filled, and has a tick before its
@@ -319,7 +315,7 @@ internal static class ChromePainter
         TextStyle style = new(item.TextSize > 0 ? item.TextSize : metrics.TextSize, item.Kind == ChromeItemKind.Heading, TextColorOf(item, look)) { Serif = item.Serif };
         var run = look.Runs.Get(item.HidesText ? string.Empty : item.Text, style);
         var bounds = item.Bounds;
-        var menuMark = item is { Kind: ChromeItemKind.Button, Trait: ChromeItemTrait.OpensMore, HidesText: false } ? MenuMarkRoom(item.Icon, metrics) : 0;
+        var menuMark = item.ShowsMenuMark ? MenuMarkRoom(metrics) : 0;
         var left = DrawIcon(pass, item, look, run.Width + menuMark);
         var top = bounds.Y + Math.Floor((bounds.Height - run.Height) / MarkLines);
         if (run.Surface is { } surface)

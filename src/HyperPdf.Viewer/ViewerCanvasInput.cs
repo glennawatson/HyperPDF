@@ -32,6 +32,11 @@ internal static class ViewerCanvasInput
     /// <returns>What the canvas state asked for, or <see langword="null"/> when the event is not input.</returns>
     internal static InputEffects? Route(ViewerCanvas canvas, ref ClickCounter clicks, in WindowEvent windowEvent)
     {
+        if (canvas.UseScrollBar(windowEvent))
+        {
+            return null;
+        }
+
         var isPointer = windowEvent.Kind is WindowEventKind.PointerDown or WindowEventKind.PointerMoved or WindowEventKind.PointerUp;
         var inWindow = isPointer ? canvas.ToWindowPoint(windowEvent.X, windowEvent.Y) : canvas.PointerInWindow;
         var position = new CanvasPoint(inWindow.X + canvas.Offset.X, inWindow.Y + canvas.Offset.Y);
