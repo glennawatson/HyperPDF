@@ -14,7 +14,7 @@ internal static class ReadingLines
     private const char ArabicLam = 'ل';
 
     /// <summary>The soft hyphen some documents use at line breaks.</summary>
-    private const char SoftHyphen = '­';
+    private const char SoftHyphen = '\u00AD';
 
     /// <summary>The most characters of text a page character adds: itself and an inferred space before it.</summary>
     private const int MostCharsPerCharacter = 2;

@@ -37,7 +37,7 @@ internal static class ParagraphMates
     private const char FirstPresentation = 'יִ';
 
     /// <summary>The last of the Hebrew and Arabic presentation forms.</summary>
-    private const char LastPresentation = '﻿';
+    private const char LastPresentation = '\uFEFF';
 
     /// <summary>Adds the texts beside the lines of a paragraph.</summary>
     /// <param name="objects">The objects of the page.</param>
