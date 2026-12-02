@@ -185,7 +185,10 @@ public sealed class ViewerSettingsWindowsTests
         await Assert.That(outcome.Window.Contains("Show all the notes")).IsTrue();
     }
 
-    /// <summary>The print window has the old sheet settings: how many pages go on a sheet, and the other settings of the old window that apply to a print to a file.</summary>
+    /// <summary>
+    /// The print window has the old sheet settings: how many pages go on a sheet, and the other settings of the old window that
+    /// apply to a print to a file. Copies only matter to a printer, so a print to a file does not offer them.
+    /// </summary>
     /// <returns>A task.</returns>
     [Test]
     public async Task PrintWindowOffersItsSheetSettings()
@@ -199,7 +202,8 @@ public sealed class ViewerSettingsWindowsTests
 
         await Assert.That(outcome.Window.Any(static text => text.StartsWith("Pages per sheet", StringComparison.Ordinal))).IsTrue();
         await Assert.That(outcome.Window.Any(static text => text.StartsWith("Layout", StringComparison.Ordinal))).IsTrue();
-        await Assert.That(outcome.Window.Any(static text => text.StartsWith("Copies", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(outcome.Window.Any(static text => text.StartsWith("Destination", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(outcome.Window.Any(static text => text.StartsWith("Copies", StringComparison.Ordinal))).IsFalse();
     }
 
     /// <summary>Turns focus mode on and reads how its column is drawn.</summary>

@@ -37,4 +37,7 @@ internal sealed record FormLine(ChromeItemKind Kind, OverlayAction Action, int I
 
     /// <summary>Gets what the button that puts the setting back does, or <see langword="null"/> for a line with no such button.</summary>
     internal string? ResetHelp { get; init; }
+
+    /// <summary>Gets a value indicating whether the text box has buttons beside it that step its number down and up.</summary>
+    internal bool Stepped { get; init; }
 }

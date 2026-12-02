@@ -27,4 +27,11 @@ internal sealed record FormUi(int Open, int Focus, int First, IRenderSurface? Pi
 
     /// <summary>Gets the most lines the dialog has shown since it opened. The dialog stays that tall, so its buttons do not move when rows go away.</summary>
     internal int Tall { get; init; }
+
+    /// <summary>
+    /// Gets the text typed into the focused text box, or <see langword="null"/> when it shows what the view model holds. A number
+    /// box can hold text that is not yet a number, such as nothing at all while the user types a new one, and the view model
+    /// keeps its last good number meanwhile.
+    /// </summary>
+    internal string? Draft { get; init; }
 }

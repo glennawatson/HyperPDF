@@ -27,4 +27,7 @@ internal enum FormRowKind
 
     /// <summary>A few values that are all shown at once, one of which is chosen by a press.</summary>
     Options = 6,
+
+    /// <summary>A whole number, typed or stepped up and down with the buttons beside it.</summary>
+    Number = 7,
 }

@@ -33,4 +33,10 @@ public enum OverlayAction
 
     /// <summary>Put the setting of a row back to the value it starts with.</summary>
     ResetRow = 7,
+
+    /// <summary>Take one step off the number of a row.</summary>
+    StepDown = 8,
+
+    /// <summary>Add one step to the number of a row.</summary>
+    StepUp = 9,
 }

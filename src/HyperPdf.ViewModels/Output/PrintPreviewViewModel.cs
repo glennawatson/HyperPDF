@@ -25,6 +25,9 @@ namespace HyperPdf.ViewModels.Output;
 [DebuggerDisplay("PrintPreviewViewModel: {Summary}")]
 public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable, ILocalisationChildren
 {
+    /// <summary>The most copies offered.</summary>
+    private const int MaxCopies = 999;
+
     /// <summary>The booklet's place in <see cref="LayoutChoices"/>.</summary>
     private const int BookletLayout = 1;
 
@@ -33,9 +36,6 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
 
     /// <summary>The sheets across the smallest poster.</summary>
     private const int MinPosterTiles = 2;
-
-    /// <summary>The most copies offered.</summary>
-    private const int MaxCopies = 999;
 
     /// <summary>The Save as PDF destination.</summary>
     private static readonly PrintTarget SaveAsPdfTarget = new(PrintDestination.SaveAsPdf, string.Empty, "Save as PDF");
@@ -131,6 +131,9 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
         // Print and the system dialog answer yes, Cancel answers no; each is a command, so the answer is their results.
         Answered = Signal.Merge(ConfirmCommand, SystemDialogCommand, CancelCommand);
     }
+
+    /// <summary>Gets the most copies offered.</summary>
+    public static int MostCopies => MaxCopies;
 
     /// <summary>Gets the layout choices: pages in order, a booklet, or posters of 2, 3 or 4 sheets across.</summary>
     public static IReadOnlyList<string> LayoutChoices { get; } =

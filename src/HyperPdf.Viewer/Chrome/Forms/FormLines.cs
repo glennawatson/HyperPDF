@@ -31,6 +31,11 @@ internal static class FormLines
         for (var i = 0; i < builder.Rows.Count; i++)
         {
             var row = builder.Rows[i];
+            if (row.UnderPicture)
+            {
+                continue;
+            }
+
             switch (row.Kind)
             {
                 case FormRowKind.Heading:
@@ -47,14 +52,7 @@ internal static class FormLines
 
                 default:
                     {
-                        var at = lines.Count;
                         AddSetting(lines, row, i, ui, in fit);
-                        if (at < lines.Count && (row.Help is not null || row.ResetHelp is not null))
-                        {
-                            // The line with the setting's own control carries what it does and the button that puts it back.
-                            lines[at] = lines[at] with { Help = row.Help, ResetHelp = row.ResetHelp };
-                        }
-
                         break;
                     }
             }
@@ -63,10 +61,15 @@ internal static class FormLines
         return lines;
     }
 
-    /// <summary>Gets the text a field row shows: its text, or dots in place of each letter when the text is secret.</summary>
+    /// <summary>Gets the text a field row shows: what is being typed into it, or else its text, with dots in place of each letter when the text is secret.</summary>
     /// <param name="row">The row.</param>
+    /// <param name="draft">The text being typed into the row, or <see langword="null"/>.</param>
     /// <returns>The text to show.</returns>
-    private static string Shown(FormRow row) => ReferenceEquals(row.Target, FormBuilder.MaskedField) ? new string(Dot, row.Value.Length) : row.Value;
+    private static string Shown(FormRow row, string? draft)
+    {
+        var text = draft ?? row.Value;
+        return ReferenceEquals(row.Target, FormBuilder.MaskedField) ? new string(Dot, text.Length) : text;
+    }
 
     /// <summary>Adds the lines of words: a note across the dialog, or a name with its value beside it.</summary>
     /// <param name="lines">Receives the lines.</param>
@@ -109,6 +112,8 @@ internal static class FormLines
                     {
                         Trait = ChromeItemTrait.Switch,
                         Icon = row.Selected != 0 ? ChromeIcon.CheckOn : ChromeIcon.CheckOff,
+                        Help = row.Help,
+                        ResetHelp = row.ResetHelp,
                     });
                     break;
                 }
@@ -121,16 +126,28 @@ internal static class FormLines
 
             case FormRowKind.Options:
                 {
-                    lines.Add(new(ChromeItemKind.Label, OverlayAction.None, index, ChromeText.Fit(row.Label, fit.Style, fit.Width, fit.Runs), true, false));
+                    lines.Add(new(ChromeItemKind.Label, OverlayAction.None, index, ChromeText.Fit(row.Label, fit.Style, fit.Width, fit.Runs), true, false)
+                    {
+                        Help = row.Help,
+                        ResetHelp = row.ResetHelp,
+                    });
                     AddValues(lines, row, index, false, in fit);
                     break;
                 }
 
-            case FormRowKind.Field:
+            case FormRowKind.Field or FormRowKind.Number:
                 {
-                    lines.Add(new(ChromeItemKind.Field, OverlayAction.PickRow, index, ChromeText.Fit(Shown(row), fit.Style, fit.ControlWidth, fit.Runs), true, ui.Focus == index)
+                    var focused = ui.Focus == index;
+                    var stepped = row.Kind == FormRowKind.Number;
+
+                    // A number box is narrower by its two buttons, so its text is fitted to the room the box keeps.
+                    var room = stepped ? fit.ControlWidth - (fit.IconRoom * FormLayout.StepButtons) : fit.ControlWidth;
+                    lines.Add(new(ChromeItemKind.Field, OverlayAction.PickRow, index, ChromeText.Fit(Shown(row, focused ? ui.Draft : null), fit.Style, room, fit.Runs), true, focused)
                     {
                         Label = ChromeText.Fit(row.Label, fit.Style, fit.LabelWidth, fit.Runs),
+                        Stepped = stepped,
+                        Help = row.Help,
+                        ResetHelp = row.ResetHelp,
                     });
                     break;
                 }
@@ -142,6 +159,8 @@ internal static class FormLines
                         Trait = ui.Open == index ? ChromeItemTrait.Expanded : ChromeItemTrait.Collapsed,
                         Icon = row.Icon,
                         Framed = true,
+                        Help = row.Help,
+                        ResetHelp = row.ResetHelp,
                     });
                     break;
                 }
@@ -165,6 +184,10 @@ internal static class FormLines
             Label = ChromeText.Fit(row.Label, fit.Style, fit.LabelWidth, fit.Runs),
             Icon = ChromeIcon.Choose,
             Framed = true,
+
+            // The line with the setting's own control carries what it does and the button that puts it back.
+            Help = row.Help,
+            ResetHelp = row.ResetHelp,
         });
         if (open)
         {

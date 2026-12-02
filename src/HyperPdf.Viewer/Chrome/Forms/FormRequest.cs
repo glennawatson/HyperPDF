@@ -57,9 +57,21 @@ internal sealed record FormRequest(
     /// <summary>Gets the command run when the user presses the primary button or Enter, when the view model validates or performs the work before closing.</summary>
     internal ICommand? AcceptCommand { get; init; }
 
+    /// <summary>Gets what reads the text of the button that agrees as it is now, or <see langword="null"/> when it is always <see cref="AcceptText"/>.</summary>
+    internal Func<string>? AcceptTextNow { get; init; }
+
     /// <summary>Gets the icon drawn on the primary button along the bottom.</summary>
     internal ChromeIcon AcceptIcon { get; init; } = ChromeIcon.Done;
 
     /// <summary>Gets the text of the button that closes or backs out of the dialog, or <see langword="null"/> for the default.</summary>
     internal string? CloseText { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the picture is the main part of the dialog: it fills the left side and the rows sit in a
+    /// panel on the right, as a print preview does.
+    /// </summary>
+    internal bool PictureFirst { get; init; }
+
+    /// <summary>Gets a key and the command it runs while the dialog is open, or <see langword="null"/> for none.</summary>
+    internal FormShortcut? Shortcut { get; init; }
 }
