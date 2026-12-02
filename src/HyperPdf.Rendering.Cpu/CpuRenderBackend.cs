@@ -66,6 +66,9 @@ public sealed class CpuRenderBackend : IRenderBackend
     /// <summary>Gets the frames that were presented without drawing, because their draws were those of the frame before.</summary>
     internal int UnchangedFrames { get; private set; }
 
+    /// <summary>Gets or sets the frames drawn only where their draws changed from the frame before, the rest of the frame being left as it was.</summary>
+    internal int ChangedAreaFrames { get; set; }
+
     /// <summary>Gets or sets the times the kept pixels of a group of draws were put back in place of drawing the group.</summary>
     internal int KeptRestores { get; set; }
 
