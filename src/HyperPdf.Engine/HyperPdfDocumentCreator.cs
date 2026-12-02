@@ -35,7 +35,7 @@ public sealed class HyperPdfDocumentCreator : IDocumentCreator
         var sources = new Dictionary<string, PdfDocument>(StringComparer.Ordinal);
         try
         {
-            var font = DocumentCreationMapping.AddFont(creator, request.Font);
+            var font = DocumentCreationMapping.AddFont(creator, request);
             var options = new PdfFlowOptions(font)
             {
                 PageWidth = request.PageWidth,

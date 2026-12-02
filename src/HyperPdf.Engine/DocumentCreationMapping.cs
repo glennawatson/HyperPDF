@@ -30,14 +30,16 @@ internal static class DocumentCreationMapping
 
     /// <summary>Adds the font the text is drawn in.</summary>
     /// <param name="creator">The document.</param>
-    /// <param name="font">The font file to embed, or <see langword="null"/> for Helvetica.</param>
+    /// <param name="request">The font choices for the document.</param>
     /// <returns>The font to draw with.</returns>
     /// <exception cref="ArgumentException">The file is not a font that may be embedded.</exception>
-    internal static PdfCanvasFont AddFont(PdfDocumentCreator creator, CreationFont? font)
+    internal static PdfCanvasFont AddFont(PdfDocumentCreator creator, DocumentCreationRequest request)
     {
-        if (font is null)
+        if (request.Font is not { } font)
         {
-            return creator.AddBuiltInFont(AppearanceFont.Helvetica);
+            return request.UseBundledSansFont
+                ? creator.EmbedBundledFont(PdfBundledFontFamily.Sans, bold: false, italic: false)
+                : creator.AddBuiltInFont(AppearanceFont.Helvetica);
         }
 
         var bytes = MemoryMarshal.TryGetArray(font.FileBytes, out var segment) && segment.Offset == 0 && segment.Count == segment.Array!.Length
@@ -46,7 +48,7 @@ internal static class DocumentCreationMapping
         var opened = PdfFontSource.Open(bytes, font.FaceIndex);
         return opened.Source is { } source
             ? creator.EmbedFont(source)
-            : throw new ArgumentException(opened.Refusal ?? "The font file cannot be embedded.", nameof(font));
+            : throw new ArgumentException(opened.Refusal ?? "The font file cannot be embedded.", nameof(request));
     }
 
     /// <summary>Adds an image to the document.</summary>

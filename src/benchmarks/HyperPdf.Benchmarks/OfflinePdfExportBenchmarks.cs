@@ -3,11 +3,14 @@
 // See the LICENSE file in the project root for full license information.
 
 using BenchmarkDotNet.Attributes;
+using HyperPdf.Core.Creation;
 using HyperPdf.Core.Documents;
+using HyperPdf.Engine;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Tests;
 using HyperPdf.ViewModels.Viewing;
+using HyperPdfLibrary.Fonts.Embedding;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Benchmarks;
@@ -94,6 +97,25 @@ public class OfflinePdfExportBenchmarks
         await using var output = new MemoryStream();
         var created = await MainViewModel.WriteClipboardPdf(_clipboard, output).ToTask(CancellationToken.None).ConfigureAwait(false);
         return created.PageCount;
+    }
+
+    /// <summary>Writes the same clipboard text via the previous path that passed a copy of the bundled font file.</summary>
+    /// <returns>The new page count.</returns>
+    [Benchmark]
+    public async Task<int> CreatePdfFromClipboardWithFontFile()
+    {
+        var lines = _clipboard.ReplaceLineEndings("\n").Split('\n');
+        var blocks = new CreationBlock[lines.Length];
+        for (var i = 0; i < lines.Length; i++)
+        {
+            blocks[i] = new CreationParagraph(lines[i]);
+        }
+
+        var font = PdfBundledFonts.GetFontFile(PdfBundledFontFamily.Sans, false, false);
+        await using var output = new MemoryStream();
+        var written = await new HyperPdfDocumentCreator().Create(new(blocks) { Font = font is null ? null : new(font, 0) }, output)
+            .ToTask(CancellationToken.None).ConfigureAwait(false);
+        return written.PageCount;
     }
 
     /// <summary>Opens a generated local fixture.</summary>
