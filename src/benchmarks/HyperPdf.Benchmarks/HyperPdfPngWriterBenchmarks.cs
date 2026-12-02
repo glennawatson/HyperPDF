@@ -71,10 +71,10 @@ public class HyperPdfPngWriterBenchmarks
     /// <summary>Encodes the opaque image.</summary>
     /// <returns>The PNG length.</returns>
     [Benchmark]
-    public int EncodeOpaque() => PdfPngWriter.Encode(_opaque).Length;
+    public int EncodeOpaque() => PdfPngWriter.Encode(_opaque, CancellationToken.None).Length;
 
     /// <summary>Encodes the image whose last pixel is transparent, so every pixel's alpha is scanned.</summary>
     /// <returns>The PNG length.</returns>
     [Benchmark]
-    public int EncodeWithAlpha() => PdfPngWriter.Encode(_transparent).Length;
+    public int EncodeWithAlpha() => PdfPngWriter.Encode(_transparent, CancellationToken.None).Length;
 }
