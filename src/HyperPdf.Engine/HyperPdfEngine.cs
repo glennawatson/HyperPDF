@@ -15,6 +15,7 @@ using HyperPdfLibrary.Fonts;
 using HyperPdfLibrary.IO;
 using HyperPdfLibrary.Objects;
 using HyperPdfLibrary.Render.Managed;
+using HyperPdfLibrary.Security;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 
@@ -246,7 +247,7 @@ public sealed class HyperPdfEngine : IDocumentEngine, ICertificateDocumentEngine
         }
         catch (PdfException ex)
         {
-            throw CreateOpenException(ex, fullPath);
+            throw CreateFileOpenException(ex, fullPath, CancellationToken.None);
         }
 
         return CreateOpened(document, fullPath, self._annotationClock, self._fontState);
@@ -284,7 +285,7 @@ public sealed class HyperPdfEngine : IDocumentEngine, ICertificateDocumentEngine
         }
         catch (PdfException ex)
         {
-            throw CreateOpenException(ex, fullPath);
+            throw CreateFileOpenException(ex, fullPath, cancellationToken);
         }
 
         if (cancellationToken.IsCancellationRequested)
@@ -294,6 +295,37 @@ public sealed class HyperPdfEngine : IDocumentEngine, ICertificateDocumentEngine
         }
 
         return CreateOpened(document, fullPath, self._annotationClock, self._fontState);
+    }
+
+    /// <summary>Checks an unsupported security handler for a signed ADEPT licence without opening any pages.</summary>
+    /// <param name="exception">The library's original open error.</param>
+    /// <param name="path">The local PDF path.</param>
+    /// <param name="cancellationToken">Cancels licence inspection.</param>
+    /// <returns>The error to show when the PDF stays closed.</returns>
+    private static DocumentOpenException CreateFileOpenException(PdfException exception, string path, CancellationToken cancellationToken)
+    {
+        // The pinned library does not expose a separate result for an unsupported handler or a missing ADEPT dictionary.
+        if (exception.Error != PdfError.Security || !string.Equals(exception.Message, "The document uses an unsupported security handler.", StringComparison.Ordinal))
+        {
+            return CreateOpenException(exception, path);
+        }
+
+        try
+        {
+            _ = PdfAdeptLicense.Read(path, cancellationToken);
+        }
+        catch (PdfException error) when (error.Error == PdfError.Security && !string.Equals(error.Message, "This PDF has no ADEPT encryption dictionary.", StringComparison.Ordinal))
+        {
+            return new(DocumentOpenError.Security, UiText.Get("The ADEPT licence could not be verified. No protected pages were opened."));
+        }
+        catch (Exception error) when (error is PdfException or IOException or UnauthorizedAccessException)
+        {
+            return CreateOpenException(exception, path);
+        }
+
+        return new(
+            DocumentOpenError.Security,
+            UiText.Get("The ADEPT licence was verified. HyperPDF cannot open protected pages yet. Open this PDF in a reader approved by your provider."));
     }
 
     /// <summary>Opens a picture file as a one page document.</summary>
