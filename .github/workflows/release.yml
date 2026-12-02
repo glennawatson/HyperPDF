@@ -441,7 +441,7 @@ jobs:
         AUR_SOURCE_URL: https://github.com/glennawatson/HyperPDF/releases/download/${{ needs.version.outputs.tag }}/{file}
         AUR_OUTPUT: release
       run: dotnet run --file .actions-common/.github/actions/aur-build/aur-build.cs
-    - name: Sign the installers and the checksums
+    - name: Sign the Windows installers
       uses: glennawatson/actions-common/.github/actions/simplysign@804f9721db60cf942baca54589e93202bcf2ab1c # main
       env:
         CERTUM_USER_ID: ${{ secrets.CERTUM_USER_ID }}
@@ -449,7 +449,6 @@ jobs:
         CERTUM_CERT_FINGERPRINT: ${{ secrets.CERTUM_CERT_FINGERPRINT }}
       with:
         authenticode: 'release/*.msi*'
-        checksums: 'release/*'
     - name: Upload the release files
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
