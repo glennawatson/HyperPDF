@@ -48,6 +48,9 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     /// <summary>The half width of the line between the two views of a split document, in device pixels.</summary>
     private const double DividerWidth = 1;
 
+    /// <summary>The width of a scrollbar at a display scale of one.</summary>
+    private const double ScrollBarUnits = 14;
+
     /// <summary>The window.</summary>
     private readonly IPlatformWindow _window;
 
@@ -74,6 +77,15 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
 
     /// <summary>The part of the window the pages are shown in, in device pixels.</summary>
     private LayoutRect _bounds;
+
+    /// <summary>The page viewport, excluding the scrollbar gutters.</summary>
+    private LayoutRect _pageBounds;
+
+    /// <summary>How far into a scrollbar thumb the pointer is holding it, or null between drags.</summary>
+    private double? _scrollGrab;
+
+    /// <summary>Whether the held thumb is on the vertical track.</summary>
+    private bool _scrollVertical;
 
     /// <summary>The page transition playing, or one that is not running.</summary>
     private TransitionRun _transition;
@@ -157,7 +169,7 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     /// <summary>Gets or sets the window's controls, which are drawn over the pages and leave them the middle of the window.</summary>
     public ViewerChrome? Chrome { get; set; }
 
-    /// <summary>Gets the part of the window the pages are shown in, in device pixels.</summary>
+    /// <summary>Gets the document pane, including its scrollbar gutters, in device pixels.</summary>
     public LayoutRect Bounds
     {
         get
@@ -202,7 +214,7 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
             }
 
             var scale = _window.Scale;
-            return new(_bounds.Width / scale, _bounds.Height / scale);
+            return new(_pageBounds.Width / scale, _pageBounds.Height / scale);
         }
     }
 
@@ -237,6 +249,7 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
         _tabStreams.Dispose();
         _tabStreams = [];
         State.Render.ForgetRequest();
+        _scrollGrab = null;
         _tab = tab;
         State.Tab = tab;
         State.Links.Clear();
@@ -314,10 +327,12 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
             }
 
             DrawCurtain(pass);
+            DrawScrollBars(pass);
             if (Neighbour is { } second)
             {
                 moving |= second.Prepare();
                 second.DrawPages(pass);
+                second.DrawScrollBars(pass);
                 pass.FillRect(new(second.Bounds.X - DividerWidth, second.Bounds.Y, DividerWidth + DividerWidth, second.Bounds.Height), Colors.Accent);
             }
 
@@ -417,6 +432,100 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     /// <param name="y">The up and down amount in canvas units.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void ScrollBy(double x, double y) => ScrollTo(new(_offset.X + x, _offset.Y + y));
+
+    /// <summary>Keeps a thumb drag with its original pane, even when the pointer crosses the toolbar or another view.</summary>
+    /// <param name="windowEvent">The pointer event.</param>
+    /// <returns>Whether the drag used the event.</returns>
+    internal bool ContinueScrollDrag(in WindowEvent windowEvent)
+    {
+        if (_scrollGrab is not { } grab)
+        {
+            return false;
+        }
+
+        var leftButton = (windowEvent.Buttons & ViewerButtons.Left) != 0;
+        switch (windowEvent.Kind)
+        {
+            case WindowEventKind.PointerMoved when leftButton:
+                {
+                    var bar = ScrollBar(_scrollVertical);
+                    if (bar.Range > 0)
+                    {
+                        var pointer = _scrollVertical ? windowEvent.Y : windowEvent.X;
+                        var offset = bar.OffsetOf(pointer - grab);
+                        ScrollTo(_scrollVertical ? _offset with { Y = offset } : _offset with { X = offset });
+                    }
+
+                    return true;
+                }
+
+            case WindowEventKind.PointerUp when leftButton:
+                {
+                    _scrollGrab = null;
+                    return true;
+                }
+
+            case WindowEventKind.PointerLeft or WindowEventKind.PointerMoved:
+                {
+                    _scrollGrab = null;
+                    return false;
+                }
+
+            default:
+                {
+                    return false;
+                }
+        }
+    }
+
+    /// <summary>Starts a thumb drag or scrolls by a page when the track is pressed.</summary>
+    /// <param name="windowEvent">The pointer event.</param>
+    /// <returns>Whether the scrollbar used the event.</returns>
+    internal bool UseScrollBar(in WindowEvent windowEvent)
+    {
+        if (ContinueScrollDrag(windowEvent))
+        {
+            return true;
+        }
+
+        var hovering = windowEvent is { Kind: WindowEventKind.PointerMoved, Buttons: ViewerButtons.None };
+        if ((!hovering && windowEvent.Kind != WindowEventKind.PointerDown) || _pageBounds == _bounds || _pageBounds.Contains(windowEvent.X, windowEvent.Y))
+        {
+            return false;
+        }
+
+        var bar = ScrollBar(vertical: windowEvent.X >= _pageBounds.Right);
+        if (!bar.Track.Contains(windowEvent.X, windowEvent.Y))
+        {
+            return false;
+        }
+
+        _window.SetCursor(ViewerCursor.Arrow);
+        if ((windowEvent.Buttons & ViewerButtons.Left) != 0)
+        {
+            PressScrollBar(in bar, bar.Vertical ? windowEvent.Y : windowEvent.X);
+        }
+
+        return true;
+    }
+
+    /// <summary>Keeps the pointer at its place on the thumb, or moves a page towards the pressed end of the track.</summary>
+    /// <param name="bar">The scrollbar that was pressed.</param>
+    /// <param name="pointer">The pointer position along the track.</param>
+    private void PressScrollBar(in PageScrollBar bar, int pointer)
+    {
+        var thumbEnd = bar.Vertical ? bar.Thumb.Bottom : bar.Thumb.Right;
+        if (pointer >= bar.ThumbStart && pointer < thumbEnd)
+        {
+            _scrollVertical = bar.Vertical;
+            _scrollGrab = pointer - bar.ThumbStart;
+            return;
+        }
+
+        var view = ViewportSize;
+        var step = pointer < bar.ThumbStart ? -1 : 1;
+        ScrollBy(bar.Vertical ? 0 : view.Width * step, bar.Vertical ? view.Height * step : 0);
+    }
 
     /// <summary>Does what the canvas state asked for after an input event.</summary>
     /// <param name="effects">The effects, or <see langword="null"/> when the event was not routed.</param>
@@ -689,6 +798,11 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
 
         // A sliding page is drawn that far from its place, so the canvas point at the corner is that far the other way.
         var corner = DrawOffset;
+        if (_pageBounds != _bounds)
+        {
+            pass.SetClip(_pageBounds);
+        }
+
         StartPainter(painter, pass, new(corner.X - _slide.X, corner.Y - _slide.Y), _newZoom, scale);
         State.DrawPages(painter, frame);
         State.DrawMarks(painter, tab, area);
@@ -699,7 +813,39 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
         State.DrawArea(painter);
         State.DrawCaret(painter, tab);
         painter.Finish();
+        if (_pageBounds != _bounds)
+        {
+            pass.ClearClip();
+        }
+
         _lastDrawn = _offset;
+    }
+
+    /// <summary>Draws the scrollbars for the axes with content outside the view.</summary>
+    /// <param name="pass">The frame.</param>
+    private void DrawScrollBars(IFramePass pass)
+    {
+        if (_pageBounds == _bounds || Chrome is not { } chrome)
+        {
+            return;
+        }
+
+        var theme = chrome.Theme;
+        ScrollBar(vertical: true).Draw(pass, in theme);
+        ScrollBar(vertical: false).Draw(pass, in theme);
+    }
+
+    /// <summary>Gets the track and thumb for one axis of this pane.</summary>
+    /// <param name="vertical">Whether the scrollbar is vertical.</param>
+    /// <returns>The scrollbar geometry.</returns>
+    private PageScrollBar ScrollBar(bool vertical)
+    {
+        var page = _pageBounds;
+        var extent = ExtentSize;
+        var view = ViewportSize;
+        return vertical
+            ? PageScrollBar.For(new(page.Right, page.Y, _bounds.Right - page.Right, page.Height), view.Height, extent.Height, _offset.Y, vertical)
+            : PageScrollBar.For(new(page.X, page.Bottom, page.Width, _bounds.Bottom - page.Bottom), view.Width, extent.Width, _offset.X, vertical);
     }
 
     /// <summary>Takes the share of the page area this canvas has when the view is split.</summary>
@@ -722,8 +868,13 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     {
         var size = _window.ClientSize;
         var bounds = Share(Chrome?.CanvasBounds ?? new LayoutRect(0, 0, size.Width, size.Height));
-        var changed = _boundsRead && bounds != _bounds;
+        var gutter = Math.Max(1, Math.Round(ScrollBarUnits * _window.Scale));
+        var page = Chrome is not null && _tab is { IsLoaded: true, ShowsChrome: true } && bounds.Width > gutter && bounds.Height > gutter
+            ? bounds with { Width = bounds.Width - gutter, Height = bounds.Height - gutter }
+            : bounds;
+        var changed = _boundsRead && (bounds != _bounds || page != _pageBounds);
         _bounds = bounds;
+        _pageBounds = page;
         _boundsRead = true;
         return changed;
     }

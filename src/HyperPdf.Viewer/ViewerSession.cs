@@ -100,12 +100,13 @@ public sealed class ViewerSession : IDisposable
         Main = new(services);
 
         // The controls sit over the pages, so they take the events first and pass on what they did not use.
-        Chrome = new(window, Main, ChromeTheme.From(services.CurrentTheme.Scheme), window.Events.Where(static e => e.Kind != WindowEventKind.CloseRequested))
+        Canvas = new(window) { Colors = ViewerColors.From(services.CurrentTheme.Scheme) };
+        Chrome = new(window, Main, ChromeTheme.From(services.CurrentTheme.Scheme), window.Events.Where(GoesToChrome))
         {
             ShowLabels = services.CurrentTheme.ShowLabels,
             FontSizePoints = services.CurrentTheme.FontSizePoints,
         };
-        Canvas = new(window) { Colors = ViewerColors.From(services.CurrentTheme.Scheme), Chrome = Chrome };
+        Canvas.Chrome = Chrome;
         Accessibility = new(window);
         window.Accessibility.Attach(Accessibility);
         _owned.Add(Accessibility);
@@ -638,6 +639,12 @@ public sealed class ViewerSession : IDisposable
                 }
         }
     }
+
+    /// <summary>Lets the pane that holds a scrollbar thumb finish its drag before routing the event to window chrome.</summary>
+    /// <param name="windowEvent">The window event.</param>
+    /// <returns>Whether to send the event to the chrome.</returns>
+    private bool GoesToChrome(WindowEvent windowEvent) =>
+        windowEvent.Kind != WindowEventKind.CloseRequested && !Canvas.ContinueScrollDrag(windowEvent) && _split?.ContinueScrollDrag(windowEvent) != true;
 
     /// <summary>Shows the second view of a split document beside the first, or puts it away.</summary>
     /// <param name="tab">The second view, or <see langword="null"/> when the view is whole.</param>

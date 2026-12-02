@@ -86,6 +86,9 @@ public readonly record struct ChromeMetrics(
     /// <summary>Gets the side of an icon beside text, in device pixels.</summary>
     public int IconSize => TextSize * IconParts / TextParts;
 
+    /// <summary>Gets the width of a scroll indicator in a menu or dialog.</summary>
+    internal int OverlayScrollWidth => Math.Max(1, Padding - Gap);
+
     /// <summary>Makes the sizes for a display scale.</summary>
     /// <param name="scale">The device pixels of one unit.</param>
     /// <returns>The sizes.</returns>

@@ -83,7 +83,7 @@ public sealed class ViewerToolbarTests
             var zoom = bars.First(static item => item.Text == ZoomInName);
             return new ToolbarOutcome(
                 buttons.Length,
-                buttons.Count(static item => item.Icon != ChromeIcon.None),
+                buttons.Count(static item => item.Icon != ChromeIcon.None || item.ShowsMenuMark),
                 dividers,
                 save.HidesText,
                 zoom.HidesText,
@@ -109,7 +109,7 @@ public sealed class ViewerToolbarTests
             var save = buttons.First(static item => item.Text == SaveName);
             return new ToolbarOutcome(
                 buttons.Length,
-                buttons.Count(static item => item.Icon != ChromeIcon.None),
+                buttons.Count(static item => item.Icon != ChromeIcon.None || item.ShowsMenuMark),
                 0,
                 save.HidesText,
                 true,
@@ -144,7 +144,7 @@ public sealed class ViewerToolbarTests
         {
             var chrome = session.Chrome;
             chrome.ShowLabels = false;
-            if (!chrome.PressControl(false, chrome.Bars.FindIndex(static item => item.Icon == ChromeIcon.PageDown && item.Trait == ChromeItemTrait.OpensMore)))
+            if (!chrome.PressControl(false, chrome.Bars.FindIndex(static item => item.Icon == ChromeIcon.None && item.ShowsMenuMark)))
             {
                 return "Zoom button missing";
             }
@@ -482,7 +482,7 @@ public sealed class ViewerToolbarTests
 
     /// <summary>What the toolbar was laid out as.</summary>
     /// <param name="Buttons">The buttons on the toolbar.</param>
-    /// <param name="WithIcons">The buttons that have an icon.</param>
+    /// <param name="WithIcons">The buttons that have an icon or a dropdown chevron.</param>
     /// <param name="Dividers">The upright lines between groups.</param>
     /// <param name="SaveHidesItsName">Whether the save button shows its icon alone.</param>
     /// <param name="ZoomHidesItsName">Whether the zoom button shows its icon alone.</param>

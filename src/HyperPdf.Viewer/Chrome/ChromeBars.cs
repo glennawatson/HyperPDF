@@ -348,7 +348,7 @@ internal static class ChromeBars
         row = row.MenuButton(ChromeIcon.Dual, UiText.Get("View"), actions.ShowView, tab is not null);
         row = row.Divider();
         row = row.IconButton(ChromeIcon.ZoomOut, UiText.Get("Zoom out"), tab?.ZoomOutCommand, tab is not null);
-        row = row.MenuButton(ChromeIcon.PageDown, tab?.ZoomText ?? "100%", actions.ShowZoom, tab is not null, Descriptions.ZoomMenu);
+        row = row.MenuButton(ChromeIcon.None, tab?.ZoomText ?? "100%", actions.ShowZoom, tab is not null, Descriptions.ZoomMenu);
         row = row.IconButton(ChromeIcon.ZoomIn, UiText.Get("Zoom in"), tab?.ZoomInCommand, tab is not null);
         row = row.IconButton(ChromeIcon.FitWidth, UiText.Get("Fit width"), tab?.FitWidthCommand, tab is not null);
         row = row.IconButton(ChromeIcon.FitPage, UiText.Get("Fit page"), tab?.FitPageCommand, tab is not null);
