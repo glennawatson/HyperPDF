@@ -189,6 +189,24 @@ public sealed partial class ViewerChrome
         return dialog.Answer;
     });
 
+    /// <summary>Shows the two comment summary formats before asking where to save the report.</summary>
+    /// <returns>True for PDF, false for text, or null when the dialog is cancelled.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal IObservable<bool?> ChooseCommentSummaryFormat() => Signal.Defer(() =>
+    {
+        var selected = 0;
+        string[] formats = [UiText.Get("Text (.txt)"), UiText.Get("PDF (.pdf)")];
+        var request = new FormRequest(
+            UiText.Get("Save a Comment Summary"),
+            form => form.Options(UiText.Get("File format"), formats, selected, 0),
+            UiText.Get("Continue"),
+            null,
+            Signal.Never<RxVoid>(),
+            null,
+            edits => edits.SubscribeSafe(edit => selected = edit.Index, ErrorTrace.Write));
+        return ShowForm(request).Select(accepted => accepted ? selected == 1 : (bool?)null);
+    });
+
     /// <summary>Shows the ink plates and estimated coverage for one page.</summary>
     /// <param name="proof">The ink proof settings.</param>
     /// <returns>The answer from closing the dialog.</returns>

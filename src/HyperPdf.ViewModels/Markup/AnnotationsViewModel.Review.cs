@@ -12,7 +12,10 @@ public sealed partial class AnnotationsViewModel
     /// <summary>Gets the interaction that shows the selected note's review history.</summary>
     public Interaction<AnnotationItemViewModel, RxVoid> ShowReviewHistoryInteraction { get; } = new();
 
-    /// <summary>Saves a text summary of the comments shown by the current filters.</summary>
+    /// <summary>Gets the format choice: true for PDF, false for text, or null on cancellation.</summary>
+    public Interaction<RxVoid, bool?> CommentSummaryFormatInteraction { get; } = new();
+
+    /// <summary>Saves a PDF or text summary of the comments shown by the current filters.</summary>
     /// <returns>A signal that ends when saving finishes.</returns>
     [ReactiveCommand]
     private IObservable<RxVoid> SaveCommentSummary()
@@ -25,7 +28,13 @@ public sealed partial class AnnotationsViewModel
         }
 
         AnnotationItemViewModel[] snapshot = [.. VisibleItems];
-        return _owner.SaveLocalReport("-comment-summary.txt", (stream, token) => LocalReviewReports.WriteCommentsAsync(stream, snapshot, token));
+        return CommentSummaryFormatInteraction.Handle(RxVoid.Default).ToSignal()
+            .SwitchMap(pdf => pdf switch
+            {
+                true => _owner.SaveLocalReport("-comment-summary.pdf", (stream, token) => LocalReviewReports.WriteCommentsPdfAsync(stream, snapshot, token)),
+                false => _owner.SaveLocalReport("-comment-summary.txt", (stream, token) => LocalReviewReports.WriteCommentsAsync(stream, snapshot, token)),
+                null => Signal.Return(RxVoid.Default),
+            });
     }
 
     /// <summary>Shows review status changes and replies for the picked comment in recording order.</summary>

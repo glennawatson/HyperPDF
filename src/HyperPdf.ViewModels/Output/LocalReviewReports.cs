@@ -4,6 +4,8 @@
 
 using System.Globalization;
 using System.Text;
+using HyperPdf.Core.Annotations;
+using HyperPdfLibrary.Creation;
 
 namespace HyperPdf.ViewModels.Output;
 
@@ -27,6 +29,37 @@ internal static class LocalReviewReports
         }
 
         return true;
+    }
+
+    /// <summary>Writes a tagged, page-ordered PDF summary with repeating column headings.</summary>
+    /// <param name="stream">The report destination.</param>
+    /// <param name="notes">A snapshot of the notes shown by the active filters.</param>
+    /// <param name="token">Stops layout and writing.</param>
+    /// <returns>Whether the report is ready to keep.</returns>
+    internal static async Task<bool> WriteCommentsPdfAsync(Stream stream, AnnotationItemViewModel[] notes, CancellationToken token)
+    {
+        const float pageColumnWidth = 64;
+        const float compactColumnWeight = 2;
+        const float commentColumnWeight = 5;
+        const float repliesColumnWeight = 4;
+        token.ThrowIfCancellationRequested();
+        Array.Sort(notes, CompareNotes);
+        var title = UiText.Get("Comment summary");
+        var language = CultureInfo.CurrentUICulture.Name;
+        var creator = new PdfDocumentCreator(new() { Title = title, Tagged = true, Language = language.Length > 0 ? language : "en" });
+        PdfTableColumn<AnnotationItemViewModel>[] columns =
+        [
+            new(UiText.Get("Page"), static note => note.PageLabel) { Width = PdfTableColumnWidth.Fixed(pageColumnWidth) },
+            new(UiText.Get("Author"), static note => note.AuthorName) { Width = PdfTableColumnWidth.Proportional(compactColumnWeight) },
+            new(UiText.Get("Review status"), static note => note.Status == ReviewState.None ? null : note.Status.ToString()) { Width = PdfTableColumnWidth.Proportional(compactColumnWeight) },
+            new(UiText.Get("Comment"), static note => $"{note.KindName}\n{note.Annotation.Contents}") { Width = PdfTableColumnWidth.Proportional(commentColumnWeight) },
+            new(UiText.Get("Replies"), static note => note.RepliesText) { Width = PdfTableColumnWidth.Proportional(repliesColumnWeight) },
+        ];
+        var table = PdfFlowTable.FromRecords(notes, columns, token).WithStyle(PdfFlowTableStyle.Report, token);
+
+        _ = creator.AddFlow([new PdfFlowHeading(1, title), table], token);
+        var saved = await creator.SaveAsync(stream, token).ConfigureAwait(false);
+        return saved.PageCount > 0;
     }
 
     /// <summary>Writes a page-ordered text summary with replies and review states.</summary>
