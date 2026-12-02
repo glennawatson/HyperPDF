@@ -54,6 +54,9 @@ internal sealed class CpuFramePass(CpuRenderBackend owner) : IFramePass
     /// <summary>The part of the frame drawing may reach, or <see langword="null"/> for the whole frame.</summary>
     private PixelClip? _clip;
 
+    /// <summary>The part of the frame whose pixels the frame being drawn changes, or <see langword="null"/> when the whole frame is drawn.</summary>
+    private PixelClip? _changed;
+
     /// <summary>The clip in force when the trial of a kept group started.</summary>
     private PixelClip? _clipBeforeTrial;
 
@@ -104,7 +107,8 @@ internal sealed class CpuFramePass(CpuRenderBackend owner) : IFramePass
         {
             // An opaque clear waits: the page paper that follows covers most of it, and only the margin needs painting then.
             var size = owner.Size;
-            _covered.BeginClear(new(0, 0, size.Width, size.Height), argb);
+            var reach = _changed ?? new PixelClip(0, 0, size.Width, size.Height);
+            _covered.BeginClear(new(reach.Left, reach.Top, reach.Right, reach.Bottom), argb);
             return;
         }
 
@@ -192,7 +196,7 @@ internal sealed class CpuFramePass(CpuRenderBackend owner) : IFramePass
         // What is waiting was drawn under the clip in force until now.
         FlushUnlessOnTrial();
         var size = owner.Size;
-        _clip = PixelClip.Of(area, size.Width, size.Height);
+        _clip = FrameChange.Within(PixelClip.Of(area, size.Width, size.Height), _changed);
         FollowClip();
     }
 
@@ -205,7 +209,7 @@ internal sealed class CpuFramePass(CpuRenderBackend owner) : IFramePass
         }
 
         FlushUnlessOnTrial();
-        _clip = null;
+        _clip = _changed;
         FollowClip();
     }
 
@@ -319,6 +323,13 @@ internal sealed class CpuFramePass(CpuRenderBackend owner) : IFramePass
             return;
         }
 
+        // The frame buffer still holds the last frame, so only the part the changed draws reach is drawn again, clipped to it.
+        var size = owner.Size;
+        _changed = owner.FrameBuffer == _drawnBuffer
+            && FrameChange.TryFind(CollectionsMarshal.AsSpan(_drawn), CollectionsMarshal.AsSpan(_asked), size.Width, size.Height, out var changed)
+            ? changed
+            : null;
+        _clip = _changed;
         Replay();
         _drawnBuffer = owner.FrameBuffer;
 
@@ -326,6 +337,7 @@ internal sealed class CpuFramePass(CpuRenderBackend owner) : IFramePass
         _covered.Flush(owner);
         EndLayer();
         _clip = null;
+        _changed = null;
         _onTrial = false;
         _keeping = false;
         owner.Present();
@@ -352,9 +364,17 @@ internal sealed class CpuFramePass(CpuRenderBackend owner) : IFramePass
         try
         {
             var asked = CollectionsMarshal.AsSpan(_asked);
-            for (var i = 0; i < asked.Length; i++)
+            if (_changed is { } changed)
             {
-                i = asked[i].Kind == PassCommandKind.BeginKept ? ReplayKept(asked, i) : Make(asked[i], i);
+                owner.ChangedAreaFrames++;
+                ReplayChanged(asked, changed);
+            }
+            else
+            {
+                for (var i = 0; i < asked.Length; i++)
+                {
+                    i = asked[i].Kind == PassCommandKind.BeginKept ? ReplayKept(asked, i) : Make(asked[i], i);
+                }
             }
         }
         finally
@@ -367,6 +387,24 @@ internal sealed class CpuFramePass(CpuRenderBackend owner) : IFramePass
         _drawn = _asked;
         _asked = drawn;
         _asked.Clear();
+    }
+
+    /// <summary>
+    /// Makes the draws that reach the part of the frame that changed, clipped to it. A kept group is drawn like any other draws
+    /// here: outside the part that changed its pixels are still in the frame, and inside it there is little to put back.
+    /// </summary>
+    /// <param name="asked">The draws held for the frame.</param>
+    /// <param name="changed">The part of the frame that changed.</param>
+    private void ReplayChanged(ReadOnlySpan<PassCommand> asked, in PixelClip changed)
+    {
+        var size = owner.Size;
+        for (var i = 0; i < asked.Length; i++)
+        {
+            if (FrameChange.Reaches(asked[i], changed, size.Width, size.Height))
+            {
+                _ = Make(asked[i], i);
+            }
+        }
     }
 
     /// <summary>

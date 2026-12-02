@@ -78,6 +78,39 @@ public class RenderBackendFrameBenchmarks
     /// <summary>One run in this many is ink.</summary>
     private const int InkEvery = 2;
 
+    /// <summary>The see-through shade over the window behind a dialog.</summary>
+    private const uint Shade = 0x80000000;
+
+    /// <summary>The opaque colour of a dialog.</summary>
+    private const uint Dialog = 0xFFF5F5F5;
+
+    /// <summary>The left of the dialog.</summary>
+    private const double DialogLeft = 460;
+
+    /// <summary>The top of the dialog.</summary>
+    private const double DialogTop = 140;
+
+    /// <summary>The width of the dialog.</summary>
+    private const double DialogWidth = 1000;
+
+    /// <summary>The height of the dialog.</summary>
+    private const double DialogHeight = 800;
+
+    /// <summary>The left of the text box in the dialog.</summary>
+    private const double FieldLeft = 900;
+
+    /// <summary>The top of the text box in the dialog.</summary>
+    private const double FieldTop = 400;
+
+    /// <summary>The width of the text box in the dialog.</summary>
+    private const double FieldWidth = 120;
+
+    /// <summary>The height of the text box in the dialog.</summary>
+    private const double FieldHeight = 32;
+
+    /// <summary>The colour of the text box, which changes by a shade each frame as typing changes its text.</summary>
+    private const uint Field = 0xFFFFFFFF;
+
     /// <summary>The bytes of one pixel.</summary>
     private const int BytesPerPixel = 4;
 
@@ -202,6 +235,27 @@ public class RenderBackendFrameBenchmarks
         }
 
         pass.SetOpacity(1);
+    }
+
+    /// <summary>
+    /// Draws a frame on the CPU with a dialog over the pages, as typing in a dialog does: the pages, a see-through shade over the
+    /// window and the dialog stay the same, and only a text box changes from the frame before.
+    /// </summary>
+    [Benchmark]
+    public void CpuFrameDialogFieldChanged()
+    {
+        using var pass = _cpu.BeginFrame();
+        pass.Clear(Canvas);
+        for (var i = 0; i < _cpuTextTiles.Length; i++)
+        {
+            var row = Math.DivRem(i, Columns, out var column);
+            pass.DrawSurface(_cpuTextTiles[i], new(column * TileEdge, row * TileEdge, TileEdge, TileEdge), smooth: false);
+        }
+
+        pass.FillRect(new(0, 0, FrameWidth, FrameHeight), Shade);
+        pass.FillRect(new(DialogLeft, DialogTop, DialogWidth, DialogHeight), Dialog);
+        _frames++;
+        pass.FillRect(new(FieldLeft, FieldTop, FieldWidth, FieldHeight), Field ^ (_frames & 1));
     }
 
     /// <summary>Draws a frame whose tiles are a half opaque layer on the GPU, which scales the colour of each tile and costs nothing more per frame.</summary>
