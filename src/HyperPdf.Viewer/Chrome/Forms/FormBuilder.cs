@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using HyperPdf.Viewer.Icons;
 
@@ -70,6 +71,15 @@ internal sealed class FormBuilder
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void Toggle(string label, bool on, int id) => Rows.Add(new(FormRowKind.Toggle, label, string.Empty, [], on ? 1 : 0, true, id, null));
 
+    /// <summary>Adds a setting that is on or off, and what it does.</summary>
+    /// <param name="label">The setting's name.</param>
+    /// <param name="on">Whether it is on.</param>
+    /// <param name="id">The row's number.</param>
+    /// <param name="help">What the setting does.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void Toggle(string label, bool on, int id, string help) =>
+        Rows.Add(new(FormRowKind.Toggle, label, string.Empty, [], on ? 1 : 0, true, id, null) { Help = help });
+
     /// <summary>Adds a setting with a list of values.</summary>
     /// <param name="label">The setting's name.</param>
     /// <param name="options">The values.</param>
@@ -78,6 +88,16 @@ internal sealed class FormBuilder
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void Choice(string label, IReadOnlyList<string> options, int selected, int id) =>
         Rows.Add(new(FormRowKind.Choice, label, string.Empty, options, selected, options.Count > 0, id, null));
+
+    /// <summary>Adds a setting with a list of values, and what it does.</summary>
+    /// <param name="label">The setting's name.</param>
+    /// <param name="options">The values.</param>
+    /// <param name="selected">The chosen value.</param>
+    /// <param name="id">The row's number.</param>
+    /// <param name="help">What the setting does.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void Choice(string label, IReadOnlyList<string> options, int selected, int id, string help) =>
+        Rows.Add(new(FormRowKind.Choice, label, string.Empty, options, selected, options.Count > 0, id, null) { Help = help });
 
     /// <summary>Adds a setting whose few values are all shown at once.</summary>
     /// <param name="label">The setting's name.</param>
@@ -94,6 +114,39 @@ internal sealed class FormBuilder
     /// <param name="id">The row's number.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void Field(string label, string value, int id) => Rows.Add(new(FormRowKind.Field, label, value, [], 0, true, id, null));
+
+    /// <summary>Adds a setting typed as text, and what it does.</summary>
+    /// <param name="label">The setting's name.</param>
+    /// <param name="value">The text now.</param>
+    /// <param name="id">The row's number.</param>
+    /// <param name="help">What the setting does.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void Field(string label, string value, int id, string help) =>
+        Rows.Add(new(FormRowKind.Field, label, value, [], 0, true, id, null) { Help = help });
+
+    /// <summary>Adds a whole number, typed or stepped with the buttons beside it, and what it does.</summary>
+    /// <param name="label">The setting's name.</param>
+    /// <param name="value">The number now.</param>
+    /// <param name="range">The numbers it takes and how far each press moves it.</param>
+    /// <param name="id">The row's number.</param>
+    /// <param name="help">What the setting does.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void Number(string label, int value, in FormRange range, int id, string help) =>
+        Rows.Add(new(FormRowKind.Number, label, value.ToString(CultureInfo.CurrentCulture), [], 0, true, id, null) { Range = range, Help = help });
+
+    /// <summary>Adds something to do, with an icon before its words, that sits under the dialog's picture.</summary>
+    /// <param name="icon">The icon.</param>
+    /// <param name="label">What it does.</param>
+    /// <param name="enabled">Whether it can be done now.</param>
+    /// <param name="id">The row's number.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void PictureAction(ChromeIcon icon, string label, bool enabled, int id) =>
+        Rows.Add(new(FormRowKind.Action, label, string.Empty, [], 0, enabled, id, null) { Icon = icon, UnderPicture = true });
+
+    /// <summary>Adds words that sit under the dialog's picture.</summary>
+    /// <param name="text">The words.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void PictureText(string text) => Rows.Add(new(FormRowKind.Text, text, string.Empty, [], 0, true, NoId, null) { UnderPicture = true });
 
     /// <summary>Adds a setting typed as text that is secret, such as a key. The dialog shows dots in place of the letters.</summary>
     /// <param name="label">The setting's name.</param>

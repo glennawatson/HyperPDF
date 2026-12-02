@@ -15,6 +15,9 @@ namespace HyperPdf.Viewer.Chrome.Forms;
 /// </summary>
 internal static class FormLayout
 {
+    /// <summary>The buttons beside a number box: one that steps it down and one that steps it up.</summary>
+    internal const int StepButtons = 2;
+
     /// <summary>The paddings a button's box adds to the width of its words: two on each side.</summary>
     private const int ButtonPaddings = 4;
 
@@ -47,7 +50,13 @@ internal static class FormLayout
                 items.Add(new(ChromeItemKind.Label, null, line.Index, line.Label, place with { Width = look.LabelWidth }, line.Enabled, false) { Help = line.Help, ShowsHelp = line.Help is not null });
             }
 
-            items.Add(new(line.Kind, line.Action, line.Index, line.Text, BoundsOf(line, in place, in look), line.Enabled, line.Selected)
+            var bounds = BoundsOf(line, in place, in look);
+            if (line.Stepped)
+            {
+                bounds = AddSteppers(items, line, in bounds, look.Gap);
+            }
+
+            items.Add(new(line.Kind, line.Action, line.Index, line.Text, bounds, line.Enabled, line.Selected)
             {
                 Trait = line.Trait,
                 Icon = line.Icon,
@@ -108,6 +117,39 @@ internal static class FormLayout
         var inset = look.Gap >> 1;
         var bounds = new LayoutRect(place.Right - look.Padding - look.Padding - look.ResetRoom + look.Gap, place.Y + inset, look.ResetRoom - look.Gap, place.Height - inset - inset);
         items.Add(new(ChromeItemKind.Button, OverlayAction.ResetRow, index, look.ResetName, bounds, true, false) { Icon = ChromeIcon.Undo, HidesText = true, Framed = true, Help = help });
+    }
+
+    /// <summary>
+    /// Adds the buttons at the right of a number box that step its number down and up, each a square as tall as the box, and
+    /// gives back the room left for the box. They are buttons in boxes, so they are seen to be pressed, as a spin box's are.
+    /// </summary>
+    /// <param name="items">Receives the buttons.</param>
+    /// <param name="line">The line of the number box.</param>
+    /// <param name="box">Where the whole control goes.</param>
+    /// <param name="gap">The space kept between the box and the buttons.</param>
+    /// <returns>Where the box goes, to the left of the buttons.</returns>
+    private static LayoutRect AddSteppers(List<ChromeItem> items, FormLine line, in LayoutRect box, int gap)
+    {
+        var side = box.Height;
+        var up = new LayoutRect(box.Right - side, box.Y, side, side);
+        var down = up with { X = up.X - side };
+        var decrease = UiText.Get("Decrease");
+        var increase = UiText.Get("Increase");
+        items.Add(new(ChromeItemKind.Button, OverlayAction.StepDown, line.Index, decrease, down, line.Enabled, false)
+        {
+            Icon = ChromeIcon.Decrease,
+            HidesText = true,
+            Framed = true,
+            Help = $"{line.Label}: {decrease}",
+        });
+        items.Add(new(ChromeItemKind.Button, OverlayAction.StepUp, line.Index, increase, up, line.Enabled, false)
+        {
+            Icon = ChromeIcon.Increase,
+            HidesText = true,
+            Framed = true,
+            Help = $"{line.Label}: {increase}",
+        });
+        return box with { Width = Math.Max(side, box.Width - (side * StepButtons) - gap) };
     }
 
     /// <summary>Works out where the control of a line goes.</summary>

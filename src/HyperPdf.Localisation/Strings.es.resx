@@ -1821,6 +1821,9 @@
   <data name="Darkest" xml:space="preserve">
     <value>El más oscuro</value>
   </data>
+  <data name="Decrease" xml:space="preserve">
+    <value>Disminuir</value>
+  </data>
   <data name="Default: {0}." xml:space="preserve">
     <value>Predeterminado: {0}.</value>
   </data>
@@ -2792,6 +2795,9 @@
   </data>
   <data name="Included" xml:space="preserve">
     <value>Incluido</value>
+  </data>
+  <data name="Increase" xml:space="preserve">
+    <value>Aumentar</value>
   </data>
   <data name="Index" xml:space="preserve">
     <value>Índice</value>

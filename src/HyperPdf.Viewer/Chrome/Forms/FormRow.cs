@@ -30,4 +30,10 @@ internal sealed record FormRow(FormRowKind Kind, string Label, string Value, IRe
 
     /// <summary>Gets what putting the setting back does, or <see langword="null"/> while it already has the value it starts with.</summary>
     internal string? ResetHelp { get; init; }
+
+    /// <summary>Gets the numbers a number row takes and how far its buttons move it.</summary>
+    internal FormRange Range { get; init; }
+
+    /// <summary>Gets a value indicating whether the row sits under the dialog's picture, as the buttons that move between pictures do, and not among the other rows.</summary>
+    internal bool UnderPicture { get; init; }
 }

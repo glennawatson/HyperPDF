@@ -144,6 +144,27 @@ internal readonly record struct ChromeRow(List<ChromeItem> Items, TextRuns Runs,
         return next;
     }
 
+    /// <summary>Adds a boxed dialog button for one row of the dialog, whose number comes back with the press.</summary>
+    /// <param name="icon">The icon before the words.</param>
+    /// <param name="text">The text.</param>
+    /// <param name="action">What a press means to the dialog.</param>
+    /// <param name="index">The row the button belongs to.</param>
+    /// <param name="enabled">Whether it can be pressed.</param>
+    /// <returns>The row with the button in it.</returns>
+    internal ChromeRow Button(ChromeIcon icon, string text, OverlayAction action, int index, bool enabled)
+    {
+        var next = Place(text, icon, false, out var placed);
+        Items.Add(new(ChromeItemKind.Button, action, index, text, placed.Bounds, enabled, false) { Icon = icon, Framed = true });
+        return next;
+    }
+
+    /// <summary>Moves past the room a control would take without adding it, so a line of controls can be measured before it is placed.</summary>
+    /// <param name="text">The control's text.</param>
+    /// <param name="icon">The control's icon.</param>
+    /// <returns>The row after the room.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal ChromeRow Measure(string text, ChromeIcon icon) => Place(text, icon, false, out _);
+
     /// <summary>Adds a button that shows its icon alone, whatever the setting for names beside icons. What it does is plain from the text next to it.</summary>
     /// <param name="icon">The icon.</param>
     /// <param name="text">The name a screen reader says.</param>
