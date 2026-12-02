@@ -6,7 +6,6 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Core.Creation;
 using HyperPdf.Engine;
 using HyperPdfLibrary;
-using HyperPdfLibrary.Fonts.Embedding;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels;
@@ -30,8 +29,7 @@ public sealed partial class MainViewModel
             blocks[i] = new CreationParagraph(lines[i]);
         }
 
-        var font = PdfBundledFonts.GetFontFile(PdfBundledFontFamily.Sans, false, false);
-        return new HyperPdfDocumentCreator().Create(new(blocks) { Font = font is null ? null : new(font, 0) }, destination);
+        return new HyperPdfDocumentCreator().Create(new(blocks) { UseBundledSansFont = true }, destination);
     }
 
     /// <summary>Reads copied text and asks where to save the new PDF.</summary>

@@ -298,6 +298,7 @@ internal static class TabRequests
     private static MultipleDisposable FollowMarks(ViewerChrome chrome, DocumentTabViewModel tab, AnnotationsViewModel marks) =>
     [
         marks.ChoosePictureInteraction.RegisterHandler(context => chrome.PickFile(FolderOf(tab), null).Do(context.SetOutput)),
+        marks.CommentSummaryFormatInteraction.RegisterHandler(context => chrome.ChooseCommentSummaryFormat().Do(context.SetOutput)),
         marks.TextPropertiesInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.TextProperties(context.Input)).Do(context.SetOutput)),
         marks.ShowFilterInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.NoteFilter(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),
         marks.ShowReviewHistoryInteraction.RegisterHandler(context => chrome.ShowForm(ToolForms.ReviewHistory(context.Input)).Select(static _ => RxVoid.Default).Do(context.SetOutput)),

@@ -50,6 +50,16 @@ public static class MiniPdf
         return latin1.GetBytes(output.ToString());
     }
 
+    /// <summary>Creates a one-page PDF with an unsupported security handler and invalid licence data.</summary>
+    /// <param name="filter">The exact name of the PDF encryption filter.</param>
+    /// <returns>The PDF bytes.</returns>
+    public static byte[] BuildWithUnsupportedSecurityHandler(string filter) => BuildWithTrailer(
+        "/Encrypt 4 0 R",
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>",
+        $"<< /Filter /{filter} /EBX_BOOKID (urn:uuid:e44205f8-1556-4877-91f6-41e8ed500a92) /ADEPT_LICENSE (not base64) >>");
+
     /// <summary>Writes a stream object body with the right /Length.</summary>
     /// <param name="entries">Extra dictionary entries, such as <c>/Subtype /Form</c>.</param>
     /// <param name="data">The stream data; one byte per character.</param>

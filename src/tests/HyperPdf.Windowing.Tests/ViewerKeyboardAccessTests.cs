@@ -165,6 +165,36 @@ public sealed class ViewerKeyboardAccessTests
         await Assert.That(outcome.Closed).IsTrue();
     }
 
+    /// <summary>Both comment summary formats can be selected and confirmed using only the keyboard.</summary>
+    /// <param name="label">The format button to reach.</param>
+    /// <param name="expectedPdf">Whether the format writes a PDF.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("PDF (.pdf)", true)]
+    [Arguments("Text (.txt)", false)]
+    public async Task CommentSummaryFormatsWorkByKeyboard(string label, bool expectedPdf)
+    {
+        var outcome = Run(TextFile, TestPdf.CreateTextFilled(Pages, Lines), (window, session) =>
+        {
+            var chrome = session.Chrome;
+            _ = session.Accessibility.Get(session.Accessibility.RootId);
+            bool? answer = null;
+            using var dialog = chrome.ChooseCommentSummaryFormat().SubscribeSafe(value => answer = value, ErrorTrace.Write);
+            _ = PumpUntil(session, () => chrome.OverlayItems.Exists(item => string.Equals(item.Text, label, StringComparison.Ordinal)));
+            TabToOverlayItem(window, session, label);
+            var accessibleName = session.Accessibility.Get(ViewerNodes.FirstOverlayId + chrome.FocusedControl)?.Name;
+            Key(window, ViewerKey.Space, ViewerModifiers.None);
+            _ = PumpUntil(session, () => chrome.OverlayItems.Exists(item => item.Selected && string.Equals(item.Text, label, StringComparison.Ordinal)));
+            TabToOverlayItem(window, session, "Continue");
+            Key(window, ViewerKey.Enter, ViewerModifiers.None);
+            _ = PumpUntil(session, () => answer.HasValue);
+            return (accessibleName, answer);
+        });
+
+        await Assert.That(outcome.accessibleName).IsEqualTo(label);
+        await Assert.That(outcome.answer).IsEqualTo(expectedPdf);
+    }
+
     /// <summary>The first start asks for the language, and putting the window away keeps the choice so it is not asked again.</summary>
     /// <returns>A task.</returns>
     [Test]
@@ -370,6 +400,20 @@ public sealed class ViewerKeyboardAccessTests
     /// <returns>The control, or <see langword="null"/>.</returns>
     private static ChromeItem? Focused(ViewerChrome chrome) =>
         chrome.FocusIsInOverlay && (uint)chrome.FocusedControl < (uint)chrome.OverlayItems.Count ? chrome.OverlayItems[chrome.FocusedControl] : null;
+
+    /// <summary>Moves keyboard focus until it reaches a named control in the open dialog.</summary>
+    /// <param name="window">The window receiving the keys.</param>
+    /// <param name="session">The running viewer.</param>
+    /// <param name="label">The name of the control.</param>
+    private static void TabToOverlayItem(HeadlessWindow window, ViewerSession session, string label)
+    {
+        var chrome = session.Chrome;
+        for (var tries = 0; tries < chrome.OverlayItems.Count && !string.Equals(Focused(chrome)?.Text, label, StringComparison.Ordinal); tries++)
+        {
+            Key(window, ViewerKey.Tab, ViewerModifiers.None);
+            _ = session.PumpOnce(PumpMilliseconds);
+        }
+    }
 
     /// <summary>Finds the first form field, link or note of the page in the tree.</summary>
     /// <param name="session">The session.</param>

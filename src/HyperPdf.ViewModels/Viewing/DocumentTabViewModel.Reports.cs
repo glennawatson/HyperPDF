@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using HyperPdfLibrary;
 using ReactiveUI.Primitives.Extensions;
 
 namespace HyperPdf.ViewModels.Viewing;
@@ -27,6 +28,7 @@ public sealed partial class DocumentTabViewModel
     private IObservable<RxVoid> SaveLocalExport(string suffix, string savedMessage, Func<Stream, CancellationToken, Task<bool>> write) =>
         ExportInteraction.Handle(string.Concat(ExportName, suffix)).ToSignal()
             .SwitchMap(path => SaveReportTo(path, Path.GetExtension(suffix), savedMessage, write))
+            .Catch<RxVoid, PdfException>(error => ExportFailed(error.Message))
             .Catch<RxVoid, IOException>(error => ExportFailed(error.Message))
             .Catch<RxVoid, UnauthorizedAccessException>(error => ExportFailed(error.Message));
 

@@ -28,12 +28,15 @@ public sealed record DocumentCreationRequest(CreationBlock[] Blocks)
 
     /// <summary>
     /// Gets a value indicating whether to tag the document and claim PDF/UA-2. The claim is left out, with a note in the result,
-    /// when the document cannot meet it, for example when no font file is given or an image has no alternative text.
+    /// when the document cannot meet it, for example when no font is embedded or an image has no alternative text.
     /// </summary>
     public bool Accessible { get; init; }
 
-    /// <summary>Gets the font to embed for text, or <see langword="null"/> to use Helvetica, which is not embedded and limits text to Windows ANSI characters.</summary>
+    /// <summary>Gets a custom font to embed in place of the requested default font.</summary>
     public CreationFont? Font { get; init; }
+
+    /// <summary>Gets a value indicating whether to embed the bundled sans-serif font instead of using Helvetica when no custom font is supplied.</summary>
+    public bool UseBundledSansFont { get; init; }
 
     /// <summary>Gets the page width in points; the default is A4.</summary>
     public float PageWidth { get; init; } = 595.28F;

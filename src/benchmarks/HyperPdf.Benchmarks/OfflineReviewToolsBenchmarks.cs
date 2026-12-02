@@ -2,12 +2,15 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Globalization;
 using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Finding;
+using HyperPdf.ViewModels.Markup;
+using HyperPdf.ViewModels.Output;
 using HyperPdf.ViewModels.Tests;
 using ReactiveUI.Primitives;
 
@@ -34,6 +37,9 @@ public class OfflineReviewToolsBenchmarks
     /// <summary>The document with a review comment.</summary>
     private IDocument _comments = null!;
 
+    /// <summary>The comments used by both summary formats.</summary>
+    private AnnotationItemViewModel[] _summary = [];
+
     /// <summary>Creates the local inputs outside the measurement.</summary>
     [GlobalSetup]
     public void Setup()
@@ -41,6 +47,14 @@ public class OfflineReviewToolsBenchmarks
         _test = new();
         _tagged = Open("tagged.pdf", TestPdf.CreateTagged());
         _comments = Open("comments.pdf", TestPdf.CreateWithFreeText());
+        _summary = new AnnotationItemViewModel[PageCount];
+        for (var page = 0; page < _summary.Length; page++)
+        {
+            _summary[page] = new(
+                new(page, 0, AnnotationKind.Note, RedactionBounds, 0, "Check that the table uses the correct totals and includes the review changes.", "Reviewer"),
+                (page + 1).ToString(CultureInfo.InvariantCulture),
+                [new(1, "The totals match the source.", "Editor", ReviewState.Completed)]);
+        }
     }
 
     /// <summary>Closes the documents and removes their generated files.</summary>
@@ -81,6 +95,16 @@ public class OfflineReviewToolsBenchmarks
     /// <returns>The encoded comment data.</returns>
     [Benchmark]
     public byte[] ExportEditableComments() => DocumentFeature<ICommentDataExchange>.Get(_comments)!.Export(CancellationToken.None);
+
+    /// <summary>Writes the visible comments using the existing text report.</summary>
+    /// <returns>Whether the text was written.</returns>
+    [Benchmark]
+    public Task<bool> WriteCommentSummaryText() => LocalReviewReports.WriteCommentsAsync(Stream.Null, [.. _summary], CancellationToken.None);
+
+    /// <summary>Writes the same visible comments as a tagged PDF report.</summary>
+    /// <returns>Whether the PDF was written.</returns>
+    [Benchmark]
+    public Task<bool> WriteCommentSummaryPdf() => LocalReviewReports.WriteCommentsPdfAsync(Stream.Null, [.. _summary], CancellationToken.None);
 
     /// <summary>Opens a generated local fixture.</summary>
     /// <param name="name">The new file name.</param>

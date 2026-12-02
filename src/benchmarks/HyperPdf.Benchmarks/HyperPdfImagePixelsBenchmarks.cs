@@ -98,7 +98,7 @@ public class HyperPdfImagePixelsBenchmarks
         var output = default(PooledBuffer);
         try
         {
-            _ = ImagePixels.Downsample(null!, pixels, new(Width, Height, components), Width / Factor, Height / Factor, ref output);
+            _ = ImagePixels.Downsample(null, pixels, new(Width, Height, components), Width / Factor, Height / Factor, ref output, CancellationToken.None);
             return output.Length;
         }
         finally
