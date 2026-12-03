@@ -9,7 +9,6 @@
     <!-- StyleSharp.Analyzers, PerformanceSharp.Analyzers and SecuritySharp.Analyzers ship from the
          same release pipeline and always share a version. -->
     <RoslynCommonAnalyzersVersion>5.2.0</RoslynCommonAnalyzersVersion>
-    <SkiaVersion>4.158.0</SkiaVersion>
   </PropertyGroup>
 
   <ItemGroup Label="ReactiveUI">
@@ -31,8 +30,6 @@
   </ItemGroup>
   <ItemGroup Label="Platform / HTTP">
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
-    <PackageVersion Include="SkiaSharp" Version="$(SkiaVersion)" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="$(SkiaVersion)" />
     <PackageVersion Include="Refit" Version="17.1.0" />
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
   </ItemGroup>
@@ -63,7 +60,6 @@
       <ItemGroup>
         <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
         <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.0" />
-        <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
         <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
       </ItemGroup>
     </When>
@@ -71,7 +67,6 @@
       <ItemGroup>
         <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
         <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.15" />
-        <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="10.0.15" />
         <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.15" />
       </ItemGroup>
     </Otherwise>

@@ -16,10 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Caps the tests running at once in this process, which shares a small CI runner with other test processes. -->
-  </ItemGroup>
-
-  <ItemGroup>
     <!-- Short files made by independent encoders: AAC sound alone, pictures with sound and text, and H.265 pictures alone. -->
     <None Include="Media\Fixtures\*" Link="Fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

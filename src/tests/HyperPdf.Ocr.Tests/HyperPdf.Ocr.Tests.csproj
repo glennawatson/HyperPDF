@@ -8,9 +8,4 @@
     <ProjectReference Include="..\..\HyperPdf.Engine\HyperPdf.Engine.csproj" />
     <ProjectReference Include="..\HyperPdf.TestAssets\HyperPdf.TestAssets.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <!-- Caps the tests running at once in this process, which shares a small CI runner with other test processes. -->
-    <!-- A random number generator with a fixed seed, so a failing test can be run again. -->
-  </ItemGroup>
 </Project>

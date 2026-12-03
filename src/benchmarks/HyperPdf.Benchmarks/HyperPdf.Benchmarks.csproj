@@ -5,7 +5,6 @@
     <IsPackable>false</IsPackable>
     <Description>Allocation and throughput benchmarks for HyperPDF.</Description>
     <UsesRecognitionData>true</UsesRecognitionData>
-    <!-- Benchmark comparisons also copy this project into baseline checkouts with the library under src. -->
   </PropertyGroup>
 
   <!-- The layout benchmarks use the page measurement cache and the layout reuse when Core has them, so one definition measures the baseline too. -->
@@ -97,15 +96,5 @@
     <None Include="..\..\tests\HyperPdf.Core.Tests\Media\Fixtures\h265-p.mp4" Link="Fixtures\h265-p.mp4" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\tests\HyperPdf.Core.Tests\Media\Fixtures\h265-b.mp4" Link="Fixtures\h265-b.mp4" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\tests\HyperPdf.Core.Tests\Media\Fixtures\h265-loop-filters-ctu32.mp4" Link="Fixtures\h265-loop-filters-ctu32.mp4" CopyToOutputDirectory="PreserveNewest" />
-    <!-- The JPEG 2000 test encoder,which re-encodes a corpus page as HTJ2K for the high-throughput benchmarks. -->
-    <!-- The two page book with a form, outline, destinations, labels, layer and embedded file that the page copy benchmarks copy. -->
-    <!-- The AES-GCM test file builder, written from ISO/TS 32003 without library code. -->
-    <!-- The PDF MAC (ISO/TS 32004) test file builder, written from the standard without library code. -->
-    <!-- OpenSSL's SHA-3 and SHAKE256 signatures, which the signature validation benchmarks check. -->
-    <!-- OpenSSL's elliptic-curve and EdDSA signatures, which the elliptic-curve validation benchmarks check. -->
-    <!-- Valid PDF/A files, so the conformant save benchmarks measure a claim that is kept rather than repaired. -->
-    <!-- A repeatable pseudo-random generator for the generated samples of the encoder benchmarks. -->
-    <!-- The 1.x samples the PDF 2.0 copy benchmark converts. -->
-    <!-- The documented CMYK ink-model profiles ('mft2' and 'mAB ') that the colour benchmarks convert through. -->
   </ItemGroup>
 </Project>

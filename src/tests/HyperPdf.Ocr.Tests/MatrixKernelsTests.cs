@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Ocr.Lstm;
-using HyperPdfLibrary.Tests.Robustness;
 
 namespace HyperPdf.Ocr.Tests;
 
@@ -18,9 +17,6 @@ public sealed class MatrixKernelsTests
 
     /// <summary>The largest difference from the plain loop; the two sum in different orders.</summary>
     private const float Tolerance = 1e-4F;
-
-    /// <summary>The number of steps in a unit of the values the generator makes.</summary>
-    private const int Resolution = 1000;
 
     /// <summary>The number of inputs of the matrices in the first test.</summary>
     private const int WholeInputs = 21;
@@ -54,7 +50,7 @@ public sealed class MatrixKernelsTests
     [Test]
     public async Task MatchesAPlainLoop()
     {
-        var random = new SeededRandom(Seed);
+        var random = new LehmerRandom(Seed);
         foreach (var outputs in OutputCounts)
         {
             var matrix = CreateMatrix(random, outputs, WholeInputs, out var rows);
@@ -76,7 +72,7 @@ public sealed class MatrixKernelsTests
     [Test]
     public async Task MultipliesPartOfTheInputs()
     {
-        var random = new SeededRandom(Seed);
+        var random = new LehmerRandom(Seed);
         var matrix = CreateMatrix(random, PartOutputs, PartInputs, out var rows);
         var input = RandomValues(random, PartInputs - PartFirst);
         var start = RandomValues(random, matrix.PaddedOutputs);
@@ -97,7 +93,7 @@ public sealed class MatrixKernelsTests
     [Test]
     public async Task JoinedMatricesGiveTheirOutputsInOrder()
     {
-        var random = new SeededRandom(Seed);
+        var random = new LehmerRandom(Seed);
         var first = CreateMatrix(random, JoinFirstOutputs, JoinInputs, out var firstRows);
         var second = CreateMatrix(random, JoinSecondOutputs, JoinInputs, out var secondRows);
         var joined = WeightMatrix.Join([first, second]);
@@ -120,12 +116,12 @@ public sealed class MatrixKernelsTests
     /// <param name="random">The generator.</param>
     /// <param name="count">The number of values.</param>
     /// <returns>The values.</returns>
-    private static float[] RandomValues(SeededRandom random, int count)
+    private static float[] RandomValues(LehmerRandom random, int count)
     {
         var values = new float[count];
         for (var i = 0; i < values.Length; i++)
         {
-            values[i] = (random.Next(-Resolution, Resolution + 1)) / (float)Resolution;
+            values[i] = random.NextSigned();
         }
 
         return values;
@@ -137,7 +133,7 @@ public sealed class MatrixKernelsTests
     /// <param name="inputs">The number of inputs.</param>
     /// <param name="rows">Receives the weights a row for each output, each ending in its bias.</param>
     /// <returns>The matrix.</returns>
-    private static WeightMatrix CreateMatrix(SeededRandom random, int outputs, int inputs, out float[] rows)
+    private static WeightMatrix CreateMatrix(LehmerRandom random, int outputs, int inputs, out float[] rows)
     {
         rows = RandomValues(random, outputs * (inputs + 1));
         var builder = new ModelBytes().Byte(DoubleMode).Int(outputs).Int(inputs + 1).Double(0);

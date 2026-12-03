@@ -6,17 +6,4 @@
     <ProjectReference Include="..\..\HyperPdf.Engine\HyperPdf.Engine.csproj" />
     <ProjectReference Include="..\HyperPdf.TestAssets\HyperPdf.TestAssets.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <!-- Builds the PDFs with known shapes that the render parity tests compare. -->
-    <!-- Generates the CMYK ICC profiles of the PDFium colour parity test from a documented ink model. -->
-    <!-- Encrypted and structured fixtures for the page editing parity tests. -->
-    <!-- The two page book with a form, outline, destinations, labels, layer and embedded file that the carried structure tests copy. -->
-    <!-- Builds the PDFs with embedded test fonts that the font parity tests compare. -->
-    <!-- Builds the PDFs with fonts embedded through the library that the embedded font parity tests compare. -->
-    <!-- Caps the tests running at once in this process, which shares a small CI runner with other test processes. -->
-    <!-- The JPEG 2000 test encoder, which writes the HTJ2K images the high-throughput parity tests compare. -->
-    <!-- The images the JPEG 2000 encoder parity tests compress. -->
-    <!-- The test pages the JBIG2 encoder tests code, which PDFium then decodes. -->
-  </ItemGroup>
 </Project>
