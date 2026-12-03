@@ -6,7 +6,6 @@
     <Description>Allocation and throughput benchmarks for HyperPDF.</Description>
     <UsesRecognitionData>true</UsesRecognitionData>
     <!-- Benchmark comparisons also copy this project into baseline checkouts with the library under src. -->
-    <HyperPdfLibrarySource Condition="'$(HyperPdfLibrarySource)' == ''">$(MSBuildThisFileDirectory)../../</HyperPdfLibrarySource>
   </PropertyGroup>
 
   <!-- The layout benchmarks use the page measurement cache and the layout reuse when Core has them, so one definition measures the baseline too. -->
@@ -32,9 +31,9 @@
     <ProjectReference Include="..\..\HyperPdf.Platform.Cups\HyperPdf.Platform.Cups.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Platform.Linux\HyperPdf.Platform.Linux.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Engine\HyperPdf.Engine.csproj" />
-    <ProjectReference Include="$(HyperPdfLibrarySource)HyperPdfLibrary/HyperPdfLibrary.csproj" />
-    <ProjectReference Include="$(HyperPdfLibrarySource)HyperPdfLibrary.Render.Managed/HyperPdfLibrary.Render.Managed.csproj" />
-    <ProjectReference Include="$(HyperPdfLibrarySource)HyperPdfLibrary.Render.Skia/HyperPdfLibrary.Render.Skia.csproj" />
+    <PackageReference Include="HyperPdfLibrary" />
+    <PackageReference Include="HyperPdfLibrary.Render.Managed" />
+    <PackageReference Include="HyperPdfLibrary.Render.Skia" />
     <ProjectReference Include="..\..\HyperPdf.Ocr\HyperPdf.Ocr.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Speech\HyperPdf.Speech.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Http\HyperPdf.Http.csproj" />
@@ -99,45 +98,14 @@
     <None Include="..\..\tests\HyperPdf.Core.Tests\Media\Fixtures\h265-b.mp4" Link="Fixtures\h265-b.mp4" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\tests\HyperPdf.Core.Tests\Media\Fixtures\h265-loop-filters-ctu32.mp4" Link="Fixtures\h265-loop-filters-ctu32.mp4" CopyToOutputDirectory="PreserveNewest" />
     <!-- The JPEG 2000 test encoder,which re-encodes a corpus page as HTJ2K for the high-throughput benchmarks. -->
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Graphics/Jpx/JpxTest*.cs" Link="Jpx\%(Filename)%(Extension)" />
-    <Compile Include="$(HyperPdfLibrarySource)tools/JpxHtTableBuilder.cs" Link="Jpx\JpxHtTableBuilder.cs" />
-    <EmbeddedResource Include="$(HyperPdfLibrarySource)HyperPdfLibrary/Graphics/Images/Jpx/Data/T814CxtVlc.txt" LogicalName="T814CxtVlc.txt" />
     <!-- The two page book with a form, outline, destinations, labels, layer and embedded file that the page copy benchmarks copy. -->
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Editing/CarryTestDocuments.cs" Link="CarryTestDocuments.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Rendering/RenderTestPdf.cs" Link="RenderTestPdf.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Security/PublicKeyPdf.cs" Link="Security\PublicKeyPdf.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Security/PublicKeyCipher.cs" Link="Security\PublicKeyCipher.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Security/EcdhRecipients.cs" Link="Security\EcdhRecipients.cs" />
     <!-- The AES-GCM test file builder, written from ISO/TS 32003 without library code. -->
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Security/AesGcmPdf.cs" Link="Security\AesGcmPdf.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Security/AesGcmLayout.cs" Link="Security\AesGcmLayout.cs" />
     <!-- The PDF MAC (ISO/TS 32004) test file builder, written from the standard without library code. -->
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Security/MacPdf.cs" Link="Security\MacPdf.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Security/MacToken.cs" Link="Security\MacToken.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Security/MacDer.cs" Link="Security\MacDer.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Security/MacProtection.cs" Link="Security\MacProtection.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Security/PdfBytes.cs" Link="Security\PdfBytes.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Syntax/RawPdf.cs" Link="Syntax\RawPdf.cs" />
-    <EmbeddedResource Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Security/Data/*" LogicalName="HyperPdfLibrary.Tests.Security.Ecdh.%(Filename)%(Extension)" />
     <!-- OpenSSL's SHA-3 and SHAKE256 signatures, which the signature validation benchmarks check. -->
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Signatures/Sha3Signatures.cs" Link="Signatures\Sha3Signatures.cs" />
-    <EmbeddedResource Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Signatures/Data/*" LogicalName="HyperPdfLibrary.Tests.Signatures.Sha3.%(Filename)%(Extension)" />
     <!-- OpenSSL's elliptic-curve and EdDSA signatures, which the elliptic-curve validation benchmarks check. -->
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Signatures/EcSignatures.cs" Link="Signatures\EcSignatures.cs" />
-    <EmbeddedResource Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Signatures/EcData/*" LogicalName="HyperPdfLibrary.Tests.Signatures.Ec.%(Filename)%(Extension)" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Robustness/LinearizedDocuments.cs" Link="LinearizedDocuments.cs" />
     <!-- Valid PDF/A files, so the conformant save benchmarks measure a claim that is kept rather than repaired. -->
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Conformance/PdfAFixtures.cs" Link="Conformance\PdfAFixtures.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Conformance/PdfAFixtureLevel.cs" Link="Conformance\PdfAFixtureLevel.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Conformance/PdfAFixtureImage.cs" Link="Conformance\PdfAFixtureImage.cs" />
     <!-- A repeatable pseudo-random generator for the generated samples of the encoder benchmarks. -->
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Filters/SampleRandom.cs" Link="Filters\SampleRandom.cs" />
     <!-- The 1.x samples the PDF 2.0 copy benchmark converts. -->
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Pdf20/Pdf20TestPdf.cs" Link="Pdf20\Pdf20TestPdf.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Conformance/ConformancePdf.cs" Link="Conformance\ConformancePdf.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Graphics/IccTestProfileBuilder.cs" Link="Graphics\IccTestProfileBuilder.cs" />
     <!-- The documented CMYK ink-model profiles ('mft2' and 'mAB ') that the colour benchmarks convert through. -->
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Graphics/IccCmykFixture.cs" Link="Graphics\IccCmykFixture.cs" />
-    <Compile Include="$(HyperPdfLibrarySource)tests/HyperPdfLibrary.Tests/Graphics/IccReference.cs" Link="Graphics\IccReference.cs" />
   </ItemGroup>
 </Project>

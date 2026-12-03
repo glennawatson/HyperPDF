@@ -4,11 +4,6 @@
     <Project Path="benchmarks/HyperPdf.Localisation.Benchmarks/HyperPdf.Localisation.Benchmarks.csproj" />
     <Project Path="benchmarks/HyperPdf.Benchmarks.Generator/HyperPdf.Benchmarks.Generator.csproj" />
   </Folder>
-  <Folder Name="/dependencies/">
-    <Project Path="../dependencies/HyperPDFLibrary/src/HyperPdfLibrary.Render.Managed/HyperPdfLibrary.Render.Managed.csproj" />
-    <Project Path="../dependencies/HyperPDFLibrary/src/HyperPdfLibrary.Render.Skia/HyperPdfLibrary.Render.Skia.csproj" />
-    <Project Path="../dependencies/HyperPDFLibrary/src/HyperPdfLibrary/HyperPdfLibrary.csproj" />
-  </Folder>
   <Folder Name="/src/">
     <Project Path="HyperPdf.Viewer/HyperPdf.Viewer.csproj" />
     <Project Path="HyperPdf.Viewer.Generator/HyperPdf.Viewer.Generator.csproj" />
