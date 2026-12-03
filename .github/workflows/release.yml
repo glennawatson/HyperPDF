@@ -29,16 +29,17 @@ jobs:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
+        persist-credentials: false
         fetch-depth: 0
     - name: Setup .NET Environment
-      uses: glennawatson/actions-common/.github/actions/dotnet-environment@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/dotnet-environment@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         src-folder: '.'
         stamp-version: 'false'
         dotnet-versions: 11.0.x
     - name: Compute version and tag
       id: bump
-      uses: glennawatson/actions-common/.github/actions/compute-version-and-tag@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/compute-version-and-tag@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         bump: ${{ inputs.bump }}
         tag-prefix: ''
@@ -63,8 +64,9 @@ jobs:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
+        persist-credentials: false
     - name: Setup .NET Environment
-      uses: glennawatson/actions-common/.github/actions/dotnet-environment@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/dotnet-environment@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         src-folder: '.'
         stamp-version: 'false'
@@ -100,8 +102,9 @@ jobs:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
+        persist-credentials: false
     - name: Setup .NET Environment
-      uses: glennawatson/actions-common/.github/actions/dotnet-environment@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/dotnet-environment@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         src-folder: '.'
         stamp-version: 'false'
@@ -135,7 +138,7 @@ jobs:
     - name: Stage the AppDir metadata
       run: cp packaging/linux/net.glennwatson.HyperPDF.metainfo.xml artifacts/appdir/usr/share/metainfo/net.glennwatson.HyperPDF.appdata.xml
     - name: Build the RPM
-      uses: glennawatson/actions-common/.github/actions/rpm-build@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/rpm-build@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         source: artifacts/stage
         output: artifacts/hyperpdf-${{ needs.version.outputs.version }}-1.${{ matrix.rpm-architecture }}.rpm
@@ -161,7 +164,7 @@ jobs:
           /usr/lib/hyperpdf
           /usr/share/licenses/hyperpdf
     - name: Build the DEB
-      uses: glennawatson/actions-common/.github/actions/deb-build@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/deb-build@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         source: artifacts/stage
         output: artifacts/hyperpdf_${{ needs.version.outputs.version }}_${{ matrix.deb-architecture }}.deb
@@ -184,7 +187,7 @@ jobs:
           libcups2
           libpulse0
     - name: Build the AppImage
-      uses: glennawatson/actions-common/.github/actions/appimage-build@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/appimage-build@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         appdir: artifacts/appdir
         architecture: ${{ matrix.rpm-architecture }}
@@ -217,8 +220,9 @@ jobs:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
+        persist-credentials: false
     - name: Setup .NET Environment
-      uses: glennawatson/actions-common/.github/actions/dotnet-environment@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/dotnet-environment@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         src-folder: '.'
         stamp-version: 'false'
@@ -226,7 +230,7 @@ jobs:
     - name: Publish Native AOT
       run: dotnet run --file src/tools/Publish.cs -- "${{ matrix.rid }}" "-p:Version=${{ needs.version.outputs.version }}" "-p:MinVerVersionOverride=${{ needs.version.outputs.version }}"
     - name: Lay out the app bundle
-      uses: glennawatson/actions-common/.github/actions/macos-app-bundle@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/macos-app-bundle@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         source: artifacts/${{ matrix.rid }}
         output: artifacts/macos-${{ matrix.rid }}.noindex/Hyper PDF Viewer.app
@@ -246,7 +250,7 @@ jobs:
     - name: Sign the app bundle (ad hoc)
       run: codesign --force --deep --sign - "$APP"
     - name: Build the DMG
-      uses: glennawatson/actions-common/.github/actions/dmg-build@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/dmg-build@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         source: artifacts/macos-${{ matrix.rid }}.noindex
         volume-name: Hyper PDF Viewer
@@ -270,8 +274,10 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Setup .NET Environment
-      uses: glennawatson/actions-common/.github/actions/dotnet-environment@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/dotnet-environment@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         src-folder: '.'
         stamp-version: 'false'
@@ -298,7 +304,7 @@ jobs:
         mv artifacts/win-x64/hyperpdf.exe artifacts/exe/hyperpdf-win-x64.exe
         mv artifacts/win-arm64/hyperpdf.exe artifacts/exe/hyperpdf-win-arm64.exe
     - name: Sign the executables and RPMs
-      uses: glennawatson/actions-common/.github/actions/simplysign@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/simplysign@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       env:
         CERTUM_USER_ID: ${{ secrets.CERTUM_USER_ID }}
         CERTUM_OTP_URI: ${{ secrets.CERTUM_OTP_URI }}
@@ -325,7 +331,7 @@ jobs:
     - name: Add the ARM64 MSIX logos
       run: cp -R artifacts/msix-win-x64/Assets artifacts/msix-win-arm64/Assets
     - name: Build the x64 MSIX
-      uses: glennawatson/actions-common/.github/actions/msix-build@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/msix-build@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         source: artifacts/msix-win-x64
         output: release/hyperpdf-${{ needs.version.outputs.version }}-win-x64.msix
@@ -345,7 +351,7 @@ jobs:
         file-types: .pdf
         file-type-name: PDF document
     - name: Build the ARM64 MSIX
-      uses: glennawatson/actions-common/.github/actions/msix-build@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/msix-build@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         source: artifacts/msix-win-arm64
         output: release/hyperpdf-${{ needs.version.outputs.version }}-win-arm64.msix
@@ -365,7 +371,7 @@ jobs:
         file-types: .pdf
         file-type-name: PDF document
     - name: Build the x64 MSI
-      uses: glennawatson/actions-common/.github/actions/msi-build@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/msi-build@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         source: artifacts/win-x64
         output: release/hyperpdf-${{ needs.version.outputs.version }}-win-x64.msi
@@ -379,7 +385,7 @@ jobs:
         icon: packaging/windows/HyperPdf.ico
         homepage: https://github.com/glennawatson/HyperPDF
     - name: Build the ARM64 MSI
-      uses: glennawatson/actions-common/.github/actions/msi-build@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/msi-build@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         source: artifacts/win-arm64
         output: release/hyperpdf-${{ needs.version.outputs.version }}-win-arm64.msi
@@ -393,12 +399,12 @@ jobs:
         icon: packaging/windows/HyperPdf.ico
         homepage: https://github.com/glennawatson/HyperPDF
     - name: Zip the x64 app
-      uses: glennawatson/actions-common/.github/actions/zip-build@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/zip-build@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         source: artifacts/win-x64
         output: release/hyperpdf-${{ needs.version.outputs.version }}-win-x64.zip
     - name: Zip the ARM64 app
-      uses: glennawatson/actions-common/.github/actions/zip-build@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/zip-build@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         source: artifacts/win-arm64
         output: release/hyperpdf-${{ needs.version.outputs.version }}-win-arm64.zip
@@ -439,7 +445,7 @@ jobs:
         AUR_OUTPUT: release
       run: dotnet run --file .actions-common/.github/actions/aur-build/aur-build.cs
     - name: Sign the Windows installers
-      uses: glennawatson/actions-common/.github/actions/simplysign@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/simplysign@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       env:
         CERTUM_USER_ID: ${{ secrets.CERTUM_USER_ID }}
         CERTUM_OTP_URI: ${{ secrets.CERTUM_OTP_URI }}
@@ -476,7 +482,7 @@ jobs:
         name: release-assets
         path: packages
     - name: Verify the DEB
-      uses: glennawatson/actions-common/.github/actions/deb-verify@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/deb-verify@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         package: packages/hyperpdf_${{ needs.version.outputs.version }}_${{ matrix.deb-architecture }}.deb
         name: hyperpdf
@@ -486,7 +492,7 @@ jobs:
           /usr/share/applications/net.glennwatson.HyperPDF.desktop
           /usr/share/metainfo/net.glennwatson.HyperPDF.metainfo.xml
     - name: Verify the AppImage
-      uses: glennawatson/actions-common/.github/actions/appimage-verify@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/appimage-verify@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         package: packages/HyperPDF-${{ needs.version.outputs.version }}-${{ matrix.architecture }}.AppImage
   verify-rpm:
@@ -511,7 +517,7 @@ jobs:
         name: release-assets
         path: packages
     - name: Verify the RPM
-      uses: glennawatson/actions-common/.github/actions/rpm-verify@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/rpm-verify@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         package: packages/hyperpdf-${{ needs.version.outputs.version }}-1.${{ matrix.architecture }}.rpm
         name: hyperpdf
@@ -539,13 +545,13 @@ jobs:
         name: release-assets
         path: packages
     - name: Verify the MSI
-      uses: glennawatson/actions-common/.github/actions/msi-verify@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/msi-verify@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         package: packages\hyperpdf-${{ needs.version.outputs.version }}-${{ matrix.rid }}.msi
         expect-files: |
           %ProgramFiles%\Glenn Watson\Hyper PDF Viewer\hyperpdf.exe
     - name: Verify the MSIX
-      uses: glennawatson/actions-common/.github/actions/msix-verify@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/msix-verify@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         package: packages/hyperpdf-${{ needs.version.outputs.version }}-${{ matrix.rid }}.msix
         identity-name: net.glennwatson.HyperPDF
@@ -565,7 +571,7 @@ jobs:
         name: release-assets
         path: packages
     - name: Verify the DMG
-      uses: glennawatson/actions-common/.github/actions/dmg-verify@804f9721db60cf942baca54589e93202bcf2ab1c # main
+      uses: glennawatson/actions-common/.github/actions/dmg-verify@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
       with:
         package: packages/hyperpdf-${{ needs.version.outputs.version }}-${{ matrix.rid }}.dmg
         app: Hyper PDF Viewer.app
@@ -575,7 +581,7 @@ jobs:
     needs: [version, verify-linux, verify-rpm, verify-windows, verify-macos]
     permissions:
       contents: write
-    uses: glennawatson/actions-common/.github/workflows/workflow-common-create-release.yml@804f9721db60cf942baca54589e93202bcf2ab1c # main
+    uses: glennawatson/actions-common/.github/workflows/workflow-common-create-release.yml@fa2734ed6e2a7861ad8fdd23506b22ae6ac4e0bd # main
     with:
       version: ${{ needs.version.outputs.version }}
       tag: ${{ needs.version.outputs.tag }}
