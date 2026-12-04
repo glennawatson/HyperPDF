@@ -26,7 +26,7 @@
   <ItemGroup Label="HyperPDFLibrary">
     <PackageVersion Include="HyperPdfLibrary" Version="4.8.0" />
     <PackageVersion Include="HyperPdfLibrary.Render.Managed" Version="4.8.0" />
-    <PackageVersion Include="HyperPdfLibrary.Render.Skia" Version="4.8.0" />
+    <PackageVersion Include="HyperPdfLibrary.Render.Skia" Version="4.10.0" />
   </ItemGroup>
   <ItemGroup Label="Platform / HTTP">
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
