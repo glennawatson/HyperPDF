@@ -30,7 +30,7 @@
   </ItemGroup>
   <ItemGroup Label="Platform / HTTP">
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
-    <PackageVersion Include="Refit" Version="17.1.0" />
+    <PackageVersion Include="Refit" Version="18.2.1" />
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
   </ItemGroup>
 
