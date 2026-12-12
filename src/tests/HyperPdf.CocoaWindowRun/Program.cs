@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Runtime.Versioning;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
 using HyperPdf.ViewModels.Services;
@@ -35,18 +34,12 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args) => Check(args, Console.Out);
 
-    /// <summary>Checks the arguments and the operating system, then runs the window.</summary>
+    /// <summary>Checks the arguments, then runs the window.</summary>
     /// <param name="args">The document to open and a folder for the settings.</param>
     /// <param name="report">Receives one line for each step.</param>
     /// <returns>0 when every step worked, 1 when one did not.</returns>
     private static int Check(string[] args, TextWriter report)
     {
-        if (!OperatingSystem.IsMacOS())
-        {
-            report.WriteLine("skipped: Cocoa windows only run on macOS");
-            return 0;
-        }
-
         if (args.Length <= 1)
         {
             report.WriteLine("usage: <document> <settings folder>");
@@ -61,7 +54,6 @@ internal static class Program
     /// <param name="folder">A folder for the settings.</param>
     /// <param name="report">Receives one line for each step.</param>
     /// <returns>0 when every step worked.</returns>
-    [SupportedOSPlatform("macos")]
     private static int Run(string document, string folder, TextWriter report)
     {
         using var opened = MacOSPlatform.Open(RenderBackendPreference.Gpu);

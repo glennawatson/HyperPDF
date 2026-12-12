@@ -12,7 +12,7 @@ using HyperPresentation.Platform.MacOS;
 namespace HyperPdf.Head.MacOS;
 
 /// <summary>Starts Hyper PDF Viewer on macOS.</summary>
-[SupportedOSPlatform("macos")]
+[SupportedOSPlatform("macos15.0")]
 internal static class Program
 {
     /// <summary>Opens the window, shows the documents named on the command line and runs until the window closes.</summary>
