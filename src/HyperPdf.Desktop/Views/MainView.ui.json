@@ -15,6 +15,7 @@
     { "bind": "ConvertDestinationInteraction", "files": { "title": "Save the PDF as", "save": true } },
     { "bind": "ConfirmInteraction", "view": "HyperPdf.Desktop.Views.ConfirmView" },
     { "bind": "ShowLicencesInteraction" },
+    { "bind": "ShowFolderSearchInteraction" },
     { "bind": "ClipboardTextInteraction", "clipboard": "paste" }
   ],
   "root": {
