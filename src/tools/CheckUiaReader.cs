@@ -6,6 +6,7 @@
 #:property PublishAot=false
 #:include UiaNative.cs
 #:include ToolPath.cs
+#:include ScriptProcess.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -63,11 +64,9 @@ namespace HyperPdf.Scripts
             }
 
             // Both must be existing files, and the PDF goes to the viewer as one argument, so a path with spaces stays whole.
-            var viewerFile = ToolPath.ExistingFile(ToolPath.FullPath(args[0]));
+            var viewerFile = ToolPath.ExistingViewer(args[0], ScriptProcess.Root());
             var pdf = ToolPath.ExistingFile(ToolPath.FullPath(args[1]));
-            if ((!viewerFile.Name.Equals("hyperpdf.exe", StringComparison.OrdinalIgnoreCase)
-                && !viewerFile.Name.Equals("HyperPdf.Head.Windows.exe", StringComparison.OrdinalIgnoreCase))
-                || !pdf.Extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+            if (!pdf.Extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
             {
                 await Console.Error.WriteLineAsync("Pass the HyperPDF executable and a PDF file.").ConfigureAwait(false);
                 return UsageExitCode;

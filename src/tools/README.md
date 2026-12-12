@@ -24,4 +24,6 @@ PDF/A and PDF 2.0 conformance tools are maintained in the library repo. [HyperPD
 
 Allocation and comparison evidence stays under `~/.cache/hyperpdf`. Benchmarks run on .NET 11.
 
+Pass a viewer executable from this checkout's build output or from the standard install location to the screen-reader checks.
+
 The screen reader check needs D-Bus, AT-SPI, `gdbus`, `busctl` and either Xvfb or Weston on PATH. It creates a private display, runtime directory and settings directories, and stops its children when the check finishes. It never connects to the desktop display.

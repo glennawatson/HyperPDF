@@ -93,12 +93,7 @@ while (appIndex < args.Length && args[appIndex].StartsWith("--", StringCompariso
 // The options are followed by the application's path.
 ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(appIndex, args.Length, nameof(args));
 
-var app = ToolPath.ExistingFile(ToolPath.FullPath(args[appIndex]));
-
-if (app.Name is not ("hyperpdf" or "HyperPdf.Head.Linux"))
-{
-    throw new ArgumentException("Pass the HyperPDF executable, not an arbitrary command.", nameof(args));
-}
+var app = ToolPath.ExistingViewer(args[appIndex], root);
 
 var minimumIndex = appIndex + 1;
 

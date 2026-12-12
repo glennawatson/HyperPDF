@@ -48,6 +48,38 @@ internal static class ToolPath
         return file;
     }
 
+    /// <summary>Finds the viewer in this checkout's build outputs or the standard install directory.</summary>
+    /// <param name="path">The executable selected by the operator.</param>
+    /// <param name="checkout">The repository checkout.</param>
+    /// <returns>The verified executable.</returns>
+    /// <exception cref="ArgumentException">The selected path is not a viewer executable in a trusted location.</exception>
+    internal static FileInfo ExistingViewer(string path, string checkout)
+    {
+        var fullPath = FullPath(path);
+        var windows = OperatingSystem.IsWindows();
+        var comparison = windows ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var executable = windows ? "hyperpdf.exe" : "hyperpdf";
+        var head = windows ? "HyperPdf.Head.Windows" : "HyperPdf.Head.Linux";
+        var installed = InstalledViewer(executable);
+
+        if (fullPath.Equals(installed, comparison))
+        {
+            return ExistingFile(installed);
+        }
+
+        var relative = Path.GetRelativePath(checkout, fullPath);
+        var name = Path.GetFileName(relative);
+        var buildPrefix = $"{Path.Combine("src", head, "bin")}{Path.DirectorySeparatorChar}";
+        var publishPrefix = $"artifacts{Path.DirectorySeparatorChar}";
+        if ((relative.StartsWith(publishPrefix, comparison) && name.Equals(executable, comparison))
+            || (relative.StartsWith(buildPrefix, comparison) && name.Equals(windows ? $"{head}.exe" : head, comparison)))
+        {
+            return ExistingFile(ChildPath(checkout, relative));
+        }
+
+        throw new ArgumentException("Select the HyperPDF executable from this checkout or its standard install location.", nameof(path));
+    }
+
     /// <summary>Gets file enumeration settings that do not follow symbolic links.</summary>
     /// <param name="recursive">Whether to scan subdirectories.</param>
     /// <returns>The enumeration settings.</returns>
@@ -99,6 +131,14 @@ internal static class ToolPath
 
         return path;
     }
+
+    /// <summary>Gets the viewer path used by the standard installer.</summary>
+    /// <param name="executable">The filename of the executable.</param>
+    /// <returns>The installed executable path.</returns>
+    private static string InstalledViewer(string executable) =>
+        OperatingSystem.IsWindows()
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Glenn Watson", "Hyper PDF Viewer", executable)
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "lib", "hyperpdf", executable);
 
     /// <summary>Checks for parent-directory segments, including segments Windows trims before opening.</summary>
     /// <param name="path">The path as supplied.</param>

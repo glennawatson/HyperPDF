@@ -57,6 +57,13 @@ internal static class FetchReferencePdfs
     /// <summary>The HTTP user agent sent to PDF hosts.</summary>
     private const string UserAgent = "HyperPDF reference PDF verifier";
 
+    /// <summary>The source and redirect hosts used by the reference-file manifest.</summary>
+    private static readonly string[] DownloadHosts =
+    [
+        "github.com", "raw.githubusercontent.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com",
+        "prd-tnm.s3.amazonaws.com", "tile.loc.gov", "www.irs.gov", "www.unaa.org.au",
+    ];
+
     /// <summary>Runs the fetcher with a manifest path, destination directory and one or more IDs.</summary>
     /// <param name="args">The command-line arguments.</param>
     /// <returns>A task for the completed download operation.</returns>
@@ -302,14 +309,19 @@ internal static class FetchReferencePdfs
         return true;
     }
 
-    /// <summary>Rejects non-HTTPS URLs and URLs containing credentials.</summary>
+    /// <summary>Accepts HTTPS downloads and redirects only from the reference-file hosts.</summary>
     /// <param name="uri">The URL to validate.</param>
     /// <exception cref="InvalidDataException">The URL is not a safe HTTPS URL.</exception>
     private static void EnsureHttps(Uri uri)
     {
-        if (!uri.IsAbsoluteUri || uri.Scheme != Uri.UriSchemeHttps || string.IsNullOrWhiteSpace(uri.Host) || !string.IsNullOrEmpty(uri.UserInfo))
+        if (!uri.IsAbsoluteUri || uri.Scheme != Uri.UriSchemeHttps || !uri.IsDefaultPort || !string.IsNullOrEmpty(uri.UserInfo))
         {
-            throw new InvalidDataException("Reference PDF downloads and redirects must use HTTPS URLs without embedded credentials.");
+            throw new InvalidDataException("Reference PDF downloads require HTTPS on the default port without embedded credentials.");
+        }
+
+        if (Array.IndexOf(DownloadHosts, uri.IdnHost) < 0)
+        {
+            throw new InvalidDataException($"Reference PDF download host is not approved: {uri.IdnHost}");
         }
     }
 

@@ -3,6 +3,7 @@
 #:property IsAotCompatible=false
 #:property PublishAot=false
 #:include ScriptProcess.cs
+#:include ToolPath.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -16,7 +17,7 @@ var toolRoot = ScriptProcess.Root();
 if (args.Contains("--help"))
 {
     Console.WriteLine(
-        "dotnet run --file src/tools/AuditAllocations.cs -- [--root checkout] [benchmark filters]");
+        "dotnet run --file src/tools/AuditAllocations.cs -- [--root worktree] [benchmark filters]");
     return 0;
 }
 
@@ -44,7 +45,7 @@ for (var index = 0; index < args.Length; index++)
             throw new ArgumentException("--root requires a checkout path.");
         }
 
-        root = Path.GetFullPath(args[index]);
+        root = ToolPath.FullPath(args[index]);
     }
     else if (args[index] != "--filter")
     {
@@ -53,6 +54,16 @@ for (var index = 0; index < args.Length; index++)
 }
 
 const string framework = "net11.0";
+
+if (!string.Equals(root, toolRoot, StringComparison.Ordinal))
+{
+    var repository = await GitDirectoryAsync(toolRoot);
+    var selectedRepository = await GitDirectoryAsync(root);
+    if (!string.Equals(repository, selectedRepository, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+    {
+        throw new ArgumentException("--root must select a worktree of this HyperPDF repository.");
+    }
+}
 
 var project = Path.Combine(root, "src", "benchmarks", "HyperPdf.Benchmarks");
 
@@ -133,3 +144,10 @@ var audit = await ScriptProcess.RunAsync(
     token);
 
 return harness == 0 ? audit : harness;
+
+async Task<string> GitDirectoryAsync(string workingTree) =>
+    (await ScriptProcess.CaptureAsync(
+        "git",
+        ["-C", workingTree, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        toolRoot,
+        token)).Trim();
