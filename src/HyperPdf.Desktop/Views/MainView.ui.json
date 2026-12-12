@@ -17,6 +17,7 @@
     { "bind": "ShowLicencesInteraction" },
     { "bind": "ShowFolderSearchInteraction" },
     { "bind": "BatchActionsInteraction" },
+    { "bind": "ShowPreferencesInteraction" },
     { "bind": "ClipboardTextInteraction", "clipboard": "paste" }
   ],
   "root": {

@@ -1,0 +1,134 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.PreferencesView",
+  "viewModel": "HyperPdf.ViewModels.Preferences.PreferencesViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Preferences",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          {
+            "type": "TabView",
+            "name": "sections",
+            "grow": 1,
+            "children": [
+              {
+                "type": "TabPage",
+                "header": "General",
+                "children": [
+                  {
+                    "type": "Column",
+                    "children": [
+                      { "type": "Label", "text": "Language" },
+                      { "type": "ComboBox", "name": "language", "items": { "bind": "InterfaceLanguageOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "InterfaceLanguage", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Zoom when a document opens" },
+                      { "type": "ComboBox", "name": "openingZoom", "items": { "bind": "OpeningZoomOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "OpeningZoom", "mode": "twoWay" } },
+                      { "type": "Label", "text": "When a document changes on disk" },
+                      { "type": "ComboBox", "name": "fileChange", "items": { "bind": "FileChangeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FileChange", "mode": "twoWay" } },
+                      { "type": "CheckBox", "name": "reopenAtLastPage", "text": "Reopen documents at the last page read", "isChecked": { "bind": "ReopenAtLastPage", "mode": "twoWay" } },
+                      { "type": "CheckBox", "name": "checkSpelling", "text": "Check spelling in form fields and notes", "isChecked": { "bind": "CheckSpelling", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Your name on comments" },
+                      { "type": "TextField", "name": "commentAuthor", "text": { "bind": "CommentAuthor", "mode": "twoWay" } }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "TabPage",
+                "header": "Appearance",
+                "children": [
+                  {
+                    "type": "Column",
+                    "children": [
+                      { "type": "Label", "text": "Colours" },
+                      { "type": "ComboBox", "name": "colorScheme", "items": { "bind": "ColorSchemeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "ColorScheme", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Page tone" },
+                      { "type": "ComboBox", "name": "pageTone", "items": { "bind": "PageToneOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "PageTone", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Custom paper colour" },
+                      { "type": "TextField", "name": "customPaper", "text": { "bind": "CustomPaper", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Custom ink colour" },
+                      { "type": "TextField", "name": "customInk", "text": { "bind": "CustomInk", "mode": "twoWay" } },
+                      { "type": "Label", "name": "customToneContrast", "text": { "bind": "CustomToneContrast" } },
+                      { "type": "Label", "text": "Text size" },
+                      { "type": "ComboBox", "name": "fontSize", "items": { "bind": "FontSizeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FontSize", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Toolbar" },
+                      { "type": "ComboBox", "name": "toolbar", "items": { "bind": "ToolbarOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Toolbar", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Motion" },
+                      { "type": "ComboBox", "name": "motion", "items": { "bind": "MotionOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Motion", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Text cursor" },
+                      { "type": "ComboBox", "name": "caret", "items": { "bind": "CaretOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Caret", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Form field highlight" },
+                      { "type": "ComboBox", "name": "formHighlightColor", "items": { "bind": "FormHighlightColorOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FormHighlightColor", "mode": "twoWay" } },
+                      { "type": "ComboBox", "name": "formHighlightOpacity", "items": { "bind": "FormHighlightOpacityOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FormHighlightOpacity", "mode": "twoWay" } },
+                      { "type": "CheckBox", "name": "ignoreOutlineColours", "text": "Ignore colours in the outline", "isChecked": { "bind": "IgnoreOutlineColours", "mode": "twoWay" } },
+                      { "type": "CheckBox", "name": "keepKeyboardCursor", "text": "Keep the keyboard cursor on the page", "isChecked": { "bind": "KeepKeyboardCursor", "mode": "twoWay" } }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "TabPage",
+                "header": "Documents",
+                "children": [
+                  {
+                    "type": "Column",
+                    "children": [
+                      { "type": "CheckBox", "name": "followOpenAction", "text": "Go where the document asks when it opens", "isChecked": { "bind": "FollowOpenAction", "mode": "twoWay" } },
+                      { "type": "CheckBox", "name": "followPageMode", "text": "Show the panels the document asks for", "isChecked": { "bind": "FollowPageMode", "mode": "twoWay" } },
+                      { "type": "CheckBox", "name": "followPageLayout", "text": "Use the page layout the document asks for", "isChecked": { "bind": "FollowPageLayout", "mode": "twoWay" } },
+                      { "type": "CheckBox", "name": "followDisplayDocTitle", "text": "Show the document's title instead of its file name", "isChecked": { "bind": "FollowDisplayDocTitle", "mode": "twoWay" } },
+                      { "type": "CheckBox", "name": "followPrintDefaults", "text": "Use the document's print settings", "isChecked": { "bind": "FollowPrintDefaults", "mode": "twoWay" } },
+                      { "type": "CheckBox", "name": "followPageTransitions", "text": "Play page transitions in presentations", "isChecked": { "bind": "FollowPageTransitions", "mode": "twoWay" } },
+                      { "type": "CheckBox", "name": "followPageTimings", "text": "Turn pages on the document's timings", "isChecked": { "bind": "FollowPageTimings", "mode": "twoWay" } },
+                      { "type": "CheckBox", "name": "showPreviewOnlyFonts", "text": "Show fonts that can only preview", "isChecked": { "bind": "ShowPreviewOnlyFonts", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Signature timestamp server" },
+                      { "type": "TextField", "name": "timestampServer", "text": { "bind": "TimestampServer", "mode": "twoWay" } }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "TabPage",
+                "header": "Speech",
+                "children": [
+                  {
+                    "type": "Column",
+                    "children": [
+                      { "type": "Label", "text": "Voice" },
+                      { "type": "ComboBox", "name": "speechEngine", "items": { "bind": "SpeechEngineOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "SpeechEngine", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Azure key", "isVisible": { "bind": "UsesAzure" } },
+                      { "type": "TextField", "name": "azureKey", "kind": "password", "isVisible": { "bind": "UsesAzure" }, "text": { "bind": "AzureKey", "mode": "twoWay" } },
+                      { "type": "Label", "text": "Azure region", "isVisible": { "bind": "UsesAzure" } },
+                      { "type": "TextField", "name": "azureRegion", "isVisible": { "bind": "UsesAzure" }, "text": { "bind": "AzureRegion", "mode": "twoWay" } }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "TabPage",
+                "header": "Display",
+                "children": [
+                  {
+                    "type": "Column",
+                    "children": [
+                      { "type": "Label", "text": "Graphics" },
+                      { "type": "ComboBox", "name": "renderBackend", "items": { "bind": "RenderBackendOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "RenderBackend", "mode": "twoWay" } }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "accept" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
