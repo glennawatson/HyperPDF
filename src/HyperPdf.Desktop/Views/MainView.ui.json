@@ -13,7 +13,9 @@
       "files": { "title": "Choose pictures", "multiple": true, "filters": [ { "name": "Pictures", "patterns": [ "*.png", "*.jpg", "*.jpeg", "*.tif", "*.tiff", "*.webp" ] } ] }
     },
     { "bind": "ConvertDestinationInteraction", "files": { "title": "Save the PDF as", "save": true } },
-    { "bind": "ConfirmInteraction", "view": "HyperPdf.Desktop.Views.ConfirmView" }
+    { "bind": "ConfirmInteraction", "view": "HyperPdf.Desktop.Views.ConfirmView" },
+    { "bind": "ShowLicencesInteraction" },
+    { "bind": "ClipboardTextInteraction", "clipboard": "paste" }
   ],
   "root": {
     "type": "Column",
