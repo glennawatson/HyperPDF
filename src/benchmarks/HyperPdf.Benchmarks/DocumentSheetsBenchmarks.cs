@@ -5,13 +5,13 @@
 using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
-using HyperPdf.Core.Tests.Fakes;
+using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Rendering;
 using HyperPresentation.Controls.Sheets;
 
 namespace HyperPdf.Benchmarks;
 
-/// <summary>Measures what the page view's sheet source adds to the document's own sizing and rendering, which the sheet view calls for every tile.</summary>
+/// <summary>Measures what the page view's sheet source adds to an engine document's own sizing and rendering, which the sheet view calls for every tile.</summary>
 public class DocumentSheetsBenchmarks
 {
     /// <summary>The pages in the document.</summary>
@@ -26,12 +26,6 @@ public class DocumentSheetsBenchmarks
     /// <summary>The tile identity.</summary>
     private const int Id = 3;
 
-    /// <summary>The page width in points.</summary>
-    private const float PageWidth = 612F;
-
-    /// <summary>The page height in points.</summary>
-    private const float PageHeight = 792F;
-
     /// <summary>The page render the document takes.</summary>
     private static readonly PageRenderInfo PageRender = new(1, 1, PageRotation.None, 0, 0, RenderFlags.None);
 
@@ -40,6 +34,9 @@ public class DocumentSheetsBenchmarks
 
     /// <summary>The pixels of one tile.</summary>
     private readonly byte[] _pixels = new byte[Tile * Tile * Bytes];
+
+    /// <summary>The open document and its file.</summary>
+    private BenchmarkPdfDocument _file = null!;
 
     /// <summary>The document.</summary>
     private IDocument _document = null!;
@@ -51,15 +48,14 @@ public class DocumentSheetsBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        var sizes = new PageSize[Pages];
-        Array.Fill(sizes, new(PageWidth, PageHeight));
-        _document = new FakeDocument("/docs/benchmark.pdf", sizes);
+        _file = new(TestPdf.Create(Pages));
+        _document = _file.Document;
         _sheets = new(_document, Id);
     }
 
     /// <summary>Closes the document.</summary>
     [GlobalCleanup]
-    public void Cleanup() => _document.Dispose();
+    public void Cleanup() => _file.Dispose();
 
     /// <summary>Sizes every page through the document.</summary>
     /// <returns>The total height, so the work is kept.</returns>
