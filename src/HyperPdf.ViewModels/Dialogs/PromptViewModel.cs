@@ -47,6 +47,9 @@ public sealed partial class PromptViewModel : ReactiveObject, ILocalisationChild
     /// <summary>Gets the answer: the text, or <see langword="null"/> when cancelled.</summary>
     public IObservable<string?> Answered { get; }
 
+    /// <summary>Gets the text a dialog that accepts the prompt answers with.</summary>
+    public string Result => Text;
+
     /// <inheritdoc/>
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
