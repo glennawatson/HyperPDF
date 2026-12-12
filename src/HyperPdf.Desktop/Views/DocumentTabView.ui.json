@@ -8,6 +8,10 @@
     { "bind": "ImportInteraction", "files": { "title": "Choose the file to import" } },
     { "bind": "FormResponsesInteraction", "files": { "title": "Choose the filled forms", "multiple": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } },
     { "bind": "EmbeddedImageFolderInteraction", "files": { "title": "Choose a folder for the pictures", "folders": true } },
+    { "bind": "DocumentInfoInteraction" },
+    { "bind": "FindReplaceInteraction" },
+    { "bind": "ScanCleanupInteraction" },
+    { "bind": "InkProofInteraction" },
     { "bind": "EmbeddedImageMinimumInteraction", "viewModel": "HyperPdf.ViewModels.Dialogs.PromptViewModel" },
     { "bind": "CertificateBrowseInteraction", "files": { "title": "Choose a certificate", "filters": [ { "name": "Certificates", "patterns": [ "*.pfx", "*.p12" ] } ] } }
   ],
