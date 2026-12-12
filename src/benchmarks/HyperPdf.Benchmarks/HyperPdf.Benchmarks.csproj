@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <Description>Allocation and throughput benchmarks for HyperPDF.</Description>
@@ -19,6 +18,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\tools\ToolPath.cs" Link="ToolPath.cs" />
     <ProjectReference Include="..\..\HyperPdf.Core\HyperPdf.Core.csproj" />
     <PackageReference Include="HyperPresentation.Windowing" />
     <PackageReference Include="HyperPresentation.Rendering.Cpu" />

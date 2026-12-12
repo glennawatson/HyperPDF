@@ -112,12 +112,6 @@ public sealed class AudioOutputTests
     /// <exception cref="TUnit.Core.Exceptions.SkipTestException">There is no sound server.</exception>
     private static async Task<IAudioOutput> RequireServerAsync()
     {
-#if NET11_0_OR_GREATER
-        await Task.CompletedTask;
-
-        // The .NET 10 and .NET 11 test runs execute at the same time; one of them playing keeps the timings meaningful.
-        throw new TUnit.Core.Exceptions.SkipTestException("Playback is tested in the .NET 10 run.");
-#else
         var output = CreateOutput();
         if (output.IsAvailable)
         {
@@ -151,7 +145,6 @@ public sealed class AudioOutputTests
 
         output.Dispose();
         throw new TUnit.Core.Exceptions.SkipTestException("This machine has no audio output device.");
-#endif
     }
 
     /// <summary>Plays a clip on the platform's output.</summary>
@@ -170,7 +163,6 @@ public sealed class AudioOutputTests
         await output.Play(audio).ToTask();
     }
 
-#if !NET11_0_OR_GREATER
     /// <summary>Creates the output the app uses on this platform.</summary>
     /// <returns>The output.</returns>
     private static IAudioOutput CreateOutput()
@@ -182,5 +174,4 @@ public sealed class AudioOutputTests
 
         return OperatingSystem.IsMacOS() ? new AudioQueueOutput() : new PulseAudioOutput();
     }
-#endif
 }

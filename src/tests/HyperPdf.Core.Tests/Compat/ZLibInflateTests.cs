@@ -7,7 +7,7 @@ using HyperPdf.Core.Compat;
 
 namespace HyperPdf.Core.Tests.Compat;
 
-/// <summary>The zlib helper gives the same result on .NET 10 and .NET 11: whole data, damaged data and data that stops early.</summary>
+/// <summary>Tests whole, invalid and truncated zlib data.</summary>
 public sealed class ZLibInflateTests
 {
     /// <summary>The bytes of the sample, enough to make the first output buffer grow more than once.</summary>

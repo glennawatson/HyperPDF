@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
+using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Accessibility;
@@ -19,6 +20,12 @@ namespace HyperPdf.CocoaWindowRun;
 /// </summary>
 internal static class Program
 {
+    /// <summary>The pages in the test document.</summary>
+    private const int Pages = 3;
+
+    /// <summary>The lines of text on each page.</summary>
+    private const int Lines = 20;
+
     /// <summary>The longest the viewer may take to load and draw the document, in seconds.</summary>
     private const double LoadSeconds = 90;
 
@@ -29,24 +36,21 @@ internal static class Program
     private const int SettledFrames = 3;
 
     /// <summary>Runs the check.</summary>
-    /// <param name="args">The document to open and a folder for the settings.</param>
     /// <returns>0 when every step worked, 1 when one did not.</returns>
     [STAThread]
-    private static int Main(string[] args) => Check(args, Console.Out);
-
-    /// <summary>Checks the arguments, then runs the window.</summary>
-    /// <param name="args">The document to open and a folder for the settings.</param>
-    /// <param name="report">Receives one line for each step.</param>
-    /// <returns>0 when every step worked, 1 when one did not.</returns>
-    private static int Check(string[] args, TextWriter report)
+    private static int Main()
     {
-        if (args.Length <= 1)
+        var folder = Directory.CreateTempSubdirectory("hyperpdf-cocoa-");
+        try
         {
-            report.WriteLine("usage: <document> <settings folder>");
-            return 1;
+            var document = Path.Combine(folder.FullName, "cocoa.pdf");
+            File.WriteAllBytes(document, TestPdf.CreateTextFilled(Pages, Lines));
+            return Run(document, folder.FullName, Console.Out);
         }
-
-        return Run(args[0], args[1], report);
+        finally
+        {
+            folder.Delete(true);
+        }
     }
 
     /// <summary>Opens the window, runs the viewer in it and reports each step.</summary>

@@ -4,7 +4,6 @@
 
 using System.Diagnostics;
 using System.Reflection;
-using HyperPdf.TestAssets;
 
 namespace HyperPdf.Windowing.Tests;
 
@@ -14,12 +13,6 @@ namespace HyperPdf.Windowing.Tests;
 /// </summary>
 public sealed class CocoaWindowTests
 {
-    /// <summary>The pages in the test document.</summary>
-    private const int Pages = 3;
-
-    /// <summary>The lines of text on each page.</summary>
-    private const int Lines = 20;
-
     /// <summary>The longest the window run may take, in seconds.</summary>
     private const double TimeoutSeconds = 180;
 
@@ -50,36 +43,21 @@ public sealed class CocoaWindowTests
             return;
         }
 
-        var folder = Path.Combine(Path.GetTempPath(), $"hyperpdf-cocoa-{Guid.NewGuid():N}");
-        _ = Directory.CreateDirectory(folder);
-        try
-        {
-            var document = Path.Combine(folder, "cocoa.pdf");
-            await File.WriteAllBytesAsync(document, TestPdf.CreateTextFilled(Pages, Lines), cancellationToken);
-            var report = await RunAsync(program, document, folder, cancellationToken);
+        var report = await RunAsync(program, cancellationToken);
 
-            await Assert.That(report).Contains("viewer: drawn");
-            await Assert.That(report).Contains("accessibility: document published");
-            await Assert.That(report).Contains("result: ok");
-        }
-        finally
-        {
-            Directory.Delete(folder, true);
-        }
+        await Assert.That(report).Contains("viewer: drawn");
+        await Assert.That(report).Contains("accessibility: document published");
+        await Assert.That(report).Contains("result: ok");
     }
 
     /// <summary>Starts the window run program and waits for it to end.</summary>
     /// <param name="program">The executable inside the Cocoa test app bundle.</param>
-    /// <param name="document">The document it opens.</param>
-    /// <param name="folder">A folder for its settings.</param>
     /// <param name="cancellationToken">Cancels the wait.</param>
     /// <returns>What the program wrote, ending with its verdict when it ran to the end.</returns>
     /// <exception cref="InvalidOperationException">The program could not be started.</exception>
-    private static async Task<string> RunAsync(string program, string document, string folder, CancellationToken cancellationToken)
+    private static async Task<string> RunAsync(string program, CancellationToken cancellationToken)
     {
         var start = new ProcessStartInfo(program) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
-        start.ArgumentList.Add(document);
-        start.ArgumentList.Add(folder);
         using var process = Process.Start(start) ?? throw new InvalidOperationException("The window run program did not start.");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));

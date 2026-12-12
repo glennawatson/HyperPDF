@@ -10,7 +10,7 @@ using System.Diagnostics;
 using HyperPdf.Scripts;
 
 const int usageError = 2;
-const string usage = "Usage: RunTargetedTests.cs <project> <net10.0|net11.0|all> <class> [class ...] [--ready-dependencies]."
+const string usage = "Usage: RunTargetedTests.cs <project> <net11.0|all> <class> [class ...] [--ready-dependencies]."
     + " Runs only the named classes in one build and test command."
     + " Use --ready-dependencies only after a successful build when referenced projects have not changed.";
 
@@ -21,7 +21,7 @@ if (args is ["--help"])
 }
 
 if (args is not [var project, var framework, .. var selections]
-    || framework is not ("net10.0" or "net11.0" or "all"))
+    || framework is not ("net11.0" or "all"))
 {
     Console.Error.WriteLine(usage);
     return usageError;

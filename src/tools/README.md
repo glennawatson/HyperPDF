@@ -22,6 +22,6 @@ Each entry point targets .NET 11. Files named `*Builder.cs`, `ScriptProcess.cs` 
 
 PDF/A and PDF 2.0 conformance tools are maintained in the library repo. [HyperPDFLibrary tools](https://github.com/glennawatson/HyperPDFLibrary/tree/main/src/tools)
 
-Allocation and comparison evidence stays under `~/.cache/hyperpdf`. Set `BENCHMARK_FRAMEWORK=net10.0` to measure the other supported runtime. The default is `net11.0`.
+Allocation and comparison evidence stays under `~/.cache/hyperpdf`. Benchmarks run on .NET 11.
 
 The screen reader check needs D-Bus, AT-SPI, `gdbus`, `busctl` and either Xvfb or Weston on PATH. It creates a private display, runtime directory and settings directories, and stops its children when the check finishes. It never connects to the desktop display.

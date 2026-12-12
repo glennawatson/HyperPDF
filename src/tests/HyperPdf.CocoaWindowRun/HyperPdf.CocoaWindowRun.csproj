@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks Condition="'$(BuildMacOSTargets)' == 'true'">$(MacOSTargetFrameworks)</TargetFrameworks>
+    <TargetFramework Condition="'$(BuildMacOSTargets)' == 'true'">net11.0-macos</TargetFramework>
     <OutputType Condition="'$(BuildMacOSTargets)' == 'true'">Exe</OutputType>
     <ApplicationId>net.glennwatson.HyperPDF.CocoaWindowRun</ApplicationId>
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
-    <!-- The two workloads share the same selected Xcode. -->
-    <ValidateXcodeVersion>false</ValidateXcodeVersion>
     <RunWithOpen>false</RunWithOpen>
     <UseHardenedRuntime>false</UseHardenedRuntime>
-    <TrimMode>copy</TrimMode>
+    <!-- Only this Mac runs the test. A single architecture also gives the smoke test one bundle path. -->
+    <RuntimeIdentifier Condition="'$(BuildMacOSTargets)' == 'true' and $([MSBuild]::IsOsPlatform('OSX')) and '$(RuntimeIdentifier)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</RuntimeIdentifier>
     <AppBundleDir Condition="'$(BuildMacOSTargets)' == 'true' and '$(TargetFramework)' != ''">$(MSBuildProjectDirectory)/bin/$(Configuration)/$(TargetFramework)/HyperPdf.CocoaWindowRun.app</AppBundleDir>
     <IsTestProject>false</IsTestProject>
     <IsBenchmarkProject>true</IsBenchmarkProject>
@@ -16,9 +15,12 @@
     <Description>Runs the viewer in a real Cocoa window on the process's main thread, which AppKit requires and a test runner cannot give. The windowing tests start it on macOS and read what it reports.</Description>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(BuildMacOSTargets)' == 'true'">
+    <ProjectReference Include="..\HyperPdf.TestAssets\HyperPdf.TestAssets.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Viewer\HyperPdf.Viewer.csproj" />
-    <PackageReference Include="HyperPresentation.Platform.MacOS" Condition="'$(BuildMacOSTargets)' == 'true'" />
-    <Compile Remove="Program.cs" Condition="'$(BuildMacOSTargets)' != 'true'" />
+    <PackageReference Include="HyperPresentation.Platform.MacOS" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(BuildMacOSTargets)' != 'true'">
+    <Compile Remove="Program.cs" />
   </ItemGroup>
 </Project>

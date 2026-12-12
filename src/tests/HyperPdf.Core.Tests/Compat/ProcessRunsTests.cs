@@ -7,7 +7,7 @@ using HyperPdf.Platform.MacOS.Compat;
 
 namespace HyperPdf.Core.Tests.Compat;
 
-/// <summary>The process helper runs a program to its end and stops waiting when cancelled, the same way on .NET 10 and .NET 11.</summary>
+/// <summary>Tests process completion and cancellation.</summary>
 public sealed class ProcessRunsTests
 {
     /// <summary>The shell every Unix system has.</summary>

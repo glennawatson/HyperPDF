@@ -31,9 +31,7 @@ jobs:
       installWorkloads: true
       macosRunner: xcode-27
       xcodeVersion: '27.2'
-      dotnetVersions: |
-        11.x
-        10.x
+      dotnetVersions: 11.x
   notices:
     name: Check third-party notice generation
     runs-on: xcode-27
@@ -76,9 +74,7 @@ jobs:
       solutionFile: HyperPdf.slnx
       minverTagPrefix: ''
       testTimeout: '45m'
-      dotnetVersions: |
-        11.x
-        10.x
+      dotnetVersions: 11.x
   build-macos-intel:
     name: Build and test macOS Intel
     needs: macos-changes
@@ -99,9 +95,7 @@ jobs:
           src-folder: src
           solution-file: HyperPdf.slnx
           stamp-version: 'false'
-          dotnet-versions: |
-            11.x
-            10.x
+          dotnet-versions: 11.x
       - name: Test
         working-directory: src
         run: dotnet test --solution HyperPdf.slnx -c Release -v q --nologo

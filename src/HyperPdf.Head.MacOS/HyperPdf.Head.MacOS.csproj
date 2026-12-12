@@ -1,14 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType Condition="'$(BuildMacOSTargets)' == 'true'">Exe</OutputType>
-    <TargetFrameworks Condition="'$(BuildMacOSTargets)' == 'true'">$(MacOSTargetFrameworks)</TargetFrameworks>
+    <TargetFramework Condition="'$(BuildMacOSTargets)' == 'true'">net11.0-macos</TargetFramework>
     <ApplicationId>net.glennwatson.HyperPDF</ApplicationId>
     <ApplicationTitle>Hyper PDF Viewer</ApplicationTitle>
     <ApplicationDisplayVersion Condition="'$(Version)' != ''">$(Version.Split('-')[0])</ApplicationDisplayVersion>
     <ApplicationVersion Condition="'$(ApplicationDisplayVersion)' != ''">$(ApplicationDisplayVersion)</ApplicationVersion>
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
-    <!-- The two workloads share the same selected Xcode. -->
-    <ValidateXcodeVersion>false</ValidateXcodeVersion>
     <Description>HyperPDF for macOS uses HyperPresentation's Cocoa window with Metal or CPU rendering.</Description>
     <RootNamespace>HyperPdf.Head.MacOS</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>

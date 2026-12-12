@@ -17,8 +17,7 @@ namespace HyperPdf.Benchmarks;
 
 /// <summary>
 /// Measures HyperPDF's byte-level hot paths: tokenising and reading a content stream, parsing a dictionary-heavy object
-/// and decoding Flate data. The Flate decode uses the span-based ZLibDecoder on .NET 11 and ZLibStream on .NET 10, so
-/// running on both runtimes compares the two.
+/// and decoding Flate data.
 /// </summary>
 public class HyperPdfSyntaxBenchmarks
 {
