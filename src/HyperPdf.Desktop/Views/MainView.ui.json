@@ -19,13 +19,87 @@
     "type": "Column",
     "children": [
       {
-        "type": "Row",
+        "type": "MenuBar",
+        "name": "menus",
+        "children": [
+          {
+            "type": "MenuItem",
+            "text": "File",
+            "children": [
+              { "type": "MenuItem", "text": "Open…", "shortcutKey": "o", "shortcutModifiers": "control", "clicked": { "command": "OpenCommand" } },
+              { "type": "MenuItem", "text": "New window", "shortcutKey": "n", "shortcutModifiers": "control", "clicked": { "command": "NewWindowCommand" } },
+              { "type": "MenuItem", "text": "Reopen closed tab", "clicked": { "command": "ReopenClosedTabCommand" } },
+              { "type": "MenuItem", "text": "Save", "shortcutKey": "s", "shortcutModifiers": "control", "clicked": { "command": "SelectedTab.SaveCommand" } },
+              { "type": "MenuItem", "text": "Save as…", "clicked": { "command": "SelectedTab.SaveAsCommand" } },
+              { "type": "MenuItem", "text": "Print…", "shortcutKey": "p", "shortcutModifiers": "control", "clicked": { "command": "SelectedTab.PrintCommand" } },
+              { "type": "MenuItem", "text": "Pictures to PDF…", "clicked": { "command": "ConvertPicturesCommand" } },
+              { "type": "MenuItem", "text": "PDF from copied text", "clicked": { "command": "CreatePdfFromClipboardTextCommand" } },
+              { "type": "MenuItem", "text": "Show in folder", "clicked": { "command": "ShowInFolderCommand" } },
+              { "type": "MenuItem", "text": "Document properties", "clicked": { "command": "PropertiesCommand" } },
+              { "type": "MenuItem", "text": "Close tab", "shortcutKey": "w", "shortcutModifiers": "control", "clicked": { "command": "CloseTabCommand", "parameter": { "bind": "SelectedTab" } } },
+              { "type": "MenuItem", "text": "Close other tabs", "clicked": { "command": "CloseOtherTabsCommand", "parameter": { "bind": "SelectedTab" } } },
+              { "type": "MenuItem", "text": "Close all tabs", "clicked": { "command": "CloseAllTabsCommand" } }
+            ]
+          },
+          {
+            "type": "MenuItem",
+            "text": "View",
+            "children": [
+              { "type": "MenuItem", "text": "Zoom in", "shortcutKey": "plus", "shortcutModifiers": "control", "clicked": { "command": "SelectedTab.ZoomInCommand" } },
+              { "type": "MenuItem", "text": "Zoom out", "shortcutKey": "minus", "shortcutModifiers": "control", "clicked": { "command": "SelectedTab.ZoomOutCommand" } },
+              { "type": "MenuItem", "text": "Actual size", "shortcutKey": "digit0", "shortcutModifiers": "control", "clicked": { "command": "SelectedTab.ZoomResetCommand" } },
+              { "type": "MenuItem", "text": "Fit width", "clicked": { "command": "SelectedTab.FitWidthCommand" } },
+              { "type": "MenuItem", "text": "Fit page", "clicked": { "command": "SelectedTab.FitPageCommand" } },
+              { "type": "MenuItem", "text": "Rotate left", "clicked": { "command": "SelectedTab.RotateLeftCommand" } },
+              { "type": "MenuItem", "text": "Rotate right", "clicked": { "command": "SelectedTab.RotateRightCommand" } },
+              { "type": "MenuItem", "text": "Focus mode", "clicked": { "command": "SelectedTab.ToggleFocusModeCommand" } },
+              { "type": "MenuItem", "text": "Read mode", "clicked": { "command": "SelectedTab.ReadModeCommand" } },
+              { "type": "MenuItem", "text": "Present", "shortcutKey": "f5", "shortcutModifiers": "none", "clicked": { "command": "SelectedTab.PresentCommand" } },
+              { "type": "MenuItem", "text": "Page tone", "clicked": { "command": "TogglePageToneCommand" } }
+            ]
+          },
+          {
+            "type": "MenuItem",
+            "text": "Go",
+            "children": [
+              { "type": "MenuItem", "text": "Back", "clicked": { "command": "SelectedTab.GoBackCommand" } },
+              { "type": "MenuItem", "text": "Forward", "clicked": { "command": "SelectedTab.GoForwardCommand" } },
+              { "type": "MenuItem", "text": "First page", "clicked": { "command": "SelectedTab.FirstPageCommand" } },
+              { "type": "MenuItem", "text": "Previous page", "clicked": { "command": "SelectedTab.PreviousPageCommand" } },
+              { "type": "MenuItem", "text": "Next page", "clicked": { "command": "SelectedTab.NextPageCommand" } },
+              { "type": "MenuItem", "text": "Last page", "clicked": { "command": "SelectedTab.LastPageCommand" } },
+              { "type": "MenuItem", "text": "Next tab", "shortcutKey": "pageDown", "shortcutModifiers": "control", "clicked": { "command": "NextTabCommand" } },
+              { "type": "MenuItem", "text": "Previous tab", "shortcutKey": "pageUp", "shortcutModifiers": "control", "clicked": { "command": "PreviousTabCommand" } }
+            ]
+          },
+          {
+            "type": "MenuItem",
+            "text": "Tools",
+            "children": [
+              { "type": "MenuItem", "text": "Find", "shortcutKey": "f", "shortcutModifiers": "control", "clicked": { "command": "SelectedTab.FindCommand" } },
+              { "type": "MenuItem", "text": "Find and replace…", "clicked": { "command": "SelectedTab.FindAndReplaceCommand" } },
+              { "type": "MenuItem", "text": "Search a folder…", "clicked": { "command": "SearchFolderCommand" } },
+              { "type": "MenuItem", "text": "Batch actions…", "clicked": { "command": "ShowBatchActionsCommand" } },
+              { "type": "MenuItem", "text": "Read aloud", "clicked": { "command": "SelectedTab.ToggleReadAloudCommand" } },
+              { "type": "MenuItem", "text": "Preferences…", "shortcutKey": "comma", "shortcutModifiers": "control", "clicked": { "command": "PreferencesCommand" } }
+            ]
+          },
+          {
+            "type": "MenuItem",
+            "text": "Help",
+            "children": [
+              { "type": "MenuItem", "text": "Licences", "clicked": { "command": "LicencesCommand" } }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ToolBar",
         "name": "tools",
         "children": [
-          { "type": "Button", "name": "open", "text": "Open", "toolTip": "Open documents", "clicked": { "command": "OpenCommand" } },
-          { "type": "Button", "name": "convert", "text": "Pictures to PDF", "clicked": { "command": "ConvertPicturesCommand" } },
-          { "type": "Button", "name": "close", "text": "Close tab", "clicked": { "command": "CloseTabCommand", "parameter": { "bind": "SelectedTab" } } },
-          { "type": "Button", "name": "tone", "text": "Page tone", "clicked": { "command": "TogglePageToneCommand" } }
+          { "type": "ToolButton", "name": "open", "text": "Open", "showText": true, "toolTip": "Open documents", "clicked": { "command": "OpenCommand" } },
+          { "type": "ToolButton", "name": "convert", "text": "Pictures to PDF", "showText": true, "clicked": { "command": "ConvertPicturesCommand" } },
+          { "type": "ToolButton", "name": "tone", "text": "Page tone", "showText": true, "isToggle": true, "isChecked": { "bind": "PageToneEnabled" }, "clicked": { "command": "TogglePageToneCommand" } }
         ]
       },
       {
@@ -35,7 +109,7 @@
         "itemViews": { "bind": "Tabs", "view": "HyperPdf.Desktop.Views.DocumentTabView", "selected": "SelectedTab" },
         "closeRequested": { "command": "CloseTabCommand" }
       },
-      { "type": "Label", "name": "status", "text": { "bind": "StatusMessage" } }
+      { "type": "StatusBar", "name": "statusBar", "children": [ { "type": "Label", "name": "status", "text": { "bind": "StatusMessage" } } ] }
     ]
   }
 }
