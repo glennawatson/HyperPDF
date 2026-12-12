@@ -6,7 +6,6 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Layout;
 using HyperPdf.Core.Navigation;
-using HyperPdf.Presentation.Input;
 
 namespace HyperPdf.Presentation.Canvas;
 
@@ -314,23 +313,23 @@ public static class CanvasViewportMixins
         /// <param name="key">The key.</param>
         /// <param name="modifiers">The modifiers held.</param>
         /// <returns><see langword="true"/> when handled.</returns>
-        public bool HandlePageByPageKey(ViewerKey key, ViewerModifiers modifiers)
+        public bool HandlePageByPageKey(Key key, KeyModifiers modifiers)
         {
             var host = state.Host;
-            if (!state.Layout.Options.PageByPage || !host.HasScroller || (modifiers & ~ViewerModifiers.Shift) != 0)
+            if (!state.Layout.Options.PageByPage || !host.HasScroller || (modifiers & ~KeyModifiers.Shift) != 0)
             {
                 return false;
             }
 
             var page = host.ViewportSize.Height;
-            var shift = (modifiers & ViewerModifiers.Shift) != 0;
+            var shift = (modifiers & KeyModifiers.Shift) != 0;
             return key switch
             {
-                ViewerKey.Down => state.StepPageByPage(CanvasMetrics.LineStep),
-                ViewerKey.Up => state.StepPageByPage(-CanvasMetrics.LineStep),
-                ViewerKey.PageDown or ViewerKey.Right => state.StepPageByPage(page),
-                ViewerKey.PageUp or ViewerKey.Left => state.StepPageByPage(-page),
-                ViewerKey.Space => state.StepPageByPage(shift ? -page : page),
+                Key.Down => state.StepPageByPage(CanvasMetrics.LineStep),
+                Key.Up => state.StepPageByPage(-CanvasMetrics.LineStep),
+                Key.PageDown or Key.Right => state.StepPageByPage(page),
+                Key.PageUp or Key.Left => state.StepPageByPage(-page),
+                Key.Space => state.StepPageByPage(shift ? -page : page),
                 _ => false,
             };
         }

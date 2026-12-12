@@ -6,11 +6,11 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using HyperPdf.Core.Geometry;
-using HyperPdf.Core.Layout;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer.Icons;
 using HyperPdf.Viewer.Text;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
@@ -65,11 +65,11 @@ internal static class FormOverlays
         var keys = input.WhereKeyPress();
         var acceptTriggers = Signal.Merge(
             presses.Where(static item => item.Action == OverlayAction.Accept).AsSignal(),
-            keys.Where(key => key.Key == ViewerKey.Enter && request.AcceptText is not null && CanRunAccept(request)).AsSignal());
+            keys.Where(key => key.Key == Key.Enter && request.AcceptText is not null && CanRunAccept(request)).AsSignal());
         var answers = Signal.Merge(
                 acceptTriggers.Where(_ => request.AcceptCommand is null).Select(static _ => true),
                 presses.Where(static item => item.Action == OverlayAction.Cancel).Select(static _ => false),
-                keys.Where(static key => key.Key == ViewerKey.Escape).Select(static _ => false),
+                keys.Where(static key => key.Key == Key.Escape).Select(static _ => false),
                 input.SelectDismissals().Select(static _ => false),
                 (request.Answered ?? Signal.Never<bool>()).ObserveOn(RxSchedulers.MainThreadScheduler))
             .Select(static agreed => (bool?)agreed)
@@ -122,10 +122,10 @@ internal static class FormOverlays
     {
         var keys = input.WhereKeyPress();
         return new(
-            keys.Where(static key => key.Key == ViewerKey.Back)
+            keys.Where(static key => key.Key == Key.Back)
                 .SubscribeSafe(_ => EditFocused(request, builder, ui, edits, changes, static (_, text) => ChromeText.WithoutLast(text)), ErrorTrace.Write),
-            keys.Where(static key => key.Key is ViewerKey.Up or ViewerKey.Down)
-                .SubscribeSafe(key => StepOrScroll(request, builder, ui, edits, changes, key.Key == ViewerKey.Up ? 1 : -1), ErrorTrace.Write),
+            keys.Where(static key => key.Key is Key.Up or Key.Down)
+                .SubscribeSafe(key => StepOrScroll(request, builder, ui, edits, changes, key.Key == Key.Up ? 1 : -1), ErrorTrace.Write),
             Signal.Merge(keys.Select(static key => LinesOf(key.Key)), input.SelectScrollRows()).Where(static lines => lines != 0)
                 .SubscribeSafe(lines => Scroll(changes, lines), ErrorTrace.Write),
             request.Shortcut is { } shortcut
@@ -137,10 +137,10 @@ internal static class FormOverlays
     /// <summary>Tells how far a key moves the rows.</summary>
     /// <param name="key">The key.</param>
     /// <returns>The lines to move down, negative to move up, or zero for a key that does not move the rows.</returns>
-    private static int LinesOf(ViewerKey key) => key switch
+    private static int LinesOf(Key key) => key switch
     {
-        ViewerKey.PageDown => PageLines,
-        ViewerKey.PageUp => -PageLines,
+        Key.PageDown => PageLines,
+        Key.PageUp => -PageLines,
         _ => 0,
     };
 
@@ -445,7 +445,7 @@ internal static class FormOverlays
         var last = Math.Min(lines.Count, first + shown);
         var lineLook = new FormLineLook(labelWidth, metrics.Padding, metrics.Gap, runs, fit.Style) { ResetRoom = resetRoom, ResetName = UiText.Get("Reset") };
         FormLayout.AddLines(items, lines.GetRange(first, last - first), new(rowsLeft, y, rowsWidth, metrics.RowHeight), in lineLook);
-        FormLayout.AddScrollBar(items, new(rowsLeft + rowsWidth - metrics.Padding, y, metrics.OverlayScrollWidth, metrics.RowHeight * shown), first, shown, lines.Count, place.Theme);
+        FormLayout.AddScrollBar(items, new(rowsLeft + rowsWidth - metrics.Padding, y, metrics.OverlayScrollWidth, metrics.RowHeight * shown), first, shown, lines.Count, place.Look);
 
         var buttonsTop = top + height - metrics.ToolbarHeight - metrics.Padding + metrics.Gap;
         var buttonRow = new ChromeRow(items, runs, metrics, rowsLeft + metrics.Padding, buttonsTop, metrics.ToolbarHeight - metrics.Gap - metrics.Gap)
@@ -504,7 +504,7 @@ internal static class FormOverlays
         var metrics = place.Metrics;
         var inset = metrics.Gap;
         var ground = new LayoutRect(area.X + inset, area.Y + inset, area.Width - inset, area.Height - inset - inset);
-        items.Add(new(ChromeItemKind.Panel, null, 0, string.Empty, ground, false, false) { Ground = place.Theme.Bar });
+        items.Add(new(ChromeItemKind.Panel, null, 0, string.Empty, ground, false, false) { Ground = place.Look.Theme.Bar });
         var strip = builder.Rows.Exists(static row => row.UnderPicture) ? metrics.ToolbarHeight : 0;
         var picture = new LayoutRect(area.X + metrics.Padding, area.Y + metrics.Padding, area.Width - metrics.Padding - metrics.Padding, area.Height - metrics.Padding - metrics.Padding - strip);
         if (strip > 0)

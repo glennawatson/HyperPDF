@@ -20,11 +20,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\HyperPdf.Core\HyperPdf.Core.csproj" />
-    <ProjectReference Include="..\..\HyperPdf.Windowing\HyperPdf.Windowing.csproj" />
-    <ProjectReference Include="..\..\HyperPdf.Rendering.Cpu\HyperPdf.Rendering.Cpu.csproj" />
-    <ProjectReference Include="..\..\HyperPdf.Rendering.Vulkan\HyperPdf.Rendering.Vulkan.csproj" />
-    <ProjectReference Include="..\..\HyperPdf.Rendering.Direct3D\HyperPdf.Rendering.Direct3D.csproj" />
-    <ProjectReference Include="..\..\HyperPdf.Rendering.Direct3D12\HyperPdf.Rendering.Direct3D12.csproj" />
+    <PackageReference Include="HyperPresentation.Windowing" />
+    <PackageReference Include="HyperPresentation.Rendering.Cpu" />
+    <PackageReference Include="HyperPresentation.Rendering.Vulkan" />
+    <PackageReference Include="HyperPresentation.Rendering.Direct3D" />
+    <PackageReference Include="HyperPresentation.Rendering.Direct3D12" />
     <ProjectReference Include="..\..\HyperPdf.Localisation\HyperPdf.Localisation.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Viewer\HyperPdf.Viewer.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Platform.Cups\HyperPdf.Platform.Cups.csproj" />

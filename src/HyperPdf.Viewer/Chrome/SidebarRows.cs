@@ -62,13 +62,6 @@ internal static class SidebarRows
         SidebarMode.Parts, SidebarMode.Media,
     ];
 
-    /// <summary>Gets the tabs of the side panel, in the order they are shown.</summary>
-    internal static ReadOnlySpan<SidebarMode> Modes =>
-    [
-        SidebarMode.Thumbnails, SidebarMode.Outline, SidebarMode.Search, SidebarMode.Annotations, SidebarMode.Attachments, SidebarMode.Layers, SidebarMode.Parts,
-        SidebarMode.Media, SidebarMode.Tags,
-    ];
-
     /// <summary>Gets a tab of the side panel as the value its button passes to the command.</summary>
     /// <param name="mode">The tab.</param>
     /// <returns>The value.</returns>

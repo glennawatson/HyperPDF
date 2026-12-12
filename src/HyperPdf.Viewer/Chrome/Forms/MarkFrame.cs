@@ -4,7 +4,7 @@
 
 using System.Diagnostics;
 using HyperPdf.Core.Annotations;
-using HyperPdf.Core.Rendering;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Viewer.Chrome.Forms;
 

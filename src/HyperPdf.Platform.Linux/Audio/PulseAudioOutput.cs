@@ -4,9 +4,10 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Platform;
+using System.Runtime.InteropServices;
 using HyperPdf.Core.Reactive;
 using HyperPdf.Core.Speech;
+using HyperPresentation.Core.Platform;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Platform.Linux.Audio;
@@ -152,8 +153,14 @@ public sealed unsafe class PulseAudioOutput : IAudioOutput
     /// <returns><see langword="true"/> when found.</returns>
     private static bool LoadLibrary()
     {
-        NativeLibraries.Register(typeof(PulseAudioOutput).Assembly, NativeMethods.Library, Candidates);
-        return NativeLibraries.TryLoad(typeof(PulseAudioOutput).Assembly, NativeMethods.Library);
+        _ = NativeLibraries.Register(typeof(PulseAudioOutput).Assembly, new Dictionary<string, string[]> { [NativeMethods.Library] = Candidates });
+        if (!NativeLibraries.TryLoad(Candidates, out var handle))
+        {
+            return false;
+        }
+
+        NativeLibrary.Free(handle);
+        return true;
     }
 
     /// <summary>Writes the audio piece by piece, then waits for it to finish playing.</summary>

@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Geometry;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Core.Layout;
 

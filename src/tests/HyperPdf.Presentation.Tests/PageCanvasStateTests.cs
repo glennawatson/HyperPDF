@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using HyperPdf.Core.Layout;
 using HyperPdf.ViewModels.Tests;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Presentation.Tests;
 
@@ -117,7 +118,7 @@ public sealed class PageCanvasStateTests
         var (_, state) = CanvasUnderTest.Create(tab);
         state.RebuildLayout();
 
-        await Assert.That(state.HandlePageByPageKey(ViewerKey.PageDown, ViewerModifiers.None)).IsFalse();
+        await Assert.That(state.HandlePageByPageKey(Key.PageDown, KeyModifiers.None)).IsFalse();
         await Assert.That(state.StepPageByPage(1)).IsFalse();
     }
 
@@ -134,7 +135,7 @@ public sealed class PageCanvasStateTests
         var (_, state) = CanvasUnderTest.Create(tab);
         state.RebuildLayout();
 
-        await Assert.That(state.HandlePageByPageKey(ViewerKey.PageDown, ViewerModifiers.Control)).IsFalse();
+        await Assert.That(state.HandlePageByPageKey(Key.PageDown, KeyModifiers.Control)).IsFalse();
     }
 
     /// <summary>Page by page, Page Down moves the view on to the next page.</summary>
@@ -150,7 +151,7 @@ public sealed class PageCanvasStateTests
         var (host, state) = CanvasUnderTest.Create(tab);
         state.RebuildLayout();
 
-        var handled = state.HandlePageByPageKey(ViewerKey.PageDown, ViewerModifiers.None);
+        var handled = state.HandlePageByPageKey(Key.PageDown, KeyModifiers.None);
 
         await Assert.That(handled).IsTrue();
         await Assert.That(host.ScrollOffset.Y).IsGreaterThan(0);

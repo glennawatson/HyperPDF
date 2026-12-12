@@ -5,7 +5,7 @@
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
-using HyperPdf.Core.Reactive;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Core.Search;

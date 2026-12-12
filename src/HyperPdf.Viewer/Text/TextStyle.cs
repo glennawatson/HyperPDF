@@ -15,4 +15,10 @@ public readonly record struct TextStyle(int Size, bool Bold, uint Color)
 {
     /// <summary>Gets a value indicating whether the text is set in the bundled serif font instead of the sans serif one the window uses.</summary>
     public bool Serif { get; init; }
+
+    /// <summary>Gets the font used by the presentation text renderer.</summary>
+    internal HyperPresentation.Text.TextStyle Font => new(Size, Bold ? HyperPresentation.Text.TextWeight.Strong : HyperPresentation.Text.TextWeight.Normal)
+    {
+        Family = Serif ? HyperPresentation.Text.TextFamily.Serif : HyperPresentation.Text.TextFamily.Sans,
+    };
 }

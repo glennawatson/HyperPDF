@@ -6,12 +6,12 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Windowing.Tests;
 
@@ -95,7 +95,7 @@ public sealed class ViewerTabDragTests
     {
         var order = await WithTwoTabs(static (session, window, tabs) =>
         {
-            Press(window, tabs[0], ViewerButtons.Middle);
+            Press(window, tabs[0], PointerButtons.Middle);
             _ = PumpUntil(session, () => session.Main.Tabs.Count == 1);
             return session.Main.Tabs.Select(static tab => tab.FileName).ToArray();
         });
@@ -110,7 +110,7 @@ public sealed class ViewerTabDragTests
     {
         var opened = await WithTwoTabs(static (session, window, tabs) =>
         {
-            Press(window, tabs[1], ViewerButtons.Right);
+            Press(window, tabs[1], PointerButtons.Right);
             return PumpUntil(session, () => session.Chrome.HasOverlay);
         });
 
@@ -264,16 +264,16 @@ public sealed class ViewerTabDragTests
         var toX = (int)(to.Bounds.X + (to.Bounds.Width / Half));
         var y = (int)(from.Bounds.Y + (from.Bounds.Height / Half));
         window.Send(new(WindowEventKind.PointerMoved, fromX, y, 0, 0));
-        window.Send(new(WindowEventKind.PointerDown, fromX, y, (uint)ViewerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerDown, fromX, y, (uint)PointerButtons.Left, 0));
         window.Send(new(WindowEventKind.PointerMoved, toX, y, 0, 0));
-        window.Send(new(WindowEventKind.PointerUp, toX, y, (uint)ViewerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerUp, toX, y, (uint)PointerButtons.Left, 0));
     }
 
     /// <summary>Presses a button in the middle of a control and lets go of it there.</summary>
     /// <param name="window">The window.</param>
     /// <param name="item">The control.</param>
     /// <param name="button">The button.</param>
-    private static void Press(HeadlessWindow window, ChromeItem item, ViewerButtons button)
+    private static void Press(HeadlessWindow window, ChromeItem item, PointerButtons button)
     {
         var x = (int)(item.Bounds.X + (item.Bounds.Width / Half));
         var y = (int)(item.Bounds.Y + (item.Bounds.Height / Half));

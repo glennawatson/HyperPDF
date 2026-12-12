@@ -17,7 +17,7 @@ jobs:
       contents: read
       actions: write
       pull-requests: write
-    uses: glennawatson/actions-common/.github/workflows/workflow-common-setup-and-build.yml@4163d14e04b89a20a15654f746828779d06cd000 # main
+    uses: glennawatson/actions-common/.github/workflows/workflow-common-setup-and-build.yml@b6db5397d4c9498202bd71a5ffce8869b0728d2b # main
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -31,6 +31,23 @@ jobs:
       dotnetVersions: |
         11.x
         10.x
+  notices:
+    name: Check third-party notice generation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup .NET
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@b6db5397d4c9498202bd71a5ffce8869b0728d2b # main
+        with:
+          src-folder: '.'
+          stamp-version: 'false'
+          dotnet-versions: 11.x
+      - name: Generate notices from the published NuGet packages
+        run: dotnet run --file src/tools/RefreshThirdPartyNotices.cs
   macos-changes:
     name: Check for macOS changes
     runs-on: ubuntu-latest
@@ -40,7 +57,7 @@ jobs:
     steps:
       - name: Check for changes affecting macOS
         id: changes
-        uses: glennawatson/actions-common/.github/actions/detect-changes@4163d14e04b89a20a15654f746828779d06cd000 # main
+        uses: glennawatson/actions-common/.github/actions/detect-changes@b6db5397d4c9498202bd71a5ffce8869b0728d2b # main
         with:
           detect-macos: 'true'
   # The shared build covers x64 Linux, Windows and macOS. These runners cover the other architectures.
@@ -50,7 +67,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm, windows-11-arm]
-    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@4163d14e04b89a20a15654f746828779d06cd000 # main
+    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@b6db5397d4c9498202bd71a5ffce8869b0728d2b # main
     with:
       runner: ${{ matrix.runner }}
       srcFolder: 'src'
@@ -68,7 +85,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [macos-15-intel]
-    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@4163d14e04b89a20a15654f746828779d06cd000 # main
+    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@b6db5397d4c9498202bd71a5ffce8869b0728d2b # main
     with:
       runner: ${{ matrix.runner }}
       # If change detection fails, require the full macOS checks.
@@ -85,7 +102,7 @@ jobs:
   ci-result:
     name: ci-result
     if: always()
-    needs: [build, macos-changes, build-arm, build-macos-intel]
+    needs: [build, notices, macos-changes, build-arm, build-macos-intel]
     runs-on: ubuntu-latest
     permissions: {}
     steps:

@@ -9,7 +9,9 @@ using HyperPdf.Core.Layout;
 using HyperPdf.Core.Rendering;
 using HyperPdf.Presentation.Canvas;
 using HyperPdf.Viewer.Text;
-using HyperPdf.Windowing.Rendering;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Core.Rendering;
+using HyperPresentation.Windowing.Rendering;
 
 namespace HyperPdf.Viewer;
 

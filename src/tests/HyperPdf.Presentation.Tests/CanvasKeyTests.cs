@@ -4,6 +4,7 @@
 
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Tests;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Presentation.Tests;
 
@@ -28,8 +29,8 @@ public sealed class CanvasKeyTests
         var (_, state) = CanvasUnderTest.Create(tab);
         state.RebuildLayout();
 
-        var selected = state.PressKey(ViewerKey.A, ViewerModifiers.Control).Handled;
-        var copied = state.PressKey(ViewerKey.C, ViewerModifiers.Control);
+        var selected = state.PressKey(Key.A, KeyModifiers.Control).Handled;
+        var copied = state.PressKey(Key.C, KeyModifiers.Control);
 
         await Assert.That(selected).IsTrue();
         await Assert.That(copied.Handled).IsTrue();
@@ -50,9 +51,9 @@ public sealed class CanvasKeyTests
         var (_, state) = CanvasUnderTest.Create(tab);
         state.RebuildLayout();
 
-        var end = state.PressKey(ViewerKey.End, ViewerModifiers.None).Handled;
+        var end = state.PressKey(Key.End, KeyModifiers.None).Handled;
         var last = tab.Destination.PageIndex;
-        var home = state.PressKey(ViewerKey.Home, ViewerModifiers.None).Handled;
+        var home = state.PressKey(Key.Home, KeyModifiers.None).Handled;
 
         await Assert.That(end).IsTrue();
         await Assert.That(last).IsEqualTo(Pages - 1);
@@ -73,17 +74,17 @@ public sealed class CanvasKeyTests
         var (_, state) = CanvasUnderTest.Create(tab);
         state.RebuildLayout();
 
-        var held = state.PressKey(ViewerKey.Space, ViewerModifiers.None);
+        var held = state.PressKey(Key.Space, KeyModifiers.None);
         var cursor = held.Cursor;
         var handled = held.Handled;
         var heldFlag = state.Tools.SpaceHeld;
-        var released = state.ReleaseKey(ViewerKey.Space, ViewerModifiers.None);
+        var released = state.ReleaseKey(Key.Space, KeyModifiers.None);
 
         await Assert.That(handled).IsTrue();
-        await Assert.That(cursor).IsEqualTo(ViewerCursor.Hand);
+        await Assert.That(cursor).IsEqualTo(PointerCursor.Hand);
         await Assert.That(heldFlag).IsTrue();
         await Assert.That(released.Handled).IsTrue();
-        await Assert.That(released.Cursor).IsEqualTo(ViewerCursor.Inherit);
+        await Assert.That(released.Cursor).IsEqualTo(PointerCursor.Inherit);
         await Assert.That(state.Tools.SpaceHeld).IsFalse();
     }
 
@@ -98,8 +99,8 @@ public sealed class CanvasKeyTests
         var (_, state) = CanvasUnderTest.Create(main.SelectedTab!);
         state.RebuildLayout();
 
-        await Assert.That(state.ReleaseKey(ViewerKey.Enter, ViewerModifiers.None).Handled).IsFalse();
-        await Assert.That(state.ReleaseKey(ViewerKey.Space, ViewerModifiers.None).Handled).IsFalse();
+        await Assert.That(state.ReleaseKey(Key.Enter, KeyModifiers.None).Handled).IsFalse();
+        await Assert.That(state.ReleaseKey(Key.Space, KeyModifiers.None).Handled).IsFalse();
     }
 
     /// <summary>Escape goes back to selecting text from another page tool, and does nothing when it already is.</summary>
@@ -116,13 +117,13 @@ public sealed class CanvasKeyTests
         var (_, state) = CanvasUnderTest.Create(tab);
         state.RebuildLayout();
 
-        var first = state.PressKey(ViewerKey.Escape, ViewerModifiers.None);
+        var first = state.PressKey(Key.Escape, KeyModifiers.None);
         var cursor = first.Cursor;
         var handled = first.Handled;
-        var again = state.PressKey(ViewerKey.Escape, ViewerModifiers.None).Handled;
+        var again = state.PressKey(Key.Escape, KeyModifiers.None).Handled;
 
         await Assert.That(handled).IsTrue();
-        await Assert.That(cursor).IsEqualTo(ViewerCursor.Inherit);
+        await Assert.That(cursor).IsEqualTo(PointerCursor.Inherit);
         await Assert.That(tab.PageTools.PageTool).IsEqualTo(PageTool.SelectText);
         await Assert.That(again).IsFalse();
     }
@@ -138,6 +139,6 @@ public sealed class CanvasKeyTests
         var (_, state) = CanvasUnderTest.Create(main.SelectedTab!);
         state.RebuildLayout();
 
-        await Assert.That(state.PressKey(ViewerKey.Other, ViewerModifiers.None).Handled).IsFalse();
+        await Assert.That(state.PressKey(Key.Other, KeyModifiers.None).Handled).IsFalse();
     }
 }

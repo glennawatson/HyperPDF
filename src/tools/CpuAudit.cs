@@ -48,6 +48,9 @@ namespace HyperPdf.Scripts
         /// <summary>The namespace prefix of the managed PDF engine and its drawing backend.</summary>
         private const string HyperPdfPrefix = "HyperPdfLibrary.";
 
+        /// <summary>The namespace prefix of the HyperPresentation windowing and render backends.</summary>
+        private const string UiPrefix = "HyperPresentation.";
+
         /// <summary>The namespace prefix of the benchmark classes.</summary>
         private const string BenchmarkPrefix = "HyperPdf.Benchmarks.";
 
@@ -322,6 +325,7 @@ namespace HyperPdf.Scripts
         /// <returns><see langword="true"/> for library code.</returns>
         private static bool IsLibrary(string name) =>
             name.StartsWith(HyperPdfPrefix, StringComparison.Ordinal)
+            || name.StartsWith(UiPrefix, StringComparison.Ordinal)
             || (name.StartsWith(LibraryPrefix, StringComparison.Ordinal) && !name.StartsWith(BenchmarkPrefix, StringComparison.Ordinal));
 
         /// <summary>Gets the change from one value to another, in percent.</summary>
@@ -460,6 +464,12 @@ namespace HyperPdf.Scripts
                 }
             }
 
+            /// <summary>Gets whether a frame is HyperPDF or HyperPresentation code, benchmarks included, whose source line a sample is counted against.</summary>
+            /// <param name="name">The method.</param>
+            /// <returns><see langword="true"/> for HyperPDF or HyperPresentation code.</returns>
+            private static bool IsSourceLineFrame(string name) =>
+                name.StartsWith("HyperPdf", StringComparison.Ordinal) || name.StartsWith(UiPrefix, StringComparison.Ordinal);
+
             /// <summary>Counts a sample for the source line of the innermost HyperPDF frame, when the build's PDB files are available.</summary>
             /// <param name="library">The innermost HyperPDF frame, or <see langword="null"/> when there is none.</param>
             private void CountLine(TraceCodeAddress? library)
@@ -520,7 +530,7 @@ namespace HyperPdf.Scripts
                         break;
                     }
 
-                    library ??= name.StartsWith("HyperPdf", StringComparison.Ordinal) ? frame.CodeAddress : null;
+                    library ??= IsSourceLineFrame(name) ? frame.CodeAddress : null;
                     _frames.Add(name);
                 }
 

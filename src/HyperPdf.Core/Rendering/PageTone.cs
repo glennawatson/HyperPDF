@@ -6,7 +6,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
-using HyperPdf.Core.Documents;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Core.Rendering;
 

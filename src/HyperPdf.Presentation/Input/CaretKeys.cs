@@ -13,7 +13,7 @@ public static class CaretKeys
     /// <summary>Determines whether a key moves the caret.</summary>
     /// <param name="key">The key.</param>
     /// <returns><see langword="true"/> for the four arrow keys.</returns>
-    public static bool IsCaretKey(ViewerKey key) => key is ViewerKey.Left or ViewerKey.Right or ViewerKey.Up or ViewerKey.Down;
+    public static bool IsCaretKey(Key key) => key is Key.Left or Key.Right or Key.Up or Key.Down;
 
     /// <summary>Works out where an arrow key moves the caret.</summary>
     /// <param name="document">The document.</param>
@@ -21,12 +21,12 @@ public static class CaretKeys
     /// <param name="key">The key.</param>
     /// <param name="scratch">A list the caller owns, which receives character bounds while this works.</param>
     /// <returns>The new position, or the position on page -1 at either end of the document or for any other key.</returns>
-    public static CharacterPosition GetNext(IDocument document, CharacterPosition from, ViewerKey key, List<PageRect> scratch) => key switch
+    public static CharacterPosition GetNext(IDocument document, CharacterPosition from, Key key, List<PageRect> scratch) => key switch
     {
-        ViewerKey.Right => CaretNavigation.Step(document, from, 1),
-        ViewerKey.Left => CaretNavigation.Step(document, from, -1),
-        ViewerKey.Down => CaretNavigation.StepLine(document, from, 1, scratch),
-        ViewerKey.Up => CaretNavigation.StepLine(document, from, -1, scratch),
+        Key.Right => CaretNavigation.Step(document, from, 1),
+        Key.Left => CaretNavigation.Step(document, from, -1),
+        Key.Down => CaretNavigation.StepLine(document, from, 1, scratch),
+        Key.Up => CaretNavigation.StepLine(document, from, -1, scratch),
         _ => CaretNavigation.None(),
     };
 }

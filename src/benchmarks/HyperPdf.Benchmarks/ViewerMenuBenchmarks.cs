@@ -6,11 +6,11 @@ using System.Diagnostics;
 using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.Viewer;
 using HyperPdf.Windowing.Tests;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Benchmarks;
 
@@ -107,26 +107,26 @@ public class ViewerMenuBenchmarks
     /// <summary>Opens the File menu with F10, draws it, closes it with Escape and draws again.</summary>
     /// <returns>Whether the menu was open.</returns>
     [Benchmark(Baseline = true)]
-    public bool OpenFileMenuWithF10() => OpenAndClose(ViewerKey.F10, ViewerModifiers.None);
+    public bool OpenFileMenuWithF10() => OpenAndClose(Key.F10, KeyModifiers.None);
 
     /// <summary>Opens the Document menu with Alt and D, draws it, closes it with Escape and draws again.</summary>
     /// <returns>Whether the menu was open.</returns>
     [Benchmark]
-    public bool OpenDocumentMenuWithAlt() => OpenAndClose(ViewerKey.D, ViewerModifiers.Alt);
+    public bool OpenDocumentMenuWithAlt() => OpenAndClose(Key.D, KeyModifiers.Alt);
 
     /// <summary>Opens File, presses Right through every menu on the bar back to File, drawing each, then closes it.</summary>
     /// <returns>Whether a menu was open at the end.</returns>
     [Benchmark]
     public bool MoveAlongTheMenus()
     {
-        Key(ViewerKey.F10, ViewerModifiers.None);
+        PressKey(Key.F10, KeyModifiers.None);
         for (var step = 0; step < MenuCount; step++)
         {
-            Key(ViewerKey.Right, ViewerModifiers.None);
+            PressKey(Key.Right, KeyModifiers.None);
         }
 
         var open = _session.Chrome.HasOverlay;
-        Key(ViewerKey.Escape, ViewerModifiers.None);
+        PressKey(Key.Escape, KeyModifiers.None);
         return open;
     }
 
@@ -138,12 +138,12 @@ public class ViewerMenuBenchmarks
         const int x = (int)(Width * PressShare);
         const int y = (int)(Height * PressShare);
         _window.Send(new(WindowEventKind.PointerMoved, x, y, 0, 0));
-        _window.Send(new(WindowEventKind.PointerDown, x, y, (uint)ViewerButtons.Right, 0));
-        _window.Send(new(WindowEventKind.PointerUp, x, y, (uint)ViewerButtons.Right, 0));
+        _window.Send(new(WindowEventKind.PointerDown, x, y, (uint)PointerButtons.Right, 0));
+        _window.Send(new(WindowEventKind.PointerUp, x, y, (uint)PointerButtons.Right, 0));
         _ = _session.PumpOnce(0);
         _session.Canvas.DrawFrame();
         var open = _session.Chrome.HasOverlay;
-        Key(ViewerKey.Escape, ViewerModifiers.None);
+        PressKey(Key.Escape, KeyModifiers.None);
         return open;
     }
 
@@ -151,18 +151,18 @@ public class ViewerMenuBenchmarks
     /// <param name="key">The key that opens the menu.</param>
     /// <param name="modifiers">The modifier keys held.</param>
     /// <returns>Whether the menu was open.</returns>
-    private bool OpenAndClose(ViewerKey key, ViewerModifiers modifiers)
+    private bool OpenAndClose(Key key, KeyModifiers modifiers)
     {
-        Key(key, modifiers);
+        PressKey(key, modifiers);
         var open = _session.Chrome.HasOverlay;
-        Key(ViewerKey.Escape, ViewerModifiers.None);
+        PressKey(Key.Escape, KeyModifiers.None);
         return open;
     }
 
     /// <summary>Sends a key press, lets the window take it and draws the frame.</summary>
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
-    private void Key(ViewerKey key, ViewerModifiers modifiers)
+    private void PressKey(Key key, KeyModifiers modifiers)
     {
         _window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)key, (uint)modifiers));
         _ = _session.PumpOnce(0);

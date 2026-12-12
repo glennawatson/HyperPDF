@@ -5,13 +5,13 @@
 using System.Diagnostics;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.ViewModels.Viewing;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Windowing.Tests;
 
@@ -84,8 +84,8 @@ public sealed class ViewerFullViewTests
             var x = (int)(leave.Bounds.X + (leave.Bounds.Width / Half));
             var y = (int)(leave.Bounds.Y + (leave.Bounds.Height / Half));
             window.Send(new(WindowEventKind.PointerMoved, x, y, 0, 0));
-            window.Send(new(WindowEventKind.PointerDown, x, y, (uint)ViewerButtons.Left, 0));
-            window.Send(new(WindowEventKind.PointerUp, x, y, (uint)ViewerButtons.Left, 0));
+            window.Send(new(WindowEventKind.PointerDown, x, y, (uint)PointerButtons.Left, 0));
+            window.Send(new(WindowEventKind.PointerUp, x, y, (uint)PointerButtons.Left, 0));
             return new ReadOutcome(buttons.Length, tabs, PumpUntil(session, () => !tab.IsReading));
         });
 

@@ -5,12 +5,12 @@
 using System.Diagnostics;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Windowing.Tests;
@@ -62,13 +62,13 @@ public sealed class OverlayStreamTests
             using var session = new ViewerSession(window, services, context);
             using var plain = session.Chrome.Confirm(Ask(First)).SubscribeSafe(answers.Add, static _ => { });
             _ = PumpUntil(session, () => Showing(session.Chrome, First));
-            Press(window, ViewerKey.Enter);
+            Press(window, Key.Enter);
             _ = PumpUntil(session, () => answers.Count == 1);
             using var tabbed = session.Chrome.Confirm(Ask(Second)).SubscribeSafe(answers.Add, static _ => { });
             _ = PumpUntil(session, () => Showing(session.Chrome, Second));
-            Press(window, ViewerKey.Tab);
+            Press(window, Key.Tab);
             Settle(session);
-            Press(window, ViewerKey.Enter);
+            Press(window, Key.Enter);
             _ = PumpUntil(session, () => answers.Count > 1);
         }
         finally
@@ -80,6 +80,39 @@ public sealed class OverlayStreamTests
         await Assert.That(answers.Count).IsEqualTo(Expected.Length);
         await Assert.That(answers[0]).IsFalse();
         await Assert.That(answers[1]).IsTrue();
+    }
+
+    /// <summary>A generated password field edits the real answer without exposing it in the window's accessibility targets.</summary>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task MaskedPromptEditsAndReturnsTheUnmaskedAnswer()
+    {
+        var folder = NewFolder();
+        var before = SynchronizationContext.Current;
+        var answers = new List<string?>();
+        bool masked;
+        try
+        {
+            using var window = new HeadlessWindow(Width, Height);
+            var context = ViewerSession.UseWindowThread(window);
+            using var services = new AppServices(new SettingsStore(Path.Combine(folder, SettingsFile)), new HyperPdfEngine(), new FallbackPlatform(), new ViewerRenderHead(window));
+            using var session = new ViewerSession(window, services, context);
+            using var asking = session.Chrome.Prompt(new(First, "Password", "ab", "Open", true)).SubscribeSafe(answers.Add, static _ => { });
+            _ = PumpUntil(session, () => Showing(session.Chrome, First));
+            Press(window, Key.Left);
+            window.Send(new(WindowEventKind.TextInput, 0, 0, 'x', 0));
+            masked = PumpUntil(session, () => session.Chrome.Question?.Reader is { } reader && reader.Get(reader.FocusedId)?.Text?.Value == "•••");
+            Press(window, Key.Enter);
+            _ = PumpUntil(session, () => answers.Count == 1);
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(before);
+            Directory.Delete(folder, true);
+        }
+
+        await Assert.That(masked).IsTrue();
+        await Assert.That(answers.Single()).IsEqualTo("axb");
     }
 
     /// <summary>The answer of a dialog is given once, even when Escape is pressed again after it closed.</summary>
@@ -100,9 +133,9 @@ public sealed class OverlayStreamTests
             using var session = new ViewerSession(window, services, context);
             using var asking = session.Chrome.Confirm(Ask(First)).SubscribeSafe(answers.Add, static _ => { });
             opened = PumpUntil(session, () => Showing(session.Chrome, First));
-            Press(window, ViewerKey.Escape);
+            Press(window, Key.Escape);
             closed = PumpUntil(session, () => !Showing(session.Chrome, First));
-            Press(window, ViewerKey.Escape);
+            Press(window, Key.Escape);
             Settle(session);
         }
         finally
@@ -139,10 +172,10 @@ public sealed class OverlayStreamTests
             _ = PumpUntil(session, () => Showing(chrome, First));
             using var second = chrome.Confirm(Ask(Second)).SubscribeSafe(_ => order.Add(Second), static _ => { });
             secondShown = PumpUntil(session, () => Showing(chrome, Second));
-            Press(window, ViewerKey.Escape);
+            Press(window, Key.Escape);
             _ = PumpUntil(session, () => order.Count == 1);
             firstBack = PumpUntil(session, () => Showing(chrome, First) && !Showing(chrome, Second));
-            Press(window, ViewerKey.Escape);
+            Press(window, Key.Escape);
             allClosed = PumpUntil(session, () => !Showing(chrome, First) && order.Count == 2);
         }
         finally
@@ -177,10 +210,10 @@ public sealed class OverlayStreamTests
             IDisposable? next = null;
             using var first = chrome.Confirm(Ask(First)).SubscribeSafe(_ => next = chrome.Confirm(Ask(Next)).SubscribeSafe(chained.Add, static _ => { }), static _ => { });
             _ = PumpUntil(session, () => Showing(chrome, First));
-            Press(window, ViewerKey.Escape);
+            Press(window, Key.Escape);
             Settle(session);
             nextShown = Showing(chrome, Next);
-            Press(window, ViewerKey.Escape);
+            Press(window, Key.Escape);
             nextClosed = PumpUntil(session, () => !Showing(chrome, Next) && chained.Count == 1);
             next?.Dispose();
         }
@@ -200,7 +233,7 @@ public sealed class OverlayStreamTests
     /// <param name="title">The title.</param>
     /// <returns><see langword="true"/> when the dialog is on show.</returns>
     private static bool Showing(ViewerChrome chrome, string title) =>
-        chrome.OverlayItems.Exists(item => item.Kind == ChromeItemKind.Heading && item.Text == title);
+        chrome.Question?.Content.Title == title;
 
     /// <summary>Makes a folder for one run.</summary>
     /// <returns>The folder.</returns>
@@ -219,7 +252,7 @@ public sealed class OverlayStreamTests
     /// <summary>Presses a key in the window.</summary>
     /// <param name="window">The window.</param>
     /// <param name="key">The key.</param>
-    private static void Press(HeadlessWindow window, ViewerKey key) => window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)key, 0));
+    private static void Press(HeadlessWindow window, Key key) => window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)key, 0));
 
     /// <summary>Gives the loop a few turns, so anything that should happen has.</summary>
     /// <param name="session">The session.</param>

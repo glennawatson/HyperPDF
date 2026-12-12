@@ -4,6 +4,7 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Core.Rendering;
 

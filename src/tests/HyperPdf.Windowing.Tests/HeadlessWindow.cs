@@ -3,11 +3,11 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Concurrent;
-using HyperPdf.Presentation.Input;
-using HyperPdf.Rendering.Cpu;
-using HyperPdf.Windowing.Accessibility;
-using HyperPdf.Windowing.Rendering;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Rendering.Cpu;
+using HyperPresentation.Windowing.Accessibility;
+using HyperPresentation.Windowing.Rendering;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Windowing.Tests;
@@ -49,7 +49,7 @@ internal sealed class HeadlessWindow : IPlatformWindow
     public SurfaceSize ClientSize { get; }
 
     /// <inheritdoc/>
-    public double Scale => 1;
+    public double Scale { get; init; } = 1;
 
     /// <inheritdoc/>
     public bool IsMaximized { get; private set; }
@@ -133,7 +133,7 @@ internal sealed class HeadlessWindow : IPlatformWindow
     public void SetSize(int width, int height) => RequestedSize = new(width, height);
 
     /// <inheritdoc/>
-    public void SetCursor(ViewerCursor cursor)
+    public void SetCursor(PointerCursor cursor)
     {
         // A window with no display has no pointer to show.
     }

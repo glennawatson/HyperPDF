@@ -2,11 +2,11 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Core.Layout;
 using HyperPdf.Core.Reading;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer.Text;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Extensions;
@@ -58,12 +58,12 @@ internal static class TypingOverlays
         var placed = new Signal<LayoutRect>();
         var place = placed.ToReadOnlyState(default, static rect => rect);
         var keys = input.WhereKeyPress();
-        var enters = keys.Where(static key => key.Key == ViewerKey.Enter);
-        var writes = enters.Where(key => !target.TakesLines || (key.Modifiers & ViewerModifiers.Control) != 0).Do(_ => target.Commit());
-        var gives = keys.Where(static key => key.Key == ViewerKey.Escape).Do(_ => target.Cancel());
+        var enters = keys.Where(static key => key.Key == Key.Enter);
+        var writes = enters.Where(key => !target.TakesLines || (key.Modifiers & KeyModifiers.Control) != 0).Do(_ => target.Commit());
+        var gives = keys.Where(static key => key.Key == Key.Escape).Do(_ => target.Cancel());
 
         // The view model starts typing in the next field, which opens a box of its own.
-        var moves = keys.Where(static key => key.Key == ViewerKey.Tab).Do(key => target.CommitAndMove((key.Modifiers & ViewerModifiers.Shift) != 0));
+        var moves = keys.Where(static key => key.Key == Key.Tab).Do(key => target.CommitAndMove((key.Modifiers & KeyModifiers.Shift) != 0));
         return new(
             OverlayKind.Typing,
             OverlayTraits.TakesAllKeys | OverlayTraits.ClosesOnOutsidePress | OverlayTraits.UsesTab,
@@ -77,9 +77,9 @@ internal static class TypingOverlays
                 place,
                 target.Lifetime,
                 input.SelectDismissals().Where(_ => target.IsOpen()).SubscribeSafe(_ => target.Commit(), ErrorTrace.Write),
-                enters.Where(key => target.TakesLines && (key.Modifiers & ViewerModifiers.Control) == 0)
+                enters.Where(key => target.TakesLines && (key.Modifiers & KeyModifiers.Control) == 0)
                     .SubscribeSafe(_ => target.Write(string.Concat(target.Read(), NewLine)), ErrorTrace.Write),
-                keys.Where(static key => key.Key == ViewerKey.Back).SubscribeSafe(_ => target.Write(ChromeText.WithoutLast(target.Read())), ErrorTrace.Write),
+                keys.Where(static key => key.Key == Key.Back).SubscribeSafe(_ => target.Write(ChromeText.WithoutLast(target.Read())), ErrorTrace.Write),
                 input.SelectPressedItems().Where(static item => item.Action == OverlayAction.PickRow).SubscribeSafe(item => target.Correct(item.Index), ErrorTrace.Write),
                 input.SelectTypedRunes().SubscribeSafe(rune => target.Write(string.Concat(target.Read(), rune.ToString())), ErrorTrace.Write)))
         { HasMoved = () => canvas.GetWindowRect(target.Page, target.Bounds) != place.Value };

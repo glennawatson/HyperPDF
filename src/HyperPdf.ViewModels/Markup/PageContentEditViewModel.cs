@@ -8,6 +8,7 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels.Viewing;
 using HyperPdfLibrary;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;

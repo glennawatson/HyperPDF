@@ -2,12 +2,12 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Core.Layout;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels.Markup;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer.Icons;
 using HyperPdf.Viewer.Text;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
@@ -63,7 +63,7 @@ internal static class NoteBubbleOverlays
             .Merge(marks.WhenChanged(static m => m.IsReplyingInBubble))
             .ToReadOnlyState(marks.IsReplyingInBubble, static r => r);
         var closes = Signal.Merge(
-            keys.Where(static key => key.Key == ViewerKey.Escape).AsSignal(),
+            keys.Where(static key => key.Key == Key.Escape).AsSignal(),
             input.SelectDismissals(),
             marks.WhenChanged(static m => m.ActiveBubble).Where(static b => b is null).AsSignal());
         return new(
@@ -82,8 +82,8 @@ internal static class NoteBubbleOverlays
                 placed,
                 anchorState,
                 focusReply,
-                keys.Where(static key => key.Key == ViewerKey.Enter).AsSignal().InvokeCommand(marks.SaveBubbleCommand),
-                keys.Where(static key => key.Key == ViewerKey.Back).SubscribeSafe(_ => EditText(marks, focusReply.Value, ChromeText.WithoutLast), ErrorTrace.Write),
+                keys.Where(static key => key.Key == Key.Enter).AsSignal().InvokeCommand(marks.SaveBubbleCommand),
+                keys.Where(static key => key.Key == Key.Back).SubscribeSafe(_ => EditText(marks, focusReply.Value, ChromeText.WithoutLast), ErrorTrace.Write),
                 input.SelectTypedRunes().SubscribeSafe(rune => EditText(marks, focusReply.Value, text => string.Concat(text, rune.ToString())), ErrorTrace.Write),
                 closes.SubscribeSafe(_ => CloseIfOpen(marks), ErrorTrace.Write)))
         {

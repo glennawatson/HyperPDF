@@ -1,0 +1,66 @@
+{
+  "class": "HyperPdf.Viewer.Chrome.DocumentView",
+  "viewModel": "HyperPdf.ViewModels.MainViewModel",
+  "root": {
+    "type": "Column",
+    "padding": 0,
+    "spacing": 0,
+    "children": [
+      { "type": "Row", "name": "tabsArea", "height": 0, "padding": 0, "spacing": 0 },
+      { "type": "Column", "name": "headerArea", "padding": 0, "spacing": 0 },
+      { "type": "Column", "name": "noticeArea", "height": 0, "padding": 0, "spacing": 0 },
+      {
+        "type": "ToolBar", "name": "reading", "isVisible": false, "padding": 0,
+        "children": [
+          { "type": "Label", "name": "readingTitle", "grow": 1, "width": 0 },
+          { "type": "ToolButton", "name": "leaveReading" },
+          { "type": "Label", "name": "frameSpace", "width": 0 }
+        ]
+      },
+      {
+        "type": "Row", "grow": 1, "spacing": 0, "padding": 0,
+        "children": [
+          {
+            "type": "Card", "name": "sidebar", "width": 0, "grow": 0, "padding": 0, "spacing": 0, "isVisible": false,
+            "children": [
+              {
+                "type": "ToolBar", "name": "sidebarTools", "padding": 0, "spacing": 0,
+                "children": [
+                  { "type": "ToolButton", "name": "thumbnails" },
+                  { "type": "ToolButton", "name": "outline" },
+                  { "type": "ToolButton", "name": "search" },
+                  { "type": "ToolButton", "name": "annotations" },
+                  { "type": "ToolButton", "name": "attachments" },
+                  { "type": "ToolButton", "name": "layers" },
+                  { "type": "ToolButton", "name": "parts" },
+                  { "type": "ToolButton", "name": "media" },
+                  { "type": "ToolButton", "name": "tags" }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Row", "name": "documents", "grow": 1, "width": 0, "spacing": 0, "padding": 0,
+            "children": [
+              {
+                "type": "Column", "grow": 1, "width": 0, "spacing": 0, "padding": 0,
+                "children": [{ "type": "Canvas", "name": "pages", "grow": 1, "height": 0, "role": "Document" }]
+              },
+              {
+                "type": "Column", "name": "secondPane", "isVisible": false, "grow": 1, "width": 0, "spacing": 0, "padding": 0,
+                "children": [{ "type": "Canvas", "name": "secondPages", "grow": 1, "height": 0, "role": "Document" }]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "StatusBar", "name": "footer", "spacing": 0, "padding": 0,
+        "children": [
+          { "type": "Label", "name": "notice", "grow": 1, "width": 0 },
+          { "type": "ToolButton", "name": "dismiss", "clicked": "DismissStatus" }
+        ]
+      }
+    ]
+  }
+}

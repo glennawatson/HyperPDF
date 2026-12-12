@@ -4,12 +4,13 @@
 
 using System.Collections;
 using System.Windows.Input;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Finding;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer.Icons;
 using HyperPdf.Viewer.Text;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
@@ -41,10 +42,10 @@ internal static class FindOverlays
         var input = new Signal<OverlayInput>();
         var presses = input.SelectPressedItems();
         var keys = input.WhereKeyPress();
-        var enters = keys.Where(static key => key.Key == ViewerKey.Enter);
+        var enters = keys.Where(static key => key.Key == Key.Enter);
         var closes = Signal.Merge(
             presses.Where(static item => item.Action == OverlayAction.Cancel).AsSignal(),
-            keys.Where(static key => key.Key == ViewerKey.Escape).AsSignal(),
+            keys.Where(static key => key.Key == Key.Escape).AsSignal(),
             input.SelectDismissals());
         return new(
             OverlayKind.Find,
@@ -62,9 +63,9 @@ internal static class FindOverlays
             closes,
             new MultipleDisposable(
                 input,
-                enters.Where(static key => (key.Modifiers & ViewerModifiers.Shift) == 0).AsSignal().InvokeCommand(search.NextCommand),
-                enters.Where(static key => (key.Modifiers & ViewerModifiers.Shift) != 0).AsSignal().InvokeCommand(search.PreviousCommand),
-                keys.Where(static key => key.Key == ViewerKey.Back).SubscribeSafe(_ => search.Query = ChromeText.WithoutLast(search.Query), ErrorTrace.Write),
+                enters.Where(static key => (key.Modifiers & KeyModifiers.Shift) == 0).AsSignal().InvokeCommand(search.NextCommand),
+                enters.Where(static key => (key.Modifiers & KeyModifiers.Shift) != 0).AsSignal().InvokeCommand(search.PreviousCommand),
+                keys.Where(static key => key.Key == Key.Back).SubscribeSafe(_ => search.Query = ChromeText.WithoutLast(search.Query), ErrorTrace.Write),
                 input.SelectTypedRunes().SubscribeSafe(rune => search.Query = string.Concat(search.Query, rune.ToString()), ErrorTrace.Write),
                 closes.SubscribeSafe(_ => search.Close(), ErrorTrace.Write)));
     }
@@ -111,7 +112,7 @@ internal static class FindOverlays
         var iconRoom = metrics.IconSize + ChromePainter.IconGap(metrics);
         var textRoom = Math.Max(1, fieldWidth - (metrics.Padding * FieldPaddings) - metrics.Gap - iconRoom);
         var shown = ChromeText.Fit(search.Query, style, textRoom, runs);
-        var fieldBounds = new Core.Layout.LayoutRect(left + metrics.Gap, top + metrics.Gap, fieldWidth, metrics.ToolbarHeight - metrics.Gap - metrics.Gap);
+        var fieldBounds = new LayoutRect(left + metrics.Gap, top + metrics.Gap, fieldWidth, metrics.ToolbarHeight - metrics.Gap - metrics.Gap);
         items.Add(new(ChromeItemKind.Field, null, 0, shown, fieldBounds, true, true) { Icon = ChromeIcon.Search });
     }
 

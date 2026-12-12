@@ -6,13 +6,13 @@ using System.Diagnostics;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.FormFilling;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Windowing.Tests;
 
@@ -142,8 +142,8 @@ public sealed class ViewerSpellingTests
         var x = (int)(item.Bounds.X + (item.Bounds.Width / Half));
         var y = (int)(item.Bounds.Y + (item.Bounds.Height / Half));
         window.Send(new(WindowEventKind.PointerMoved, x, y, 0, 0));
-        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)ViewerButtons.Left, 0));
-        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)ViewerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)PointerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)PointerButtons.Left, 0));
     }
 
     /// <summary>Pumps the session until a condition holds or the time runs out.</summary>

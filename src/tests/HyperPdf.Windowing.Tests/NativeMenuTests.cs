@@ -5,12 +5,12 @@
 using System.Diagnostics;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Windowing.Tests;
 
@@ -47,7 +47,7 @@ public sealed class NativeMenuTests
         var outcome = Run(static (window, session) =>
         {
             var bar = HasBar(session.Chrome);
-            window.Inner.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.D, (uint)ViewerModifiers.Alt));
+            window.Inner.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.D, (uint)KeyModifiers.Alt));
             _ = session.PumpOnce(PumpMilliseconds);
             return new BarOutcome(window.Titles?.ToArray() ?? [], window.Handed, bar, session.Chrome.HasOverlay, window.Application?.Quit);
         });
@@ -89,7 +89,7 @@ public sealed class NativeMenuTests
     {
         var counts = Run(static (window, session) =>
         {
-            window.Inner.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.W, (uint)ViewerModifiers.Control));
+            window.Inner.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.W, (uint)KeyModifiers.Control));
             _ = PumpUntil(session, () => session.Main.Tabs.Count == 0);
             return new EmptyOutcome(window.Build!(DocumentMenu).Length, window.Build(MenuBar.FileMenu).Length);
         });

@@ -12,25 +12,45 @@
   </PropertyGroup>
 
   <ItemGroup Label="ReactiveUI">
-    <PackageVersion Include="HyperCodecs" Version="1.1.1" />
-    <PackageVersion Include="HyperCodecs.Platform.Linux" Version="1.1.1" />
+    <PackageVersion Include="HyperCodecs" Version="3.6.0" />
+    <PackageVersion Include="HyperCodecs.Platform.Linux" Version="3.6.0" />
     <PackageVersion Include="Localisation.Core" Version="3.0.1" />
     <PackageVersion Include="Localisation.Generators" Version="3.0.1" />
     <PackageVersion Include="ReactiveUI" Version="28.1.0" />
     <PackageVersion Include="ReactiveUI.Binding" Version="12.2.0" />
-    <PackageVersion Include="ReactiveUI.Primitives" Version="10.4.0" />
-    <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="10.4.0" />
+    <PackageVersion Include="ReactiveUI.Primitives" Version="11.1.0" />
+    <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="11.1.0" />
     <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.2.0" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <HyperPresentationVersion>4.0.0</HyperPresentationVersion>
+    <HyperPdfLibraryVersion>5.1.0</HyperPdfLibraryVersion>
+  </PropertyGroup>
+
+  <ItemGroup Label="HyperPresentation">
+    <PackageVersion Include="HyperPresentation.Controls" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Text" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Core" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Windowing" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Rendering.Cpu" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Rendering.Vulkan" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Rendering.Direct3D" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Rendering.Direct3D12" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Rendering.Metal" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Platform.Linux" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Platform.Windows" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Platform.MacOS" Version="$(HyperPresentationVersion)" />
+  </ItemGroup>
+
   <ItemGroup Label="HyperPDFLibrary">
-    <PackageVersion Include="HyperPdfLibrary" Version="4.8.0" />
-    <PackageVersion Include="HyperPdfLibrary.Render.Managed" Version="4.8.0" />
-    <PackageVersion Include="HyperPdfLibrary.Render.Skia" Version="4.8.0" />
+    <PackageVersion Include="HyperPdfLibrary" Version="$(HyperPdfLibraryVersion)" />
+    <PackageVersion Include="HyperPdfLibrary.Render.Managed" Version="$(HyperPdfLibraryVersion)" />
+    <PackageVersion Include="HyperPdfLibrary.Render.Skia" Version="$(HyperPdfLibraryVersion)" />
   </ItemGroup>
   <ItemGroup Label="Platform / HTTP">
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
-    <PackageVersion Include="Refit" Version="17.1.0" />
+    <PackageVersion Include="Refit" Version="18.2.1" />
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
   </ItemGroup>
 
@@ -58,16 +78,16 @@
   <Choose>
     <When Condition="'$(TargetFramework)' != '' And $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
       <ItemGroup>
-        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
-        <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.0" />
-        <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+        <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+        <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
       </ItemGroup>
     </When>
     <Otherwise>
       <ItemGroup>
-        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
-        <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.15" />
-        <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.15" />
+        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+        <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
+        <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.16" />
       </ItemGroup>
     </Otherwise>
   </Choose>

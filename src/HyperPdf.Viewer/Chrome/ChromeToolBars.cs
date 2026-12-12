@@ -301,7 +301,6 @@ internal static class ChromeToolBars
                 ]));
         }
 
-        AddEditTools(bars, tab);
         AddTextFormat(bars, tab);
         if (tab.FillAndSignIfMade is { IsActive: true } sign)
         {
@@ -370,28 +369,6 @@ internal static class ChromeToolBars
                 Item(ChromeIcon.ZoomOut, "Smaller text", marks.ShrinkTextCommand),
                 Item(ChromeIcon.More, "Text properties…", marks.EditTextPropertiesCommand),
                 Item(ChromeIcon.Done, "Finish text", marks.FinishTextCommand),
-            ]));
-    }
-
-    /// <summary>Adds the bar of editing the page's own content: what is picked can be retyped or removed, the edits undone and done again, and a PDF 2.0 copy saved.</summary>
-    /// <param name="bars">Receives the bar.</param>
-    /// <param name="tab">The tab shown.</param>
-    private static void AddEditTools(List<ToolBar> bars, DocumentTabViewModel tab)
-    {
-        if (tab.ContentEditIfMade is not { IsEditing: true } edit)
-        {
-            return;
-        }
-
-        bars.Add(new(
-            UiText.Get("Edit tools"),
-            [
-                Item(ChromeIcon.Text, "Retype text", edit.EditPickedTextCommand),
-                Item(ChromeIcon.Close, "Remove picked", edit.RemovePickedCommand),
-                Item(ChromeIcon.Undo, "Undo", tab.Pages.UndoCommand),
-                Item(ChromeIcon.Redo, "Redo", tab.Pages.RedoCommand),
-                Item(ChromeIcon.Save, "Save PDF 2.0 copy", tab.Copies.Pdf20.RunCommand),
-                Item(ChromeIcon.Done, "Done", edit.ToggleEditingCommand),
             ]));
     }
 

@@ -185,10 +185,9 @@ See the [contributor guide](CONTRIBUTING.md) to run tests and submit a change to
 
 The viewer uses [HyperPDFLibrary](https://github.com/glennawatson/HyperPDFLibrary) to read, render and edit PDFs, and [HyperCodecs](https://github.com/glennawatson/HyperCodecs) to decode audio and video. Both projects publish NuGet packages.
 
-Before building the viewer from source, initialise its pinned HyperPDFLibrary checkout.
+Build the viewer from source with the .NET 11 SDK. The build restores its dependencies from NuGet.
 
 ```sh
-git submodule update --init
 dotnet build src/HyperPdf.slnx -c Release
 ```
 

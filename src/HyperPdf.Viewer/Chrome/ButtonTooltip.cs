@@ -3,7 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Viewer.Text;
-using HyperPdf.Windowing.Rendering;
+using HyperPresentation.Controls.Painting;
+using HyperPresentation.Controls.Shapes;
+using HyperPresentation.Windowing.Rendering;
 
 namespace HyperPdf.Viewer.Chrome;
 
@@ -85,7 +87,13 @@ internal sealed class ButtonTooltip
         var x = Math.Clamp(item.Bounds.X, 0, size.Width - width);
         var below = item.Bounds.Bottom + metrics.Gap;
         var y = below + height <= size.Height ? below : Math.Max(0, item.Bounds.Y - metrics.Gap - height);
-        ChromePainter.DrawBox(pass, new(x, y, width, height), look.Theme.Surface, look.Theme.Border, metrics.Line);
+        if (layout.Lines.Length == 1)
+        {
+            TooltipPainter.Draw(pass, look.Document.Host.Look, new(x, y, width, height), layout.Lines[0]);
+            return;
+        }
+
+        ShapePainter.Box(pass, look.Document.Host.Look.Shapes, new(x, y, width, height), 0, look.Theme.Surface, look.Theme.Border, metrics.Line);
         var top = y + metrics.Gap;
         foreach (var line in layout.Lines)
         {

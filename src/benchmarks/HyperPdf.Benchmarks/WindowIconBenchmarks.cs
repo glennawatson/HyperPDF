@@ -3,9 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 
 using BenchmarkDotNet.Attributes;
-using HyperPdf.Rendering.Cpu;
 using HyperPdf.Viewer.Icons;
-using HyperPdf.Viewer.Text;
+using HyperPresentation.Rendering.Cpu;
 
 namespace HyperPdf.Benchmarks;
 

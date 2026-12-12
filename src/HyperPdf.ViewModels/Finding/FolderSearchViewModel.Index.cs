@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Search;
 using HyperPdf.Engine;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.Finding;

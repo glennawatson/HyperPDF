@@ -15,29 +15,29 @@ public static class DocumentKeys
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifiers held.</param>
     /// <returns><see langword="true"/> when the key was used.</returns>
-    public static bool HandleAutoScroll(DocumentTabViewModel tab, ViewerKey key, ViewerModifiers modifiers)
+    public static bool HandleAutoScroll(DocumentTabViewModel tab, Key key, KeyModifiers modifiers)
     {
         ArgumentNullException.ThrowIfNull(tab);
-        if (!tab.PageTools.IsAutoScrolling || (modifiers & ~ViewerModifiers.Shift) != 0)
+        if (!tab.PageTools.IsAutoScrolling || (modifiers & ~KeyModifiers.Shift) != 0)
         {
             return false;
         }
 
         switch (key)
         {
-            case ViewerKey.Up or ViewerKey.Plus:
+            case Key.Up or Key.Plus:
             {
                 _ = tab.PageTools.ChangeAutoScrollSpeed(1);
                 return true;
             }
 
-            case ViewerKey.Down or ViewerKey.Minus:
+            case Key.Down or Key.Minus:
             {
                 _ = tab.PageTools.ChangeAutoScrollSpeed(-1);
                 return true;
             }
 
-            case ViewerKey.Escape:
+            case Key.Escape:
             {
                 tab.PageTools.IsAutoScrolling = false;
                 return true;
@@ -54,7 +54,7 @@ public static class DocumentKeys
     /// <param name="measure">The measurement state.</param>
     /// <param name="key">The key.</param>
     /// <returns><see langword="true"/> when the key was used and the view should redraw.</returns>
-    public static bool HandleMeasure(MeasureViewModel measure, ViewerKey key)
+    public static bool HandleMeasure(MeasureViewModel measure, Key key)
     {
         ArgumentNullException.ThrowIfNull(measure);
         if (!measure.IsOn)
@@ -64,13 +64,13 @@ public static class DocumentKeys
 
         switch (key)
         {
-            case ViewerKey.Enter:
+            case Key.Enter:
             {
                 measure.Finish();
                 return true;
             }
 
-            case ViewerKey.Escape:
+            case Key.Escape:
             {
                 measure.Clear();
                 return true;
@@ -91,11 +91,11 @@ public static class DocumentKeys
     /// <param name="state">What the move needs.</param>
     /// <param name="move">Moves the mark by a distance on screen, in points.</param>
     /// <returns><see langword="true"/> when the key was used and the view should redraw.</returns>
-    public static bool HandlePlacement<TState>(FillAndSignViewModel placing, ViewerKey key, ViewerModifiers modifiers, TState state, Func<TState, float, float, bool> move)
+    public static bool HandlePlacement<TState>(FillAndSignViewModel placing, Key key, KeyModifiers modifiers, TState state, Func<TState, float, float, bool> move)
     {
         ArgumentNullException.ThrowIfNull(placing);
         ArgumentNullException.ThrowIfNull(move);
-        if (placing.Placement is null || (modifiers & ~ViewerModifiers.Shift) != 0)
+        if (placing.Placement is null || (modifiers & ~KeyModifiers.Shift) != 0)
         {
             return false;
         }
@@ -103,15 +103,15 @@ public static class DocumentKeys
         var step = ScreenStep.FromArrow(key, modifiers);
         return key switch
         {
-            ViewerKey.Left or ViewerKey.Right or ViewerKey.Up or ViewerKey.Down => move(state, step.X, step.Y),
-            ViewerKey.Plus => placing.Resize(SignatureMarkLayout.ResizeStep),
-            ViewerKey.Minus => placing.Resize(1 / SignatureMarkLayout.ResizeStep),
-            ViewerKey.PageDown => placing.MoveToPage(1),
-            ViewerKey.PageUp => placing.MoveToPage(-1),
+            Key.Left or Key.Right or Key.Up or Key.Down => move(state, step.X, step.Y),
+            Key.Plus => placing.Resize(SignatureMarkLayout.ResizeStep),
+            Key.Minus => placing.Resize(1 / SignatureMarkLayout.ResizeStep),
+            Key.PageDown => placing.MoveToPage(1),
+            Key.PageUp => placing.MoveToPage(-1),
 
             // Enter is used even when placing fails, as the failure is shown as a notice.
-            ViewerKey.Enter => Commit(placing),
-            ViewerKey.Escape => placing.Cancel(),
+            Key.Enter => Commit(placing),
+            Key.Escape => placing.Cancel(),
             _ => false,
         };
     }
@@ -121,7 +121,7 @@ public static class DocumentKeys
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifiers held.</param>
     /// <returns>What the key did.</returns>
-    public static FormKeyResult HandleForm(DocumentTabViewModel tab, ViewerKey key, ViewerModifiers modifiers)
+    public static FormKeyResult HandleForm(DocumentTabViewModel tab, Key key, KeyModifiers modifiers)
     {
         ArgumentNullException.ThrowIfNull(tab);
         if (tab.Forms is not { HasForm: true } forms)
@@ -132,10 +132,10 @@ public static class DocumentKeys
         var focused = forms.Focused;
         return key switch
         {
-            ViewerKey.Tab when focused is not null || tab.FillAndSignIfMade is { IsActive: true } => MoveField(tab, forms, (modifiers & ViewerModifiers.Shift) != 0),
-            ViewerKey.Space when focused is not null => Redraw(forms.PressFocused()),
-            ViewerKey.Enter when focused is { Kind: FormFieldKind.ComboBox or FormFieldKind.ListBox } => new(FormKeyOutcome.OpenChoices, focused),
-            ViewerKey.Escape when focused is not null => Redraw(forms.ClearFocus()),
+            Key.Tab when focused is not null || tab.FillAndSignIfMade is { IsActive: true } => MoveField(tab, forms, (modifiers & KeyModifiers.Shift) != 0),
+            Key.Space when focused is not null => Redraw(forms.PressFocused()),
+            Key.Enter when focused is { Kind: FormFieldKind.ComboBox or FormFieldKind.ListBox } => new(FormKeyOutcome.OpenChoices, focused),
+            Key.Escape when focused is not null => Redraw(forms.ClearFocus()),
             _ => default,
         };
     }
@@ -144,15 +144,15 @@ public static class DocumentKeys
     /// <param name="tab">The tab.</param>
     /// <param name="key">The key.</param>
     /// <returns><see langword="true"/> when the key moved to a page and the view should redraw.</returns>
-    public static bool HandleEdgePage(DocumentTabViewModel tab, ViewerKey key)
+    public static bool HandleEdgePage(DocumentTabViewModel tab, Key key)
     {
         ArgumentNullException.ThrowIfNull(tab);
-        if (tab.IsCaretMode || tab.PageCount <= 0 || key is not (ViewerKey.Home or ViewerKey.End))
+        if (tab.IsCaretMode || tab.PageCount <= 0 || key is not (Key.Home or Key.End))
         {
             return false;
         }
 
-        tab.GoToPage(key == ViewerKey.Home ? 0 : tab.PageCount - 1);
+        tab.GoToPage(key == Key.Home ? 0 : tab.PageCount - 1);
         return true;
     }
 
@@ -161,11 +161,11 @@ public static class DocumentKeys
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifiers held.</param>
     /// <returns><see langword="true"/> when editing started.</returns>
-    public static bool EditPickedText(AnnotationsViewModel annotations, ViewerKey key, ViewerModifiers modifiers)
+    public static bool EditPickedText(AnnotationsViewModel annotations, Key key, KeyModifiers modifiers)
     {
         ArgumentNullException.ThrowIfNull(annotations);
-        return key is ViewerKey.Enter or ViewerKey.F2
-            && modifiers == ViewerModifiers.None
+        return key is Key.Enter or Key.F2
+            && modifiers == KeyModifiers.None
             && annotations.Selected is { Kind: AnnotationKind.TextBox } picked
             && annotations.EditText(picked);
     }
@@ -174,10 +174,10 @@ public static class DocumentKeys
     /// <param name="annotations">The annotation state.</param>
     /// <param name="key">The key.</param>
     /// <returns><see langword="true"/> when an annotation was removed.</returns>
-    public static bool DeleteSelected(AnnotationsViewModel annotations, ViewerKey key)
+    public static bool DeleteSelected(AnnotationsViewModel annotations, Key key)
     {
         ArgumentNullException.ThrowIfNull(annotations);
-        if (key != ViewerKey.Delete || annotations.Selected is not { } selected)
+        if (key != Key.Delete || annotations.Selected is not { } selected)
         {
             return false;
         }
@@ -191,7 +191,7 @@ public static class DocumentKeys
     /// <param name="annotations">The annotation state that receives a finished shape.</param>
     /// <param name="key">The key.</param>
     /// <returns><see langword="true"/> when the key was used and the view should redraw.</returns>
-    public static bool HandlePolygon(PolygonDraft draft, AnnotationsViewModel annotations, ViewerKey key)
+    public static bool HandlePolygon(PolygonDraft draft, AnnotationsViewModel annotations, Key key)
     {
         ArgumentNullException.ThrowIfNull(draft);
         ArgumentNullException.ThrowIfNull(annotations);
@@ -202,9 +202,9 @@ public static class DocumentKeys
 
         return key switch
         {
-            ViewerKey.Enter => draft.Finish(annotations),
-            ViewerKey.Escape => draft.Cancel(),
-            ViewerKey.Back => draft.RemoveLast(),
+            Key.Enter => draft.Finish(annotations),
+            Key.Escape => draft.Cancel(),
+            Key.Back => draft.RemoveLast(),
             _ => false,
         };
     }

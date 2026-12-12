@@ -2,8 +2,9 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Core.Layout;
 using HyperPdf.Viewer.Icons;
+using HyperPresentation.Controls.Painting;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Viewer.Chrome.Forms;
 
@@ -76,20 +77,20 @@ internal static class FormLayout
     /// <param name="first">The first line in view.</param>
     /// <param name="shown">The lines in view.</param>
     /// <param name="count">All the lines.</param>
-    /// <param name="theme">The window's colours.</param>
-    internal static void AddScrollBar(List<ChromeItem> items, in LayoutRect track, int first, int shown, int count, in ChromeTheme theme)
+    /// <param name="look">The window's control style.</param>
+    internal static void AddScrollBar(List<ChromeItem> items, in LayoutRect track, int first, int shown, int count, ChromeLook look)
     {
         if (count <= shown || track.Height <= 0)
         {
             return;
         }
 
+        var theme = look.Theme;
         var trackColor = theme.ScrollTrack != 0 ? theme.ScrollTrack : TrackColor;
         var thumbColor = theme.ScrollThumb != 0 ? theme.ScrollThumb : ThumbColor;
         items.Add(new(ChromeItemKind.Panel, null, 0, string.Empty, track, false, false) { Ground = trackColor });
-        var height = Math.Min(track.Height, Math.Max(track.Width, track.Height * shown / count));
-        var top = track.Y + ((track.Height - height) * first / (count - shown));
-        items.Add(new(ChromeItemKind.Panel, null, 0, string.Empty, new(track.X, top, track.Width, height), false, false) { Ground = thumbColor });
+        var thumb = ScrollPainter.ThumbBounds(look.Document.Host.Look, track, (double)first / count, (double)shown / count);
+        items.Add(new(ChromeItemKind.Panel, null, 0, string.Empty, thumb, false, false) { Ground = thumbColor });
     }
 
     /// <summary>

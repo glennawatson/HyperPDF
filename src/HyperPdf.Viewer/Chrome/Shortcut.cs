@@ -4,8 +4,8 @@
 
 using System.Diagnostics;
 using System.Windows.Input;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Viewer.Chrome;
 
@@ -14,7 +14,7 @@ namespace HyperPdf.Viewer.Chrome;
 /// <param name="Modifiers">The modifier keys that must be held, and no others.</param>
 /// <param name="Command">Finds the command, or <see langword="null"/> when there is nothing for it to act on, such as a tab command with no tab open.</param>
 [DebuggerDisplay("Shortcut: {Modifiers}+{Key}")]
-internal sealed record Shortcut(ViewerKey Key, ViewerModifiers Modifiers, Func<MainViewModel, ICommand?> Command)
+internal sealed record Shortcut(Key Key, KeyModifiers Modifiers, Func<MainViewModel, ICommand?> Command)
 {
     /// <summary>Gets what finds the value the command runs with, or <see langword="null"/> for a command that takes nothing.</summary>
     internal Func<MainViewModel, object?>? Parameter { get; init; }

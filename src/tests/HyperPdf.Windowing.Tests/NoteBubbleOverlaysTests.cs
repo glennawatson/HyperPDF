@@ -5,13 +5,13 @@
 using System.Diagnostics;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
 using HyperPdf.Viewer.Icons;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Windowing.Tests;
 
@@ -100,7 +100,7 @@ public sealed class NoteBubbleOverlaysTests
         }
 
         _ = PumpUntil(session, () => marks.BubbleNoteText == TypedComment);
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.Enter, 0));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Enter, 0));
         _ = PumpUntil(session, () => !chrome.HasOverlay);
 
         var created = marks.Find(0, 0);
@@ -113,8 +113,8 @@ public sealed class NoteBubbleOverlaysTests
         var reopenedPopup = chrome.OverlayItems.First(static item => item.Kind == ChromeItemKind.Popup);
         var outsideX = reopenedPopup.Bounds.X > canvas.X + OutsideClearance ? (int)canvas.X + OutsideOffset : (int)canvas.Right - OutsideOffset;
         var outsideY = (int)canvas.Bottom - OutsideOffset;
-        window.Send(new(WindowEventKind.PointerDown, outsideX, outsideY, (uint)ViewerButtons.Left, 0));
-        window.Send(new(WindowEventKind.PointerUp, outsideX, outsideY, (uint)ViewerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerDown, outsideX, outsideY, (uint)PointerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerUp, outsideX, outsideY, (uint)PointerButtons.Left, 0));
         var closedOutside = PumpUntil(session, () => !chrome.HasOverlay && !marks.HasBubble);
 
         return new(insideCanvas, created?.Contents ?? string.Empty, hasActions, closedOutside);

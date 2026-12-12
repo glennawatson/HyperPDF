@@ -4,8 +4,8 @@
 
 using System.Globalization;
 using BenchmarkDotNet.Attributes;
-using HyperPdf.Rendering.Cpu;
 using HyperPdf.Viewer.Text;
+using HyperPresentation.Rendering.Cpu;
 
 namespace HyperPdf.Benchmarks;
 

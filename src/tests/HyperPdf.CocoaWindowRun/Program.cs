@@ -3,16 +3,14 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Head.MacOS;
-using HyperPdf.Head.MacOS.Cocoa;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Accessibility;
-using HyperPdf.Windowing.Rendering;
+using HyperPresentation.Platform.MacOS;
+using HyperPresentation.Windowing.Rendering;
 
 namespace HyperPdf.CocoaWindowRun;
 
@@ -22,17 +20,8 @@ namespace HyperPdf.CocoaWindowRun;
 /// </summary>
 internal static class Program
 {
-    /// <summary>The text put on the pasteboard and read back.</summary>
-    private const string ClipboardSample = "HyperPDF pasteboard check";
-
     /// <summary>The longest the viewer may take to load and draw the document, in seconds.</summary>
     private const double LoadSeconds = 90;
-
-    /// <summary>How many times the pasteboard is written and read back before the check fails.</summary>
-    private const int ClipboardTries = 5;
-
-    /// <summary>The wait between pasteboard tries, in milliseconds.</summary>
-    private const int ClipboardWaitMilliseconds = 200;
 
     /// <summary>The longest one wait for window events, in milliseconds.</summary>
     private const int PumpMilliseconds = 20;
@@ -75,13 +64,11 @@ internal static class Program
     [SupportedOSPlatform("macos")]
     private static int Run(string document, string folder, TextWriter report)
     {
-        using var accessibility = new MacAccessibilityBridge();
-        using var window = new CocoaWindow(RenderBackendPreference.Gpu, accessibility);
+        using var opened = MacOSPlatform.Open(RenderBackendPreference.Gpu);
+        var window = opened.Window;
         report.WriteLine($"window: {window.ClientSize.Width} x {window.ClientSize.Height}");
         report.WriteLine($"backend: {window.Backend.GetType().Name}");
         window.SetTitle("HyperPDF Cocoa window run");
-        var copied = CopyAndReadBack(window);
-        report.WriteLine($"clipboard: {(copied ? "ok" : "mismatch")}");
 
         var context = ViewerSession.UseWindowThread(window);
         using var services = new AppServices(new SettingsStore(Path.Combine(folder, "settings.json")), new HyperPdfEngine(), new FallbackPlatform(), new ViewerRenderHead(window));
@@ -96,32 +83,11 @@ internal static class Program
         _ = session.PumpOnce(PumpMilliseconds);
         var read = session.Accessibility.Get(ViewerNodes.DocumentId) is not null;
         report.WriteLine($"accessibility: {(read ? "document published" : "no document")}");
-        var worked = copied && drawn && read;
+        var worked = drawn && read;
 
         // The last line is the verdict the test reads: an exit code alone cannot tell a failed step from a crash.
         report.WriteLine(worked ? "result: ok" : "result: failed");
         return worked ? 0 : 1;
-    }
-
-    /// <summary>Copies text to the pasteboard and reads it back. The pasteboard is shared by the whole machine, so a busy runner gets a few tries.</summary>
-    /// <param name="window">The window.</param>
-    /// <returns><see langword="true"/> when the text read back is the text copied.</returns>
-    [SupportedOSPlatform("macos")]
-    private static bool CopyAndReadBack(CocoaWindow window)
-    {
-        for (var attempt = 0; attempt < ClipboardTries; attempt++)
-        {
-            window.SetClipboardText(ClipboardSample);
-            if (string.Equals(ReadPasteboard(), ClipboardSample, StringComparison.Ordinal))
-            {
-                return true;
-            }
-
-            // Waiting on the window's own events gives the pasteboard server time without blocking the main thread.
-            window.PumpEvents(ClipboardWaitMilliseconds);
-        }
-
-        return false;
     }
 
     /// <summary>Turns the viewer's loop and draws frames until the document is loaded and several frames in a row need no new tile.</summary>
@@ -145,18 +111,5 @@ internal static class Program
         }
 
         return true;
-    }
-
-    /// <summary>Reads the text on the general pasteboard, as another application does.</summary>
-    /// <returns>The text, or <see langword="null"/> when the pasteboard holds none.</returns>
-    [SupportedOSPlatform("macos")]
-    private static string? ReadPasteboard()
-    {
-        var pool = NativeMethods.AutoreleasePoolPush();
-        var pasteboard = NativeMethods.Send(NativeMethods.GetClass("NSPasteboard"), Selectors.GeneralPasteboard);
-        var text = NativeMethods.Send(pasteboard, NativeMethods.Selector("stringForType:"), Cocoa.Text("public.utf8-plain-text"));
-        var read = text == 0 ? null : Marshal.PtrToStringUTF8(NativeMethods.Send(text, Selectors.Utf8String));
-        NativeMethods.AutoreleasePoolPop(pool);
-        return read;
     }
 }

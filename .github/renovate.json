@@ -25,6 +25,22 @@
   "osvVulnerabilityAlerts": true,
   "customManagers": [
     {
+      "description": "Update the HyperPresentation packages together from their common version property.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)Directory\\.Packages\\.props$/"],
+      "matchStrings": ["<HyperPresentationVersion>(?<currentValue>[^<]+)</HyperPresentationVersion>"],
+      "datasourceTemplate": "nuget",
+      "depNameTemplate": "HyperPresentation.Core"
+    },
+    {
+      "description": "Update the PDF library and both renderers from their common version property.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)Directory\\.Packages\\.props$/"],
+      "matchStrings": ["<HyperPdfLibraryVersion>(?<currentValue>[^<]+)</HyperPdfLibraryVersion>"],
+      "datasourceTemplate": "nuget",
+      "depNameTemplate": "HyperPdfLibrary"
+    },
+    {
       "description": "Packages a file-based app pins inline with #:package Name@Version. Versionless #:package lines take their version from Directory.Packages.props, which the nuget manager already reads.",
       "customType": "regex",
       "managerFilePatterns": ["/\\.cs$/"],

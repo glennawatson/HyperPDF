@@ -2,9 +2,9 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using HyperCodecs.Images;
+using HyperCodecs.Images.Jpeg;
 using HyperPdfLibrary.Creation;
-using HyperPdfLibrary.Graphics.Images;
-using HyperPdfLibrary.Graphics.Images.Jpeg;
 using HyperPdfLibrary.ImageFiles;
 
 namespace HyperPdf.Engine;
@@ -91,29 +91,22 @@ public static class HyperPdfPictureFiles
     /// <returns>The picture, or <see langword="null"/> when it cannot be read.</returns>
     private static HyperPdfPicture? DecodeJpeg(ReadOnlySpan<byte> file, CancellationToken cancellationToken)
     {
-        if (!JpegMarkers.TryReadInfo(file, out var info)
-            || !info.IsSupported
-            || info.Components is not (1 or RgbComponents)
-            || (long)info.Width * info.Height > MaxPixels)
+        var info = JpegPdfImages.GetInformation(file, cancellationToken);
+        if (info.Components is not (1 or RgbComponents) || (long)info.Size.Width * info.Size.Height > MaxPixels)
         {
             return null;
         }
 
-        var samples = new byte[info.Width * info.Height * info.Components];
-        if (!JpegDecoder.TryDecode(file, info.UsesColorTransform(JpegInfo.NoColorTransform), samples, cancellationToken))
+        var pixels = new byte[info.Size.Width * info.Size.Height * BgraBytes];
+        _ = ImageDecoders.Decode(file.ToArray(), pixels, cancellationToken);
+        for (var i = 0; i < pixels.Length; i += BgraBytes)
         {
-            return null;
+            var red = pixels[i];
+            pixels[i] = pixels[i + RgbComponents - 1];
+            pixels[i + RgbComponents - 1] = red;
         }
 
-        var pixels = new byte[info.Width * info.Height * BgraBytes];
-        var format = info.Components == 1 ? PdfRasterFormat.Gray8 : PdfRasterFormat.Rgb24;
-        var rowBytes = info.Width * info.Components;
-        for (var y = 0; y < info.Height; y++)
-        {
-            WriteRow(format, samples.AsSpan(y * rowBytes, rowBytes), pixels.AsSpan(y * info.Width * BgraBytes, info.Width * BgraBytes));
-        }
-
-        return new(pixels, info.Width, info.Height);
+        return new(pixels, info.Size.Width, info.Size.Height);
     }
 
     /// <summary>Writes one row of a decoded picture as BGRA pixels with straight alpha.</summary>

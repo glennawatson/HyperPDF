@@ -7,6 +7,7 @@ using HyperPdf.Core.Documents;
 using HyperPdfLibrary.Document;
 using HyperPdfLibrary.Drawing;
 using HyperPdfLibrary.Rendering;
+using HyperPresentation.Core.Rendering;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 

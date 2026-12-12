@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using BenchmarkDotNet.Attributes;
+using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Measuring;
 using HyperPdf.TestAssets;
@@ -22,11 +23,15 @@ public class MeasureBenchmarks
     private readonly PagePoint[] _corners = [new(100, 150), new(300, 150), new(320, 300), new(100, 310), new(80, 220)];
 
     /// <summary>A drawing that declares its scale.</summary>
-    private byte[] _drawing = [];
+    private BenchmarkPdfDocument _drawing = null!;
 
     /// <summary>Creates the drawing.</summary>
     [GlobalSetup]
-    public void Setup() => _drawing = TestPdf.CreateWithViewport();
+    public void Setup() => _drawing = new(TestPdf.CreateWithViewport());
+
+    /// <summary>Closes the drawing.</summary>
+    [GlobalCleanup]
+    public void Cleanup() => _drawing.Dispose();
 
     /// <summary>Works out an area at a drawing scale, as happens on every pointer move.</summary>
     /// <returns>The area in square points.</returns>
@@ -51,5 +56,5 @@ public class MeasureBenchmarks
     /// <summary>Reads a page's declared scale from its viewport.</summary>
     /// <returns>Whether a scale was found.</returns>
     [Benchmark]
-    public bool ReadScale() => PdfViewports.ReadScale(_drawing, 0).HasValue;
+    public bool ReadScale() => DocumentFeature<IPageScaleSource>.Cast(_drawing.Document)!.GetScale(0, CancellationToken.None).HasValue;
 }

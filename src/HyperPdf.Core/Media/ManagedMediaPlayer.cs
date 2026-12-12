@@ -10,7 +10,6 @@ using HyperCodecs.Video;
 using HyperPdf.Core.Reactive;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Concurrency;
-using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Core.Media;

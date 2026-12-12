@@ -4,6 +4,8 @@
 
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels.Tests;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Presentation.Tests;
@@ -112,8 +114,8 @@ public sealed class CanvasEditTests
         tab.Annotations.Select(tab.Annotations.Items[0].Annotation);
         var before = tab.Annotations.Selected!.Bounds;
 
-        var other = state.NudgeSelected(ViewerKey.Enter, ViewerModifiers.None);
-        var nudged = state.NudgeSelected(ViewerKey.Right, ViewerModifiers.None);
+        var other = state.NudgeSelected(Key.Enter, KeyModifiers.None);
+        var nudged = state.NudgeSelected(Key.Right, KeyModifiers.None);
 
         await Assert.That(other).IsFalse();
         await Assert.That(nudged).IsTrue();
@@ -138,6 +140,6 @@ public sealed class CanvasEditTests
 
         await Assert.That(outline.X).IsLessThan(inner.X);
         await Assert.That(outline.Width).IsGreaterThan(inner.Width);
-        await Assert.That(state.GetOutline(tab, MissingPage, bounds)).IsEqualTo(default(HyperPdf.Core.Layout.LayoutRect));
+        await Assert.That(state.GetOutline(tab, MissingPage, bounds)).IsEqualTo(default(LayoutRect));
     }
 }

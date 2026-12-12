@@ -12,13 +12,13 @@ public static class PointerRouting
     /// <summary>Determines whether a press is the plain primary button: the left button without the right.</summary>
     /// <param name="buttons">The buttons held.</param>
     /// <returns><see langword="true"/> for a left press that is not also a right press.</returns>
-    public static bool IsPlainLeft(ViewerButtons buttons) =>
-        (buttons & ViewerButtons.Left) != 0 && (buttons & ViewerButtons.Right) == 0;
+    public static bool IsPlainLeft(PointerButtons buttons) =>
+        (buttons & PointerButtons.Left) != 0 && (buttons & PointerButtons.Right) == 0;
 
     /// <summary>Determines whether a press opens the context menu.</summary>
     /// <param name="buttons">The buttons held.</param>
     /// <returns><see langword="true"/> when the right button is held.</returns>
-    public static bool IsContextPress(ViewerButtons buttons) => (buttons & ViewerButtons.Right) != 0;
+    public static bool IsContextPress(PointerButtons buttons) => (buttons & PointerButtons.Right) != 0;
 
     /// <summary>Determines whether a press starts panning the pages.</summary>
     /// <param name="tab">The active tab.</param>
@@ -26,12 +26,12 @@ public static class PointerRouting
     /// <param name="hasScroller">Whether the view can scroll.</param>
     /// <param name="spaceHeld">Whether the space bar is held, which turns the pointer into a hand.</param>
     /// <returns><see langword="true"/> when the press pans.</returns>
-    public static bool IsPanPress(DocumentTabViewModel tab, ViewerButtons buttons, bool hasScroller, bool spaceHeld)
+    public static bool IsPanPress(DocumentTabViewModel tab, PointerButtons buttons, bool hasScroller, bool spaceHeld)
     {
         ArgumentNullException.ThrowIfNull(tab);
         return hasScroller
-            && ((buttons & ViewerButtons.Middle) != 0
-                || ((buttons & ViewerButtons.Left) != 0 && (spaceHeld || tab.PageTools.PageTool == PageTool.Hand)));
+            && ((buttons & PointerButtons.Middle) != 0
+                || ((buttons & PointerButtons.Left) != 0 && (spaceHeld || tab.PageTools.PageTool == PageTool.Hand)));
     }
 
     /// <summary>Works out what a press does when a page tool or measuring is active.</summary>
@@ -40,7 +40,7 @@ public static class PointerRouting
     /// <param name="hasScroller">Whether the view can scroll.</param>
     /// <param name="spaceHeld">Whether the space bar is held.</param>
     /// <returns>What the press does, or <see cref="PageToolPressKind.None"/> when it is not for a page tool.</returns>
-    public static PageToolPressKind GetPageToolPress(DocumentTabViewModel tab, ViewerButtons buttons, bool hasScroller, bool spaceHeld)
+    public static PageToolPressKind GetPageToolPress(DocumentTabViewModel tab, PointerButtons buttons, bool hasScroller, bool spaceHeld)
     {
         ArgumentNullException.ThrowIfNull(tab);
         if (tab.PageTools.IsAutoScrolling)
@@ -72,7 +72,7 @@ public static class PointerRouting
     /// <param name="page">The page under the pointer, or -1.</param>
     /// <param name="pagePoint">The point under the pointer in page space, when <paramref name="page"/> is not -1.</param>
     /// <returns>What the press does, or <see cref="DrawingPressKind.None"/> when it belongs to selecting or another tool.</returns>
-    public static DrawingPressKind GetDrawingPress(DocumentTabViewModel tab, ViewerButtons buttons, int page, PagePoint pagePoint)
+    public static DrawingPressKind GetDrawingPress(DocumentTabViewModel tab, PointerButtons buttons, int page, PagePoint pagePoint)
     {
         ArgumentNullException.ThrowIfNull(tab);
         if (!IsPlainLeft(buttons))
@@ -104,7 +104,7 @@ public static class PointerRouting
     /// <param name="buttons">The buttons held.</param>
     /// <param name="page">The page under the pointer, or -1.</param>
     /// <returns><see langword="true"/> for a plain left press on a page in Edit mode.</returns>
-    public static bool IsEditPress(DocumentTabViewModel tab, ViewerButtons buttons, int page)
+    public static bool IsEditPress(DocumentTabViewModel tab, PointerButtons buttons, int page)
     {
         ArgumentNullException.ThrowIfNull(tab);
         return page >= 0 && IsPlainLeft(buttons) && tab.ContentEditIfMade is { IsEditing: true };
@@ -114,7 +114,7 @@ public static class PointerRouting
     /// <param name="tab">The active tab.</param>
     /// <param name="buttons">The buttons held.</param>
     /// <returns><see langword="true"/> when the Select tool is active, nothing is being measured or placed, and the press is a plain left press.</returns>
-    public static bool IsSelectToolPress(DocumentTabViewModel tab, ViewerButtons buttons)
+    public static bool IsSelectToolPress(DocumentTabViewModel tab, PointerButtons buttons)
     {
         ArgumentNullException.ThrowIfNull(tab);
         return (tab.AnnotationsInUse?.Tool ?? AnnotationTool.Select) == AnnotationTool.Select
@@ -126,29 +126,29 @@ public static class PointerRouting
     /// <summary>Gets the pointer shape for the chosen page tool when it is not over anything special.</summary>
     /// <param name="spaceHeld">Whether the space bar is held.</param>
     /// <param name="tool">The chosen page tool, or <see langword="null"/> without a tab.</param>
-    /// <returns>The shape, or <see cref="ViewerCursor.Inherit"/> for select text, whose pointer follows what is under it.</returns>
-    public static ViewerCursor GetToolCursor(bool spaceHeld, PageTool? tool) =>
+    /// <returns>The shape, or <see cref="PointerCursor.Inherit"/> for select text, whose pointer follows what is under it.</returns>
+    public static PointerCursor GetToolCursor(bool spaceHeld, PageTool? tool) =>
         spaceHeld
-            ? ViewerCursor.Hand
+            ? PointerCursor.Hand
             : tool switch
             {
-                PageTool.Hand => ViewerCursor.Hand,
-                PageTool.ZoomArea or PageTool.Snapshot => ViewerCursor.Cross,
-                _ => ViewerCursor.Inherit,
+                PageTool.Hand => PointerCursor.Hand,
+                PageTool.ZoomArea or PageTool.Snapshot => PointerCursor.Cross,
+                _ => PointerCursor.Inherit,
             };
 
     /// <summary>Gets the pointer shape while hovering a page with no tool in the way.</summary>
     /// <param name="overText">Whether the pointer is over text.</param>
     /// <param name="overClickable">Whether the pointer is over a link, a fillable field or a comment badge.</param>
     /// <returns>The shape.</returns>
-    public static ViewerCursor GetHoverCursor(bool overText, bool overClickable)
+    public static PointerCursor GetHoverCursor(bool overText, bool overClickable)
     {
         if (overClickable)
         {
-            return ViewerCursor.Hand;
+            return PointerCursor.Hand;
         }
 
-        return overText ? ViewerCursor.Text : ViewerCursor.Arrow;
+        return overText ? PointerCursor.Text : PointerCursor.Arrow;
     }
 
     /// <summary>Works out what a left press on a laid-out page does for the ink, form and click tools.</summary>

@@ -15,4 +15,9 @@ public interface ISignatureSource : IDocumentFeature
     /// <summary>Reads every digital signature.</summary>
     /// <returns>The signatures as stored.</returns>
     RawSignature[] GetSignatures();
+
+    /// <summary>Checks signatures against the document's signed revisions.</summary>
+    /// <param name="cancellationToken">Cancels the check.</param>
+    /// <returns>The checked signatures.</returns>
+    DocumentSignature[] ValidateSignatures(CancellationToken cancellationToken);
 }

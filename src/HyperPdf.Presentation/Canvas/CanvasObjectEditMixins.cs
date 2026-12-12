@@ -23,7 +23,7 @@ public static class CanvasObjectEditMixins
         }
 
         edit.HoverAt(hover.Page, hover.Point);
-        fx.Cursor = edit.Hovered is null ? ViewerCursor.Arrow : ViewerCursor.Hand;
+        fx.Cursor = edit.Hovered is null ? PointerCursor.Arrow : PointerCursor.Hand;
         return true;
     }
 
@@ -45,7 +45,7 @@ public static class CanvasObjectEditMixins
         /// <param name="key">The key.</param>
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <returns><see langword="true"/> when the key was used.</returns>
-        public bool HandleEditKey(ViewerKey key, ViewerModifiers modifiers)
+        public bool HandleEditKey(Key key, KeyModifiers modifiers)
         {
             if (state.Tab is not { ContentEditIfMade.IsEditing: true } tab)
             {
@@ -53,15 +53,15 @@ public static class CanvasObjectEditMixins
             }
 
             var edit = tab.ContentEdit;
-            var command = (modifiers & ViewerModifiers.Control) != ViewerModifiers.None;
+            var command = (modifiers & KeyModifiers.Control) != KeyModifiers.None;
             return key switch
             {
-                ViewerKey.C when command => edit.CopyPicked(),
-                ViewerKey.V when command => edit.PasteCopied(tab.CurrentPageIndex),
-                ViewerKey.A when command => PickEvery(edit, tab.CurrentPageIndex),
-                ViewerKey.Escape => edit.Escape(),
-                ViewerKey.Delete => edit.DeleteSelected(),
-                ViewerKey.Enter or ViewerKey.F2 when modifiers == ViewerModifiers.None => edit.BeginTextEdit(),
+                Key.C when command => edit.CopyPicked(),
+                Key.V when command => edit.PasteCopied(tab.CurrentPageIndex),
+                Key.A when command => PickEvery(edit, tab.CurrentPageIndex),
+                Key.Escape => edit.Escape(),
+                Key.Delete => edit.DeleteSelected(),
+                Key.Enter or Key.F2 when modifiers == KeyModifiers.None => edit.BeginTextEdit(),
                 _ => state.NudgeEditObject(key, modifiers),
             };
         }
@@ -81,7 +81,7 @@ public static class CanvasObjectEditMixins
             if (edit.IsResizing)
             {
                 edit.ResizeTo(state.ToPage(tab, edit.Selected!.Page, position), keepShape: false);
-                fx.Cursor = ViewerCursor.Move;
+                fx.Cursor = PointerCursor.Move;
                 return true;
             }
 
@@ -91,7 +91,7 @@ public static class CanvasObjectEditMixins
             }
 
             edit.DragTo(state.ToPage(tab, edit.DragPage, position), state.Layout.Options.Scale);
-            fx.Cursor = ViewerCursor.Move;
+            fx.Cursor = PointerCursor.Move;
             return true;
         }
 
@@ -99,7 +99,7 @@ public static class CanvasObjectEditMixins
         /// <param name="key">The key.</param>
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <returns><see langword="true"/> when an object was moved.</returns>
-        private bool NudgeEditObject(ViewerKey key, ViewerModifiers modifiers)
+        private bool NudgeEditObject(Key key, KeyModifiers modifiers)
         {
             if (state.Tab is not { ContentEditIfMade.Selected: { } picked } tab || (uint)picked.Page >= (uint)state.Sizes.Length)
             {

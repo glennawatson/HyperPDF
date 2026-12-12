@@ -7,6 +7,7 @@ using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Layout;
 using HyperPdf.Core.Presentation;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Benchmarks;
 

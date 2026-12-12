@@ -5,16 +5,16 @@
 using System.Diagnostics;
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Geometry;
-using HyperPdf.Core.Layout;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels.Markup;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
 using HyperPdf.Viewer.Chrome.Forms;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 
@@ -94,13 +94,13 @@ public sealed class ViewerSignaturePadTests
                 var x = (int)pad.Bounds.X + StepPixels;
                 var y = (int)(pad.Bounds.Y + (pad.Bounds.Height / Half));
                 window.Send(new(WindowEventKind.PointerMoved, x, y, 0, 0));
-                window.Send(new(WindowEventKind.PointerDown, x, y, (uint)ViewerButtons.Left, 0));
+                window.Send(new(WindowEventKind.PointerDown, x, y, (uint)PointerButtons.Left, 0));
                 for (var step = 1; step <= Steps; step++)
                 {
-                    window.Send(new(WindowEventKind.PointerMoved, x + (step * StepPixels), y + (step * StepPixels), (uint)ViewerButtons.Left, 0));
+                    window.Send(new(WindowEventKind.PointerMoved, x + (step * StepPixels), y + (step * StepPixels), (uint)PointerButtons.Left, 0));
                 }
 
-                window.Send(new(WindowEventKind.PointerUp, x + (Steps * StepPixels), y + (Steps * StepPixels), (uint)ViewerButtons.Left, 0));
+                window.Send(new(WindowEventKind.PointerUp, x + (Steps * StepPixels), y + (Steps * StepPixels), (uint)PointerButtons.Left, 0));
             }
 
             drawn = PumpUntil(session, () => mark.Drawing is not null);

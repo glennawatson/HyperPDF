@@ -10,6 +10,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\HyperPdf.Viewer\HyperPdf.Viewer.csproj" />
-    <ProjectReference Include="..\..\HyperPdf.Head.MacOS\HyperPdf.Head.MacOS.csproj" />
+    <PackageReference Include="HyperPresentation.Platform.MacOS" />
   </ItemGroup>
 </Project>

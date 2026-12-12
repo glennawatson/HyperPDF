@@ -4,9 +4,8 @@
 
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Annotations;
-using HyperPdf.Core.Documents;
-using HyperPdf.Core.Rendering;
-using HyperPdf.Windowing.Rendering;
+using HyperPresentation.Core.Rendering;
+using HyperPresentation.Windowing.Rendering;
 
 namespace HyperPdf.Viewer.Chrome.Forms;
 

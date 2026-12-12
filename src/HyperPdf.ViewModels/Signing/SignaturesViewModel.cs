@@ -89,22 +89,6 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
         exception is InvalidDataException or SigningRefusedException or NotSupportedException or CryptographicException or IOException or UnauthorizedAccessException
             or HttpRequestException or TaskCanceledException or InvalidOperationException;
 
-    /// <summary>Checks every signature against the file.</summary>
-    /// <param name="raw">The signatures as stored.</param>
-    /// <param name="path">The file.</param>
-    /// <returns>The checked signatures.</returns>
-    private static DocumentSignature[] VerifyAll(ReadOnlySpan<RawSignature> raw, string path)
-    {
-        var results = new DocumentSignature[raw.Length];
-        var store = DocumentSecurityStore.Read(File.ReadAllBytes(path));
-        for (var i = 0; i < results.Length; i++)
-        {
-            results[i] = SignatureVerifier.Verify(raw[i], path, [], store);
-        }
-
-        return results;
-    }
-
     /// <summary>Finds a remembered certificate by its file.</summary>
     /// <param name="remembered">The remembered certificates.</param>
     /// <param name="path">The file.</param>
@@ -318,9 +302,8 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
         }
 
         IsChecking = true;
-        var raw = source.GetSignatures();
-        var path = _owner.FilePath;
-        return Signal.Start(() => VerifyAll(raw, path), TaskPoolSequencer.Default)
+        return Signal.FromAsync(token => Task.FromResult(source.ValidateSignatures(token)))
+            .SubscribeOn(TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(ShowChecked)
             .Select(static _ => RxVoid.Default)

@@ -3,14 +3,15 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Layout;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer.Chrome.Forms;
 using HyperPdf.Viewer.Icons;
 using HyperPdf.Viewer.Text;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Controls.Painting;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Extensions;
@@ -116,14 +117,14 @@ internal static class MenuOverlays
     /// <param name="state">The state before.</param>
     /// <param name="key">The key.</param>
     /// <returns>The state after.</returns>
-    private static MenuState PressKey(MenuState state, ViewerKey key) => key switch
+    private static MenuState PressKey(MenuState state, Key key) => key switch
     {
-        ViewerKey.Down => MoveCursor(state, 1),
-        ViewerKey.Up => MoveCursor(state, -1),
-        ViewerKey.Left when state.Switches && state.Parents.Length == 0 => state with { Step = -1, Done = true },
-        ViewerKey.Right when state.Switches && !OnSubmenu(state) => state with { Step = 1, Done = true },
-        ViewerKey.Enter or ViewerKey.Space or ViewerKey.Right when state.Cursor >= 0 && state.Cursor < state.Shown.Length => Run(state, state.Shown[state.Cursor]),
-        ViewerKey.Escape or ViewerKey.Left or ViewerKey.Enter => GoBack(state),
+        Key.Down => MoveCursor(state, 1),
+        Key.Up => MoveCursor(state, -1),
+        Key.Left when state.Switches && state.Parents.Length == 0 => state with { Step = -1, Done = true },
+        Key.Right when state.Switches && !OnSubmenu(state) => state with { Step = 1, Done = true },
+        Key.Enter or Key.Space or Key.Right when state.Cursor >= 0 && state.Cursor < state.Shown.Length => Run(state, state.Shown[state.Cursor]),
+        Key.Escape or Key.Left or Key.Enter => GoBack(state),
         _ => state,
     };
 
@@ -251,7 +252,7 @@ internal static class MenuOverlays
             first,
             count,
             state.Shown.Length,
-            place.Theme);
+            place.Look);
     }
 
     /// <summary>Measures the width the menu needs, clamped to the window width.</summary>
@@ -409,48 +410,26 @@ internal static class MenuOverlays
         var style = ChromeBars.Style(metrics);
         var rightRoom = RightDecorationWidth(entry, runs, style, in metrics);
         var icon = MenuIcons.Of(entry);
-        var iconRoom = icon == ChromeIcon.None ? 0 : metrics.IconSize + ChromePainter.IconGap(metrics);
+        var iconRoom = metrics.IconSize + ChromePainter.IconGap(metrics);
         var textRoom = Math.Max(1, (int)bounds.Width - (metrics.Padding * MarginSides) - iconRoom - rightRoom);
         var pressable = entry.IsEnabled && (entry.Command is not null || entry.Kind == MenuEntryKind.Submenu);
         var fitted = ChromeText.Fit(state.Headers[index], style, textRoom, runs);
         var action = pressable ? OverlayAction.PickOption : OverlayAction.None;
-        items.Add(new(ChromeItemKind.Row, action, index, fitted, bounds, entry.IsEnabled, index == state.Cursor) { Trait = TraitOf(entry), Icon = icon });
-        AddRightDecoration(items, entry, runs, style, in metrics, index, in bounds);
-    }
-
-    /// <summary>Adds the shortcut keys, submenu arrow or colour swatch at the right edge of a menu row.</summary>
-    /// <param name="items">Receives the control.</param>
-    /// <param name="entry">The entry.</param>
-    /// <param name="runs">The text measurer.</param>
-    /// <param name="style">The text style.</param>
-    /// <param name="metrics">The sizes.</param>
-    /// <param name="index">The entry index.</param>
-    /// <param name="bounds">The row bounds.</param>
-    private static void AddRightDecoration(List<ChromeItem> items, MenuEntry entry, TextRuns runs, TextStyle style, in ChromeMetrics metrics, int index, in LayoutRect bounds)
-    {
-        if (entry.Swatch is { } swatch)
+        items.Add(new(ChromeItemKind.Row, action, index, fitted, bounds, entry.IsEnabled, index == state.Cursor)
         {
-            var side = metrics.IconSize;
-            var top = bounds.Y + ((bounds.Height - side) / MarginSides);
-            var box = new LayoutRect(bounds.Right - side - metrics.Padding, top, side, side);
-            items.Add(new(ChromeItemKind.Panel, null, index, string.Empty, box, false, false) { Ground = Opaque | (swatch & ColorMask), Framed = true });
-            return;
-        }
-
-        if (entry.Kind == MenuEntryKind.Submenu)
-        {
-            var arrowWidth = metrics.IconSize + (metrics.Padding * MarginSides);
-            var arrowBounds = new LayoutRect(bounds.Right - arrowWidth, bounds.Y, arrowWidth, bounds.Height);
-            items.Add(new(ChromeItemKind.Picture, null, index, string.Empty, arrowBounds, entry.IsEnabled, false) { Icon = ChromeIcon.Forward });
-            return;
-        }
-
-        if (entry.Gesture is not { } keys)
+            Trait = TraitOf(entry),
+            Icon = icon,
+            Help = entry.Gesture,
+            MenuRow = new MenuRow(fitted, entry.Gesture ?? string.Empty, false, entry.Kind == MenuEntryKind.Submenu),
+        });
+        if (entry.Swatch is not { } swatch)
         {
             return;
         }
 
-        var keysWidth = runs.Measure(keys, style) + (metrics.Padding * MarginSides);
-        items.Add(new(ChromeItemKind.Label, null, index, keys, new(bounds.Right - keysWidth, bounds.Y, keysWidth, bounds.Height), false, false));
+        var side = metrics.IconSize;
+        var top = bounds.Y + ((bounds.Height - side) / MarginSides);
+        var box = new LayoutRect(bounds.Right - side - metrics.Padding, top, side, side);
+        items.Add(new(ChromeItemKind.Panel, null, index, string.Empty, box, false, false) { Ground = Opaque | (swatch & ColorMask), Framed = true });
     }
 }

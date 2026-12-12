@@ -16,7 +16,6 @@ using HyperPdf.ViewModels.Sidebar;
 using HyperPdf.ViewModels.Signing;
 using HyperPdf.ViewModels.Viewing;
 using HyperPdf.Viewer;
-using HyperPdf.Viewer.Chrome;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Windowing.Tests;
@@ -80,7 +79,7 @@ public sealed class TabPartsMadeOnUseTests
                 or FillAndSignViewModel or PageContentEditViewModel);
 
             using var asking = tab.Copies.Pdf20SaveInteraction.Handle(new(Title, "Go ahead?", "Yes")).ToSignal().SubscribeSafe(static _ => { }, static _ => { });
-            asked = PumpUntil(session, () => session.Chrome.OverlayItems.Exists(static item => item.Kind == ChromeItemKind.Heading && item.Text == Title));
+            asked = PumpUntil(session, () => session.Chrome.Question?.Content.Title == Title);
         }
         finally
         {

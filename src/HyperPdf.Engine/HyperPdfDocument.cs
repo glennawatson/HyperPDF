@@ -12,6 +12,7 @@ using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Signatures;
 using HyperPdfLibrary.Document;
 using HyperPdfLibrary.Rendering;
+using HyperPresentation.Core.Rendering;
 using ReactiveUI.Primitives;
 namespace HyperPdf.Engine;
 

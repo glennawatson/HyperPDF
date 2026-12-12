@@ -49,6 +49,9 @@ namespace HyperPdf.Scripts
         /// <summary>The namespace prefix of the managed PDF engine under audit.</summary>
         private const string EnginePrefix = "HyperPdfLibrary.";
 
+        /// <summary>The namespace prefix of the HyperPresentation windowing and render backends under audit.</summary>
+        private const string UiPrefix = "HyperPresentation.";
+
         /// <summary>The benchmark entry point, which configures the measurement process rather than the workload.</summary>
         private const string BenchmarkEntryPointPrefix = "HyperPdf.Benchmarks.Program.";
 
@@ -390,7 +393,7 @@ namespace HyperPdf.Scripts
                     continue;
                 }
 
-                if (name.StartsWith(LibraryPrefix, StringComparison.Ordinal) || name.StartsWith(EnginePrefix, StringComparison.Ordinal))
+                if (name.StartsWith(LibraryPrefix, StringComparison.Ordinal) || name.StartsWith(EnginePrefix, StringComparison.Ordinal) || name.StartsWith(UiPrefix, StringComparison.Ordinal))
                 {
                     return frame.CodeAddress;
                 }
@@ -424,6 +427,7 @@ namespace HyperPdf.Scripts
             {
                 var name = frame.CodeAddress.FullMethodName ?? string.Empty;
                 if (name.StartsWith(EnginePrefix, StringComparison.Ordinal)
+                    || name.StartsWith(UiPrefix, StringComparison.Ordinal)
                     || (name.StartsWith(LibraryPrefix, StringComparison.Ordinal)
                         && !name.StartsWith("HyperPdf.Benchmarks.", StringComparison.Ordinal)))
                 {

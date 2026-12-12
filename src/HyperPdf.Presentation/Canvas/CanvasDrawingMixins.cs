@@ -59,7 +59,7 @@ public static class CanvasDrawingMixins
         /// <summary>Handles Enter (finish), Backspace (take back a corner) and Escape (start again) while placing corners.</summary>
         /// <param name="key">The key.</param>
         /// <returns><see langword="true"/> when the key was used.</returns>
-        public bool HandlePolygonKey(ViewerKey key)
+        public bool HandlePolygonKey(Key key)
         {
             if (state.Tab is not { AnnotationsInUse: { } marks } || !DocumentKeys.HandlePolygon(state.Drawing.Polygon, marks, key))
             {

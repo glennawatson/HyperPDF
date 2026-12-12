@@ -70,7 +70,7 @@ namespace HyperPdf.Scripts
                 return UsageExitCode;
             }
 
-            Environment.SetEnvironmentVariable("HYPERPDF_RENDER_BACKEND", "Cpu");
+            Environment.SetEnvironmentVariable("HYPERPRESENTATION_RENDER_BACKEND", "Cpu");
             var start = new ProcessStartInfo(viewerPath) { RedirectStandardError = true };
             start.ArgumentList.Add(pdfPath);
             using var viewer = Process.Start(start) ?? throw new InvalidOperationException("The viewer did notstart.");

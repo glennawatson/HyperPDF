@@ -4,10 +4,10 @@
 
 using System.Diagnostics;
 using System.Windows.Input;
-using HyperPdf.Core.Layout;
-using HyperPdf.Core.Rendering;
 using HyperPdf.Viewer.Icons;
-using HyperPdf.Windowing.Rendering;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Core.Rendering;
+using HyperPresentation.Windowing.Rendering;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Viewer.Chrome.Forms;

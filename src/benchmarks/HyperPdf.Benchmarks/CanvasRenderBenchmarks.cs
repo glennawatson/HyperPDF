@@ -9,6 +9,8 @@ using HyperPdf.Core.Rendering;
 using HyperPdf.Presentation.Canvas;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Tests;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Benchmarks;
 

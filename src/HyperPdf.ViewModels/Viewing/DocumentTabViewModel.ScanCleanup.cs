@@ -4,6 +4,7 @@
 
 using System.Buffers;
 using System.Runtime.CompilerServices;
+using HyperCodecs.Images.Jpeg;
 using HyperPdf.Core.Documents;
 using HyperPdfLibrary;
 using HyperPdfLibrary.Creation;
@@ -40,7 +41,7 @@ public sealed partial class DocumentTabViewModel
         var raster = new PdfRasterImage(PdfRasterFormat.Bgra32, cleaned.Width, cleaned.Height, cleaned.Pixels);
         var image = save.KeepTextSharp
             ? AddSharpScan(creator, cleaned, raster, token)
-            : creator.AddJpeg(PdfJpegEncoder.Encode(raster, PdfJpegOptions.Default with { Quality = CleanScanQuality }, token), PdfImageOptions.Default);
+            : AddJpegScan(creator, cleaned, token);
         using (var output = creator.BeginPage(size.Width, size.Height))
         {
             output.DrawImage(image, 0, 0, size.Width, size.Height);
@@ -49,6 +50,18 @@ public sealed partial class DocumentTabViewModel
 
         _ = await creator.SaveAsync(stream, token).ConfigureAwait(false);
         return true;
+    }
+
+    /// <summary>Encodes the cleaned page as a JPEG for the smaller copy.</summary>
+    /// <param name="creator">The PDF receiving the image.</param>
+    /// <param name="source">The cleaned BGRA image.</param>
+    /// <param name="token">Cancels JPEG encoding.</param>
+    /// <returns>The saved image.</returns>
+    private static PdfCreatedImage AddJpegScan(PdfDocumentCreator creator, in PageImageSource source, CancellationToken token)
+    {
+        var encoded = new ArrayBufferWriter<byte>();
+        JpegEncoder.EncodeBlueGreenRedAlpha32(source.Pixels.Span, new(source.Width, source.Height), CleanScanQuality, JpegChromaSubsampling.Yuv420, encoded, token);
+        return creator.AddJpeg(encoded.WrittenSpan, PdfImageOptions.Default);
     }
 
     /// <summary>Stores opaque greys as one-channel pixels and keeps colour and transparency when present.</summary>

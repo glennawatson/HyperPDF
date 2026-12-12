@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Engine;
 using HyperPdf.ViewModels.Rendering;
 using HyperPdf.ViewModels.Services;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Viewer;
 

@@ -10,6 +10,7 @@ using HyperPdf.Core.Exporting;
 using HyperPdf.Core.Flattening;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Forms.Scripting;
+using HyperPdf.Core.Measuring;
 using HyperPdf.Core.Ocr;
 using HyperPdf.Core.Optimizing;
 using HyperPdf.Core.Presentation;
@@ -27,7 +28,7 @@ namespace HyperPdf.Engine;
 internal static class HyperPdfFeatureRegistry
 {
     /// <summary>The number of feature slots a document holds.</summary>
-    private const int SlotCount = (int)FeatureSlot.DocumentCopyWriter + 1;
+    private const int SlotCount = (int)FeatureSlot.PageScale + 1;
 
     /// <summary>Gets a stable service while leaving feature resources lazy.</summary>
     /// <param name="owner">The owning document.</param>
@@ -110,6 +111,7 @@ internal static class HyperPdfFeatureRegistry
         _ when featureType == typeof(IDocumentInfoEditor) => FeatureSlot.DocumentInfoEditor,
         _ when featureType == typeof(IDocumentTextExporter) => FeatureSlot.DocumentTextExporter,
         _ when featureType == typeof(IDocumentCopyWriter) => FeatureSlot.DocumentCopyWriter,
+        _ when featureType == typeof(IPageScaleSource) => FeatureSlot.PageScale,
         _ => FeatureSlot.None,
     };
 
@@ -181,6 +183,7 @@ internal static class HyperPdfFeatureRegistry
         FeatureSlot.FormDataExporter => new HyperPdfFormDataExporterService(owner),
         FeatureSlot.DocumentTextExporter => new HyperPdfDocumentTextExporterService(owner),
         FeatureSlot.DocumentCopyWriter => new HyperPdfDocumentCopyWriter(owner),
+        FeatureSlot.PageScale => new HyperPdfPageScaleSourceService(owner),
         FeatureSlot.FormDataImporter => new HyperPdfFormDataImporter(owner),
         FeatureSlot.PageInkPreview => new HyperPdfPageInkPreview(owner),
         FeatureSlot.EmbeddedImageExporter => new HyperPdfEmbeddedImageExporter(owner),

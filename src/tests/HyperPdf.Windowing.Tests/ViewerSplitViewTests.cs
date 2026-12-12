@@ -5,14 +5,14 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Input;
-using HyperPdf.Core.Layout;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Windowing.Windows;
 namespace HyperPdf.Windowing.Tests;
 
 /// <summary>Splitting the view shows the document twice, side by side, and each view has the events that happen over it.</summary>
@@ -79,11 +79,11 @@ public sealed class ViewerSplitViewTests
             Run(session, split: true);
             var second = session.Canvas.Neighbour!;
             var inSecond = (int)(second.Bounds.X + (second.Bounds.Width / Halves));
-            var before = (session.Canvas.Offset.Y, second.Offset.Y);
+            var before = new WheelOutcome(session.Canvas.Offset.Y, second.Offset.Y);
             window.Send(new(WindowEventKind.PointerMoved, inSecond, (int)(second.Bounds.Y + PointerOffset), 0, 0));
             window.Send(new(WindowEventKind.Scrolled, 0, -WindowEvent.ScrollNotch * Notches, 0, 0));
             _ = session.PumpOnce(PumpMilliseconds);
-            return new WheelOutcome(session.Canvas.Offset.Y - before.Item1, second.Offset.Y - before.Item2);
+            return new WheelOutcome(session.Canvas.Offset.Y - before.First, second.Offset.Y - before.Second);
         });
 
         await Assert.That(outcome.First).IsEqualTo(0);
@@ -104,14 +104,14 @@ public sealed class ViewerSplitViewTests
             second.ScrollOffset = default;
             first.DrawFrame();
 
-            var edge = (int)(first.Bounds.X + first.ViewportSize.Width) + 1;
-            var thumbRow = (int)first.Bounds.Y + 1;
+            var edge = (int)((first.Bounds.X + first.ViewportSize.Width + first.Bounds.Right) / Halves);
+            var thumbRow = (int)first.Bounds.Y + PointerOffset;
             var thumb = MemoryMarshal.Cast<byte, uint>(window.Cpu.FramePixels)[(thumbRow * Width) + edge];
             var across = (int)second.Bounds.X + PointerOffset;
             var below = (int)first.Bounds.Bottom + PointerOffset;
-            window.Send(new(WindowEventKind.PointerDown, edge, thumbRow, (uint)ViewerButtons.Left, 0));
-            window.Send(new(WindowEventKind.PointerMoved, across, below, (uint)ViewerButtons.Left, 0));
-            window.Send(new(WindowEventKind.PointerUp, across, below, (uint)ViewerButtons.Left, 0));
+            window.Send(new(WindowEventKind.PointerDown, edge, thumbRow, (uint)PointerButtons.Left, 0));
+            window.Send(new(WindowEventKind.PointerMoved, across, below, (uint)PointerButtons.Left, 0));
+            window.Send(new(WindowEventKind.PointerUp, across, below, (uint)PointerButtons.Left, 0));
             _ = session.PumpOnce(PumpMilliseconds);
             return new ScrollDragOutcome(thumb == session.Chrome.Theme.ScrollThumb, first.ExtentSize.Height - first.ViewportSize.Height - first.Offset.Y, second.Offset.Y);
         });
@@ -119,6 +119,29 @@ public sealed class ViewerSplitViewTests
         await Assert.That(outcome.Visible).IsTrue();
         await Assert.That(outcome.DistanceToBottom).IsEqualTo(0);
         await Assert.That(outcome.SecondOffset).IsEqualTo(0);
+    }
+
+    /// <summary>The shared viewport and PDF layout exchange offsets in both directions on a scaled display.</summary>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task ScrollOffsetsRoundTripAtDoubleScale()
+    {
+        const double scale = 2;
+        var offsets = Run<double[]>(
+            static (_, session) =>
+            {
+                session.Main.SelectedTab!.SetZoom(scale);
+                var canvas = session.Canvas;
+                var pane = session.Chrome.Document.Pages;
+                canvas.DrawFrame();
+                canvas.ScrollOffset = new(PointerOffset, Notches);
+                var fromPdf = pane.Scroll;
+                pane.ScrollTo(Notches * scale, PointerOffset * scale);
+                return [fromPdf.X, fromPdf.Y, canvas.Offset.X, canvas.Offset.Y];
+            },
+            scale);
+
+        await Assert.That(offsets).IsEquivalentTo([PointerOffset * scale, Notches * scale, Notches, PointerOffset], TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 
     /// <summary>Splits or joins the view, and pumps until the window shows it.</summary>
@@ -139,7 +162,14 @@ public sealed class ViewerSplitViewTests
     /// <typeparam name="T">What the scenario reports.</typeparam>
     /// <param name="scenario">The scenario.</param>
     /// <returns>What the scenario reported.</returns>
-    private static T Run<T>(Func<HeadlessWindow, ViewerSession, T> scenario)
+    private static T Run<T>(Func<HeadlessWindow, ViewerSession, T> scenario) => Run(scenario, 1);
+
+    /// <summary>Runs a document scenario at a given device scale.</summary>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="scenario">The scenario to exercise.</param>
+    /// <param name="scale">Device pixels per layout unit.</param>
+    /// <returns>The scenario result.</returns>
+    private static T Run<T>(Func<HeadlessWindow, ViewerSession, T> scenario, double scale)
     {
         var folder = Path.Combine(Path.GetTempPath(), $"hyperpdf-split-{Guid.NewGuid():N}");
         _ = Directory.CreateDirectory(folder);
@@ -148,7 +178,7 @@ public sealed class ViewerSplitViewTests
         {
             var path = Path.Combine(folder, "split.pdf");
             File.WriteAllBytes(path, TestPdf.CreateTextFilled(Pages, Lines));
-            using var window = new HeadlessWindow(Width, Height);
+            using var window = new HeadlessWindow(Width, Height) { Scale = scale };
             var context = ViewerSession.UseWindowThread(window);
             using var services = new AppServices(new SettingsStore(Path.Combine(folder, "settings.json")), new HyperPdfEngine(), new FallbackPlatform(), new ViewerRenderHead(window));
             using var session = new ViewerSession(window, services, context);

@@ -4,12 +4,12 @@
 
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
 using HyperPdf.Viewer.Icons;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Windowing.Tests;
 
@@ -103,8 +103,8 @@ public sealed class ViewerWindowFrameTests
     private static void Press(HeadlessWindow window, int x, int y)
     {
         window.Send(new(WindowEventKind.PointerMoved, x, y, 0, 0));
-        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)ViewerButtons.Left, 0));
-        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)ViewerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)PointerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)PointerButtons.Left, 0));
     }
 
     /// <summary>Lets the session handle what is queued.</summary>

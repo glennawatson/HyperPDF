@@ -5,13 +5,13 @@
 using System.Diagnostics;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Output;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Windowing.Tests;
@@ -115,7 +115,7 @@ public sealed class PrintDialogTests
         _ = PumpUntil(session, () => chrome.OverlayItems.Exists(static item => item.Kind == ChromeItemKind.Thumbnail));
 
         Click(window, CopiesBox(chrome));
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.Back, 0));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Back, 0));
         _ = PumpUntil(session, () => CopiesBox(chrome)?.Text.Length == 0);
         var cleared = CopiesBox(chrome)?.Text;
         var copiesWhileEmpty = print.Copies;
@@ -133,7 +133,7 @@ public sealed class PrintDialogTests
         _ = PumpUntil(session, () => print.Copies == TypedCopies + 1);
         var stepped = print.Copies;
 
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.Down, 0));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Down, 0));
         _ = PumpUntil(session, () => print.Copies == TypedCopies);
         var arrowed = print.Copies;
 
@@ -149,7 +149,7 @@ public sealed class PrintDialogTests
         var saveButton = chrome.OverlayItems.Find(static item => item.Action == OverlayAction.Accept)?.Text;
         var copiesHiddenForPdf = CopiesBox(chrome) is null;
 
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.P, (uint)(ViewerModifiers.Control | ViewerModifiers.Shift)));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.P, (uint)(KeyModifiers.Control | KeyModifiers.Shift)));
         _ = PumpUntil(session, () => answer is not null);
         return new(cleared, copiesWhileEmpty, typed, copiesTyped, letterIgnored, stepped, arrowed, leftOf, fits, answer == true, print.Destination)
         {
@@ -181,8 +181,8 @@ public sealed class PrintDialogTests
         var x = (int)(item.Bounds.X + (item.Bounds.Width / Half));
         var y = (int)(item.Bounds.Y + (item.Bounds.Height / Half));
         window.Send(new(WindowEventKind.PointerMoved, x, y, 0, 0));
-        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)ViewerButtons.Left, 0));
-        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)ViewerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)PointerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)PointerButtons.Left, 0));
     }
 
     /// <summary>Pumps the session until a condition holds or the timeout elapses.</summary>

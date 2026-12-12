@@ -6,6 +6,7 @@ using System.Diagnostics;
 using HyperPdf.Core.Layout;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Tests;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Presentation.Tests;
 
@@ -56,7 +57,7 @@ public sealed class CanvasPointerTests
         var (_, state) = CanvasUnderTest.Create(main.SelectedTab!);
         state.RebuildLayout();
 
-        var effects = state.Press(Press(state.ToCanvas(0, new(From, From)), ViewerButtons.Left, true));
+        var effects = state.Press(Press(state.ToCanvas(0, new(From, From)), PointerButtons.Left, true));
 
         await Assert.That(effects.Handled).IsTrue();
         await Assert.That(effects.Capture).IsFalse();
@@ -76,7 +77,7 @@ public sealed class CanvasPointerTests
         host.ScrollOffset = new(0, StartOffset);
         var start = new CanvasPoint(PanDistance, PanDistance);
 
-        var pressed = state.Press(Press(start, ViewerButtons.Middle, false));
+        var pressed = state.Press(Press(start, PointerButtons.Middle, false));
         var focus = pressed.Focus;
         var capture = pressed.Capture;
         var cursor = pressed.Cursor;
@@ -88,7 +89,7 @@ public sealed class CanvasPointerTests
         await Assert.That(handled).IsTrue();
         await Assert.That(focus).IsTrue();
         await Assert.That(capture).IsTrue();
-        await Assert.That(cursor).IsEqualTo(ViewerCursor.Move);
+        await Assert.That(cursor).IsEqualTo(PointerCursor.Move);
         await Assert.That(scrolledTo).IsEqualTo(StartOffset - PanDistance);
         await Assert.That(released.ReleaseCapture).IsTrue();
         await Assert.That(state.Tools.Panning).IsFalse();
@@ -105,7 +106,7 @@ public sealed class CanvasPointerTests
         var (_, state) = CanvasUnderTest.Create(main.SelectedTab!);
         state.RebuildLayout();
 
-        var effects = state.Press(Press(state.ToCanvas(0, new(From, From)), ViewerButtons.Right, false));
+        var effects = state.Press(Press(state.ToCanvas(0, new(From, From)), PointerButtons.Right, false));
 
         await Assert.That(effects.ShowContextMenu).IsTrue();
         await Assert.That(effects.Handled).IsTrue();
@@ -127,7 +128,7 @@ public sealed class CanvasPointerTests
         var onText = new CanvasPoint(area.X + 1, area.Y + (area.Height * Half));
         var further = new CanvasPoint(onText.X + DragAcross, onText.Y);
 
-        var pressed = state.Press(Press(onText, ViewerButtons.Left, false));
+        var pressed = state.Press(Press(onText, PointerButtons.Left, false));
         var capture = pressed.Capture;
         var selecting = state.Tools.Selecting;
         _ = state.Move(new(further, further, true));
@@ -159,7 +160,7 @@ public sealed class CanvasPointerTests
         var onText = new CanvasPoint(area.X + 1, area.Y + (area.Height * Half));
         var below = new CanvasPoint(onText.X, ViewHeight + PastTheEdge);
 
-        _ = state.Press(Press(onText, ViewerButtons.Left, false));
+        _ = state.Press(Press(onText, PointerButtons.Left, false));
         var dragging = host.Dragging;
         _ = state.Move(new(below, below, true));
         var firstFocus = state.Selection.Focus;
@@ -194,8 +195,8 @@ public sealed class CanvasPointerTests
 
         var offPage = state.Move(new(nowhere, nowhere, false)).Cursor;
 
-        await Assert.That(overText).IsEqualTo(ViewerCursor.Text);
-        await Assert.That(offPage).IsNotEqualTo(ViewerCursor.Text);
+        await Assert.That(overText).IsEqualTo(PointerCursor.Text);
+        await Assert.That(offPage).IsNotEqualTo(PointerCursor.Text);
     }
 
     /// <summary>The zoom area tool drags an area, and releasing zooms to it.</summary>
@@ -214,7 +215,7 @@ public sealed class CanvasPointerTests
         var end = state.ToCanvas(0, new(To, To));
         var before = tab.Zoom;
 
-        var captured = state.Press(Press(start, ViewerButtons.Left, false)).Capture;
+        var captured = state.Press(Press(start, PointerButtons.Left, false)).Capture;
         var dragging = state.Tools.AreaDragging;
         _ = state.Move(new(end, end, true));
         var released = state.Release(end, false);
@@ -241,7 +242,7 @@ public sealed class CanvasPointerTests
         var start = state.ToCanvas(0, new(From, From));
         var end = state.ToCanvas(0, new(To, To));
 
-        _ = state.Press(Press(start, ViewerButtons.Left, false));
+        _ = state.Press(Press(start, PointerButtons.Left, false));
         _ = state.Move(new(end, end, true));
         var released = state.Release(end, false);
 
@@ -263,7 +264,7 @@ public sealed class CanvasPointerTests
         var start = state.ToCanvas(0, new(From, From));
         var end = state.ToCanvas(0, new(To, To));
 
-        var pressed = state.Press(Press(start, ViewerButtons.Left, false));
+        var pressed = state.Press(Press(start, PointerButtons.Left, false));
         var capture = pressed.Capture;
         _ = state.Move(new(end, end, true));
         _ = state.Release(end, false);
@@ -294,6 +295,6 @@ public sealed class CanvasPointerTests
     /// <param name="buttons">The buttons down.</param>
     /// <param name="handled">Whether something else has used the press.</param>
     /// <returns>The press.</returns>
-    private static ViewerPress Press(CanvasPoint at, ViewerButtons buttons, bool handled) =>
-        new(at, at, buttons, ViewerModifiers.None, 1, handled);
+    private static ViewerPress Press(CanvasPoint at, PointerButtons buttons, bool handled) =>
+        new(at, at, buttons, KeyModifiers.None, 1, handled);
 }

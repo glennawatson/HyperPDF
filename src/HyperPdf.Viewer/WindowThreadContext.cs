@@ -4,7 +4,7 @@
 
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Viewer;
 

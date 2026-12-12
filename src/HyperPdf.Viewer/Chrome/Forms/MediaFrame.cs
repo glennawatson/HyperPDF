@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using HyperPdf.Core.Rendering;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Viewer.Chrome.Forms;
 

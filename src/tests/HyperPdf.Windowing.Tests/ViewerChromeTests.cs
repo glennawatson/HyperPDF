@@ -4,13 +4,10 @@
 
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using HyperPdf.Core.Accessibility;
 using HyperPdf.Core.Forms;
-using HyperPdf.Core.Layout;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
 using HyperPdf.Engine.Tests;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.FormFilling;
 using HyperPdf.ViewModels.Markup;
@@ -19,7 +16,10 @@ using HyperPdf.ViewModels.Sidebar;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Accessibility;
 using HyperPdf.Viewer.Chrome;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Accessibility;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Windowing.Tests;
@@ -166,7 +166,8 @@ public sealed class ViewerChromeTests
         await Assert.That(outcome.Pictures).IsGreaterThan(1);
         await Assert.That(outcome.PageAfterPick).IsGreaterThan(0);
         await Assert.That(outcome.NoNotes).IsTrue();
-        await Assert.That(outcome.Tools).IsEqualTo(ChromeMarkBar.Tools.Length);
+        const int markingToolCount = 11;
+        await Assert.That(outcome.Tools).IsEqualTo(markingToolCount);
         await Assert.That(outcome.Tool).IsEqualTo(AnnotationTool.Highlight);
         await Assert.That(outcome.BarGone).IsTrue();
     }
@@ -322,7 +323,7 @@ public sealed class ViewerChromeTests
         var picture = chrome.OverlayItems.Find(static item => item.Kind == ChromeItemKind.Thumbnail);
         session.Canvas.DrawFrame();
         var ink = picture is null ? 0 : CountInk(window, picture.Bounds);
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.Escape, 0));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Escape, 0));
         var closed = PumpUntil(session, () => !chrome.HasOverlay);
         return new(opened, shown, (int)(picture?.Bounds.Width ?? 0), ink, closed);
     }
@@ -340,10 +341,10 @@ public sealed class ViewerChromeTests
         using var session = new ViewerSession(window, services, context);
         var chrome = session.Chrome;
         session.Open([path]);
-        var asked = PumpUntil(session, () => chrome.OverlayItems.Exists(static item => item.Kind == ChromeItemKind.Field));
+        var asked = PumpUntil(session, () => chrome.Question?.Entry.IsVisible == true);
 
         // Escape turns the question down, and the dialog must not come straight back.
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.Escape, 0));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Escape, 0));
         _ = PumpUntil(session, () => !chrome.HasOverlay);
         for (var turn = 0; turn < SettleTurns; turn++)
         {
@@ -356,15 +357,15 @@ public sealed class ViewerChromeTests
         session.Main.SelectedTab = null;
         _ = session.PumpOnce(PumpMilliseconds);
         session.Main.SelectedTab = session.Main.Tabs[0];
-        var askedAgain = PumpUntil(session, () => chrome.OverlayItems.Exists(static item => item.Kind == ChromeItemKind.Field));
+        var askedAgain = PumpUntil(session, () => chrome.Question?.Entry.IsVisible == true);
         foreach (var character in Password)
         {
             window.Send(new(WindowEventKind.TextInput, 0, 0, character, 0));
         }
 
-        _ = PumpUntil(session, () => chrome.OverlayItems.Find(static item => item.Kind == ChromeItemKind.Field)?.Text.Length == Password.Length);
-        var shown = chrome.OverlayItems.Find(static item => item.Kind == ChromeItemKind.Field)?.Text ?? string.Empty;
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.Enter, 0));
+        _ = PumpUntil(session, () => chrome.Question?.Entry.Text.Length == Password.Length);
+        var shown = chrome.Question?.Reader is { } reader ? reader.Get(reader.FocusedId)?.Text?.Value ?? string.Empty : string.Empty;
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Enter, 0));
         var opened = PumpUntil(session, () => session.Main.SelectedTab is { IsLoaded: true, NeedsPassword: false });
         return new(asked, staysClosed, askedAgain, shown, opened);
     }
@@ -401,7 +402,7 @@ public sealed class ViewerChromeTests
         }
 
         _ = PumpUntil(session, () => chrome.OverlayItems.Find(static item => item.Kind == ChromeItemKind.Field)?.Text.Length == TypedName.Length);
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.Enter, 0));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Enter, 0));
         var closed = PumpUntil(session, () => !chrome.HasOverlay && tab.Forms.Editing is null);
         return new(asked, inPlace, closed, FindTextField(tab.Forms)?.Value ?? string.Empty, tab.HasUnsavedChanges);
     }
@@ -528,14 +529,14 @@ public sealed class ViewerChromeTests
         Click(window, Find(chrome.Bars, "File"));
         _ = PumpUntil(session, () => chrome.HasOverlay);
         var menuRows = chrome.OverlayItems.Count(static item => item.Kind == ChromeItemKind.Row);
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.Escape, 0));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Escape, 0));
         var menuClosed = PumpUntil(session, () => !chrome.HasOverlay);
 
         var dialogOpened = OpenThroughDialog(window, session, second);
         var tabsAfterOpen = session.Main.Tabs.Count;
 
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.A, (uint)ViewerModifiers.Control));
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.C, (uint)ViewerModifiers.Control));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.A, (uint)KeyModifiers.Control));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.C, (uint)KeyModifiers.Control));
         _ = PumpUntil(session, () => window.ClipboardText is not null);
 
         Click(window, chrome.Bars.LastOrDefault(static item => item.Text == "Close tab"));
@@ -566,14 +567,14 @@ public sealed class ViewerChromeTests
     /// <returns><see langword="true"/> when the dialog opened.</returns>
     private static bool OpenThroughDialog(HeadlessWindow window, ViewerSession session, string path)
     {
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.O, (uint)ViewerModifiers.Control));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.O, (uint)KeyModifiers.Control));
         var opened = PumpUntil(session, () => session.Chrome.OverlayItems.Exists(static item => item.Kind == ChromeItemKind.Field));
         foreach (var rune in path.EnumerateRunes())
         {
             window.Send(new(WindowEventKind.TextInput, 0, 0, (uint)rune.Value, 0));
         }
 
-        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.Enter, 0));
+        window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Enter, 0));
         _ = PumpUntil(session, () => session.Main.Tabs.Count > 1 && session.Main.SelectedTab is { IsLoaded: true, FileName: SecondFile });
         return opened;
     }
@@ -676,8 +677,8 @@ public sealed class ViewerChromeTests
         var x = (int)(item.Bounds.X + (item.Bounds.Width / Half));
         var y = (int)(item.Bounds.Y + (item.Bounds.Height / Half));
         window.Send(new(WindowEventKind.PointerMoved, x, y, 0, 0));
-        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)ViewerButtons.Left, 0));
-        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)ViewerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)PointerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)PointerButtons.Left, 0));
     }
 
     /// <summary>Counts the pixels of the bars above the pages that are not the colour of the bar's own corner, which is the text and the marks on them.</summary>

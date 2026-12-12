@@ -3,10 +3,10 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using HyperPdf.Core.Rendering;
 using HyperPdf.Viewer.Chrome.Forms;
 using HyperPdf.Viewer.Icons;
 using HyperPdf.Viewer.Text;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Viewer.Chrome;
 
@@ -16,8 +16,9 @@ namespace HyperPdf.Viewer.Chrome;
 /// <param name="Metrics">The sizes.</param>
 /// <param name="Thumbnail">Gets the picture of the page a row of the pages panel shows, or <see langword="null"/> while it is being made.</param>
 /// <param name="Ink">Gets what is drawn on the drawing pad of the open dialog, or <see langword="null"/> when it has no pad.</param>
+/// <param name="Document">The layout whose control style is shared throughout the window.</param>
 [DebuggerDisplay("ChromeLook: text {Metrics.TextSize} px")]
-internal sealed record ChromeLook(TextRuns Runs, ChromeTheme Theme, ChromeMetrics Metrics, Func<int, IRenderSurface?> Thumbnail, Func<PadInk?> Ink)
+internal sealed record ChromeLook(TextRuns Runs, ChromeTheme Theme, ChromeMetrics Metrics, Func<int, IRenderSurface?> Thumbnail, Func<PadInk?> Ink, DocumentView Document)
 {
     /// <summary>Gets the drawn icons, or <see langword="null"/> to draw none.</summary>
     internal IconRuns? Icons { get; init; }

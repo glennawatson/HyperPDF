@@ -6,8 +6,8 @@ using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
-using HyperPdf.Windowing.Rendering;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Windowing.Rendering;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Windowing.Tests;
 

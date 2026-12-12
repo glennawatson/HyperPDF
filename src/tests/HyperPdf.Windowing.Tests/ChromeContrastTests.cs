@@ -67,9 +67,10 @@ public sealed class ChromeContrastTests
         var theme = ChromeTheme.From(ThemeResolver.FromDesktop(KdeGlobalsParser.Parse(KdePalette)!));
         using var window = new HeadlessWindow(size, size);
         using var runs = new TextRuns(window.Backend.Surfaces);
-        var look = new ChromeLook(runs, theme, ChromeMetrics.For(1), static _ => null, static () => null);
+        using var document = new DocumentView(window.Backend.Surfaces, theme, 1);
+        var look = new ChromeLook(runs, theme, ChromeMetrics.For(1), static _ => null, static () => null, document);
         var items = new List<ChromeItem>();
-        FormLayout.AddScrollBar(items, new(1, 0, trackWidth, trackHeight), 0, shown, lines, in theme);
+        FormLayout.AddScrollBar(items, new(1, 0, trackWidth, trackHeight), 0, shown, lines, look);
 
         using (var pass = window.Backend.BeginFrame())
         {

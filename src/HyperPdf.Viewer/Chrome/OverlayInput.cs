@@ -5,7 +5,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
-using HyperPdf.Presentation.Input;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Viewer.Chrome;
 
@@ -20,7 +20,7 @@ namespace HyperPdf.Viewer.Chrome;
 /// </param>
 /// <param name="Y">The y of the pointer on a drawing pad, in device pixels.</param>
 [DebuggerDisplay("OverlayInput {Kind} {Key} {Value}")]
-internal readonly record struct OverlayInput(OverlayInputKind Kind, ChromeItem? Item, ViewerKey Key, ViewerModifiers Modifiers, int Value, int Y)
+internal readonly record struct OverlayInput(OverlayInputKind Kind, ChromeItem? Item, Key Key, KeyModifiers Modifiers, int Value, int Y)
 {
     /// <summary>Gets a value indicating whether this is a typed character that can be shown. Control characters are not.</summary>
     internal bool IsTypedCharacter => Kind == OverlayInputKind.Text && Rune.IsValid(Value) && !Rune.IsControl(new(Value));
@@ -44,7 +44,7 @@ internal readonly record struct OverlayInput(OverlayInputKind Kind, ChromeItem? 
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
     /// <returns>The input.</returns>
-    internal static OverlayInput KeyDown(ViewerKey key, ViewerModifiers modifiers) => new(OverlayInputKind.Key, null, key, modifiers, 0, 0);
+    internal static OverlayInput KeyDown(Key key, KeyModifiers modifiers) => new(OverlayInputKind.Key, null, key, modifiers, 0, 0);
 
     /// <summary>Makes a typed character.</summary>
     /// <param name="scalar">The Unicode scalar value.</param>

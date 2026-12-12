@@ -5,12 +5,12 @@
 using System.Diagnostics;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Head.Windows.Accessibility;
-using HyperPdf.Head.Windows.Win32;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
-using HyperPdf.Windowing.Rendering;
+using HyperPresentation.Platform.Windows.Accessibility;
+using HyperPresentation.Platform.Windows.Win32;
+using HyperPresentation.Windowing.Rendering;
 
 namespace HyperPdf.Windowing.Tests;
 

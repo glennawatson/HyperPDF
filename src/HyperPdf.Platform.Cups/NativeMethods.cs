@@ -9,7 +9,7 @@ namespace HyperPdf.Platform.Cups;
 /// <summary>Source generated entry points of libcups (<c>cups/cups.h</c>), Apache-2.0.</summary>
 internal static unsafe partial class NativeMethods
 {
-    /// <summary>The native library name, resolved through <see cref="Core.Platform.NativeLibraries"/>.</summary>
+    /// <summary>The native library name, resolved through <see cref="HyperPresentation.Core.Platform.NativeLibraries"/>.</summary>
     internal const string Library = "cups";
 
     /// <summary>Native <c>cupsGetDests2</c>.</summary>

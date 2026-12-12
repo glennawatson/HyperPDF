@@ -9,7 +9,8 @@ using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
 using HyperPdf.Viewer.Icons;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Windowing.Tests;
@@ -108,8 +109,8 @@ public sealed class ViewerStartViewTests
         var x = (int)(item.Bounds.X + 1);
         var y = (int)(item.Bounds.Y + 1);
         window.Send(new(WindowEventKind.PointerMoved, x, y, 0, 0));
-        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)HyperPdf.Presentation.Input.ViewerButtons.Left, 0));
-        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)HyperPdf.Presentation.Input.ViewerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)PointerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)PointerButtons.Left, 0));
     }
 
     /// <summary>Lets the session handle what is waiting and draws a few frames.</summary>

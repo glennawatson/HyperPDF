@@ -5,10 +5,10 @@
 using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Layout;
 using HyperPdf.Presentation.Canvas;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Tests;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Benchmarks;
 
@@ -95,7 +95,7 @@ public class CanvasPointerBenchmarks
     [Benchmark]
     public int PressDragRelease()
     {
-        _ = _state.Press(new(_start, _start, ViewerButtons.Left, ViewerModifiers.None, 1, false));
+        _ = _state.Press(new(_start, _start, PointerButtons.Left, KeyModifiers.None, 1, false));
         var handled = 0;
         for (var move = 1; move <= Moves; move++)
         {

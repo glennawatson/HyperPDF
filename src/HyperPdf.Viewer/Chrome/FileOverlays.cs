@@ -3,10 +3,10 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
-using HyperPdf.Presentation.Input;
 using HyperPdf.Viewer.Chrome.Forms;
 using HyperPdf.Viewer.Icons;
 using HyperPdf.Viewer.Text;
+using HyperPresentation.Core.Input;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Extensions;
@@ -112,23 +112,23 @@ internal static class FileOverlays
     /// <param name="state">The state before.</param>
     /// <param name="key">The key.</param>
     /// <returns>The state after.</returns>
-    private static FileState PressKey(FileState state, ViewerKey key) => key switch
+    private static FileState PressKey(FileState state, Key key) => key switch
     {
-        ViewerKey.Enter => AcceptEntry(state),
-        ViewerKey.Escape => state with { Answered = true },
-        ViewerKey.Back => state with { Entry = ChromeText.WithoutLast(state.Entry) },
+        Key.Enter => AcceptEntry(state),
+        Key.Escape => state with { Answered = true },
+        Key.Back => state with { Entry = ChromeText.WithoutLast(state.Entry) },
         _ => Scroll(state, RowsOf(key)),
     };
 
     /// <summary>Tells how far a key moves the list.</summary>
     /// <param name="key">The key.</param>
     /// <returns>The rows to move down, negative to move up, or zero for a key that does not move the list.</returns>
-    private static int RowsOf(ViewerKey key) => key switch
+    private static int RowsOf(Key key) => key switch
     {
-        ViewerKey.Down => 1,
-        ViewerKey.Up => -1,
-        ViewerKey.PageDown => VisibleRows,
-        ViewerKey.PageUp => -VisibleRows,
+        Key.Down => 1,
+        Key.Up => -1,
+        Key.PageDown => VisibleRows,
+        Key.PageUp => -VisibleRows,
         _ => 0,
     };
 
@@ -394,7 +394,7 @@ internal static class FileOverlays
             y += metrics.RowHeight;
         }
 
-        FormLayout.AddScrollBar(items, new(width - metrics.Padding, listTop, metrics.OverlayScrollWidth, metrics.RowHeight * shown), first, shown, state.Names.Length, place.Theme);
+        FormLayout.AddScrollBar(items, new(width - metrics.Padding, listTop, metrics.OverlayScrollWidth, metrics.RowHeight * shown), first, shown, state.Names.Length, place.Look);
         return y;
     }
 

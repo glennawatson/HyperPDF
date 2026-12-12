@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Layout;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Presentation.Canvas;
 
@@ -84,10 +85,10 @@ public static class CanvasToolMixins
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <param name="started">Whether this press started the hold, as held keys repeat.</param>
         /// <returns><see langword="true"/> when the key was Space.</returns>
-        public bool PressSpace(ViewerKey key, ViewerModifiers modifiers, out bool started)
+        public bool PressSpace(Key key, KeyModifiers modifiers, out bool started)
         {
             started = false;
-            if (key != ViewerKey.Space || (modifiers & ~ViewerModifiers.Shift) != ViewerModifiers.None)
+            if (key != Key.Space || (modifiers & ~KeyModifiers.Shift) != KeyModifiers.None)
             {
                 return false;
             }

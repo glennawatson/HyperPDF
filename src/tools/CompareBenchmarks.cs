@@ -79,12 +79,6 @@ if (added != 0)
 
 try
 {
-    var dependencies = await ScriptProcess.RunAsync("git", ["submodule", "update", "--init"], baseline, token);
-    if (dependencies != 0)
-    {
-        return dependencies;
-    }
-
     var relative = Path.Combine("src", "benchmarks", "HyperPdf.Benchmarks");
     CopyBenchmarks(Path.Combine(root, relative), Path.Combine(baseline, relative));
     string[] allocation = [

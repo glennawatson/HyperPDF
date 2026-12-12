@@ -2,10 +2,11 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Core.Layout;
 using HyperPdf.ViewModels.Sidebar;
 using HyperPdf.ViewModels.Viewing;
 using HyperPdf.Viewer.Icons;
+using HyperPresentation.Controls.Elements;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Viewer.Chrome;
 
@@ -26,11 +27,11 @@ internal static class ChromeSidebar
     /// <param name="area">The part of the window between the toolbar and the status bar.</param>
     /// <param name="actions">The commands of the window's own controls.</param>
     /// <param name="follows">Whether the list of pages follows the page being read.</param>
-    /// <returns>The width the panel takes, and what it lists now.</returns>
-    internal static SidebarLayout Build(List<ChromeItem> items, DocumentTabViewModel tab, SidebarView view, ChromeLook look, in LayoutRect area, ChromeActions actions, bool follows)
+    /// <returns>The visible rows and their scroll position.</returns>
+    internal static SidebarView Build(List<ChromeItem> items, DocumentTabViewModel tab, SidebarView view, ChromeLook look, in LayoutRect area, ChromeActions actions, bool follows)
     {
         var metrics = look.Metrics;
-        var width = (int)Math.Min(metrics.SidebarWidth, area.Width);
+        var width = (int)area.Width;
         var pages = SidebarRows.PagesOf(tab);
         var listed = SidebarRows.List(tab, view);
         var bounds = new LayoutRect(area.X, area.Y, width, area.Height);
@@ -47,14 +48,13 @@ internal static class ChromeSidebar
             followedPage = tab.CurrentPageIndex;
         }
 
-        items.Add(new(ChromeItemKind.Popup, null, 0, string.Empty, bounds, true, false));
         var top = (int)area.Y + AddTabs(items, tab, new(look, actions.ShowSidebarList), new(area.X, area.Y, width, area.Height), actions, follows);
         var bottom = (int)area.Bottom;
         if (listed.Length == 0)
         {
             var none = ChromeText.Fit(SidebarRows.EmptyText(tab.SidebarMode), ChromeBars.Style(metrics), width - metrics.Padding - metrics.Padding, look.Runs);
             items.Add(new(ChromeItemKind.Label, null, 0, none, new(area.X, top, width, metrics.RowHeight), false, false));
-            return new(width, view with { Rows = listed, First = first, Bounds = bounds, VisibleRows = 0, FollowedTab = followedTab, FollowedPage = followedPage, ListedPages = pages });
+            return view with { Rows = listed, First = first, Bounds = bounds, VisibleRows = 0, FollowedTab = followedTab, FollowedPage = followedPage, ListedPages = pages };
         }
 
         var shown = 0;
@@ -77,7 +77,7 @@ internal static class ChromeSidebar
             shown++;
         }
 
-        return new(width, view with { Rows = listed, First = first, Bounds = bounds, VisibleRows = shown, FollowedTab = followedTab, FollowedPage = followedPage, ListedPages = pages });
+        return view with { Rows = listed, First = first, Bounds = bounds, VisibleRows = shown, FollowedTab = followedTab, FollowedPage = followedPage, ListedPages = pages };
     }
 
     /// <summary>Adds the row of tabs that choose what the panel lists.</summary>
@@ -99,9 +99,21 @@ internal static class ChromeSidebar
             ShowLabels = false,
             Describe = ButtonHelp.Sidebar,
         };
-        foreach (var mode in SidebarRows.Modes)
+        var start = items.Count;
+        foreach (var element in look.Document.SidebarTools.Children)
         {
+            var button = (ToolButton)element;
+            var mode = Enum.Parse<SidebarMode>(button.Name, ignoreCase: true);
             row = row.Button(IconOf(mode), SidebarRows.NameOf(mode), chosen.Pick, new GroupChoice((int)mode, SidebarRows.ValueOf(mode), mode == tab.SidebarMode));
+            items[^1] = look.Document.Commands.Bind(button, items[^1]);
+        }
+
+        look.Document.SidebarTools.Height = row.Lines * tight.ToolbarHeight;
+        _ = ElementLayout.Update(look.Document.Host);
+        foreach (var button in look.Document.SidebarTools.Children)
+        {
+            ElementLayout.Arrange(look.Document.Host.Look, button, items[start].Bounds);
+            start++;
         }
 
         // The tabs show icons alone so all nine fit on one line; the name of the list shown stands under them, over a rule.

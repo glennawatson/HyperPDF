@@ -2,6 +2,8 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using HyperPresentation.Core.Layout;
+
 namespace HyperPdf.Core.Layout;
 
 /// <summary>Finds which corner resize handle of a rectangle on the canvas a pointer is on.</summary>

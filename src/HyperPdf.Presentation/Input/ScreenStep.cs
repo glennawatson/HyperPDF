@@ -20,20 +20,20 @@ public readonly record struct ScreenStep(float X, float Y)
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifiers held.</param>
     /// <returns>The step, or an empty one.</returns>
-    public static ScreenStep FromArrow(ViewerKey key, ViewerModifiers modifiers)
+    public static ScreenStep FromArrow(Key key, KeyModifiers modifiers)
     {
-        if ((modifiers & ~ViewerModifiers.Shift) != 0)
+        if ((modifiers & ~KeyModifiers.Shift) != 0)
         {
             return default;
         }
 
-        var step = (modifiers & ViewerModifiers.Shift) != 0 ? SignatureMarkLayout.FineMoveStep : SignatureMarkLayout.MoveStep;
+        var step = (modifiers & KeyModifiers.Shift) != 0 ? SignatureMarkLayout.FineMoveStep : SignatureMarkLayout.MoveStep;
         return key switch
         {
-            ViewerKey.Left => new(-step, 0F),
-            ViewerKey.Right => new(step, 0F),
-            ViewerKey.Up => new(0F, -step),
-            ViewerKey.Down => new(0F, step),
+            Key.Left => new(-step, 0F),
+            Key.Right => new(step, 0F),
+            Key.Up => new(0F, -step),
+            Key.Down => new(0F, step),
             _ => default,
         };
     }

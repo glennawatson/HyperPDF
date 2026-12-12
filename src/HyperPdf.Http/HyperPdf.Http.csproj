@@ -4,6 +4,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="HyperPdfLibrary" />
     <PackageReference Include="Refit" />
   </ItemGroup>
 

@@ -5,7 +5,7 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Loader;
-using HyperPdf.Core.Platform;
+using HyperPresentation.Core.Platform;
 
 namespace HyperPdf.Core.Tests.Platform;
 
@@ -65,7 +65,7 @@ public sealed class NativeLibrariesTests
     private static async Task<bool> RegisterAndCheckAsync(Assembly assembly, Task start)
     {
         await start;
-        NativeLibraries.Register(assembly, Library, [Library]);
+        _ = NativeLibraries.Register(assembly, new Dictionary<string, string[]> { [Library] = [Library] });
         try
         {
             // Setting a second resolver fails once one is installed.

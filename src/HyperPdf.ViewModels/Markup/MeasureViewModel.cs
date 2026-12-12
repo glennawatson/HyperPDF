@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Measuring;
 using ReactiveUI;
@@ -220,7 +221,7 @@ public sealed partial class MeasureViewModel : ReactiveObject, IDisposable, ILoc
         MeasureScale? scale = null;
         try
         {
-            scale = File.Exists(_owner.FilePath) ? PdfViewports.ReadScale(File.ReadAllBytes(_owner.FilePath), page) : null;
+            scale = DocumentFeature<IPageScaleSource>.Get(_owner.TryGetDocument())?.GetScale(page, CancellationToken.None);
         }
         catch (IOException)
         {

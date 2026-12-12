@@ -15,4 +15,4 @@ namespace HyperPdf.Presentation.Input;
 /// <param name="ClickCount">How many clicks in a row this press is.</param>
 /// <param name="Handled">Whether something else has already used the press.</param>
 [DebuggerDisplay("ViewerPress: ({Position.X}, {Position.Y}) {Buttons}")]
-public readonly record struct ViewerPress(CanvasPoint Position, CanvasPoint InScroller, ViewerButtons Buttons, ViewerModifiers Modifiers, int ClickCount, bool Handled);
+public readonly record struct ViewerPress(CanvasPoint Position, CanvasPoint InScroller, PointerButtons Buttons, KeyModifiers Modifiers, int ClickCount, bool Handled);

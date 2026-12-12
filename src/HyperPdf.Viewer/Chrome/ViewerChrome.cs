@@ -4,9 +4,6 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Layout;
-using HyperPdf.Core.Rendering;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Services;
@@ -14,8 +11,11 @@ using HyperPdf.ViewModels.Viewing;
 using HyperPdf.Viewer.Chrome.Forms;
 using HyperPdf.Viewer.Icons;
 using HyperPdf.Viewer.Text;
-using HyperPdf.Windowing.Rendering;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Core.Rendering;
+using HyperPresentation.Windowing.Rendering;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -73,6 +73,9 @@ public sealed partial class ViewerChrome : IDisposable
 
     /// <summary>What closed overlays were joined to. An overlay closes while the key or press that closed it is still passing through its input, so it is let go after.</summary>
     private readonly List<IDisposable> _retired = [];
+
+    /// <summary>PDF questions awaiting answers, in the order their interactions opened.</summary>
+    private readonly List<QuestionView> _questions = [];
 
     /// <summary>Which control the keyboard is on.</summary>
     private ChromeFocus _focus = ChromeFocus.None;
@@ -158,7 +161,9 @@ public sealed partial class ViewerChrome : IDisposable
         _main = main;
         _runs = new(window.Backend.Surfaces);
         _icons = new(window.Backend.Surfaces);
-        _look = new(_runs, theme, ChromeMetrics.For(window.Scale), ThumbnailOf, InkOf) { Icons = _icons };
+        Document = new(window.Backend.Surfaces, theme, window.Scale);
+        _owned.Add(Document.Bind(main));
+        _look = new(_runs, theme, ChromeMetrics.For(window.Scale), ThumbnailOf, InkOf, Document) { Icons = _icons };
 
         // The view models say when something the controls show has changed, on whichever thread changed it. The layout runs on the
         // window's thread, so the signal is brought there first.
@@ -181,7 +186,14 @@ public sealed partial class ViewerChrome : IDisposable
         get => _look.Theme;
         set
         {
+            if (_look.Theme == value)
+            {
+                return;
+            }
+
             _look = _look with { Theme = value };
+            Document.Restyle(value, _window.Scale, FontSizePoints);
+            _barsChanged = true;
             if (_overlay is not null)
             {
                 _overlayChanged = true;
@@ -234,7 +246,7 @@ public sealed partial class ViewerChrome : IDisposable
     }
 
     /// <summary>Gets a number that changes whenever the controls change: what the bars show, or which menu or dialog is open and what it shows.</summary>
-    public int ControlsVersion => _version;
+    public int ControlsVersion => HashCode.Combine(_version, Question?.Version ?? 0);
 
     /// <summary>Gets the place of the control the keyboard is on in <see cref="Bars"/> or <see cref="OverlayItems"/>, or -1 while the keyboard is on the page.</summary>
     public int FocusedControl => _focus.Index;
@@ -246,7 +258,7 @@ public sealed partial class ViewerChrome : IDisposable
     public TextRuns Text => _runs;
 
     /// <summary>Gets a value indicating whether a menu, a dialog or the search bar is open.</summary>
-    public bool HasOverlay => _overlay is not null;
+    public bool HasOverlay => Question is not null || _overlay is not null;
 
     /// <summary>Gets a value indicating whether F11 has put the window into full screen.</summary>
     public bool IsFullScreen => _fullScreen;
@@ -274,6 +286,12 @@ public sealed partial class ViewerChrome : IDisposable
     /// <summary>Gets the pointer feedback for this window.</summary>
     internal ChromePointer Pointer { get; }
 
+    /// <summary>Gets the modal question currently receiving the window's input.</summary>
+    internal QuestionView? Question => _questions.Count == 0 ? null : _questions[^1];
+
+    /// <summary>Gets the generated layout carrying this window's PDF renderer.</summary>
+    internal DocumentView Document { get; }
+
     /// <summary>Gets the commands of the controls that act on the window itself, made when first asked for, once the controls exist to run them.</summary>
     private ChromeActions Actions => _actions ??= CreateActions();
 
@@ -283,6 +301,11 @@ public sealed partial class ViewerChrome : IDisposable
     /// <returns><see langword="true"/> when the control was pressed.</returns>
     public bool PressControl(bool inOverlay, int index)
     {
+        if (Question is { } question)
+        {
+            return inOverlay && question.Reader.DoAction(index, 0);
+        }
+
         Layout();
         var items = inOverlay ? _overlayItems : _bars;
         if ((uint)index >= (uint)items.Count || items[index] is not { Enabled: true, IsPressable: true } item)
@@ -311,6 +334,11 @@ public sealed partial class ViewerChrome : IDisposable
     /// <returns><see langword="true"/> when the control can take the keyboard and now has it.</returns>
     public bool FocusControl(bool inOverlay, int index)
     {
+        if (Question is { } question)
+        {
+            return inOverlay && question.Reader.Focus(index);
+        }
+
         Layout();
         var items = inOverlay ? _overlayItems : _bars;
         if ((uint)index >= (uint)items.Count || !ChromeFocus.CanStopOn(items[index]))
@@ -331,6 +359,7 @@ public sealed partial class ViewerChrome : IDisposable
         ArgumentNullException.ThrowIfNull(pass);
         ReleaseRetired();
         Layout();
+        Document.Paint(pass);
         ChromePainter.DrawKept(pass, _bars, _look);
         if (_overlay is not { } overlay)
         {
@@ -347,6 +376,13 @@ public sealed partial class ViewerChrome : IDisposable
             ChromePainter.Draw(pass, _overlayItems, _look);
         }
 
+        if (Question is { } question)
+        {
+            question.Layout(new(_look, _window.ClientSize, _canvasBounds));
+            question.Paint(pass);
+            return;
+        }
+
         Pointer.DrawHover(pass, _look);
         DrawFocus(pass, _overlay is null ? _bars : _overlayItems, _overlay is not null);
         Pointer.DrawTooltip(pass, _look);
@@ -355,6 +391,12 @@ public sealed partial class ViewerChrome : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
+        while (Question is { } question)
+        {
+            question.Content.Close();
+            EndQuestion(question);
+        }
+
         _owned.Dispose();
         _tabBindings.Dispose();
         var open = _overlay;
@@ -377,6 +419,7 @@ public sealed partial class ViewerChrome : IDisposable
         SheetFrames.Release(_sheetFrame);
         MediaFrames.Release(_mediaFrame);
         _runs.Dispose();
+        Document.Dispose();
         _icons.Dispose();
         _actions?.Dispose();
     }
@@ -390,6 +433,15 @@ public sealed partial class ViewerChrome : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal string? ReadClipboardText() => _window.GetClipboardText();
 
+    /// <summary>Gets the arranged PDF canvas before input or rendering reads its viewport.</summary>
+    /// <param name="second">Whether to use the second split pane.</param>
+    /// <returns>The canvas in window coordinates.</returns>
+    internal LayoutRect BoundsForPane(bool second)
+    {
+        Layout();
+        return second ? Document.SecondPages.Bounds : Document.Pages.Bounds;
+    }
+
     /// <summary>Marks the bars as changed and asks for a frame, which lays them out again.</summary>
     internal void InvalidateBars()
     {
@@ -402,7 +454,7 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="overlay">The overlay.</param>
     /// <param name="key">The key.</param>
     /// <returns><see langword="true"/> when the overlay takes the key.</returns>
-    private static bool Reaches(Overlay overlay, ViewerKey key) => overlay.TakesAllKeys || key is ViewerKey.Enter or ViewerKey.Escape or ViewerKey.Back;
+    private static bool Reaches(Overlay overlay, Key key) => overlay.TakesAllKeys || key is Key.Enter or Key.Escape or Key.Back;
 
     /// <summary>Tells whether a control is a row of a dialog's list, rather than one of its buttons.</summary>
     /// <param name="item">The control.</param>
@@ -477,9 +529,13 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="item">The control.</param>
     private void Run(ChromeItem item)
     {
-        if (item.Command is { } command && command.CanExecute(item.Parameter))
+        if (item.Control is { } control)
         {
-            command.Execute(item.Parameter);
+            control.Click();
+        }
+        else
+        {
+            item.ExecuteCommand();
         }
 
         _window.RequestFrame();
@@ -542,7 +598,9 @@ public sealed partial class ViewerChrome : IDisposable
         {
             _barsChanged = false;
             _look = WindowFrame.Follow(_look with { Metrics = ChromeMetrics.For(_window.Scale, _look.FontSizePoints) }, _window, _fullScreen);
-            var laid = ChromeBars.Build(_bars, _main, _look, _sidebar, _window.ClientSize, Actions);
+            Document.Restyle(Theme, _window.Scale, FontSizePoints);
+            var laid = ChromeBars.Build(_bars, _main, _look, _sidebar, _window.ClientSize, Actions, Document);
+            Document.AddStatusTargets(_bars, _main);
             Pointer.SetTargets(_bars, false);
             _canvasBounds = laid.Canvas;
             _sidebar = laid.Sidebar;
@@ -573,7 +631,7 @@ public sealed partial class ViewerChrome : IDisposable
         }
 
         _overlayItems.Clear();
-        overlay.Layout(_overlayItems, new(_runs, _look.Metrics, _window.ClientSize, _canvasBounds) { Theme = _look.Theme });
+        overlay.Layout(_overlayItems, new(_look, _window.ClientSize, _canvasBounds));
         Pointer.SetTargets(_overlayItems, true);
         _ = FollowPointer();
         if (_focus.InOverlay)
@@ -621,7 +679,7 @@ public sealed partial class ViewerChrome : IDisposable
 
         if (over)
         {
-            _window.SetCursor(ViewerCursor.Arrow);
+            _window.SetCursor(PointerCursor.Arrow);
         }
 
         return over;
@@ -632,9 +690,9 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="x">The x in device pixels.</param>
     /// <param name="y">The y in device pixels.</param>
     /// <param name="buttons">The buttons held.</param>
-    private void PressInOverlay(Overlay overlay, int x, int y, ViewerButtons buttons)
+    private void PressInOverlay(Overlay overlay, int x, int y, PointerButtons buttons)
     {
-        if ((buttons & ViewerButtons.Left) == 0)
+        if ((buttons & PointerButtons.Left) == 0)
         {
             return;
         }
@@ -712,15 +770,15 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="buttons">The buttons held.</param>
     /// <param name="tabItem">The tab.</param>
     /// <returns><see langword="true"/> when the press was one of these.</returns>
-    private bool PressTabWithAnotherButton(ViewerButtons buttons, ChromeItem tabItem)
+    private bool PressTabWithAnotherButton(PointerButtons buttons, ChromeItem tabItem)
     {
-        if ((buttons & ViewerButtons.Middle) != 0)
+        if ((buttons & PointerButtons.Middle) != 0)
         {
             Run(tabItem with { Command = _main.CloseTabCommand });
             return true;
         }
 
-        if ((buttons & ViewerButtons.Right) == 0 || (uint)tabItem.Index >= (uint)_main.Tabs.Count)
+        if ((buttons & PointerButtons.Right) == 0 || (uint)tabItem.Index >= (uint)_main.Tabs.Count)
         {
             return false;
         }
@@ -735,9 +793,9 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="x">The x in device pixels.</param>
     /// <param name="y">The y in device pixels.</param>
     /// <returns><see langword="true"/> when the press opened a row's menu.</returns>
-    private bool PressRowWithRightButton(ViewerButtons buttons, ChromeItem item, int x, int y)
+    private bool PressRowWithRightButton(PointerButtons buttons, ChromeItem item, int x, int y)
     {
-        if ((buttons & ViewerButtons.Right) == 0 || _main.SelectedTab is not { } shown || SidebarContextMenus.ForRow(shown, item.Parameter) is not { } menu)
+        if ((buttons & PointerButtons.Right) == 0 || _main.SelectedTab is not { } shown || SidebarContextMenus.ForRow(shown, item.Parameter) is not { } menu)
         {
             return false;
         }
@@ -757,7 +815,7 @@ public sealed partial class ViewerChrome : IDisposable
         _pointerSeen = true;
         Layout();
         _ = FollowPointer();
-        Pointer.Press((windowEvent.Buttons & ViewerButtons.Left) != 0);
+        Pointer.Press((windowEvent.Buttons & PointerButtons.Left) != 0);
         if (WindowFrame.EdgesAt(_look, _window.ClientSize, x, y) is not WindowEdges.None and var edges)
         {
             _window.BeginResize(edges);
@@ -799,12 +857,12 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="buttons">The buttons held.</param>
     /// <param name="x">The x in device pixels.</param>
     /// <param name="y">The y in device pixels.</param>
-    private void PressBars(ViewerButtons buttons, int x, int y)
+    private void PressBars(PointerButtons buttons, int x, int y)
     {
         if (ChromePointer.Find(_bars, x, y) is not { } item)
         {
             // The empty part of the bar at the top is the title bar of a window the system gives none: it moves the window, and a second press sizes it.
-            if (_look.OwnsFrame && y < _look.Metrics.TabHeight && (buttons & ViewerButtons.Left) != 0)
+            if (_look.OwnsFrame && y < _look.Metrics.TabHeight && (buttons & PointerButtons.Left) != 0)
             {
                 _framePresses = _framePresses.Press(x, y, Stopwatch.GetTimestamp());
                 WindowFrame.PressTitle(_window, _framePresses.Count);
@@ -823,7 +881,7 @@ public sealed partial class ViewerChrome : IDisposable
             return;
         }
 
-        if ((buttons & ViewerButtons.Left) == 0)
+        if ((buttons & PointerButtons.Left) == 0)
         {
             return;
         }
@@ -920,9 +978,9 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
     /// <returns><see langword="true"/> when the key was used.</returns>
-    private bool PressKey(ViewerKey key, ViewerModifiers modifiers)
+    private bool PressKey(Key key, KeyModifiers modifiers)
     {
-        if (Pointer.Dismiss() && key == ViewerKey.Escape)
+        if (Pointer.Dismiss() && key == Key.Escape)
         {
             return true;
         }
@@ -941,14 +999,14 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
     /// <returns><see langword="true"/> when the key was used.</returns>
-    private bool PressWindowKey(ViewerKey key, ViewerModifiers modifiers)
+    private bool PressWindowKey(Key key, KeyModifiers modifiers)
     {
         if (RunShortcut(key, modifiers))
         {
             return true;
         }
 
-        if (key == ViewerKey.F6)
+        if (key == Key.F6)
         {
             // F6 goes from the page to the first control, and from the controls back to the page.
             if (_focus.Index >= 0)
@@ -970,10 +1028,10 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
     /// <returns><see langword="true"/> when a menu was opened.</returns>
-    private bool OpenMenuByKey(ViewerKey key, ViewerModifiers modifiers)
+    private bool OpenMenuByKey(Key key, KeyModifiers modifiers)
     {
-        var index = key == ViewerKey.F10 && modifiers == ViewerModifiers.None ? MenuBar.FileMenu : -1;
-        if (modifiers == ViewerModifiers.Alt)
+        var index = key == Key.F10 && modifiers == KeyModifiers.None ? MenuBar.FileMenu : -1;
+        if (modifiers == KeyModifiers.Alt)
         {
             index = MenuBar.ForKey(key);
         }
@@ -1020,16 +1078,16 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
     /// <returns><see langword="true"/> when the key is a shortcut that has something to act on now.</returns>
-    private bool RunShortcut(ViewerKey key, ViewerModifiers modifiers)
+    private bool RunShortcut(Key key, KeyModifiers modifiers)
     {
         // Delete and F2 edit text where a field, a note or the search bar is being typed in, so they belong to that while it is open.
-        if (_overlay is not null && key is ViewerKey.Delete or ViewerKey.F2)
+        if (_overlay is not null && key is Key.Delete or Key.F2)
         {
             return false;
         }
 
         // Full screen belongs to the window, not to a view model, so F11 acts on the window itself.
-        if (key == ViewerKey.F11 && modifiers == ViewerModifiers.None)
+        if (key == Key.F11 && modifiers == KeyModifiers.None)
         {
             _fullScreen = !_fullScreen;
             _window.SetFullScreen(_fullScreen);
@@ -1050,35 +1108,35 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
     /// <returns><see langword="true"/>, as the key belongs to the controls.</returns>
-    private bool PressFocusKey(ViewerKey key, ViewerModifiers modifiers)
+    private bool PressFocusKey(Key key, KeyModifiers modifiers)
     {
         switch (key)
         {
-            case ViewerKey.Tab:
+            case Key.Tab:
                 {
-                    MoveFocus(_bars, false, (modifiers & ViewerModifiers.Shift) != 0 ? -1 : 1);
+                    MoveFocus(_bars, false, (modifiers & KeyModifiers.Shift) != 0 ? -1 : 1);
                     break;
                 }
 
-            case ViewerKey.Right or ViewerKey.Down:
+            case Key.Right or Key.Down:
                 {
                     MoveFocus(_bars, false, 1);
                     break;
                 }
 
-            case ViewerKey.Left or ViewerKey.Up:
+            case Key.Left or Key.Up:
                 {
                     MoveFocus(_bars, false, -1);
                     break;
                 }
 
-            case ViewerKey.Enter or ViewerKey.Space when _focus.Item(_bars) is { } item:
+            case Key.Enter or Key.Space when _focus.Item(_bars) is { } item:
                 {
                     Run(item);
                     break;
                 }
 
-            case ViewerKey.Escape:
+            case Key.Escape:
                 {
                     LeaveFocus();
                     break;
@@ -1098,9 +1156,9 @@ public sealed partial class ViewerChrome : IDisposable
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
     /// <returns><see langword="true"/> when the key was used.</returns>
-    private bool PressOverlayKey(Overlay overlay, ViewerKey key, ViewerModifiers modifiers)
+    private bool PressOverlayKey(Overlay overlay, Key key, KeyModifiers modifiers)
     {
-        if (key == ViewerKey.V && modifiers == ViewerModifiers.Control)
+        if (key == Key.V && modifiers == KeyModifiers.Control)
         {
             Paste();
             return true;
@@ -1111,9 +1169,9 @@ public sealed partial class ViewerChrome : IDisposable
             return false;
         }
 
-        if (key == ViewerKey.Tab && !overlay.UsesTab)
+        if (key == Key.Tab && !overlay.UsesTab)
         {
-            TabThroughOverlay((modifiers & ViewerModifiers.Shift) != 0 ? -1 : 1);
+            TabThroughOverlay((modifiers & KeyModifiers.Shift) != 0 ? -1 : 1);
             return true;
         }
 
@@ -1204,9 +1262,9 @@ public sealed partial class ViewerChrome : IDisposable
     /// <summary>Presses the control of the dialog the keyboard is on, when Enter or Space is the key and the control is not a typing box.</summary>
     /// <param name="key">The key.</param>
     /// <returns><see langword="true"/> when the control was pressed.</returns>
-    private bool PressFocusedInOverlay(ViewerKey key)
+    private bool PressFocusedInOverlay(Key key)
     {
-        if (key is not (ViewerKey.Enter or ViewerKey.Space) || !_focus.InOverlay || _focus.Item(_overlayItems) is not { Kind: not ChromeItemKind.Field } focused)
+        if (key is not (Key.Enter or Key.Space) || !_focus.InOverlay || _focus.Item(_overlayItems) is not { Kind: not ChromeItemKind.Field } focused)
         {
             return false;
         }

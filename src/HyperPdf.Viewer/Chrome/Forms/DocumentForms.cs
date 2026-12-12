@@ -5,13 +5,13 @@
 using System.Collections;
 using System.Globalization;
 using HyperPdf.Core.Printing;
-using HyperPdf.Core.Rendering;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Output;
 using HyperPdf.ViewModels.Preferences;
 using HyperPdf.Viewer.Icons;
-using HyperPdf.Windowing.Rendering;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Rendering;
+using HyperPresentation.Windowing.Rendering;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
@@ -191,7 +191,7 @@ internal static class DocumentForms
         AcceptTextNow = () => AcceptText(print.Destination),
         PictureFirst = true,
         Answered = print.Answered,
-        Shortcut = new(ViewerKey.P, ViewerModifiers.Control | ViewerModifiers.Shift, print.SystemDialogCommand),
+        Shortcut = new(Key.P, KeyModifiers.Control | KeyModifiers.Shift, print.SystemDialogCommand),
     };
 
     /// <summary>Finds the sheet the print window shows a picture of.</summary>

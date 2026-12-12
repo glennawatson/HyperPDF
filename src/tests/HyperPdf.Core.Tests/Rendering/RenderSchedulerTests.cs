@@ -6,6 +6,7 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Tests.Fakes;
+using HyperPresentation.Core.Rendering;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Core.Tests.Rendering;

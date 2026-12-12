@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Geometry;
+using HyperPresentation.Core.Rendering;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 

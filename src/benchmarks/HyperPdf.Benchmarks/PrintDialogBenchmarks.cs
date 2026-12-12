@@ -6,13 +6,13 @@ using System.Diagnostics;
 using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Output;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
 using HyperPdf.Windowing.Tests;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Benchmarks;
@@ -117,7 +117,7 @@ public class PrintDialogBenchmarks
     public int TypeCopies()
     {
         Press(CopiesBox());
-        Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.Back, 0));
+        Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Back, 0));
         Send(new(WindowEventKind.TextInput, 0, 0, '2', 0));
         return _print.Copies;
     }
@@ -150,8 +150,8 @@ public class PrintDialogBenchmarks
             var x = (int)(item.Bounds.X + (item.Bounds.Width / Half));
             var y = (int)(item.Bounds.Y + (item.Bounds.Height / Half));
             _window.Send(new(WindowEventKind.PointerMoved, x, y, 0, 0));
-            _window.Send(new(WindowEventKind.PointerDown, x, y, (uint)ViewerButtons.Left, 0));
-            _window.Send(new(WindowEventKind.PointerUp, x, y, (uint)ViewerButtons.Left, 0));
+            _window.Send(new(WindowEventKind.PointerDown, x, y, (uint)PointerButtons.Left, 0));
+            _window.Send(new(WindowEventKind.PointerUp, x, y, (uint)PointerButtons.Left, 0));
         }
 
         _ = _session.PumpOnce(0);

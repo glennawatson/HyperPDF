@@ -2,8 +2,8 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Windowing.Rendering;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Windowing.Rendering;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Viewer.Chrome;
 

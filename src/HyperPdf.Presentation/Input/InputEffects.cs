@@ -4,7 +4,7 @@
 
 using System.Diagnostics;
 using HyperPdf.Core.Forms;
-using HyperPdf.Core.Layout;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Presentation.Input;
 
@@ -24,8 +24,8 @@ public sealed class InputEffects
     /// <summary>Gets or sets a value indicating whether the canvas should let go of the pointer.</summary>
     public bool ReleaseCapture { get; set; }
 
-    /// <summary>Gets or sets the pointer shape to show, where <see cref="ViewerCursor.Inherit"/> lets it follow what is under it, or <see langword="null"/> to leave it as it is.</summary>
-    public ViewerCursor? Cursor { get; set; }
+    /// <summary>Gets or sets the pointer shape to show, where <see cref="PointerCursor.Inherit"/> lets it follow what is under it, or <see langword="null"/> to leave it as it is.</summary>
+    public PointerCursor? Cursor { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the toolkit should open the right-click menu for the press.</summary>
     public bool ShowContextMenu { get; set; }

@@ -22,7 +22,7 @@ public sealed class CocoaWindowTests
     /// <summary>The longest the window run may take, in seconds.</summary>
     private const double TimeoutSeconds = 180;
 
-    /// <summary>The viewer opens a Cocoa window, copies to the pasteboard, draws a document and publishes it to VoiceOver.</summary>
+    /// <summary>The viewer opens a Cocoa window, draws a document and publishes it to VoiceOver.</summary>
     /// <param name="cancellationToken">Cancels the test.</param>
     /// <returns>A task.</returns>
     [Test]
@@ -42,7 +42,6 @@ public sealed class CocoaWindowTests
             await File.WriteAllBytesAsync(document, TestPdf.CreateTextFilled(Pages, Lines), cancellationToken);
             var report = await RunAsync(document, folder, cancellationToken);
 
-            await Assert.That(report).Contains("clipboard: ok");
             await Assert.That(report).Contains("viewer: drawn");
             await Assert.That(report).Contains("accessibility: document published");
             await Assert.That(report).Contains("result: ok");

@@ -4,6 +4,7 @@
 
 using HyperPdf.Core.Annotations;
 using HyperPdf.ViewModels.Tests;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Presentation.Tests;
 
@@ -110,7 +111,7 @@ public sealed class CanvasDrawingTests
 
         state.PressPolygonCorner(tab, 0, state.ToCanvas(0, new(From, From)), false);
         var kept = state.Drawing.Polygon.Corners.Count;
-        var used = state.HandlePolygonKey(ViewerKey.Escape);
+        var used = state.HandlePolygonKey(Key.Escape);
 
         await Assert.That(kept).IsEqualTo(1);
         await Assert.That(used).IsTrue();

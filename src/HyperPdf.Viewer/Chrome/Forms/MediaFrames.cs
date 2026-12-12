@@ -4,9 +4,8 @@
 
 using System.Buffers;
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Documents;
-using HyperPdf.Core.Rendering;
 using HyperPdf.ViewModels.Sidebar;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Viewer.Chrome.Forms;
 

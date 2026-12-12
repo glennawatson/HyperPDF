@@ -4,7 +4,6 @@
 
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using HyperPdf.Core.Rendering;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Markup;
@@ -14,8 +13,9 @@ using HyperPdf.ViewModels.Reading;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.ViewModels.Sidebar;
 using HyperPdf.Viewer.Chrome.Forms;
-using HyperPdf.Windowing.Rendering;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Rendering;
+using HyperPresentation.Windowing.Rendering;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
@@ -56,9 +56,8 @@ public sealed partial class ViewerChrome
         ArgumentNullException.ThrowIfNull(request);
         return Signal.Defer(() =>
         {
-            var dialog = ConfirmOverlays.Open(request);
-            Show(dialog.Overlay);
-            return dialog.Answer;
+            var dialog = new QuestionView(_window, Document.Host.Look, request.Title, request.Message, request.ConfirmText, null);
+            return Ask(dialog);
         });
     }
 
@@ -98,9 +97,8 @@ public sealed partial class ViewerChrome
         ArgumentNullException.ThrowIfNull(request);
         return Signal.Defer(() =>
         {
-            var dialog = PromptOverlays.Open(request);
-            Show(dialog.Overlay);
-            return dialog.Answer;
+            var dialog = new QuestionView(_window, Document.Host.Look, request.Title, request.Label, request.AcceptText, request);
+            return Ask(dialog).Select(accepted => accepted ? dialog.Entry.Text : null);
         });
     }
 
@@ -287,6 +285,32 @@ public sealed partial class ViewerChrome
         {
             CloseOverlay();
         }
+    }
+
+    /// <summary>Shows a PDF question; its controls and input are owned by HyperPresentation.</summary>
+    /// <param name="dialog">The generated question.</param>
+    /// <returns>The answer, after restoring the previous document or dialog.</returns>
+    private IObservable<bool> Ask(QuestionView dialog)
+    {
+        _questions.Add(dialog);
+        dialog.Layout(new(_look, _window.ClientSize, _canvasBounds));
+        _version++;
+        _window.RequestFrame();
+        return dialog.Answer.Do(_ => EndQuestion(dialog)).Finally(() => EndQuestion(dialog));
+    }
+
+    /// <summary>Restores the previous question before calling the subscriber, which may open another one.</summary>
+    /// <param name="dialog">The answered or withdrawn question.</param>
+    private void EndQuestion(QuestionView dialog)
+    {
+        if (!_questions.Remove(dialog))
+        {
+            return;
+        }
+
+        Retire(dialog);
+        _version++;
+        _window.RequestFrame();
     }
 
     /// <summary>Asks the head for a desktop picker, with the built-in chooser available for hosts without one.</summary>

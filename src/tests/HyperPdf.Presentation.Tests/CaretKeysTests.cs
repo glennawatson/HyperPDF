@@ -4,6 +4,7 @@
 
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Tests.Fakes;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Presentation.Tests;
 
@@ -37,10 +38,10 @@ public sealed class CaretKeysTests
         List<PageRect> scratch = [];
         var from = At(FirstPage, 1);
 
-        await Assert.That(CaretKeys.GetNext(document, from, ViewerKey.Right, scratch)).IsEqualTo(At(FirstPage, SecondLine));
-        await Assert.That(CaretKeys.GetNext(document, from, ViewerKey.Left, scratch)).IsEqualTo(At(FirstPage, 0));
-        await Assert.That(CaretKeys.GetNext(document, from, ViewerKey.Down, scratch)).IsEqualTo(At(FirstPage, LastCharacter));
-        await Assert.That(CaretKeys.GetNext(document, from, ViewerKey.Enter, scratch)).IsEqualTo(CaretNavigation.None());
+        await Assert.That(CaretKeys.GetNext(document, from, Key.Right, scratch)).IsEqualTo(At(FirstPage, SecondLine));
+        await Assert.That(CaretKeys.GetNext(document, from, Key.Left, scratch)).IsEqualTo(At(FirstPage, 0));
+        await Assert.That(CaretKeys.GetNext(document, from, Key.Down, scratch)).IsEqualTo(At(FirstPage, LastCharacter));
+        await Assert.That(CaretKeys.GetNext(document, from, Key.Enter, scratch)).IsEqualTo(CaretNavigation.None());
     }
 
     /// <summary>Only the four arrows are caret keys.</summary>
@@ -48,8 +49,8 @@ public sealed class CaretKeysTests
     [Test]
     public async Task OnlyArrowsAreCaretKeys()
     {
-        await Assert.That(CaretKeys.IsCaretKey(ViewerKey.Up)).IsTrue();
-        await Assert.That(CaretKeys.IsCaretKey(ViewerKey.Home)).IsFalse();
+        await Assert.That(CaretKeys.IsCaretKey(Key.Up)).IsTrue();
+        await Assert.That(CaretKeys.IsCaretKey(Key.Home)).IsFalse();
     }
 
     /// <summary>Names a position in the test document.</summary>

@@ -85,34 +85,44 @@
     "reason": "The picture is the result of the decode, handed to the caller with its pixels."
   },
   {
-    "type": "Entry[System.Int32,HyperPdf.Core.Signatures.Signing.XrefEntry][]",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfRepair.ScanHeaders",
-    "reason": "The table is the rebuilt cross-reference data, one entry for each object found, and the caller keeps it as the file's structure. It is sized once from a count of the obj keywords so it never grows."
+    "type": "HyperPdfLibrary.Features.PdfMeasure",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.ReadMeasure",
+    "reason": "The library returns the viewport's decoded measurement record. The measuring tool caches the resulting scale by page, so this is outside pointer motion and painting."
   },
   {
-    "type": "System.Int32[]",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfRepair.ScanHeaders",
-    "reason": "The buckets of the rebuilt table above, which are part of the returned structure."
+    "type": "HyperPdfLibrary.Features.PdfNumberFormat",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.ReadNumberFormat(",
+    "reason": "The public viewport reader returns each unit and its conversion as a record. The viewer uses this data when the page has no usable scale text."
   },
   {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Core.Signatures.Signing.XrefEntry]",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfRepair.ScanHeaders",
-    "reason": "The rebuilt table, returned to the caller as the file's structure."
+    "type": "HyperPdfLibrary.Features.PdfNumberFormat[]",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.ReadNumberFormats",
+    "reason": "The viewport stores decoded number formats in arrays. The reader has no scale-only API and runs when the tool first measures the page."
   },
   {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,System.Byte[]]",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfStructure..ctor",
-    "reason": "The structure's cache of decoded object streams, part of the structure returned by a rebuild."
+    "type": "System.Collections.Generic.List`1[HyperPdfLibrary.Features.PdfNumberFormat]",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.ReadNumberFormats",
+    "reason": "The package collects the number formats before returning its array. The viewer reads the public result rather than parsing the PDF again."
   },
   {
-    "type": "HyperPdf.Core.Signatures.Signing.PdfStructure",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfReader.Structure",
-    "reason": "The structure is the result of a rebuild: the file, its entries and its trailer, which the caller keeps for signing."
+    "type": "HyperPdfLibrary.Features.PdfViewport[]",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.GetViewports",
+    "reason": "The package returns an array of decoded viewports. The viewer takes the first viewport and caches its scale for that page."
   },
   {
-    "type": "System.Collections.Generic.List`1[System.Int32]",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfRepair.AddCompressedObjects",
-    "reason": "The numbers of the object streams found, collected once for each rebuild while the entries table is being added to."
+    "type": "HyperPdfLibrary.Features.PdfViewport",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.GetViewports",
+    "reason": "Each decoded viewport is a record returned with its measure. It is not allocated by the frame or pointer-motion paths."
+  },
+  {
+    "type": "System.Collections.Generic.List`1[HyperPdfLibrary.Features.PdfViewport]",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.GetViewports",
+    "reason": "The package collects the viewports before returning its array. The viewer does not construct or copy this list."
+  },
+  {
+    "type": "System.Double[]",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.ReadPoints",
+    "reason": "The public viewport reader returns coordinates with the measurement data. It has no scale-only call, and the measuring tool only reads it once per page."
   },
   {
     "type": "HyperPdf.Engine.TextBoxFont",
@@ -2075,7 +2085,7 @@
     "reason": "The first page of each row is part of the returned layout and is read by every later position query."
   },
   {
-    "type": "HyperPdf.Core.Layout.LayoutRect[]",
+    "type": "HyperPresentation.Core.Layout.LayoutRect[]",
     "frame": "HyperPdf.Benchmarks.PdfTextExportBenchmarks.LayoutLeftToRight",
     "reason": "The runtime inlined DocumentLayout.Create into the benchmark method, so the trace names the caller. The array is the layout's page bounds, which the layout returns."
   },
@@ -2115,7 +2125,7 @@
     "reason": "The string is the HTML or Markdown the caller asked for. The text is pooled until it is complete, so this is the only allocation of the export, and a caller that must avoid it writes a page at a time to a TextWriter."
   },
   {
-    "type": "HyperPdf.Core.Layout.LayoutRect[]",
+    "type": "HyperPresentation.Core.Layout.LayoutRect[]",
     "frame": "HyperPdf.Core.Layout.DocumentLayout.Create",
     "reason": "The page bounds are the returned layout's data, one rectangle for each page. The layout is built once for a document and zoom, then queried without allocation, so the array cannot live in pooled or stack storage."
   },
@@ -4015,17 +4025,17 @@
     "reason": "The list holds one string for each selected page until they are joined, once per copy action."
   },
   {
-    "type": "HyperPdf.Rendering.Skia.SkiaTileBatch",
+    "type": "HyperPresentation.Rendering.Skia.SkiaTileBatch",
     "frame": "HyperPdf.Benchmarks.TileBatchOperationBenchmarks.Build(int32,int32)",
     "reason": "A frame hands the compositor one batch object for the whole page, and the compositor keeps it until the scene is gone, so it cannot be pooled or reused. The tile and flag arrays inside it are rented from the shared pool. The one-batch-per-tile baseline allocates one such object for each tile, which is why the page batch exists."
   },
   {
-    "type": "HyperPdf.Rendering.Skia.SkiaTileBatch",
+    "type": "HyperPresentation.Rendering.Skia.SkiaTileBatch",
     "frame": "HyperPdf.Benchmarks.TileBatchOperationBenchmarks.CompareUnchangedPageOperation",
     "reason": "The comparison builds the current frame's batch the same way a frame does; the compositor retains it, so it cannot be reused. The comparison itself allocates nothing."
   },
   {
-    "type": "HyperPdf.Rendering.Skia.SkiaTileBatch",
+    "type": "HyperPresentation.Rendering.Skia.SkiaTileBatch",
     "frame": "HyperPdf.Benchmarks.SkiaTileBatchRenderBenchmarks.RenderBatch",
     "reason": "A frame builds one batch object for the page and hands it to the compositor, which keeps it until the scene is gone, so it cannot be reused. Drawing the tiles allocates nothing."
   },
@@ -4587,7 +4597,7 @@
   {
     "type": "System.String",
     "frame": "HyperPdfLibrary.Objects.PdfText.Decode",
-    "reason": "The PDF/X report scans the document once and keeps the lists of findings, resources and output intents it reports; the cost is per document, not per object."
+    "reason": "The decoded text becomes a value in the library's public result, such as a measurement ratio or a unit label."
   },
   {
     "type": "System.Collections.Generic.List`1[HyperPdfLibrary.Conformance.PdfXFinding]",
@@ -5081,22 +5091,17 @@
   },
   {
     "type": "System.Byte[]",
-    "frame": "HyperPdf.Rendering.Cpu.CpuPixelSurface..ctor",
+    "frame": "HyperPresentation.Rendering.Cpu.CpuPixelSurface..ctor",
     "reason": "The array is the pixels of a new surface, which is the result. A tile or a piece of window text is drawn into it once and kept, so frames that show it again allocate nothing."
   },
   {
-    "type": "HyperPdf.Rendering.Cpu.CpuPixelSurface",
-    "frame": "HyperPdf.Rendering.Cpu.CpuSurfaceFactory.Create",
+    "type": "HyperPresentation.Rendering.Cpu.CpuPixelSurface",
+    "frame": "HyperPresentation.Rendering.Cpu.CpuSurfaceFactory.Create",
     "reason": "The surface is the result of the call and lives until the tile or text it holds is dropped."
   },
   {
-    "type": "HyperPdf.Viewer.Text.TextRun",
-    "frame": "HyperPdf.Viewer.Text.TextRuns.Draw",
-    "reason": "One record for each piece of window text the first time it is shown. It is kept in the cache, so later frames get it back without allocating."
-  },
-  {
     "type": "System.Single[]",
-    "frame": "HyperPdf.Viewer.Text.CoverageBuffer.Reset",
+    "frame": "HyperPresentation.Text.CoverageBuffer.Reset",
     "reason": "The coverage buffer grows to the largest piece of text drawn so far and is then reused for every piece after it."
   },
   {
@@ -6091,7 +6096,7 @@
   },
   {
     "type": "System.Func`2[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid],ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6121,7 +6126,7 @@
   },
   {
     "type": "System.Func`2[System.Collections.Generic.IEnumerator`1[System.IObservable`1[ReactiveUI.Primitives.RxVoid]],System.IObservable`1[ReactiveUI.Primitives.RxVoid]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6131,7 +6136,7 @@
   },
   {
     "type": "System.Func`1[System.Collections.Generic.IEnumerator`1[System.IObservable`1[ReactiveUI.Primitives.RxVoid]]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6151,7 +6156,7 @@
   },
   {
     "type": "System.Func`2[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid],System.Boolean]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6171,7 +6176,7 @@
   },
   {
     "type": "System.Func`1[System.IObservable`1[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid]]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6266,7 +6271,7 @@
   },
   {
     "type": "TakeWhileSignal`1[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6281,7 +6286,7 @@
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.RepeatSourceSignal`1[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6291,7 +6296,7 @@
   },
   {
     "type": "ReactiveUI.Primitives.Signals.MapSignal`2[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid],ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6301,7 +6306,7 @@
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.UseSignal`2[System.Collections.Generic.IEnumerator`1[System.IObservable`1[ReactiveUI.Primitives.RxVoid]],ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6361,7 +6366,7 @@
   },
   {
     "type": "<>c__0`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid]..cctor()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid]..cctor()",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6371,7 +6376,7 @@
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.DeferSignal`1[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6396,7 +6401,7 @@
   },
   {
     "type": "<>c__DisplayClass0_0`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6466,7 +6471,7 @@
   },
   {
     "type": "System.String",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6616,27 +6621,27 @@
   },
   {
     "type": "System.Func`3[System.IObserver`1[ReactiveUI.Primitives.RxVoid],System.IDisposable,System.IDisposable]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "System.Action",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "System.Threading.Lock",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Disposables.SingleDisposable",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Disposables.MultipleDisposable",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6651,7 +6656,7 @@
   },
   {
     "type": "System.Action`1[System.Exception]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6661,12 +6666,12 @@
   },
   {
     "type": "System.Action`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.GuardedWitness`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6676,17 +6681,17 @@
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.EmptyWitness`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ChainCoordinator`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "TakeUntilCoordinator[ReactiveUI.Primitives.RxVoid,ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6716,12 +6721,12 @@
   },
   {
     "type": "DelegateWorkItem`1[System.ValueTuple`3[System.ValueTuple`2[ReactiveUI.Primitives.Advanced.RecoverSignal`2[ReactiveUI.Primitives.RxVoid,System.OperationCanceledException],System.IObserver`1[ReactiveUI.Primitives.RxVoid]],ReactiveUI.Primitives.Disposables.SingleDisposable,System.Func`2[System.ValueTuple`2[ReactiveUI.Primitives.Advanced.RecoverSignal`2[ReactiveUI.Primitives.RxVoid,System.OperationCanceledException],System.IObserver`1[ReactiveUI.Primitives.RxVoid]],System.IDisposable]]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "CallbackNode",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6731,12 +6736,12 @@
   },
   {
     "type": "Registrations",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.TapWitness`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6751,7 +6756,7 @@
   },
   {
     "type": "System.IObservable`1[ReactiveUI.Primitives.RxVoid][]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6761,22 +6766,22 @@
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.FromAsyncExternalCancellation`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.FromAsyncSubscription`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.AsyncSubscriptionLifetime",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "System.Threading.CancellationTokenSource",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6786,12 +6791,12 @@
   },
   {
     "type": "Finally[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "RecoverWitness[ReactiveUI.Primitives.RxVoid,System.OperationCanceledException]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6801,7 +6806,7 @@
   },
   {
     "type": "System.Collections.Generic.Queue`1[System.IObservable`1[ReactiveUI.Primitives.RxVoid]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6831,22 +6836,22 @@
   },
   {
     "type": "ReactiveUI.Primitives.Disposables.ActionDisposable",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "TakeUntilSourceWitness[ReactiveUI.Primitives.RxVoid,ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "TakeUntilOtherWitness[ReactiveUI.Primitives.RxVoid,ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "<>c__DisplayClass23_0",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {

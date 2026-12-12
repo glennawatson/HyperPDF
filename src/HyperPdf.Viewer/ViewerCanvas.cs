@@ -14,8 +14,11 @@ using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.ViewModels.Viewing;
 using HyperPdf.Viewer.Chrome;
-using HyperPdf.Windowing.Rendering;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Controls.Elements;
+using HyperPresentation.Controls.Painting;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Windowing.Rendering;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
@@ -28,7 +31,7 @@ namespace HyperPdf.Viewer;
 /// frame through the window's render backend. Everything here runs on the thread that pumps the window.
 /// </summary>
 [DebuggerDisplay("ViewerCanvas: offset ({_offset.X}, {_offset.Y})")]
-public sealed class ViewerCanvas : ICanvasHost, IDisposable
+public sealed class ViewerCanvas : ICanvasHost, ICanvasContent, IDisposable
 {
     /// <summary>The number of views a split window shows, which share the page area.</summary>
     private const double Halves = 2;
@@ -48,9 +51,6 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     /// <summary>The half width of the line between the two views of a split document, in device pixels.</summary>
     private const double DividerWidth = 1;
 
-    /// <summary>The width of a scrollbar at a display scale of one.</summary>
-    private const double ScrollBarUnits = 14;
-
     /// <summary>The window.</summary>
     private readonly IPlatformWindow _window;
 
@@ -58,7 +58,7 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     private readonly Signal<WindowEvent> _incoming = new();
 
     /// <summary>What joins the events of the window to the pages.</summary>
-    private readonly MultipleDisposable _routing;
+    private readonly IDisposable _routing;
 
     /// <summary>The painter, made on the first frame and reused for every frame after it.</summary>
     private ViewerFramePainter? _painter;
@@ -81,11 +81,11 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     /// <summary>The page viewport, excluding the scrollbar gutters.</summary>
     private LayoutRect _pageBounds;
 
-    /// <summary>How far into a scrollbar thumb the pointer is holding it, or null between drags.</summary>
-    private double? _scrollGrab;
+    /// <summary>The generated canvas that owns the visible viewport, offset and scroll bars.</summary>
+    private Canvas? _viewport;
 
-    /// <summary>Whether the held thumb is on the vertical track.</summary>
-    private bool _scrollVertical;
+    /// <summary>Follows thumb drags and clamping while the pane is attached.</summary>
+    private IDisposable? _scrollLink;
 
     /// <summary>The page transition playing, or one that is not running.</summary>
     private TransitionRun _transition;
@@ -138,7 +138,7 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     {
         ArgumentNullException.ThrowIfNull(window);
         _window = window;
-        _routing = RouteEvents();
+        _routing = _incoming.SubscribeSafe(e => Handle(e), ErrorTrace.Write);
     }
 
     /// <summary>Gets what takes the window's events that belong to the pages: a new size, an expose, a scroll, the pointer and the keys.</summary>
@@ -167,7 +167,29 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     }
 
     /// <summary>Gets or sets the window's controls, which are drawn over the pages and leave them the middle of the window.</summary>
-    public ViewerChrome? Chrome { get; set; }
+    public ViewerChrome? Chrome
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            DetachViewport();
+            field = value;
+            _boundsRead = false;
+            if (value is null)
+            {
+                return;
+            }
+
+            _viewport = Partner is null ? value.Document.Pages : value.Document.SecondPages;
+            _viewport.Content = this;
+            _scrollLink = _viewport.ScrollChanged.SubscribeSafe(FollowScroll, ErrorTrace.Write);
+        }
+    }
 
     /// <summary>Gets the document pane, including its scrollbar gutters, in device pixels.</summary>
     public LayoutRect Bounds
@@ -249,7 +271,6 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
         _tabStreams.Dispose();
         _tabStreams = [];
         State.Render.ForgetRequest();
-        _scrollGrab = null;
         _tab = tab;
         State.Tab = tab;
         State.Links.Clear();
@@ -305,51 +326,37 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     /// <summary>Draws one frame: steps what is moving, then draws the pages and what lies over them.</summary>
     public void DrawFrame()
     {
-        var moving = Prepare();
-        moving |= StepTransition();
-        using (var pass = _window.Backend.BeginFrame())
+        using var pass = _window.Backend.BeginFrame();
+        pass.Clear(Colors.Canvas);
+        if (Chrome is { } chrome)
         {
-            pass.Clear(Colors.Canvas);
-            var leavingOnTop = _transition.Step.Effect == TransitionEffect.Uncover;
-            if (_showLeaving && !leavingOnTop)
+            chrome.Draw(pass);
+            if (chrome.Document.Host.IsAnimating)
             {
-                DrawLeaving(pass);
+                _window.RequestFrame();
             }
-
-            // A fade shows the new page more and more over the page that was shown before.
-            SetFadeOpacity(pass, _transition.Progress);
-            DrawPages(pass);
-            SetFadeOpacity(pass, 1);
-
-            if (_showLeaving && leavingOnTop)
-            {
-                DrawLeaving(pass);
-            }
-
-            DrawCurtain(pass);
-            DrawScrollBars(pass);
-            if (Neighbour is { } second)
-            {
-                moving |= second.Prepare();
-                second.DrawPages(pass);
-                second.DrawScrollBars(pass);
-                pass.FillRect(new(second.Bounds.X - DividerWidth, second.Bounds.Y, DividerWidth + DividerWidth, second.Bounds.Height), Colors.Accent);
-            }
-
-            // The controls are opaque and drawn last, so pages that reach under the bars are covered.
-            Chrome?.Draw(pass);
         }
-
-        if (moving)
+        else if (PaintDocument(pass, Bounds))
         {
             _window.RequestFrame();
         }
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    bool ICanvasContent.Paint(IFramePass pass, in CanvasFrame frame) => PaintDocument(pass, frame.Clip);
+
+    /// <inheritdoc/>
+    bool ICanvasContent.Handle(in WindowEvent windowEvent, in LayoutRect bounds)
+    {
+        Handle(windowEvent);
+        return true;
+    }
+
+    /// <inheritdoc/>
     public void InvalidateMeasure()
     {
-        // The extent is read from the layout, so it is already current. A scroll that waited for it is applied before the next frame.
+        UpdateExtent();
         _layoutChanged = true;
         _window.RequestFrame();
     }
@@ -359,10 +366,8 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     public void InvalidateVisual() => _window.RequestFrame();
 
     /// <inheritdoc/>
-    public void UpdateLayout()
-    {
-        // There is no layout pass to force: the extent follows the layout as soon as it changes.
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void UpdateLayout() => UpdateExtent();
 
     /// <inheritdoc/>
     public void PageScaleChanged(double before, double after)
@@ -392,6 +397,7 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
+        DetachViewport();
         _routing.Dispose();
         _incoming.Dispose();
         _tabStreams.Dispose();
@@ -432,100 +438,6 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     /// <param name="y">The up and down amount in canvas units.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void ScrollBy(double x, double y) => ScrollTo(new(_offset.X + x, _offset.Y + y));
-
-    /// <summary>Keeps a thumb drag with its original pane, even when the pointer crosses the toolbar or another view.</summary>
-    /// <param name="windowEvent">The pointer event.</param>
-    /// <returns>Whether the drag used the event.</returns>
-    internal bool ContinueScrollDrag(in WindowEvent windowEvent)
-    {
-        if (_scrollGrab is not { } grab)
-        {
-            return false;
-        }
-
-        var leftButton = (windowEvent.Buttons & ViewerButtons.Left) != 0;
-        switch (windowEvent.Kind)
-        {
-            case WindowEventKind.PointerMoved when leftButton:
-                {
-                    var bar = ScrollBar(_scrollVertical);
-                    if (bar.Range > 0)
-                    {
-                        var pointer = _scrollVertical ? windowEvent.Y : windowEvent.X;
-                        var offset = bar.OffsetOf(pointer - grab);
-                        ScrollTo(_scrollVertical ? _offset with { Y = offset } : _offset with { X = offset });
-                    }
-
-                    return true;
-                }
-
-            case WindowEventKind.PointerUp when leftButton:
-                {
-                    _scrollGrab = null;
-                    return true;
-                }
-
-            case WindowEventKind.PointerLeft or WindowEventKind.PointerMoved:
-                {
-                    _scrollGrab = null;
-                    return false;
-                }
-
-            default:
-                {
-                    return false;
-                }
-        }
-    }
-
-    /// <summary>Starts a thumb drag or scrolls by a page when the track is pressed.</summary>
-    /// <param name="windowEvent">The pointer event.</param>
-    /// <returns>Whether the scrollbar used the event.</returns>
-    internal bool UseScrollBar(in WindowEvent windowEvent)
-    {
-        if (ContinueScrollDrag(windowEvent))
-        {
-            return true;
-        }
-
-        var hovering = windowEvent is { Kind: WindowEventKind.PointerMoved, Buttons: ViewerButtons.None };
-        if ((!hovering && windowEvent.Kind != WindowEventKind.PointerDown) || _pageBounds == _bounds || _pageBounds.Contains(windowEvent.X, windowEvent.Y))
-        {
-            return false;
-        }
-
-        var bar = ScrollBar(vertical: windowEvent.X >= _pageBounds.Right);
-        if (!bar.Track.Contains(windowEvent.X, windowEvent.Y))
-        {
-            return false;
-        }
-
-        _window.SetCursor(ViewerCursor.Arrow);
-        if ((windowEvent.Buttons & ViewerButtons.Left) != 0)
-        {
-            PressScrollBar(in bar, bar.Vertical ? windowEvent.Y : windowEvent.X);
-        }
-
-        return true;
-    }
-
-    /// <summary>Keeps the pointer at its place on the thumb, or moves a page towards the pressed end of the track.</summary>
-    /// <param name="bar">The scrollbar that was pressed.</param>
-    /// <param name="pointer">The pointer position along the track.</param>
-    private void PressScrollBar(in PageScrollBar bar, int pointer)
-    {
-        var thumbEnd = bar.Vertical ? bar.Thumb.Bottom : bar.Thumb.Right;
-        if (pointer >= bar.ThumbStart && pointer < thumbEnd)
-        {
-            _scrollVertical = bar.Vertical;
-            _scrollGrab = pointer - bar.ThumbStart;
-            return;
-        }
-
-        var view = ViewportSize;
-        var step = pointer < bar.ThumbStart ? -1 : 1;
-        ScrollBy(bar.Vertical ? 0 : view.Width * step, bar.Vertical ? view.Height * step : 0);
-    }
 
     /// <summary>Does what the canvas state asked for after an input event.</summary>
     /// <param name="effects">The effects, or <see langword="null"/> when the event was not routed.</param>
@@ -579,6 +491,39 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
 
         var scale = _window.Scale;
         chrome.ShowMenu(entries, new((int)(_bounds.X + (pointer.X * scale)), (int)(_bounds.Y + (pointer.Y * scale))));
+    }
+
+    /// <summary>Paints PDF tiles, annotations and transitions in the arranged page viewport.</summary>
+    /// <param name="pass">The frame provided by the document canvas.</param>
+    /// <param name="clip">The visible part of the pane.</param>
+    /// <returns>Whether a transition needs another frame.</returns>
+    private bool PaintDocument(IFramePass pass, in LayoutRect clip)
+    {
+        var moving = Prepare();
+        moving |= StepTransition();
+        var leavingOnTop = _transition.Step.Effect == TransitionEffect.Uncover;
+        if (_showLeaving && !leavingOnTop)
+        {
+            DrawLeaving(pass);
+        }
+
+        // A fade shows the new page more and more over the page that was shown before.
+        SetFadeOpacity(pass, _transition.Progress);
+        DrawPages(pass);
+        SetFadeOpacity(pass, 1);
+
+        if (_showLeaving && leavingOnTop)
+        {
+            DrawLeaving(pass);
+        }
+
+        DrawCurtain(pass, clip);
+        if (Partner is not null)
+        {
+            pass.FillRect(new(Bounds.X, Bounds.Y, DividerWidth, Bounds.Height), Colors.Accent);
+        }
+
+        return moving;
     }
 
     /// <summary>Reads the page area and steps what is moving before a frame is drawn.</summary>
@@ -749,7 +694,8 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
 
     /// <summary>Covers the part of the page a reveal effect has not uncovered yet, in the colour behind the pages.</summary>
     /// <param name="pass">The frame.</param>
-    private void DrawCurtain(IFramePass pass)
+    /// <param name="clip">The content clip to restore after drawing the transition.</param>
+    private void DrawCurtain(IFramePass pass, in LayoutRect clip)
     {
         // A fade with a page to fade over is drawn at its opacity, so nothing covers it.
         if (!_transition.IsRunning || _crossFade)
@@ -766,11 +712,11 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
         {
             for (var i = 0; i < count; i++)
             {
-                pass.SetClip(covered[i]);
+                pass.SetClip(covered[i].Intersect(clip));
                 DrawLeaving(pass);
             }
 
-            pass.ClearClip();
+            pass.SetClip(clip);
             return;
         }
 
@@ -798,11 +744,6 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
 
         // A sliding page is drawn that far from its place, so the canvas point at the corner is that far the other way.
         var corner = DrawOffset;
-        if (_pageBounds != _bounds)
-        {
-            pass.SetClip(_pageBounds);
-        }
-
         StartPainter(painter, pass, new(corner.X - _slide.X, corner.Y - _slide.Y), _newZoom, scale);
         State.DrawPages(painter, frame);
         State.DrawMarks(painter, tab, area);
@@ -813,53 +754,8 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
         State.DrawArea(painter);
         State.DrawCaret(painter, tab);
         painter.Finish();
-        if (_pageBounds != _bounds)
-        {
-            pass.ClearClip();
-        }
 
         _lastDrawn = _offset;
-    }
-
-    /// <summary>Draws the scrollbars for the axes with content outside the view.</summary>
-    /// <param name="pass">The frame.</param>
-    private void DrawScrollBars(IFramePass pass)
-    {
-        if (_pageBounds == _bounds || Chrome is not { } chrome)
-        {
-            return;
-        }
-
-        var theme = chrome.Theme;
-        ScrollBar(vertical: true).Draw(pass, in theme);
-        ScrollBar(vertical: false).Draw(pass, in theme);
-    }
-
-    /// <summary>Gets the track and thumb for one axis of this pane.</summary>
-    /// <param name="vertical">Whether the scrollbar is vertical.</param>
-    /// <returns>The scrollbar geometry.</returns>
-    private PageScrollBar ScrollBar(bool vertical)
-    {
-        var page = _pageBounds;
-        var extent = ExtentSize;
-        var view = ViewportSize;
-        return vertical
-            ? PageScrollBar.For(new(page.Right, page.Y, _bounds.Right - page.Right, page.Height), view.Height, extent.Height, _offset.Y, vertical)
-            : PageScrollBar.For(new(page.X, page.Bottom, page.Width, _bounds.Bottom - page.Bottom), view.Width, extent.Width, _offset.X, vertical);
-    }
-
-    /// <summary>Takes the share of the page area this canvas has when the view is split.</summary>
-    /// <param name="whole">The whole page area.</param>
-    /// <returns>The left half for the first view, the right half for the second, and the whole area when the view is not split.</returns>
-    private LayoutRect Share(in LayoutRect whole)
-    {
-        var half = Math.Floor(whole.Width / Halves);
-        if (Neighbour is not null)
-        {
-            return whole with { Width = half };
-        }
-
-        return Partner is not null ? whole with { X = whole.X + half, Width = whole.Width - half } : whole;
     }
 
     /// <summary>Reads the part of the window left for the pages.</summary>
@@ -867,16 +763,65 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     private bool ReadBounds()
     {
         var size = _window.ClientSize;
-        var bounds = Share(Chrome?.CanvasBounds ?? new LayoutRect(0, 0, size.Width, size.Height));
-        var gutter = Math.Max(1, Math.Round(ScrollBarUnits * _window.Scale));
-        var page = Chrome is not null && _tab is { IsLoaded: true, ShowsChrome: true } && bounds.Width > gutter && bounds.Height > gutter
-            ? bounds with { Width = bounds.Width - gutter, Height = bounds.Height - gutter }
+        var bounds = Chrome?.BoundsForPane(Partner is not null) ?? new LayoutRect(0, 0, size.Width, size.Height);
+        UpdateExtent();
+        var page = _viewport is { } canvas && canvas.Scroll.Extent != default
+            ? bounds with { Width = canvas.Scroll.Viewport.Width, Height = canvas.Scroll.Viewport.Height }
             : bounds;
         var changed = _boundsRead && (bounds != _bounds || page != _pageBounds);
         _bounds = bounds;
         _pageBounds = page;
         _boundsRead = true;
         return changed;
+    }
+
+    /// <summary>Releases the canvas while the generated tree itself stays with the window.</summary>
+    private void DetachViewport()
+    {
+        _scrollLink?.Dispose();
+        _scrollLink = null;
+        if (_viewport is null)
+        {
+            return;
+        }
+
+        _viewport.Content = null;
+        _viewport = null;
+    }
+
+    /// <summary>Sets the virtual extent in device pixels. Reading and presentation modes have no visible bars.</summary>
+    private void UpdateExtent()
+    {
+        if (_viewport is not { } canvas)
+        {
+            return;
+        }
+
+        var scale = _window.Scale;
+        var extent = _tab is { IsLoaded: true, ShowsChrome: true }
+            ? new ControlSize(State.Layout.ExtentWidth * scale, State.Layout.ExtentHeight * scale)
+            : default;
+        if (canvas.Scroll.Extent == extent)
+        {
+            return;
+        }
+
+        var offset = _offset;
+        canvas.SetScrollExtent(extent);
+        canvas.ScrollTo(offset.X * scale, offset.Y * scale);
+    }
+
+    /// <summary>Reports a scroll from the generated canvas in PDF layout units.</summary>
+    /// <param name="scroll">The current scroll state in device pixels.</param>
+    private void FollowScroll(CanvasScrollState scroll)
+    {
+        if (scroll.Extent == default)
+        {
+            return;
+        }
+
+        var scale = _window.Scale;
+        SetOffset(new(scroll.X / scale, scroll.Y / scale));
     }
 
     /// <summary>Follows the streams of the tab shown.</summary>
@@ -941,9 +886,22 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
     private void ScrollTo(CanvasPoint wanted)
     {
         var view = ViewportSize;
-        var clamped = new CanvasPoint(
+        if (_viewport is { } canvas && canvas.Scroll.Extent != default)
+        {
+            var scale = _window.Scale;
+            canvas.ScrollTo(wanted.X * scale, wanted.Y * scale);
+            return;
+        }
+
+        SetOffset(new(
             Math.Clamp(wanted.X, 0, Math.Max(0, State.Layout.ExtentWidth - view.Width)),
-            Math.Clamp(wanted.Y, 0, Math.Max(0, State.Layout.ExtentHeight - view.Height)));
+            Math.Clamp(wanted.Y, 0, Math.Max(0, State.Layout.ExtentHeight - view.Height))));
+    }
+
+    /// <summary>Stores the new position after it has been clamped by the viewport.</summary>
+    /// <param name="clamped">The offset in PDF layout units.</param>
+    private void SetOffset(CanvasPoint clamped)
+    {
         if (clamped == _offset)
         {
             return;
@@ -956,17 +914,4 @@ public sealed class ViewerCanvas : ICanvasHost, IDisposable
             State.ReportPosition();
         }
     }
-
-    /// <summary>
-    /// Joins the events of the window to the pages, one stream for each kind of event: a new size lays the pages out again, an expose draws
-    /// a frame, a scroll moves the pages, and the pointer and the keys go to the shared canvas state.
-    /// </summary>
-    /// <returns>What ends the joins.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private MultipleDisposable RouteEvents() => new(
-        _incoming.WhereEventKind(WindowEventKind.Resized).SubscribeSafe(_ => Refit(), ErrorTrace.Write),
-        _incoming.WhereEventKind(WindowEventKind.Exposed).SubscribeSafe(_ => DrawFrame(), ErrorTrace.Write),
-        _incoming.WhereEventKind(WindowEventKind.Scrolled).SubscribeSafe(windowEvent => ViewerCanvasInput.Scroll(this, windowEvent), ErrorTrace.Write),
-        _incoming.Where(static windowEvent => windowEvent.Kind is not (WindowEventKind.Resized or WindowEventKind.Exposed or WindowEventKind.Scrolled))
-            .SubscribeSafe(windowEvent => Apply(ViewerCanvasInput.Route(this, ref _clicks, windowEvent)), ErrorTrace.Write));
 }

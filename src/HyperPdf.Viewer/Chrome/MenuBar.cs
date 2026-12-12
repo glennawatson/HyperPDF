@@ -3,11 +3,11 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Windows.Input;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Viewing;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Viewer.Chrome;
 
@@ -52,55 +52,53 @@ internal static class MenuBar
     private static readonly object[] Places = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
     /// <summary>The letter of each letter key, to match against a menu name's access letter.</summary>
-    private static readonly Dictionary<ViewerKey, char> Letters = new()
+    private static readonly Dictionary<Key, char> Letters = new()
     {
-        [ViewerKey.A] = 'A',
-        [ViewerKey.B] = 'B',
-        [ViewerKey.C] = 'C',
-        [ViewerKey.D] = 'D',
-        [ViewerKey.E] = 'E',
-        [ViewerKey.F] = 'F',
-        [ViewerKey.G] = 'G',
-        [ViewerKey.H] = 'H',
-        [ViewerKey.I] = 'I',
-        [ViewerKey.M] = 'M',
-        [ViewerKey.N] = 'N',
-        [ViewerKey.O] = 'O',
-        [ViewerKey.P] = 'P',
-        [ViewerKey.S] = 'S',
-        [ViewerKey.T] = 'T',
-        [ViewerKey.V] = 'V',
-        [ViewerKey.W] = 'W',
-        [ViewerKey.Y] = 'Y',
-        [ViewerKey.Z] = 'Z',
+        [Key.A] = 'A',
+        [Key.B] = 'B',
+        [Key.C] = 'C',
+        [Key.D] = 'D',
+        [Key.E] = 'E',
+        [Key.F] = 'F',
+        [Key.G] = 'G',
+        [Key.H] = 'H',
+        [Key.I] = 'I',
+        [Key.M] = 'M',
+        [Key.N] = 'N',
+        [Key.O] = 'O',
+        [Key.P] = 'P',
+        [Key.S] = 'S',
+        [Key.T] = 'T',
+        [Key.V] = 'V',
+        [Key.W] = 'W',
+        [Key.Y] = 'Y',
+        [Key.Z] = 'Z',
     };
 
-    /// <summary>
-    /// Adds the bar. Each menu's name is a button that opens it. A menu that needs a document is faded until one is open, and keeps
-    /// its place, so the names never move.
-    /// </summary>
-    /// <param name="items">Receives the controls.</param>
+    /// <summary>Updates the generated menu titles and enables the menus that can open.</summary>
     /// <param name="main">The main view model.</param>
-    /// <param name="look">The text measurer and the sizes.</param>
-    /// <param name="top">The top of the bar.</param>
-    /// <param name="width">The window width.</param>
-    /// <param name="open">The command that opens the menu whose place it is given.</param>
-    /// <returns>The height the bar takes, which is more than one line when the window is too narrow for every name.</returns>
-    internal static int Add(List<ChromeItem> items, MainViewModel main, ChromeLook look, int top, int width, ICommand open)
+    /// <param name="bar">The generated menu bar.</param>
+    internal static void Bind(MainViewModel main, HyperPresentation.Controls.Elements.MenuBar bar)
     {
-        var metrics = look.Metrics;
-        var panel = items.Count;
-        items.Add(new(ChromeItemKind.Panel, null, 0, string.Empty, default, true, false));
-        var row = new ChromeRow(items, look.Runs, metrics, metrics.Gap, top + metrics.Gap, metrics.RowHeight - metrics.Gap - metrics.Gap) { Limit = width - metrics.Gap };
         for (var i = 0; i < Titles.Length; i++)
         {
-            row = row.Button(ChromeText.WithoutAccessMark(UiText.Get(Titles[i])), open, CanOpen(main, i));
-            items[^1] = items[^1] with { Index = i, Parameter = Places[i], Trait = ChromeItemTrait.OpensMore };
+            var title = (HyperPresentation.Controls.Elements.MenuItem)bar.Children[i];
+            title.Text = ChromeText.WithoutAccessMark(UiText.Get(Titles[i]));
+            title.IsEnabled = CanOpen(main, i);
         }
+    }
 
-        var height = row.Lines * metrics.RowHeight;
-        items[panel] = items[panel] with { Bounds = new(0, top, width, height) };
-        return height;
+    /// <summary>Exposes the generated titles and their arranged bounds to the viewer's input and accessibility routes.</summary>
+    /// <param name="items">Receives the menu targets.</param>
+    /// <param name="bar">The generated menu bar.</param>
+    /// <param name="open">The command that opens a menu by index.</param>
+    internal static void AddTargets(List<ChromeItem> items, HyperPresentation.Controls.Elements.MenuBar bar, ICommand open)
+    {
+        for (var i = 0; i < Titles.Length; i++)
+        {
+            var title = (HyperPresentation.Controls.Elements.MenuItem)bar.Children[i];
+            items.Add(new(ChromeItemKind.Button, open, i, title.Text, title.Bounds, title.IsEnabled, false) { Parameter = Places[i], Trait = ChromeItemTrait.OpensMore, Hosted = true });
+        }
     }
 
     /// <summary>Gets the menus' names in the language shown, without access marks, for a menu bar the operating system draws.</summary>
@@ -160,7 +158,7 @@ internal static class MenuBar
     /// <summary>Finds the menu whose access letter is the letter of a key, as Alt and that letter opens it.</summary>
     /// <param name="key">The key.</param>
     /// <returns>The menu's place on the bar, or -1 when no menu's name has the key's letter as its access letter.</returns>
-    internal static int ForKey(ViewerKey key)
+    internal static int ForKey(Key key)
     {
         if (!Letters.TryGetValue(key, out var letter))
         {

@@ -12,6 +12,7 @@ using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Settings;
 using HyperPdf.Core.Tabs;
 using HyperPdf.Http.Remote;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -218,6 +219,11 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Gets the folder search, kept so its results stay while the window is closed and opened again.</summary>
     public FolderSearchViewModel FolderSearch => _folderSearch ??= new(_services, OpenAt);
+
+    /// <summary>Clears the status message.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void DismissStatus() => StatusMessage = null;
 
     /// <summary>Opens files, file URIs or web addresses, selecting the last one. Already open files are selected instead.</summary>
     /// <param name="items">Paths or URIs.</param>
@@ -1018,11 +1024,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         RefreshFoundTabs();
         IsTabFinderOpen = true;
     }
-
-    /// <summary>Clears the status message.</summary>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void DismissStatus() => StatusMessage = null;
 
     /// <summary>Publishes a status while retaining its resource identity for culture changes.</summary>
     /// <param name="message">The resource message or literal exception text.</param>

@@ -4,8 +4,8 @@
 
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Geometry;
-using HyperPdf.Core.Layout;
-using HyperPdf.Windowing.Rendering;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Windowing.Rendering;
 
 namespace HyperPdf.Viewer.Chrome.Forms;
 

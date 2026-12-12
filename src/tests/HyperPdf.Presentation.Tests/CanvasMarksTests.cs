@@ -3,10 +3,11 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Documents;
-using HyperPdf.Core.Layout;
 using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Tests;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Presentation.Tests;
@@ -158,7 +159,7 @@ public sealed class CanvasMarksTests
         _ = await tab.ContentEdit.ToggleEditingCommand.Execute().ToTask();
         _ = await tab.ContentEdit.Press(0, new(target.Bounds.Left + 1, target.Bounds.Top + 1), false).ToTask();
 
-        var effects = state.PressKey(ViewerKey.Delete, ViewerModifiers.None);
+        var effects = state.PressKey(Key.Delete, KeyModifiers.None);
         var written = await TestWait.UntilAsync(() => tab.ContentEdit.Selected is null && tab.ContentEdit.Status == "Removed.");
         var after = await editor.ReadObjects(0).ToTask();
 

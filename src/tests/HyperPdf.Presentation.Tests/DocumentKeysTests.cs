@@ -6,6 +6,7 @@ using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels.Tests;
 using HyperPdf.ViewModels.Viewing;
+using HyperPresentation.Core.Input;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Presentation.Tests;
@@ -33,9 +34,9 @@ public sealed class DocumentKeysTests
         var tab = main.SelectedTab!;
         tab.IsCaretMode = false;
 
-        var end = DocumentKeys.HandleEdgePage(tab, ViewerKey.End);
+        var end = DocumentKeys.HandleEdgePage(tab, Key.End);
         var last = tab.Destination.PageIndex;
-        var home = DocumentKeys.HandleEdgePage(tab, ViewerKey.Home);
+        var home = DocumentKeys.HandleEdgePage(tab, Key.Home);
         var first = tab.Destination.PageIndex;
 
         await Assert.That(end).IsTrue();
@@ -55,7 +56,7 @@ public sealed class DocumentKeysTests
         var tab = main.SelectedTab!;
         tab.IsCaretMode = true;
 
-        await Assert.That(DocumentKeys.HandleEdgePage(tab, ViewerKey.End)).IsFalse();
+        await Assert.That(DocumentKeys.HandleEdgePage(tab, Key.End)).IsFalse();
     }
 
     /// <summary>Other keys do not go to a page.</summary>
@@ -69,7 +70,7 @@ public sealed class DocumentKeysTests
         var tab = main.SelectedTab!;
         tab.IsCaretMode = false;
 
-        await Assert.That(DocumentKeys.HandleEdgePage(tab, ViewerKey.Enter)).IsFalse();
+        await Assert.That(DocumentKeys.HandleEdgePage(tab, Key.Enter)).IsFalse();
     }
 
     /// <summary>While auto-scrolling, the arrows change the speed and Escape stops it.</summary>
@@ -84,11 +85,11 @@ public sealed class DocumentKeysTests
         tab.PageTools.IsAutoScrolling = true;
         var before = tab.PageTools.AutoScrollSpeed;
 
-        var faster = DocumentKeys.HandleAutoScroll(tab, ViewerKey.Up, ViewerModifiers.None);
+        var faster = DocumentKeys.HandleAutoScroll(tab, Key.Up, KeyModifiers.None);
         var afterUp = tab.PageTools.AutoScrollSpeed;
-        var slower = DocumentKeys.HandleAutoScroll(tab, ViewerKey.Minus, ViewerModifiers.None);
+        var slower = DocumentKeys.HandleAutoScroll(tab, Key.Minus, KeyModifiers.None);
         var afterDown = tab.PageTools.AutoScrollSpeed;
-        var stopped = DocumentKeys.HandleAutoScroll(tab, ViewerKey.Escape, ViewerModifiers.None);
+        var stopped = DocumentKeys.HandleAutoScroll(tab, Key.Escape, KeyModifiers.None);
 
         await Assert.That(faster).IsTrue();
         await Assert.That(afterUp).IsGreaterThan(before);
@@ -108,9 +109,9 @@ public sealed class DocumentKeysTests
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("auto-off.pdf", Pages)]);
         var tab = main.SelectedTab!;
 
-        var off = DocumentKeys.HandleAutoScroll(tab, ViewerKey.Up, ViewerModifiers.None);
+        var off = DocumentKeys.HandleAutoScroll(tab, Key.Up, KeyModifiers.None);
         tab.PageTools.IsAutoScrolling = true;
-        var withControl = DocumentKeys.HandleAutoScroll(tab, ViewerKey.Up, ViewerModifiers.Control);
+        var withControl = DocumentKeys.HandleAutoScroll(tab, Key.Up, KeyModifiers.Control);
 
         await Assert.That(off).IsFalse();
         await Assert.That(withControl).IsFalse();
@@ -126,10 +127,10 @@ public sealed class DocumentKeysTests
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("measure.pdf", Pages)]);
         var tab = main.SelectedTab!;
 
-        var off = DocumentKeys.HandleMeasure(tab.Measure, ViewerKey.Enter);
+        var off = DocumentKeys.HandleMeasure(tab.Measure, Key.Enter);
         tab.Measure.IsOn = true;
-        var finish = DocumentKeys.HandleMeasure(tab.Measure, ViewerKey.Escape);
-        var other = DocumentKeys.HandleMeasure(tab.Measure, ViewerKey.Left);
+        var finish = DocumentKeys.HandleMeasure(tab.Measure, Key.Escape);
+        var other = DocumentKeys.HandleMeasure(tab.Measure, Key.Left);
 
         await Assert.That(off).IsFalse();
         await Assert.That(finish).IsTrue();
@@ -146,7 +147,7 @@ public sealed class DocumentKeysTests
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("placing.pdf", Pages)]);
         var tab = main.SelectedTab!;
 
-        var used = DocumentKeys.HandlePlacement(tab.FillAndSign, ViewerKey.Enter, ViewerModifiers.None, tab, static (_, _, _) => true);
+        var used = DocumentKeys.HandlePlacement(tab.FillAndSign, Key.Enter, KeyModifiers.None, tab, static (_, _, _) => true);
 
         await Assert.That(used).IsFalse();
     }
@@ -160,7 +161,7 @@ public sealed class DocumentKeysTests
         using var main = new MainViewModel(test.Services);
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("no-form.pdf", Pages)]);
 
-        var result = DocumentKeys.HandleForm(main.SelectedTab!, ViewerKey.Tab, ViewerModifiers.None);
+        var result = DocumentKeys.HandleForm(main.SelectedTab!, Key.Tab, KeyModifiers.None);
 
         await Assert.That(result.IsHandled).IsFalse();
         await Assert.That(result.Field).IsNull();
@@ -179,8 +180,8 @@ public sealed class DocumentKeysTests
         _ = await annotations.AddNote(0, NoteAt).ToTask();
         annotations.Select(annotations.Items[0].Annotation);
 
-        var other = DocumentKeys.DeleteSelected(annotations, ViewerKey.Enter);
-        var deleted = DocumentKeys.DeleteSelected(annotations, ViewerKey.Delete);
+        var other = DocumentKeys.DeleteSelected(annotations, Key.Enter);
+        var deleted = DocumentKeys.DeleteSelected(annotations, Key.Delete);
 
         await Assert.That(other).IsFalse();
         await Assert.That(deleted).IsTrue();
@@ -200,7 +201,7 @@ public sealed class DocumentKeysTests
         _ = await annotations.AddNote(0, NoteAt).ToTask();
         annotations.Select(annotations.Items[0].Annotation);
 
-        var edited = DocumentKeys.EditPickedText(annotations, ViewerKey.Enter, ViewerModifiers.None);
+        var edited = DocumentKeys.EditPickedText(annotations, Key.Enter, KeyModifiers.None);
 
         await Assert.That(edited).IsFalse();
         await Assert.That(annotations.Selected!.Kind).IsEqualTo(AnnotationKind.Note);
@@ -210,5 +211,5 @@ public sealed class DocumentKeysTests
     /// <returns>A task.</returns>
     [Test]
     public async Task MissingTabIsRefused() =>
-        await Assert.That(static () => DocumentKeys.HandleEdgePage(null!, ViewerKey.Home)).Throws<ArgumentNullException>();
+        await Assert.That(static () => DocumentKeys.HandleEdgePage(null!, Key.Home)).Throws<ArgumentNullException>();
 }

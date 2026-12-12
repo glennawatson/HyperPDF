@@ -1,0 +1,103 @@
+{
+  "class": "HyperPdf.Viewer.Chrome.ViewerHeader",
+  "root": {
+    "type": "Column", "spacing": 0, "padding": 0,
+    "children": [
+      {
+        "type": "MenuBar", "wrap": true, "name": "menus", "spacing": 0, "padding": 0,
+        "children": [
+          { "type": "MenuItem", "name": "fileMenu" },
+          { "type": "MenuItem", "name": "editMenu" },
+          { "type": "MenuItem", "name": "viewMenu" },
+          { "type": "MenuItem", "name": "documentMenu" },
+          { "type": "MenuItem", "name": "commentMenu" },
+          { "type": "MenuItem", "name": "formsMenu" },
+          { "type": "MenuItem", "name": "toolsMenu" },
+          { "type": "MenuItem", "name": "windowMenu" },
+          { "type": "MenuItem", "name": "helpMenu" }
+        ]
+      },
+      {
+        "type": "ToolBar", "wrap": true, "name": "tools", "spacing": 0, "padding": 0,
+        "children": [
+          { "type": "ToolButton", "name": "open" },
+          { "type": "ToolButton", "name": "save" },
+          { "type": "ToolButton", "name": "print" },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "annotate", "isToggle": true },
+          { "type": "ToolButton", "name": "fillSign", "isToggle": true },
+          { "type": "ToolButton", "name": "edit", "isToggle": true },
+          { "type": "ToolButton", "name": "organise", "isToggle": true },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "find" },
+          { "type": "ToolButton", "name": "focus", "isToggle": true },
+          { "type": "ToolButton", "name": "readAloud", "isToggle": true },
+          { "type": "ToolButton", "name": "sidebar", "isToggle": true },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "back" },
+          { "type": "ToolButton", "name": "forward" },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "previous" },
+          { "type": "ToolButton", "name": "next" },
+          { "type": "ToolButton", "name": "page" },
+          { "type": "ToolButton", "name": "view" },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "zoomOut" },
+          { "type": "ToolButton", "name": "zoom", "glyph": "chevronDown" },
+          { "type": "ToolButton", "name": "zoomIn" },
+          { "type": "ToolButton", "name": "fitWidth" },
+          { "type": "ToolButton", "name": "fitPage" }
+        ]
+      },
+      {
+        "type": "ToolBar", "wrap": true, "name": "markTools", "isVisible": false, "padding": 0, "spacing": 0,
+        "children": [
+          { "type": "ToolButton", "name": "select", "isToggle": true },
+          { "type": "ToolButton", "name": "highlight", "isToggle": true },
+          { "type": "ToolButton", "name": "underline", "isToggle": true },
+          { "type": "ToolButton", "name": "strikeOut", "isToggle": true },
+          { "type": "ToolButton", "name": "draw", "isToggle": true },
+          { "type": "ToolButton", "name": "note", "isToggle": true },
+          { "type": "ToolButton", "name": "text", "isToggle": true },
+          { "type": "ToolButton", "name": "rectangle", "isToggle": true },
+          { "type": "ToolButton", "name": "ellipse", "isToggle": true },
+          { "type": "ToolButton", "name": "arrow", "isToggle": true },
+          { "type": "ToolButton", "name": "line", "isToggle": true },
+          { "type": "ToolButton", "name": "moreMarks" },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "markColor" },
+          { "type": "ToolButton", "name": "markWidth" },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "undo" },
+          { "type": "ToolButton", "name": "redo" },
+          { "type": "ToolButton", "name": "deleteMark" }
+        ]
+      },
+      {
+        "type": "ToolBar", "wrap": true, "name": "editTools", "isVisible": false, "padding": 0, "spacing": 0,
+        "children": [
+          { "type": "Label", "name": "editTitle" },
+          { "type": "ToolButton", "name": "retype" },
+          { "type": "ToolButton", "name": "removePicked" },
+          { "type": "ToolButton", "name": "undoEdit" },
+          { "type": "ToolButton", "name": "redoEdit" },
+          { "type": "ToolButton", "name": "savePdf20" },
+          { "type": "ToolButton", "name": "finishEdit" }
+        ]
+      },
+      {
+        "type": "ToolBar", "wrap": true, "name": "mediaTools", "isVisible": false, "padding": 0, "spacing": 0,
+        "children": [
+          { "type": "ToolButton", "name": "play" },
+          { "type": "ToolButton", "name": "pause" },
+          { "type": "ToolButton", "name": "stop" },
+          { "type": "ToolButton", "name": "skipBack" },
+          { "type": "ToolButton", "name": "skipForward" },
+          { "type": "ToolButton", "name": "showPicture" },
+          { "type": "Label", "name": "mediaClock" },
+          { "type": "Label", "name": "mediaCaption" }
+        ]
+      }
+    ]
+  }
+}

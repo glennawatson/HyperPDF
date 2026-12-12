@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using HyperPdf.Core.Search;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI.Binding;
 using ReactiveUI.SourceGenerators;
 

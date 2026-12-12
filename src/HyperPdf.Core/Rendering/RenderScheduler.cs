@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 using HyperPdf.Core.Diagnostics;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Reactive;
+using HyperPresentation.Core.Rendering;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Signals;

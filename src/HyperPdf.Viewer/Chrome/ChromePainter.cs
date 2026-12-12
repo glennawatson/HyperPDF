@@ -3,11 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Layout;
 using HyperPdf.Viewer.Chrome.Forms;
 using HyperPdf.Viewer.Icons;
 using HyperPdf.Viewer.Text;
-using HyperPdf.Windowing.Rendering;
+using HyperPresentation.Controls.Painting;
+using HyperPresentation.Controls.Shapes;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Windowing.Rendering;
 
 namespace HyperPdf.Viewer.Chrome;
 
@@ -65,6 +67,28 @@ internal static class ChromePainter
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
+            if (item.MenuRow is { } menuRow)
+            {
+                DrawMenuRow(pass, item, look, in menuRow);
+                continue;
+            }
+
+            if (item.Hosted)
+            {
+                // ToolButton accepts built-in glyphs only. Keep the viewer's recognisable PDF action icons and menu indicators.
+                if (item.DecoratedByViewer)
+                {
+                    DrawText(pass, item, look);
+                }
+
+                continue;
+            }
+
+            if (DrawControl(pass, item, look))
+            {
+                continue;
+            }
+
             if (item.Framed)
             {
                 // A control in a dialog is boxed at rest, so it is told apart from the words around it without pointing at it.
@@ -82,7 +106,7 @@ internal static class ChromePainter
     /// <param name="look">The colours and sizes.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static void DrawFocus(IFramePass pass, ChromeItem item, ChromeLook look) =>
-        DrawBorder(pass, item.Bounds, look.Theme.Accent, look.Metrics.Line * MarkLines);
+        ShapePainter.Outline(pass, look.Document.Host.Look.Shapes, item.Bounds, 0, look.Theme.Accent, look.Metrics.Line * MarkLines);
 
     /// <summary>Draws the hover border over the cached controls without obscuring their labels.</summary>
     /// <param name="pass">The frame.</param>
@@ -93,8 +117,8 @@ internal static class ChromePainter
     {
         if (item.Kind == ChromeItemKind.Button)
         {
+            // Use the reader's contrast-adjusted hover fill, even when the desktop's hover colour is too faint.
             pass.FillRect(item.Bounds, look.Theme.ButtonHover != 0 ? look.Theme.ButtonHover : look.Theme.Surface);
-            DrawState(pass, item, look);
             DrawText(pass, item, look);
         }
         else if (item.Kind == ChromeItemKind.Row)
@@ -103,19 +127,7 @@ internal static class ChromePainter
             pass.FillRect(item.Bounds, look.Theme.Hover);
         }
 
-        DrawBorder(pass, item.Bounds, pressed ? look.Theme.Accent : look.Theme.Border, pressed ? look.Metrics.Line * MarkLines : look.Metrics.Line);
-    }
-
-    /// <summary>Draws a filled box with a border.</summary>
-    /// <param name="pass">The frame.</param>
-    /// <param name="bounds">The box.</param>
-    /// <param name="fill">The fill colour.</param>
-    /// <param name="border">The border colour.</param>
-    /// <param name="line">The border thickness.</param>
-    internal static void DrawBox(IFramePass pass, in LayoutRect bounds, uint fill, uint border, int line)
-    {
-        pass.FillRect(bounds, border);
-        pass.FillRect(new(bounds.X + line, bounds.Y + line, bounds.Width - line - line, bounds.Height - line - line), fill);
+        ShapePainter.Outline(pass, look.Document.Host.Look.Shapes, item.Bounds, 0, pressed ? look.Theme.Accent : look.Theme.Border, pressed ? look.Metrics.Line * MarkLines : look.Metrics.Line);
     }
 
     /// <summary>Gets the space between an icon and the text after it.</summary>
@@ -130,6 +142,80 @@ internal static class ChromePainter
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static int MenuMarkRoom(in ChromeMetrics metrics) => metrics.Gap + metrics.TextSize;
 
+    /// <summary>Draws ordinary form fields, buttons and options with the same controls as the command bars.</summary>
+    /// <param name="pass">The frame.</param>
+    /// <param name="item">The viewer control.</param>
+    /// <param name="look">The window style.</param>
+    /// <returns>Whether the control was painted.</returns>
+    private static bool DrawControl(IFramePass pass, ChromeItem item, ChromeLook look)
+    {
+        var style = look.Document.Host.Look;
+        var state = item.Enabled ? ControlState.None : ControlState.Disabled;
+        switch (item)
+        {
+            case { Kind: ChromeItemKind.Tab }:
+                {
+                    TabPainter.Draw(pass, style, item.Bounds, item.Text, true, item.Selected ? ControlState.Checked : ControlState.None);
+                    return true;
+                }
+
+            case { Kind: ChromeItemKind.Button }:
+                {
+                    DrawButton(pass, item, look, state);
+                    return true;
+                }
+
+            case { Kind: ChromeItemKind.Field, Ground: 0, HidesText: false }:
+                {
+                    var content = new TextFieldContent(item.Text, string.Empty, item.Selected ? item.Text.Length : -1, 0, 0, 0);
+                    TextFieldPainter.Draw(pass, style, item.Bounds, content, item.Selected ? state | ControlState.Focused : state);
+                    return true;
+                }
+
+            case { Kind: ChromeItemKind.Row, Icon: ChromeIcon.CheckOn or ChromeIcon.CheckOff }:
+                {
+                    CheckPainter.CheckBox(pass, style, item.Bounds, item.Text, item.Icon == ChromeIcon.CheckOn ? state | ControlState.Checked : state);
+                    return true;
+                }
+
+            case { Kind: ChromeItemKind.Row, Icon: ChromeIcon.RadioOn or ChromeIcon.RadioOff }:
+                {
+                    CheckPainter.Radio(pass, style, item.Bounds, item.Text, item.Icon == ChromeIcon.RadioOn ? state | ControlState.Checked : state);
+                    return true;
+                }
+
+            default:
+                {
+                    return false;
+                }
+        }
+    }
+
+    /// <summary>Paints a command, decorating it with the viewer's PDF action icon when present.</summary>
+    /// <param name="pass">The frame.</param>
+    /// <param name="item">The button.</param>
+    /// <param name="look">The window style.</param>
+    /// <param name="state">The interaction state.</param>
+    private static void DrawButton(IFramePass pass, ChromeItem item, ChromeLook look, ControlState state)
+    {
+        var decorated = item.Icon != ChromeIcon.None || item.ShowsMenuMark;
+        var text = decorated ? string.Empty : item.Text;
+        state |= item.Selected || item.Action == OverlayAction.Accept ? ControlState.Checked : ControlState.None;
+        if (item.Framed)
+        {
+            ButtonPainter.Draw(pass, look.Document.Host.Look, item.Bounds, text, state);
+        }
+        else
+        {
+            ToolButtonPainter.Draw(pass, look.Document.Host.Look, item.Bounds, text, state);
+        }
+
+        if (decorated)
+        {
+            DrawText(pass, item, look);
+        }
+    }
+
     /// <summary>
     /// Draws the box of a control that is boxed at rest. The button that agrees to a dialog is filled, and has a tick before its
     /// words, so it is told from the button that backs out by more than colour. The ring of the keyboard's place stays its own.
@@ -142,13 +228,13 @@ internal static class ChromePainter
         var theme = look.Theme;
         if (!item.Enabled)
         {
-            DrawBox(pass, item.Bounds, theme.Surface, theme.Faded, look.Metrics.Line);
+            ShapePainter.Box(pass, look.Document.Host.Look.Shapes, item.Bounds, 0, theme.Surface, theme.Faded, look.Metrics.Line);
             return;
         }
 
         // The fill is the opaque colour of a chosen thing; the hover wash is see-through and would grey the words over a border.
         var agrees = item.Action == OverlayAction.Accept && theme.ButtonHover != 0;
-        DrawBox(pass, item.Bounds, agrees ? theme.ButtonHover : theme.Surface, theme.Border, look.Metrics.Line);
+        ShapePainter.Box(pass, look.Document.Host.Look.Shapes, item.Bounds, 0, agrees ? theme.ButtonHover : theme.Surface, theme.Border, look.Metrics.Line);
     }
 
     /// <summary>
@@ -162,7 +248,7 @@ internal static class ChromePainter
     {
         var onPage = item.Ground != 0;
         var line = onPage ? look.Metrics.Line * MarkLines : look.Metrics.Line;
-        DrawBox(pass, item.Bounds, onPage ? item.Ground : look.Theme.Surface, item.Selected ? look.Theme.Accent : look.Theme.Border, line);
+        ShapePainter.Box(pass, look.Document.Host.Look.Shapes, item.Bounds, 0, onPage ? item.Ground : look.Theme.Surface, item.Selected ? look.Theme.Accent : look.Theme.Border, line);
     }
 
     /// <summary>Draws what lies behind the text of a control.</summary>
@@ -190,14 +276,13 @@ internal static class ChromePainter
         {
             case ChromeItemKind.Panel:
                 {
-                    pass.FillRect(bounds, theme.Bar);
-                    pass.FillRect(new(bounds.X, bounds.Bottom - line, bounds.Width, line), theme.Border);
+                    SurfacePainter.HeaderBar(pass, look.Document.Host.Look, bounds);
                     break;
                 }
 
             case ChromeItemKind.Popup:
                 {
-                    DrawBox(pass, bounds, theme.Surface, theme.Border, line * MarkLines);
+                    MenuPainter.Popup(pass, look.Document.Host.Look, bounds);
                     break;
                 }
 
@@ -209,26 +294,19 @@ internal static class ChromePainter
 
             case ChromeItemKind.Separator:
                 {
-                    DrawSeparator(pass, bounds, look);
+                    SurfacePainter.Separator(pass, look.Document.Host.Look, bounds);
                     break;
                 }
 
             case ChromeItemKind.Thumbnail:
                 {
                     // The page's own paper shows until its picture is ready, and the page shown has a frame in the accent colour.
-                    DrawBox(pass, bounds.Inflate(line * MarkLines, line * MarkLines), Paper, item.Selected ? theme.Accent : theme.Border, line * MarkLines);
+                    ShapePainter.Box(pass, look.Document.Host.Look.Shapes, bounds.Inflate(line * MarkLines, line * MarkLines), 0, Paper, item.Selected ? theme.Accent : theme.Border, line * MarkLines);
                     if (look.Thumbnail(item.Index) is { } picture)
                     {
                         pass.DrawSurface(picture, bounds, true);
                     }
 
-                    break;
-                }
-
-            case ChromeItemKind.Tab when item.Selected:
-                {
-                    pass.FillRect(bounds, theme.Surface);
-                    pass.FillRect(new(bounds.X, bounds.Y, bounds.Width, line * MarkLines), theme.Accent);
                     break;
                 }
 
@@ -261,7 +339,7 @@ internal static class ChromePainter
         }
 
         // The strokes are quads in the frame itself, so the pad costs the CPU nothing once a stroke is made.
-        DrawBox(pass, bounds, Paper, look.Theme.Border, line);
+        ShapePainter.Box(pass, look.Document.Host.Look.Shapes, bounds, 0, Paper, look.Theme.Border, line);
         if (look.Ink() is { } ink)
         {
             PadInks.Draw(pass, bounds, ink, PadInkColor, line * MarkLines);
@@ -400,21 +478,21 @@ internal static class ChromePainter
         return item.Tint != 0 ? item.Tint : look.Theme.IconColor(IconPaths.ToneOf(item.Icon));
     }
 
-    /// <summary>Draws a line between controls: down the middle of a tall place, across the middle of a wide one.</summary>
+    /// <summary>Draws the shared menu row and its optional PDF action icon.</summary>
     /// <param name="pass">The frame.</param>
-    /// <param name="bounds">The place.</param>
+    /// <param name="item">The viewer command.</param>
     /// <param name="look">The colours and sizes.</param>
-    private static void DrawSeparator(IFramePass pass, in LayoutRect bounds, ChromeLook look)
+    /// <param name="row">The entry's label and trailing decoration.</param>
+    private static void DrawMenuRow(IFramePass pass, ChromeItem item, ChromeLook look, in MenuRow row)
     {
-        var line = look.Metrics.Line;
-        if (bounds.Height > bounds.Width)
+        var state = item.Enabled ? ControlState.None : ControlState.Disabled;
+        if (item.Selected)
         {
-            var inset = look.Metrics.Gap;
-            pass.FillRect(new(bounds.X + Math.Floor(bounds.Width / MarkLines), bounds.Y + inset, line, bounds.Height - inset - inset), look.Theme.Border);
-            return;
+            state |= ControlState.Focused;
         }
 
-        pass.FillRect(new(bounds.X, bounds.Y + Math.Floor(bounds.Height / MarkLines), bounds.Width, line), look.Theme.Border);
+        MenuPainter.Row(pass, look.Document.Host.Look, item.Bounds, in row, state);
+        _ = DrawIcon(pass, item, look, 0);
     }
 
     /// <summary>Picks the colour a control's text is drawn in: its own when it has one, otherwise the theme's, and fainter when it is dimmed.</summary>
@@ -434,18 +512,5 @@ internal static class ChromePainter
         }
 
         return item.Dimmed ? (color & ColorBits) | DimmedAlpha : color;
-    }
-
-    /// <summary>Draws an outline inside a control.</summary>
-    /// <param name="pass">The frame.</param>
-    /// <param name="bounds">The control bounds.</param>
-    /// <param name="color">The outline colour.</param>
-    /// <param name="weight">The outline thickness.</param>
-    private static void DrawBorder(IFramePass pass, in LayoutRect bounds, uint color, int weight)
-    {
-        pass.FillRect(new(bounds.X, bounds.Y, bounds.Width, weight), color);
-        pass.FillRect(new(bounds.X, bounds.Bottom - weight, bounds.Width, weight), color);
-        pass.FillRect(new(bounds.X, bounds.Y, weight, bounds.Height), color);
-        pass.FillRect(new(bounds.Right - weight, bounds.Y, weight, bounds.Height), color);
     }
 }

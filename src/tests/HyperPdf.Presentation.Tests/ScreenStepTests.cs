@@ -2,6 +2,8 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using HyperPresentation.Core.Input;
+
 namespace HyperPdf.Presentation.Tests;
 
 /// <summary>Checks the arrow key steps.</summary>
@@ -13,13 +15,13 @@ public sealed class ScreenStepTests
     /// <param name="y">The expected vertical sign.</param>
     /// <returns>A task.</returns>
     [Test]
-    [Arguments(ViewerKey.Left, -1, 0)]
-    [Arguments(ViewerKey.Right, 1, 0)]
-    [Arguments(ViewerKey.Up, 0, -1)]
-    [Arguments(ViewerKey.Down, 0, 1)]
-    public async Task ArrowMovesAWholeStep(ViewerKey key, int x, int y)
+    [Arguments(Key.Left, -1, 0)]
+    [Arguments(Key.Right, 1, 0)]
+    [Arguments(Key.Up, 0, -1)]
+    [Arguments(Key.Down, 0, 1)]
+    public async Task ArrowMovesAWholeStep(Key key, int x, int y)
     {
-        var step = ScreenStep.FromArrow(key, ViewerModifiers.None);
+        var step = ScreenStep.FromArrow(key, KeyModifiers.None);
 
         await Assert.That(step.X).IsEqualTo(x * SignatureMarkLayout.MoveStep);
         await Assert.That(step.Y).IsEqualTo(y * SignatureMarkLayout.MoveStep);
@@ -30,7 +32,7 @@ public sealed class ScreenStepTests
     [Test]
     public async Task ShiftMakesAFineStep()
     {
-        var step = ScreenStep.FromArrow(ViewerKey.Right, ViewerModifiers.Shift);
+        var step = ScreenStep.FromArrow(Key.Right, KeyModifiers.Shift);
 
         await Assert.That(step.X).IsEqualTo(SignatureMarkLayout.FineMoveStep);
     }
@@ -40,8 +42,8 @@ public sealed class ScreenStepTests
     [Test]
     public async Task OtherKeysAndModifiersGiveNoStep()
     {
-        await Assert.That(ScreenStep.FromArrow(ViewerKey.Enter, ViewerModifiers.None).IsEmpty).IsTrue();
-        await Assert.That(ScreenStep.FromArrow(ViewerKey.Left, ViewerModifiers.Control).IsEmpty).IsTrue();
-        await Assert.That(ScreenStep.FromArrow(ViewerKey.Left, ViewerModifiers.Shift | ViewerModifiers.Alt).IsEmpty).IsTrue();
+        await Assert.That(ScreenStep.FromArrow(Key.Enter, KeyModifiers.None).IsEmpty).IsTrue();
+        await Assert.That(ScreenStep.FromArrow(Key.Left, KeyModifiers.Control).IsEmpty).IsTrue();
+        await Assert.That(ScreenStep.FromArrow(Key.Left, KeyModifiers.Shift | KeyModifiers.Alt).IsEmpty).IsTrue();
     }
 }

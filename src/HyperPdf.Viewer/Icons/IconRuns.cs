@@ -4,8 +4,7 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Rendering;
-using HyperPdf.Viewer.Text;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Viewer.Icons;
 
@@ -67,7 +66,7 @@ public sealed class IconRuns : IDisposable
 
         Cover(_coverage, icon, size);
         var surface = _surfaces.Create(size, size);
-        _ = surface.Write(new TextInk(_coverage, color), TextRuns.WriteInk);
+        _ = surface.Write(new IconInk(_coverage, color), IconPixels.WriteInk);
         _icons.Add(key, surface);
         return surface;
     }

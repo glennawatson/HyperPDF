@@ -11,6 +11,7 @@
   <ItemGroup>
     <Using Include="HyperPdf.Presentation.Canvas" />
     <Using Include="HyperPdf.Presentation.Input" />
+    <Using Include="HyperPresentation.Core.Input" />
   </ItemGroup>
 
   <ItemGroup Label="View model namespaces">

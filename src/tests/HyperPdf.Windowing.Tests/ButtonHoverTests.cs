@@ -32,7 +32,8 @@ public sealed class ButtonHoverTests
         using var window = new HeadlessWindow(Size, Size);
         using var runs = new TextRuns(window.Backend.Surfaces);
         var theme = new ChromeTheme(0, 0, Outline, 0, Outline, Accent, 0, 0) { ButtonHover = Fill };
-        var look = new ChromeLook(runs, theme, ChromeMetrics.For(1), static _ => null, static () => null);
+        using var document = new DocumentView(window.Backend.Surfaces, theme, 1);
+        var look = new ChromeLook(runs, theme, ChromeMetrics.For(1), static _ => null, static () => null, document);
         var button = new ChromeItem(ChromeItemKind.Button, OverlayAction.Accept, 0, "Open", new(0, 0, Size, Size), true, false);
         var pointer = new ChromePointer(window);
         _ = pointer.Move(button);

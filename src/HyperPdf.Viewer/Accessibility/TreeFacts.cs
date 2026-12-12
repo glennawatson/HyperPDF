@@ -7,8 +7,9 @@ using HyperPdf.Core.Layout;
 using HyperPdf.Core.Reading;
 using HyperPdf.ViewModels.Reading;
 using HyperPdf.ViewModels.Viewing;
-using HyperPdf.Windowing.Rendering;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Windowing.Rendering;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Viewer.Accessibility;
 

@@ -4,6 +4,7 @@
 
 using HyperPdf.ViewModels.Tests;
 using HyperPdf.ViewModels.Viewing;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Presentation.Tests;
 
@@ -24,12 +25,12 @@ public sealed class PointerRoutingTests
     /// <param name="expected">Whether the press is plain left.</param>
     /// <returns>A task.</returns>
     [Test]
-    [Arguments(ViewerButtons.Left, true)]
-    [Arguments(ViewerButtons.Left | ViewerButtons.Middle, true)]
-    [Arguments(ViewerButtons.Left | ViewerButtons.Right, false)]
-    [Arguments(ViewerButtons.Right, false)]
-    [Arguments(ViewerButtons.None, false)]
-    public async Task OnlyPlainLeftIsPlain(ViewerButtons buttons, bool expected) =>
+    [Arguments(PointerButtons.Left, true)]
+    [Arguments(PointerButtons.Left | PointerButtons.Middle, true)]
+    [Arguments(PointerButtons.Left | PointerButtons.Right, false)]
+    [Arguments(PointerButtons.Right, false)]
+    [Arguments(PointerButtons.None, false)]
+    public async Task OnlyPlainLeftIsPlain(PointerButtons buttons, bool expected) =>
         await Assert.That(PointerRouting.IsPlainLeft(buttons)).IsEqualTo(expected);
 
     /// <summary>The right button opens the context menu.</summary>
@@ -37,8 +38,8 @@ public sealed class PointerRoutingTests
     [Test]
     public async Task RightButtonOpensTheMenu()
     {
-        await Assert.That(PointerRouting.IsContextPress(ViewerButtons.Right)).IsTrue();
-        await Assert.That(PointerRouting.IsContextPress(ViewerButtons.Left)).IsFalse();
+        await Assert.That(PointerRouting.IsContextPress(PointerButtons.Right)).IsTrue();
+        await Assert.That(PointerRouting.IsContextPress(PointerButtons.Left)).IsFalse();
     }
 
     /// <summary>Any press stops auto-scrolling.</summary>
@@ -52,7 +53,7 @@ public sealed class PointerRoutingTests
         var tab = main.SelectedTab!;
         tab.PageTools.IsAutoScrolling = true;
 
-        var kind = PointerRouting.GetPageToolPress(tab, ViewerButtons.Right, true, false);
+        var kind = PointerRouting.GetPageToolPress(tab, PointerButtons.Right, true, false);
 
         await Assert.That(kind).IsEqualTo(PageToolPressKind.StopAutoScroll);
     }
@@ -67,11 +68,11 @@ public sealed class PointerRoutingTests
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("route-pan.pdf", Pages)]);
         var tab = main.SelectedTab!;
 
-        var middle = PointerRouting.GetPageToolPress(tab, ViewerButtons.Middle, true, false);
-        var space = PointerRouting.GetPageToolPress(tab, ViewerButtons.Left, true, true);
-        var noScroller = PointerRouting.GetPageToolPress(tab, ViewerButtons.Middle, false, false);
+        var middle = PointerRouting.GetPageToolPress(tab, PointerButtons.Middle, true, false);
+        var space = PointerRouting.GetPageToolPress(tab, PointerButtons.Left, true, true);
+        var noScroller = PointerRouting.GetPageToolPress(tab, PointerButtons.Middle, false, false);
         tab.PageTools.PageTool = PageTool.Hand;
-        var hand = PointerRouting.GetPageToolPress(tab, ViewerButtons.Left, true, false);
+        var hand = PointerRouting.GetPageToolPress(tab, PointerButtons.Left, true, false);
 
         await Assert.That(middle).IsEqualTo(PageToolPressKind.Pan);
         await Assert.That(space).IsEqualTo(PageToolPressKind.Pan);
@@ -89,13 +90,13 @@ public sealed class PointerRoutingTests
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("route-area.pdf", Pages)]);
         var tab = main.SelectedTab!;
 
-        var focus = PointerRouting.GetPageToolPress(tab, ViewerButtons.Left, true, false);
-        var right = PointerRouting.GetPageToolPress(tab, ViewerButtons.Right, true, false);
+        var focus = PointerRouting.GetPageToolPress(tab, PointerButtons.Left, true, false);
+        var right = PointerRouting.GetPageToolPress(tab, PointerButtons.Right, true, false);
         tab.Measure.IsOn = true;
-        var measure = PointerRouting.GetPageToolPress(tab, ViewerButtons.Left, true, false);
+        var measure = PointerRouting.GetPageToolPress(tab, PointerButtons.Left, true, false);
         tab.Measure.IsOn = false;
         tab.PageTools.PageTool = PageTool.ZoomArea;
-        var area = PointerRouting.GetPageToolPress(tab, ViewerButtons.Left, true, false);
+        var area = PointerRouting.GetPageToolPress(tab, PointerButtons.Left, true, false);
 
         await Assert.That(focus).IsEqualTo(PageToolPressKind.Focus);
         await Assert.That(right).IsEqualTo(PageToolPressKind.None);
@@ -127,7 +128,7 @@ public sealed class PointerRoutingTests
         var tab = main.SelectedTab!;
         tab.Annotations.Tool = tool;
 
-        var kind = PointerRouting.GetDrawingPress(tab, ViewerButtons.Left, page, default);
+        var kind = PointerRouting.GetDrawingPress(tab, PointerButtons.Left, page, default);
 
         await Assert.That(kind).IsEqualTo(expected);
     }
@@ -143,8 +144,8 @@ public sealed class PointerRoutingTests
         var tab = main.SelectedTab!;
         tab.Annotations.Tool = AnnotationTool.Draw;
 
-        await Assert.That(PointerRouting.GetDrawingPress(tab, ViewerButtons.Right, OnPage, default)).IsEqualTo(DrawingPressKind.None);
-        await Assert.That(PointerRouting.GetDrawingPress(tab, ViewerButtons.None, OnPage, default)).IsEqualTo(DrawingPressKind.None);
+        await Assert.That(PointerRouting.GetDrawingPress(tab, PointerButtons.Right, OnPage, default)).IsEqualTo(DrawingPressKind.None);
+        await Assert.That(PointerRouting.GetDrawingPress(tab, PointerButtons.None, OnPage, default)).IsEqualTo(DrawingPressKind.None);
     }
 
     /// <summary>The Select tool owns plain left presses unless measuring or placing.</summary>
@@ -158,10 +159,10 @@ public sealed class PointerRoutingTests
         var tab = main.SelectedTab!;
         tab.Annotations.Tool = AnnotationTool.Select;
 
-        var plain = PointerRouting.IsSelectToolPress(tab, ViewerButtons.Left);
-        var right = PointerRouting.IsSelectToolPress(tab, ViewerButtons.Right);
+        var plain = PointerRouting.IsSelectToolPress(tab, PointerButtons.Left);
+        var right = PointerRouting.IsSelectToolPress(tab, PointerButtons.Right);
         tab.Measure.IsOn = true;
-        var measuring = PointerRouting.IsSelectToolPress(tab, ViewerButtons.Left);
+        var measuring = PointerRouting.IsSelectToolPress(tab, PointerButtons.Left);
 
         await Assert.That(plain).IsTrue();
         await Assert.That(right).IsFalse();
@@ -173,12 +174,12 @@ public sealed class PointerRoutingTests
     [Test]
     public async Task ToolCursorFollowsTheTool()
     {
-        await Assert.That(PointerRouting.GetToolCursor(true, PageTool.SelectText)).IsEqualTo(ViewerCursor.Hand);
-        await Assert.That(PointerRouting.GetToolCursor(false, PageTool.Hand)).IsEqualTo(ViewerCursor.Hand);
-        await Assert.That(PointerRouting.GetToolCursor(false, PageTool.ZoomArea)).IsEqualTo(ViewerCursor.Cross);
-        await Assert.That(PointerRouting.GetToolCursor(false, PageTool.Snapshot)).IsEqualTo(ViewerCursor.Cross);
-        await Assert.That(PointerRouting.GetToolCursor(false, PageTool.SelectText)).IsEqualTo(ViewerCursor.Inherit);
-        await Assert.That(PointerRouting.GetToolCursor(false, null)).IsEqualTo(ViewerCursor.Inherit);
+        await Assert.That(PointerRouting.GetToolCursor(true, PageTool.SelectText)).IsEqualTo(PointerCursor.Hand);
+        await Assert.That(PointerRouting.GetToolCursor(false, PageTool.Hand)).IsEqualTo(PointerCursor.Hand);
+        await Assert.That(PointerRouting.GetToolCursor(false, PageTool.ZoomArea)).IsEqualTo(PointerCursor.Cross);
+        await Assert.That(PointerRouting.GetToolCursor(false, PageTool.Snapshot)).IsEqualTo(PointerCursor.Cross);
+        await Assert.That(PointerRouting.GetToolCursor(false, PageTool.SelectText)).IsEqualTo(PointerCursor.Inherit);
+        await Assert.That(PointerRouting.GetToolCursor(false, null)).IsEqualTo(PointerCursor.Inherit);
     }
 
     /// <summary>Hovering shows a hand over something clickable, the text beam over text, and the arrow otherwise.</summary>
@@ -186,14 +187,14 @@ public sealed class PointerRoutingTests
     [Test]
     public async Task HoverCursorFollowsWhatIsUnder()
     {
-        await Assert.That(PointerRouting.GetHoverCursor(true, true)).IsEqualTo(ViewerCursor.Hand);
-        await Assert.That(PointerRouting.GetHoverCursor(true, false)).IsEqualTo(ViewerCursor.Text);
-        await Assert.That(PointerRouting.GetHoverCursor(false, false)).IsEqualTo(ViewerCursor.Arrow);
+        await Assert.That(PointerRouting.GetHoverCursor(true, true)).IsEqualTo(PointerCursor.Hand);
+        await Assert.That(PointerRouting.GetHoverCursor(true, false)).IsEqualTo(PointerCursor.Text);
+        await Assert.That(PointerRouting.GetHoverCursor(false, false)).IsEqualTo(PointerCursor.Arrow);
     }
 
     /// <summary>A missing tab is refused.</summary>
     /// <returns>A task.</returns>
     [Test]
     public async Task MissingTabIsRefused() =>
-        await Assert.That(static () => PointerRouting.GetPageToolPress(null!, ViewerButtons.Left, true, false)).Throws<ArgumentNullException>();
+        await Assert.That(static () => PointerRouting.GetPageToolPress(null!, PointerButtons.Left, true, false)).Throws<ArgumentNullException>();
 }

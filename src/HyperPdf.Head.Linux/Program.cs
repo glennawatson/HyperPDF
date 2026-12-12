@@ -6,7 +6,7 @@ using HyperPdf.Core.Settings;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Services;
-using HyperPdf.Windowing.Rendering;
+using HyperPresentation.Platform.Linux;
 
 namespace HyperPdf.Head.Linux;
 
@@ -25,12 +25,11 @@ internal static class Program
             return;
         }
 
-        var preference = RenderBackendChoices.Choose(new SettingsStore().Load().RenderBackend);
-        using var accessibility = new AtSpiAccessibilityBridge();
-        using var window = LinuxWindows.Open(preference, accessibility, out _);
-        var context = ViewerSession.UseWindowThread(window);
-        using var services = AppServices.CreateDefault(DesktopPlatforms.Detect(), new ViewerRenderHead(window), SpellCheckers.Create);
-        using var session = new ViewerSession(window, services, context);
+        // The id matches StartupWMClass in packaging/linux/net.glennwatson.HyperPDF.desktop, so the desktop shows the app's icon.
+        using var opened = LinuxPlatform.Open("hyperpdf", RenderBackendSettings.ToPreference(new SettingsStore().Load().RenderBackend));
+        var context = ViewerSession.UseWindowThread(opened.Window);
+        using var services = AppServices.CreateDefault(DesktopPlatforms.Detect(), new ViewerRenderHead(opened.Window), SpellCheckers.Create);
+        using var session = new ViewerSession(opened.Window, services, context);
         session.Follow(instance.Requests);
         session.Open(args);
         session.AskForLanguage();

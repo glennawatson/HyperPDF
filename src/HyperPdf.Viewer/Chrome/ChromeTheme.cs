@@ -54,6 +54,9 @@ public readonly record struct ChromeTheme(uint Bar, uint Surface, uint Text, uin
     /// <summary>Gets the scrollbar thumb colour.</summary>
     internal uint ScrollThumb { get; init; }
 
+    /// <summary>Gets a value indicating whether package controls use the dark palette.</summary>
+    internal bool IsDark { get; init; }
+
     /// <summary>Makes the colours of a colour scheme.</summary>
     /// <param name="scheme">The scheme.</param>
     /// <returns>The colours.</returns>
@@ -94,6 +97,7 @@ public readonly record struct ChromeTheme(uint Bar, uint Surface, uint Text, uin
             ButtonHover = Opaque | (hover & ColorMask),
             ScrollTrack = Opaque | track,
             ScrollThumb = Opaque | thumb,
+            IsDark = scheme.IsDark,
         };
     }
 

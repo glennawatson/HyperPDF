@@ -4,7 +4,6 @@
 
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using HyperPdf.Core.Accessibility;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Layout;
 using HyperPdf.Core.Reading;
@@ -13,7 +12,10 @@ using HyperPdf.ViewModels.Help;
 using HyperPdf.ViewModels.Reading;
 using HyperPdf.ViewModels.Viewing;
 using HyperPdf.Viewer.Chrome;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Controls.Elements;
+using HyperPresentation.Core.Accessibility;
+using HyperPresentation.Core.Layout;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Viewer.Accessibility;
@@ -307,6 +309,32 @@ public sealed class ViewerAccessibleTree : IAccessibleTree, IDisposable
         return typing;
     }
 
+    /// <summary>Publishes the package's nodes in the application's screen-coordinate snapshot.</summary>
+    /// <param name="reader">The package control tree.</param>
+    /// <param name="nodes">The snapshot being updated.</param>
+    /// <param name="id">The package's node id.</param>
+    /// <param name="parent">The containing node in the snapshot.</param>
+    /// <param name="origin">The window's location on the screen.</param>
+    private static void AddElements(ElementAccessibility reader, Dictionary<int, AccessibleNode> nodes, int id, int parent, ScreenPoint origin)
+    {
+        if (reader.Get(id) is not { } node)
+        {
+            return;
+        }
+
+        var published = ViewerNodes.FirstOverlayId + id;
+        var children = new int[node.Children.Length];
+        for (var i = 0; i < children.Length; i++)
+        {
+            var child = node.Children[i];
+            children[i] = ViewerNodes.FirstOverlayId + child;
+            AddElements(reader, nodes, child, published, origin);
+        }
+
+        var bounds = node.Bounds;
+        nodes[published] = node with { Id = published, ParentId = parent, Children = children, Bounds = bounds with { X = origin.X + bounds.X, Y = origin.Y + bounds.Y } };
+    }
+
     /// <summary>Turns a canvas rectangle into a place on the screen.</summary>
     /// <param name="rect">The rectangle in canvas units.</param>
     /// <param name="offset">The scroll offset in canvas units.</param>
@@ -343,7 +371,15 @@ public sealed class ViewerAccessibleTree : IAccessibleTree, IDisposable
         // The window's children go back to front, so a control over the pages is found before the document under it.
         var inWindow = new List<int> { ViewerNodes.DocumentId };
         var focused = ViewerNodes.DocumentId;
-        if (canvas.Chrome is { } chrome)
+        if (canvas.Chrome?.Question is { } question)
+        {
+            var reader = question.Reader;
+            inWindow.Clear();
+            inWindow.Add(ViewerNodes.FirstOverlayId + reader.RootId);
+            AddElements(reader, nodes, reader.RootId, ViewerNodes.WindowId, origin);
+            focused = ViewerNodes.FirstOverlayId + Math.Max(reader.RootId, reader.FocusedId);
+        }
+        else if (canvas.Chrome is { } chrome)
         {
             _ = AddControls(nodes, inWindow, CollectionsMarshal.AsSpan(chrome.Bars), ViewerNodes.FirstControlId, origin, chrome.FocusIsInOverlay ? -1 : chrome.FocusedControl);
             var typing = AddControls(nodes, inWindow, CollectionsMarshal.AsSpan(chrome.OverlayItems), ViewerNodes.FirstOverlayId, origin, chrome.FocusIsInOverlay ? chrome.FocusedControl : -1);

@@ -2,8 +2,8 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Presentation.Input;
 using HyperPdf.Viewer.Chrome;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Windowing.Tests;
 
@@ -15,24 +15,24 @@ public sealed class ShortcutTableTests
     /// <param name="modifiers">The modifier keys.</param>
     /// <returns>A task.</returns>
     [Test]
-    [Arguments(ViewerKey.F5, ViewerModifiers.None)]
-    [Arguments(ViewerKey.F5, ViewerModifiers.Shift)]
-    [Arguments(ViewerKey.H, ViewerModifiers.Control)]
-    [Arguments(ViewerKey.H, ViewerModifiers.Control | ViewerModifiers.Shift)]
-    [Arguments(ViewerKey.M, ViewerModifiers.Control | ViewerModifiers.Shift)]
-    [Arguments(ViewerKey.Escape, ViewerModifiers.None)]
-    [Arguments(ViewerKey.Delete, ViewerModifiers.None)]
-    [Arguments(ViewerKey.F2, ViewerModifiers.None)]
-    [Arguments(ViewerKey.Up, ViewerModifiers.Control | ViewerModifiers.Shift)]
-    [Arguments(ViewerKey.Down, ViewerModifiers.Control | ViewerModifiers.Shift)]
-    [Arguments(ViewerKey.Left, ViewerModifiers.Control | ViewerModifiers.Shift)]
-    [Arguments(ViewerKey.Right, ViewerModifiers.Control | ViewerModifiers.Shift)]
-    public async Task RestoredShortcutsAreBound(ViewerKey key, ViewerModifiers modifiers) =>
+    [Arguments(Key.F5, KeyModifiers.None)]
+    [Arguments(Key.F5, KeyModifiers.Shift)]
+    [Arguments(Key.H, KeyModifiers.Control)]
+    [Arguments(Key.H, KeyModifiers.Control | KeyModifiers.Shift)]
+    [Arguments(Key.M, KeyModifiers.Control | KeyModifiers.Shift)]
+    [Arguments(Key.Escape, KeyModifiers.None)]
+    [Arguments(Key.Delete, KeyModifiers.None)]
+    [Arguments(Key.F2, KeyModifiers.None)]
+    [Arguments(Key.Up, KeyModifiers.Control | KeyModifiers.Shift)]
+    [Arguments(Key.Down, KeyModifiers.Control | KeyModifiers.Shift)]
+    [Arguments(Key.Left, KeyModifiers.Control | KeyModifiers.Shift)]
+    [Arguments(Key.Right, KeyModifiers.Control | KeyModifiers.Shift)]
+    public async Task RestoredShortcutsAreBound(Key key, KeyModifiers modifiers) =>
         await Assert.That(Shortcuts.IsBound(key, modifiers)).IsTrue();
 
     /// <summary>A key nothing is bound to is not in the table.</summary>
     /// <returns>A task.</returns>
     [Test]
     public async Task UnboundKeyIsNotInTheTable() =>
-        await Assert.That(Shortcuts.IsBound(ViewerKey.H, ViewerModifiers.Alt)).IsFalse();
+        await Assert.That(Shortcuts.IsBound(Key.H, KeyModifiers.Alt)).IsFalse();
 }

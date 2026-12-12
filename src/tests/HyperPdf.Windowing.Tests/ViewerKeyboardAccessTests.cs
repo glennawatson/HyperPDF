@@ -3,17 +3,17 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using HyperPdf.Core.Accessibility;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Accessibility;
 using HyperPdf.Viewer.Chrome;
 using HyperPdf.Viewer.Icons;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Accessibility;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Windowing.Tests;
@@ -64,24 +64,24 @@ public sealed class ViewerKeyboardAccessTests
         {
             var chrome = session.Chrome;
             _ = session.Accessibility.Get(session.Accessibility.RootId);
-            Key(window, ViewerKey.F6, ViewerModifiers.None);
+            PressKey(window, Key.F6, KeyModifiers.None);
             var onControls = PumpUntil(session, () => chrome.FocusedControl >= 0);
             var first = chrome.FocusedControl;
             var readerFollows = PumpUntil(session, () => session.Accessibility.FocusedId == ViewerNodes.FirstControlId + chrome.FocusedControl);
-            Key(window, ViewerKey.Tab, ViewerModifiers.None);
+            PressKey(window, Key.Tab, KeyModifiers.None);
             var moved = PumpUntil(session, () => chrome.FocusedControl != first);
 
             // The next page button is reached by Tab alone and pressed with Enter.
             var next = IndexOf(chrome.Bars, "Next");
             for (var tries = 0; tries < chrome.Bars.Count && chrome.FocusedControl != next; tries++)
             {
-                Key(window, ViewerKey.Tab, ViewerModifiers.None);
+                PressKey(window, Key.Tab, KeyModifiers.None);
                 _ = session.PumpOnce(PumpMilliseconds);
             }
 
-            Key(window, ViewerKey.Enter, ViewerModifiers.None);
+            PressKey(window, Key.Enter, KeyModifiers.None);
             var pressed = PumpUntil(session, () => session.Main.SelectedTab is { CurrentPageIndex: > 0 });
-            Key(window, ViewerKey.Escape, ViewerModifiers.None);
+            PressKey(window, Key.Escape, KeyModifiers.None);
             var back = PumpUntil(session, () => chrome.FocusedControl < 0);
             return new KeyboardOutcome(onControls, readerFollows, moved, pressed, back);
         });
@@ -128,14 +128,14 @@ public sealed class ViewerKeyboardAccessTests
         {
             var chrome = session.Chrome;
             _ = session.Accessibility.Get(session.Accessibility.RootId);
-            Key(window, ViewerKey.Comma, ViewerModifiers.Control);
+            PressKey(window, Key.Comma, KeyModifiers.Control);
             var opened = PumpUntil(session, () => chrome.HasOverlay);
 
             // Tab goes down the rows until it reaches the first switch that is in view.
             var reached = false;
             for (var tries = 0; tries < chrome.OverlayItems.Count + chrome.OverlayItems.Count && !reached; tries++)
             {
-                Key(window, ViewerKey.Tab, ViewerModifiers.None);
+                PressKey(window, Key.Tab, KeyModifiers.None);
                 _ = session.PumpOnce(PumpMilliseconds);
                 reached = chrome.FocusIsInOverlay && Focused(chrome) is { Trait: ChromeItemTrait.Switch };
             }
@@ -144,15 +144,15 @@ public sealed class ViewerKeyboardAccessTests
             var id = ViewerNodes.FirstOverlayId + chrome.FocusedControl;
             _ = PumpUntil(session, () => session.Accessibility.Get(id) is { Role: AccessibleRole.CheckBox });
             var role = session.Accessibility.Get(id)?.Role ?? AccessibleRole.Unknown;
-            Key(window, ViewerKey.Space, ViewerModifiers.None);
+            PressKey(window, Key.Space, KeyModifiers.None);
             var flipped = PumpUntil(session, () => Focused(chrome) is { Trait: ChromeItemTrait.Switch } now && now.Selected != before);
             var ticked = PumpUntil(session, () => session.Accessibility.Get(ViewerNodes.FirstOverlayId + chrome.FocusedControl) is { } node
                 && ((node.States & AccessibleStates.Checked) != 0) == !before);
 
             // Flip it back, so the settings are left as they were.
-            Key(window, ViewerKey.Space, ViewerModifiers.None);
+            PressKey(window, Key.Space, KeyModifiers.None);
             _ = PumpUntil(session, () => Focused(chrome)?.Selected == before);
-            Key(window, ViewerKey.Escape, ViewerModifiers.None);
+            PressKey(window, Key.Escape, KeyModifiers.None);
             var closed = PumpUntil(session, () => !chrome.HasOverlay);
             return new DialogOutcome(opened, reached, role, flipped, ticked, closed);
         });
@@ -183,10 +183,10 @@ public sealed class ViewerKeyboardAccessTests
             _ = PumpUntil(session, () => chrome.OverlayItems.Exists(item => string.Equals(item.Text, label, StringComparison.Ordinal)));
             TabToOverlayItem(window, session, label);
             var accessibleName = session.Accessibility.Get(ViewerNodes.FirstOverlayId + chrome.FocusedControl)?.Name;
-            Key(window, ViewerKey.Space, ViewerModifiers.None);
+            PressKey(window, Key.Space, KeyModifiers.None);
             _ = PumpUntil(session, () => chrome.OverlayItems.Exists(item => item.Selected && string.Equals(item.Text, label, StringComparison.Ordinal)));
             TabToOverlayItem(window, session, "Continue");
-            Key(window, ViewerKey.Enter, ViewerModifiers.None);
+            PressKey(window, Key.Enter, KeyModifiers.None);
             _ = PumpUntil(session, () => answer.HasValue);
             return (accessibleName, answer);
         });
@@ -205,7 +205,7 @@ public sealed class ViewerKeyboardAccessTests
             var chrome = session.Chrome;
             session.AskForLanguage();
             var asked = PumpUntil(session, () => chrome.HasOverlay);
-            Key(window, ViewerKey.Escape, ViewerModifiers.None);
+            PressKey(window, Key.Escape, KeyModifiers.None);
             var closed = PumpUntil(session, () => !chrome.HasOverlay);
             session.AskForLanguage();
             _ = session.PumpOnce(PumpMilliseconds);
@@ -291,11 +291,11 @@ public sealed class ViewerKeyboardAccessTests
         var outcome = Run(TextFile, TestPdf.CreateTextFilled(Pages, Lines), static (window, session) =>
         {
             var chrome = session.Chrome;
-            Key(window, ViewerKey.Digit4, ViewerModifiers.Control);
+            PressKey(window, Key.Digit4, KeyModifiers.Control);
             var opened = PumpUntil(session, () => chrome.HasOverlay && session.Main.SelectedTab is { FocusMode.IsOn: true });
             var text = PumpUntil(session, () => chrome.OverlayItems.Exists(static item => item is { Action: OverlayAction.PickRow, Text.Length: > 0 }));
             var larger = chrome.OverlayItems.Exists(static item => item.TextSize > 0);
-            Key(window, ViewerKey.Escape, ViewerModifiers.None);
+            PressKey(window, Key.Escape, KeyModifiers.None);
             var left = PumpUntil(session, () => !chrome.HasOverlay && session.Main.SelectedTab is { FocusMode.IsOn: false });
             return new FocusOutcome(opened, text, larger, left);
         });
@@ -315,11 +315,11 @@ public sealed class ViewerKeyboardAccessTests
         {
             var chrome = session.Chrome;
             var hidden = !chrome.HasOverlay;
-            Key(window, ViewerKey.W, ViewerModifiers.Control);
+            PressKey(window, Key.W, KeyModifiers.Control);
             var shown = PumpUntil(session, () => session.Main.Tabs.Count == 0 && chrome.OverlayItems.Exists(static item => item is { Kind: ChromeItemKind.Button, Icon: ChromeIcon.Open }));
-            Key(window, ViewerKey.F10, ViewerModifiers.None);
+            PressKey(window, Key.F10, KeyModifiers.None);
             var menu = PumpUntil(session, () => chrome.OverlayItems.Exists(static item => item.Action == OverlayAction.PickOption));
-            Key(window, ViewerKey.Escape, ViewerModifiers.None);
+            PressKey(window, Key.Escape, KeyModifiers.None);
             var back = PumpUntil(session, () => chrome.OverlayItems.Exists(static item => item is { Kind: ChromeItemKind.Button, Icon: ChromeIcon.Open }));
             return new StartOutcome(hidden, shown, menu, back);
         });
@@ -392,7 +392,7 @@ public sealed class ViewerKeyboardAccessTests
     /// <param name="window">The window.</param>
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
-    private static void Key(HeadlessWindow window, ViewerKey key, ViewerModifiers modifiers) =>
+    private static void PressKey(HeadlessWindow window, Key key, KeyModifiers modifiers) =>
         window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)key, (uint)modifiers));
 
     /// <summary>Gets the control of the open dialog the keyboard is on.</summary>
@@ -410,7 +410,7 @@ public sealed class ViewerKeyboardAccessTests
         var chrome = session.Chrome;
         for (var tries = 0; tries < chrome.OverlayItems.Count && !string.Equals(Focused(chrome)?.Text, label, StringComparison.Ordinal); tries++)
         {
-            Key(window, ViewerKey.Tab, ViewerModifiers.None);
+            PressKey(window, Key.Tab, KeyModifiers.None);
             _ = session.PumpOnce(PumpMilliseconds);
         }
     }

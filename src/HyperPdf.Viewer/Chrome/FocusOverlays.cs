@@ -3,12 +3,12 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Layout;
 using HyperPdf.Core.Reading;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels.Reading;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer.Text;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Core.Layout;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
@@ -89,7 +89,7 @@ internal static class FocusOverlays
                     .Where(item => item.Action == OverlayAction.PickRow && (uint)item.Index < (uint)state.Value.Blocks.Length)
                     .Select(item => state.Value.Blocks[item.Index])
                     .InvokeCommand(focus.ReadFromHereCommand),
-                keys.Where(static key => key.Key == ViewerKey.Escape).AsSignal().InvokeCommand(focus.ToggleCommand),
+                keys.Where(static key => key.Key == Key.Escape).AsSignal().InvokeCommand(focus.ToggleCommand),
                 Signal.Merge(keys.Select(key => LinesOf(state.Value, key.Key)), input.SelectScrollRows().Select(static rows => rows * WheelLines))
                     .Where(static lines => lines != 0)
                     .SubscribeSafe(lines => edits.OnNext(current => current with { First = current.First + lines }), ErrorTrace.Write),
@@ -120,14 +120,14 @@ internal static class FocusOverlays
     /// <param name="state">What focus mode shows.</param>
     /// <param name="key">The key.</param>
     /// <returns>The lines to move down, negative to move up, or zero for a key that does not move the text.</returns>
-    private static int LinesOf(FocusState state, ViewerKey key) => key switch
+    private static int LinesOf(FocusState state, Key key) => key switch
     {
-        ViewerKey.Down => 1,
-        ViewerKey.Up => -1,
-        ViewerKey.PageDown or ViewerKey.Space => state.Visible - 1,
-        ViewerKey.PageUp => 1 - state.Visible,
-        ViewerKey.Home => -state.Lines.Length,
-        ViewerKey.End => state.Lines.Length,
+        Key.Down => 1,
+        Key.Up => -1,
+        Key.PageDown or Key.Space => state.Visible - 1,
+        Key.PageUp => 1 - state.Visible,
+        Key.Home => -state.Lines.Length,
+        Key.End => state.Lines.Length,
         _ => 0,
     };
 

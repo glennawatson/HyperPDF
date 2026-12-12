@@ -4,6 +4,7 @@
 
 using System.Diagnostics;
 using HyperPdf.Core.Layout;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Presentation.Canvas;
 

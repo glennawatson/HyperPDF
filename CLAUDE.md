@@ -3,7 +3,7 @@
 HyperPDF is a local PDF viewer for Linux, Windows and macOS. Primary users are people with ADHD or autism; improve low-vision access alongside. Follow the [comfort rules](../docs/PdViewerLite/COMFORT.md) and the [research](docs/research/README.md). Keep controls clear, stable and adjustable.
 
 - **Frozen collections are banned.** Use `Dictionary` or `HashSet`. The global long-running-application exception does not apply.
-- **No UI toolkit and no XAML.** The UI is our own windows and render backends per platform. Never add Avalonia, MAUI, GTK, Qt or a wrapper library.
+- **Use HyperPresentation JSON controls and native backends.** Do not add XAML, Avalonia, MAUI, GTK, Qt or a wrapper library.
 
 ## Working under a goal
 
@@ -31,18 +31,17 @@ HyperPDF is a local PDF viewer for Linux, Windows and macOS. Primary users are p
 - Use the newest .NET 11 APIs. Keep each `#if NET11_0_OR_GREATER` in a small helper in the project's `Compat/` folder with the .NET 10 fallback behind the same signature.
 - C# 15 is on. Use unions only for reference-type cases.
 - Analyzers: only 0, 1 and -1 inline (hex tables are fine); complexity 10, cognitive 15; no `x++` inside an expression; members of internal types are internal; overloads, not optional parameters; braced switch sections. Fix warnings, never suppress.
-- Native code: P/Invokes use `LibraryImport` and live in a `NativeMethods` class per library. The windowing heads and render backends bind the operating system directly (X11, Wayland, Win32, Cocoa, Vulkan, Direct3D, Metal). Ask the owner before adding any other native library. Skia stays only in `HyperPdfLibrary.Render.Skia`. Codec fixes go in the HyperCodecs repository.
+- Native code: P/Invokes use `LibraryImport` and live in a `NativeMethods` class per library. The native window, render backend and accessibility bindings (X11, Wayland, Win32, Cocoa, Vulkan, Direct3D, Metal, AT-SPI, UI Automation) live in HyperPresentation. Ask the owner before adding any other native library. Skia stays only in `HyperPdfLibrary.Render.Skia`. Codec fixes go in the HyperCodecs repository.
 
 ## Layout
 
-- `dependencies/HyperPDFLibrary` holds the pinned PDF engine and renderers. Initialise it with `git submodule update --init`. Make library changes in the standalone repository. [HyperPDFLibrary](https://github.com/glennawatson/HyperPDFLibrary)
+- The PDF engine and renderers come from published NuGet packages. Make engine changes in [HyperPDFLibrary](https://github.com/glennawatson/HyperPDFLibrary).
 - `src/HyperPdf.Engine` adapts the library to the app. `src/HyperPdf.Core` is viewer domain logic.
 - `src/HyperPdf.ViewModels` — toolkit-free view models and services; what a head supplies comes through `IRenderHead`.
 - `src/HyperPdf.Presentation` — toolkit-free input vocabulary, key and pointer routing and page canvas state through `ICanvasHost` and `ITilePainter`. UI state such as scroll offsets lives here, never in a view model.
-- `src/HyperPdf.Windowing` — contracts shared by every head: `IPlatformWindow`, `IRenderBackend`, `IFramePass`, `IAccessibilityBridge`.
-- `src/HyperPdf.Rendering.Cpu`, `src/HyperPdf.Rendering.Vulkan` — render backends. GPU is the default; CPU is the fallback.
-- `src/HyperPdf.Head.Linux` (X11, Wayland, AT-SPI), `src/HyperPdf.Head.Windows` (Win32, UI Automation) — platform windows and accessibility bridges.
-- `src/HyperPdf.Viewer` — the viewer shared by the heads: canvas host, frame painter, render head and loop. `Chrome/` holds the window's own controls (tabs, toolbar, menus, dialogs) and `Text/` draws their text from the bundled font.
+- Windowing, render backends, platform windows, accessibility, controls and UI text come from the HyperPresentation NuGet packages. Define viewer controls in `.ui.json` and inject the PDF renderer through the canvas content interface. Report missing shared features in [HyperPresentation](https://github.com/glennawatson/HyperPresentation/issues).
+- `src/HyperPdf.Head.Linux`, `src/HyperPdf.Head.Windows`, `src/HyperPdf.Head.MacOS` — the executables: each opens its window with `LinuxPlatform.Open`, `WindowsPlatform.Open` or `MacOSPlatform.Open` and runs the viewer in it.
+- `src/HyperPdf.Viewer` hosts the PDF canvas and the shared viewer loop. `Chrome/` contains the JSON control trees and binds them to PDF commands. `Text/` fits viewer labels using HyperPresentation text.
 - `src/HyperPdf.Platform.*` — operating system services (printing, audio, shell, spelling).
 - Tests are in `src/tests`, benchmarks in `src/benchmarks`, single-file tools in `src/tools`.
 
@@ -66,6 +65,6 @@ dotnet run -c Release -f net11.0 --project src/benchmarks/HyperPdf.Benchmarks --
 dotnet run --file src/tools/AuditAllocations.cs -- '*Relevant*'
 ```
 
-Every change to a writer, editor or the optimiser must keep PDF/A output valid. CI checks this with veraPDF in the pinned library checkout. The standalone library repo owns the conformance tests, test files and tools. [HyperPDFLibrary tools](https://github.com/glennawatson/HyperPDFLibrary/tree/main/src/tools)
+Every change to a writer, editor or the optimiser must keep PDF/A output valid. The standalone library repository owns the veraPDF conformance tests, test files and tools. [HyperPDFLibrary tools](https://github.com/glennawatson/HyperPDFLibrary/tree/main/src/tools)
 
 Keep `README.md` for end users. Add no attribution trailers. Follow the user's current commit and publishing instructions.

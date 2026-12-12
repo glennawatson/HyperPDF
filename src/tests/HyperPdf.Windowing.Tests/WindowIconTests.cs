@@ -3,10 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Theming;
-using HyperPdf.Rendering.Cpu;
 using HyperPdf.Viewer.Chrome;
 using HyperPdf.Viewer.Icons;
-using HyperPdf.Viewer.Text;
+using HyperPresentation.Rendering.Cpu;
 
 namespace HyperPdf.Windowing.Tests;
 

@@ -19,7 +19,7 @@ public static class CanvasKeyMixins
         /// <param name="key">The key.</param>
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <returns>What the toolkit must now do; one instance the canvas reuses for every event.</returns>
-        public InputEffects PressKey(ViewerKey key, ViewerModifiers modifiers)
+        public InputEffects PressKey(Key key, KeyModifiers modifiers)
         {
             var fx = state.Effects;
             fx.Reset();
@@ -31,11 +31,11 @@ public static class CanvasKeyMixins
         /// <param name="key">The key.</param>
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <returns>What the toolkit must now do; one instance the canvas reuses for every event.</returns>
-        public InputEffects ReleaseKey(ViewerKey key, ViewerModifiers modifiers)
+        public InputEffects ReleaseKey(Key key, KeyModifiers modifiers)
         {
             var fx = state.Effects;
             fx.Reset();
-            if (key != ViewerKey.Space || !state.Tools.SpaceHeld)
+            if (key != Key.Space || !state.Tools.SpaceHeld)
             {
                 return fx;
             }
@@ -59,7 +59,7 @@ public static class CanvasKeyMixins
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <param name="fx">What the toolkit must do.</param>
         /// <returns><see langword="true"/> when the key was handled.</returns>
-        private bool HandleDocumentKey(ViewerKey key, ViewerModifiers modifiers, InputEffects fx)
+        private bool HandleDocumentKey(Key key, KeyModifiers modifiers, InputEffects fx)
         {
             // A focused form field takes Space and Tab before they scroll or move between pages.
             if (state.HandleFormKey(key, modifiers, fx) || state.HandleEditKey(key, modifiers) || state.HandleNavigationKey(key, modifiers, fx))
@@ -67,7 +67,7 @@ public static class CanvasKeyMixins
                 return true;
             }
 
-            if (key == ViewerKey.C && (modifiers & ViewerModifiers.Control) != ViewerModifiers.None)
+            if (key == Key.C && (modifiers & KeyModifiers.Control) != KeyModifiers.None)
             {
                 fx.CopyText = state.GetSelectedText();
                 return true;
@@ -85,7 +85,7 @@ public static class CanvasKeyMixins
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <param name="fx">What the toolkit must do.</param>
         /// <returns><see langword="true"/> when a field took the key.</returns>
-        private bool HandleFormKey(ViewerKey key, ViewerModifiers modifiers, InputEffects fx)
+        private bool HandleFormKey(Key key, KeyModifiers modifiers, InputEffects fx)
         {
             if (state.Tab is not { } tab)
             {
@@ -119,7 +119,7 @@ public static class CanvasKeyMixins
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <param name="fx">What the toolkit must do.</param>
         /// <returns><see langword="true"/> when the key was used.</returns>
-        private bool HandleNavigationKey(ViewerKey key, ViewerModifiers modifiers, InputEffects fx)
+        private bool HandleNavigationKey(Key key, KeyModifiers modifiers, InputEffects fx)
         {
             if (state.Tab is not { } tab)
             {
@@ -131,13 +131,13 @@ public static class CanvasKeyMixins
                 return true;
             }
 
-            if (key == ViewerKey.A && modifiers == ViewerModifiers.Control)
+            if (key == Key.A && modifiers == KeyModifiers.Control)
             {
                 state.SelectAllText(tab);
                 return true;
             }
 
-            return (modifiers == ViewerModifiers.None || key == ViewerKey.Space) && state.HandlePlainNavigationKey(tab, key, modifiers, fx);
+            return (modifiers == KeyModifiers.None || key == Key.Space) && state.HandlePlainNavigationKey(tab, key, modifiers, fx);
         }
 
         /// <summary>Handles Home, End, Escape and Space, pressed without Ctrl or Alt.</summary>
@@ -146,7 +146,7 @@ public static class CanvasKeyMixins
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <param name="fx">What the toolkit must do.</param>
         /// <returns><see langword="true"/> when the key was used.</returns>
-        private bool HandlePlainNavigationKey(DocumentTabViewModel tab, ViewerKey key, ViewerModifiers modifiers, InputEffects fx)
+        private bool HandlePlainNavigationKey(DocumentTabViewModel tab, Key key, KeyModifiers modifiers, InputEffects fx)
         {
             // In caret mode Home and End stay with the text cursor.
             if (DocumentKeys.HandleEdgePage(tab, key))
@@ -157,8 +157,8 @@ public static class CanvasKeyMixins
 
             return key switch
             {
-                ViewerKey.Escape => tab.GuidesIfMade?.CancelGuidePlacement() == true || state.EscapePageTool(tab, fx),
-                ViewerKey.Space => !tab.IsCaretMode && state.HoldSpace(key, modifiers, fx),
+                Key.Escape => tab.GuidesIfMade?.CancelGuidePlacement() == true || state.EscapePageTool(tab, fx),
+                Key.Space => !tab.IsCaretMode && state.HoldSpace(key, modifiers, fx),
                 _ => false,
             };
         }
@@ -168,7 +168,7 @@ public static class CanvasKeyMixins
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <param name="fx">What the toolkit must do.</param>
         /// <returns><see langword="true"/> when the key was Space.</returns>
-        private bool HoldSpace(ViewerKey key, ViewerModifiers modifiers, InputEffects fx)
+        private bool HoldSpace(Key key, KeyModifiers modifiers, InputEffects fx)
         {
             if (!state.PressSpace(key, modifiers, out var started))
             {
@@ -177,7 +177,7 @@ public static class CanvasKeyMixins
 
             if (started)
             {
-                fx.Cursor = ViewerCursor.Hand;
+                fx.Cursor = PointerCursor.Hand;
             }
 
             return true;
@@ -202,7 +202,7 @@ public static class CanvasKeyMixins
             }
 
             tab.PageTools.PageTool = PageTool.SelectText;
-            fx.Cursor = ViewerCursor.Inherit;
+            fx.Cursor = PointerCursor.Inherit;
             return true;
         }
 
@@ -210,7 +210,7 @@ public static class CanvasKeyMixins
         /// <param name="key">The key.</param>
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <returns><see langword="true"/> when the key was used.</returns>
-        private bool HandlePlacementKey(ViewerKey key, ViewerModifiers modifiers)
+        private bool HandlePlacementKey(Key key, KeyModifiers modifiers)
         {
             if (state.Tab is not { FillAndSignIfMade: { } filling } tab)
             {
@@ -229,7 +229,7 @@ public static class CanvasKeyMixins
         /// <summary>Handles Enter (finish) and Escape (clear) while measuring.</summary>
         /// <param name="key">The key.</param>
         /// <returns><see langword="true"/> when the key was used.</returns>
-        private bool HandleMeasureKey(ViewerKey key)
+        private bool HandleMeasureKey(Key key)
         {
             if (state.Tab is not { MeasureIfMade: { } measure } tab || !DocumentKeys.HandleMeasure(measure, key))
             {
@@ -244,14 +244,14 @@ public static class CanvasKeyMixins
         /// <param name="key">The key.</param>
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <returns><see langword="true"/> when the key was used.</returns>
-        private bool HandleAnnotationKey(ViewerKey key, ViewerModifiers modifiers)
+        private bool HandleAnnotationKey(Key key, KeyModifiers modifiers)
         {
             if (state.HandlePolygonKey(key) || state.NudgeSelected(key, modifiers))
             {
                 return true;
             }
 
-            if (key == ViewerKey.Escape)
+            if (key == Key.Escape)
             {
                 state.ClearSelection();
                 state.Tab?.AnnotationsInUse?.Deselect();

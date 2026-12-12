@@ -5,6 +5,7 @@
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Layout;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Presentation.Canvas;
 
@@ -160,7 +161,7 @@ public static class CanvasEditMixins
         /// <param name="key">The key.</param>
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <returns><see langword="true"/> when the annotation moved.</returns>
-        public bool NudgeSelected(ViewerKey key, ViewerModifiers modifiers)
+        public bool NudgeSelected(Key key, KeyModifiers modifiers)
         {
             if (state.Tab is not { AnnotationsInUse.Selected: { IsMovable: true } picked } tab || (uint)picked.PageIndex >= (uint)state.Sizes.Length)
             {

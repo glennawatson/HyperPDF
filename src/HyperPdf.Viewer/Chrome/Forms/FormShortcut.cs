@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Windows.Input;
-using HyperPdf.Presentation.Input;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Viewer.Chrome.Forms;
 
@@ -11,4 +11,4 @@ namespace HyperPdf.Viewer.Chrome.Forms;
 /// <param name="Key">The key.</param>
 /// <param name="Modifiers">The keys held with it.</param>
 /// <param name="Command">The command it runs.</param>
-internal sealed record FormShortcut(ViewerKey Key, ViewerModifiers Modifiers, ICommand Command);
+internal sealed record FormShortcut(Key Key, KeyModifiers Modifiers, ICommand Command);

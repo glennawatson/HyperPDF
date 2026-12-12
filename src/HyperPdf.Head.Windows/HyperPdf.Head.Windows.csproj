@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>..\..\packaging\windows\HyperPdf.ico</ApplicationIcon>
-    <Description>Hyper PDF Viewer for Windows: a native Win32 window that shows the page canvas through the Direct3D or CPU render backend, with no UI toolkit.</Description>
+    <Description>HyperPDF for Windows uses HyperPresentation's Win32 window with Direct3D or CPU rendering.</Description>
     <RootNamespace>HyperPdf.Head.Windows</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>
     <!-- The Licences window shows these notices: the packages in the heads' assets, the font and CMap resource packs, and the data the app downloads. -->
@@ -34,14 +34,6 @@
   <ItemGroup>
     <ProjectReference Include="..\HyperPdf.Viewer\HyperPdf.Viewer.csproj" />
     <None Include="..\licenses\notices\HyperPdf.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
-    <ProjectReference Include="..\HyperPdf.Windowing\HyperPdf.Windowing.csproj" />
-    <ProjectReference Include="..\HyperPdf.Rendering.Cpu\HyperPdf.Rendering.Cpu.csproj" />
-    <ProjectReference Include="..\HyperPdf.Rendering.Direct3D\HyperPdf.Rendering.Direct3D.csproj" />
-    <ProjectReference Include="..\HyperPdf.Rendering.Direct3D12\HyperPdf.Rendering.Direct3D12.csproj" />
-    <ProjectReference Include="..\HyperPdf.Rendering.Vulkan\HyperPdf.Rendering.Vulkan.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <InternalsVisibleTo Include="HyperPdf.Windowing.Tests" />
+    <PackageReference Include="HyperPresentation.Platform.Windows" />
   </ItemGroup>
 </Project>

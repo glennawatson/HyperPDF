@@ -6,7 +6,7 @@ using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Layout;
 using HyperPdf.Presentation.Canvas;
-using HyperPdf.Presentation.Input;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Benchmarks;
 
@@ -120,7 +120,7 @@ public class CanvasStateBenchmarks
         _pagedHost.Offset = new(0, StartOffset);
         for (var step = 0; step < Moves; step++)
         {
-            _ = _paged.HandlePageByPageKey(ViewerKey.PageDown, ViewerModifiers.None);
+            _ = _paged.HandlePageByPageKey(Key.PageDown, KeyModifiers.None);
         }
 
         return _pagedHost.Offset.Y;

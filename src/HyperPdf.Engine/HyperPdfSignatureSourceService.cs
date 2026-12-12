@@ -27,4 +27,9 @@ internal sealed class HyperPdfSignatureSourceService : ISignatureSource
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public RawSignature[] GetSignatures() => HyperPdfDocumentSignatures.GetSignatures(_owner);
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public DocumentSignature[] ValidateSignatures(CancellationToken cancellationToken) =>
+        HyperPdfDocumentSignatures.Validate(_owner, cancellationToken);
 }

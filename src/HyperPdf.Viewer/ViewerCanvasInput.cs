@@ -6,7 +6,8 @@ using System.Diagnostics;
 using HyperPdf.Core.Layout;
 using HyperPdf.Presentation.Canvas;
 using HyperPdf.Presentation.Input;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Viewer;
 
@@ -32,11 +33,6 @@ internal static class ViewerCanvasInput
     /// <returns>What the canvas state asked for, or <see langword="null"/> when the event is not input.</returns>
     internal static InputEffects? Route(ViewerCanvas canvas, ref ClickCounter clicks, in WindowEvent windowEvent)
     {
-        if (canvas.UseScrollBar(windowEvent))
-        {
-            return null;
-        }
-
         var isPointer = windowEvent.Kind is WindowEventKind.PointerDown or WindowEventKind.PointerMoved or WindowEventKind.PointerUp;
         var inWindow = isPointer ? canvas.ToWindowPoint(windowEvent.X, windowEvent.Y) : canvas.PointerInWindow;
         var position = new CanvasPoint(inWindow.X + canvas.Offset.X, inWindow.Y + canvas.Offset.Y);
@@ -55,7 +51,7 @@ internal static class ViewerCanvasInput
 
             case WindowEventKind.PointerMoved:
                 {
-                    return canvas.State.Move(new(position, inWindow, (windowEvent.Buttons & ViewerButtons.Left) != 0));
+                    return canvas.State.Move(new(position, inWindow, (windowEvent.Buttons & PointerButtons.Left) != 0));
                 }
 
             case WindowEventKind.PointerUp:
@@ -87,7 +83,7 @@ internal static class ViewerCanvasInput
     {
         var notches = (double)windowEvent.Y / WindowEvent.ScrollNotch;
         var sideways = (double)windowEvent.X / WindowEvent.ScrollNotch;
-        if ((windowEvent.Held & ViewerModifiers.Control) != 0)
+        if ((windowEvent.Held & KeyModifiers.Control) != 0)
         {
             if (canvas.State.Tab is { } tab && notches != 0)
             {
@@ -99,7 +95,7 @@ internal static class ViewerCanvasInput
             return;
         }
 
-        if ((windowEvent.Held & ViewerModifiers.Shift) != 0)
+        if ((windowEvent.Held & KeyModifiers.Shift) != 0)
         {
             sideways += notches;
             notches = 0;
@@ -121,7 +117,7 @@ internal static class ViewerCanvasInput
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifiers held.</param>
     /// <returns>What the canvas state asked for.</returns>
-    private static InputEffects PressKey(ViewerCanvas canvas, ViewerKey key, ViewerModifiers modifiers)
+    private static InputEffects PressKey(ViewerCanvas canvas, Key key, KeyModifiers modifiers)
     {
         var effects = canvas.State.PressKey(key, modifiers);
         if (!effects.Handled)
@@ -137,14 +133,14 @@ internal static class ViewerCanvasInput
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifiers held.</param>
     /// <returns><see langword="true"/> when the key zoomed.</returns>
-    private static bool ZoomWithKey(ViewerCanvas canvas, ViewerKey key, ViewerModifiers modifiers)
+    private static bool ZoomWithKey(ViewerCanvas canvas, Key key, KeyModifiers modifiers)
     {
-        if ((modifiers & ViewerModifiers.Control) == 0 || canvas.State.Tab is not { } tab || key is not (ViewerKey.Plus or ViewerKey.Minus))
+        if ((modifiers & KeyModifiers.Control) == 0 || canvas.State.Tab is not { } tab || key is not (Key.Plus or Key.Minus))
         {
             return false;
         }
 
-        tab.SetZoom(key == ViewerKey.Plus ? ZoomCalculator.ZoomIn(tab.Zoom) : ZoomCalculator.ZoomOut(tab.Zoom));
+        tab.SetZoom(key == Key.Plus ? ZoomCalculator.ZoomIn(tab.Zoom) : ZoomCalculator.ZoomOut(tab.Zoom));
         return true;
     }
 
@@ -152,54 +148,54 @@ internal static class ViewerCanvasInput
     /// <param name="canvas">The canvas.</param>
     /// <param name="key">The key.</param>
     /// <returns><see langword="true"/> when the key scrolled.</returns>
-    private static bool ScrollWithKey(ViewerCanvas canvas, ViewerKey key)
+    private static bool ScrollWithKey(ViewerCanvas canvas, Key key)
     {
         var page = canvas.ViewportSize.Height * PageFraction;
         switch (key)
         {
-            case ViewerKey.Up:
+            case Key.Up:
                 {
                     canvas.ScrollBy(0, -LineStep);
                     return true;
                 }
 
-            case ViewerKey.Down:
+            case Key.Down:
                 {
                     canvas.ScrollBy(0, LineStep);
                     return true;
                 }
 
-            case ViewerKey.Left:
+            case Key.Left:
                 {
                     canvas.ScrollBy(-LineStep, 0);
                     return true;
                 }
 
-            case ViewerKey.Right:
+            case Key.Right:
                 {
                     canvas.ScrollBy(LineStep, 0);
                     return true;
                 }
 
-            case ViewerKey.PageUp:
+            case Key.PageUp:
                 {
                     canvas.ScrollBy(0, -page);
                     return true;
                 }
 
-            case ViewerKey.PageDown or ViewerKey.Space:
+            case Key.PageDown or Key.Space:
                 {
                     canvas.ScrollBy(0, page);
                     return true;
                 }
 
-            case ViewerKey.Home:
+            case Key.Home:
                 {
                     canvas.ScrollBy(0, -canvas.ExtentSize.Height);
                     return true;
                 }
 
-            case ViewerKey.End:
+            case Key.End:
                 {
                     canvas.ScrollBy(0, canvas.ExtentSize.Height);
                     return true;

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Layout;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Presentation.Canvas;
 
@@ -49,9 +50,9 @@ public static class CanvasCaretMixins
         /// <param name="key">The key.</param>
         /// <param name="modifiers">The modifiers held with it.</param>
         /// <returns><see langword="true"/> when handled.</returns>
-        public bool HandleCaretKey(ViewerKey key, ViewerModifiers modifiers)
+        public bool HandleCaretKey(Key key, KeyModifiers modifiers)
         {
-            if (state.Tab is not { IsCaretMode: true } tab || tab.TryGetDocument() is not { } document || (modifiers & ~ViewerModifiers.Shift) != ViewerModifiers.None)
+            if (state.Tab is not { IsCaretMode: true } tab || tab.TryGetDocument() is not { } document || (modifiers & ~KeyModifiers.Shift) != KeyModifiers.None)
             {
                 return false;
             }
@@ -68,7 +69,7 @@ public static class CanvasCaretMixins
                 return CaretKeys.IsCaretKey(key);
             }
 
-            state.MoveCaret(next, (modifiers & ViewerModifiers.Shift) != ViewerModifiers.None);
+            state.MoveCaret(next, (modifiers & KeyModifiers.Shift) != KeyModifiers.None);
             return true;
         }
 

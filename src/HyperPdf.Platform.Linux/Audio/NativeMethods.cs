@@ -3,13 +3,14 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.InteropServices;
+using HyperPresentation.Core.Platform;
 
 namespace HyperPdf.Platform.Linux.Audio;
 
 /// <summary>Source generated entry points of PulseAudio's simple API (libpulse-simple, LGPL, loaded at run time), which PipeWire also provides.</summary>
 internal static unsafe partial class NativeMethods
 {
-    /// <summary>The native library name, resolved through <see cref="Core.Platform.NativeLibraries"/>.</summary>
+    /// <summary>The native library name, resolved through <see cref="HyperPresentation.Core.Platform.NativeLibraries"/>.</summary>
     internal const string Library = "pulse-simple";
 
     /// <summary>Native <c>pa_simple_new</c>.</summary>

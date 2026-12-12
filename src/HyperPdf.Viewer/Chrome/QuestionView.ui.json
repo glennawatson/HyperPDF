@@ -1,0 +1,17 @@
+{
+  "class": "HyperPdf.Viewer.Chrome.QuestionView",
+  "root": {
+    "type": "Dialog",
+    "children": [
+      { "type": "Column", "name": "message", "padding": 0, "spacing": 0 },
+      { "type": "TextField", "name": "entry" },
+      {
+        "type": "Row",
+        "children": [
+          { "type": "Button", "name": "accept", "glyph": "check" },
+          { "type": "Button", "name": "cancel" }
+        ]
+      }
+    ]
+  }
+}

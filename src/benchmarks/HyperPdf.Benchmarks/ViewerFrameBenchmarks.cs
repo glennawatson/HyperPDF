@@ -12,7 +12,7 @@ using HyperPdf.Viewer.Accessibility;
 using HyperPdf.Viewer.Chrome;
 using HyperPdf.Viewer.Icons;
 using HyperPdf.Windowing.Tests;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Benchmarks;
 
@@ -160,7 +160,7 @@ public class ViewerFrameBenchmarks
         _session.Canvas.DrawFrame();
     }
 
-    /// <summary>Draws the tab strip, the toolbar and the status bar alone, which every frame does after the pages.</summary>
+    /// <summary>Draws the generated document tree and viewer controls without clearing the frame.</summary>
     [Benchmark]
     public void DrawControls()
     {
@@ -170,15 +170,15 @@ public class ViewerFrameBenchmarks
 
     /// <summary>Repaints the Document menu of the menu bar over the page.</summary>
     [Benchmark]
-    public void DrawDocumentMenu() => DrawMenu(ChromeIcon.None, DocumentMenuName);
+    public void DrawDocumentMenu() => DrawMenu(static button => string.Equals(button.Text, DocumentMenuName, StringComparison.Ordinal), DocumentMenuName);
 
     /// <summary>Repaints the View menu over the toolbar.</summary>
     [Benchmark]
-    public void DrawViewMenu() => DrawMenu(ChromeIcon.Dual, null);
+    public void DrawViewMenu() => DrawMenu(static button => button.Icon == ChromeIcon.Dual, "View");
 
     /// <summary>Repaints the current zoom choices over the toolbar.</summary>
     [Benchmark]
-    public void DrawZoomMenu() => DrawMenu(ChromeIcon.PageDown, null);
+    public void DrawZoomMenu() => DrawMenu(static button => button.ShowsMenuMark && button.Icon == ChromeIcon.None, "Zoom");
 
     /// <summary>Turns one loop of the viewer with nothing waiting while a screen reader is attached, which checks whether the tree it reads is still right.</summary>
     /// <returns>Whether the window is still open.</returns>
@@ -204,10 +204,10 @@ public class ViewerFrameBenchmarks
     public int ReadDocumentElement() => _session.Accessibility.Get(ViewerNodes.DocumentId)?.Text?.Value.Length ?? 0;
 
     /// <summary>Opens the requested menu on the warm-up call and paints the open menu.</summary>
-    /// <param name="icon">The menu button's icon.</param>
-    /// <param name="name">The menu's name on the menu bar, or <see langword="null"/> for a toolbar button found by its icon.</param>
+    /// <param name="matches">Finds the button that opens this menu.</param>
+    /// <param name="name">The menu's name for error reporting.</param>
     /// <exception cref="InvalidOperationException">The requested menu did not open.</exception>
-    private void DrawMenu(ChromeIcon icon, string? name)
+    private void DrawMenu(Func<ChromeItem, bool> matches, string name)
     {
         var chrome = _session.Chrome;
         if (!chrome.HasOverlay)
@@ -216,8 +216,7 @@ public class ViewerFrameBenchmarks
             for (var i = 0; i < buttons.Count; i++)
             {
                 var button = buttons[i];
-                var matches = name is null ? button.Icon == icon : string.Equals(button.Text, name, StringComparison.Ordinal);
-                if (!matches || button.Trait != ChromeItemTrait.OpensMore)
+                if (button.Trait != ChromeItemTrait.OpensMore || !matches(button))
                 {
                     continue;
                 }
@@ -228,7 +227,7 @@ public class ViewerFrameBenchmarks
 
             if (!chrome.HasOverlay)
             {
-                throw new InvalidOperationException($"The {name ?? icon.ToString()} menu did not open.");
+                throw new InvalidOperationException($"The {name} menu did not open.");
             }
         }
 

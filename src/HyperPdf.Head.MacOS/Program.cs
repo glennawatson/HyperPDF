@@ -4,11 +4,10 @@
 
 using System.Runtime.Versioning;
 using HyperPdf.Core.Settings;
-using HyperPdf.Head.MacOS.Cocoa;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Services;
-using HyperPdf.Windowing.Rendering;
+using HyperPresentation.Platform.MacOS;
 
 namespace HyperPdf.Head.MacOS;
 
@@ -28,12 +27,10 @@ internal static class Program
             return;
         }
 
-        var preference = RenderBackendChoices.Choose(new SettingsStore().Load().RenderBackend);
-        using var accessibility = new MacAccessibilityBridge();
-        using var window = new CocoaWindow(preference, accessibility);
-        var context = ViewerSession.UseWindowThread(window);
-        using var services = AppServices.CreateDefault(DesktopPlatforms.Detect(), new ViewerRenderHead(window), SpellCheckers.Create);
-        using var session = new ViewerSession(window, services, context);
+        using var opened = MacOSPlatform.Open(RenderBackendSettings.ToPreference(new SettingsStore().Load().RenderBackend));
+        var context = ViewerSession.UseWindowThread(opened.Window);
+        using var services = AppServices.CreateDefault(DesktopPlatforms.Detect(), new ViewerRenderHead(opened.Window), SpellCheckers.Create);
+        using var session = new ViewerSession(opened.Window, services, context);
         session.Follow(instance.Requests);
         session.Open(args);
         session.AskForLanguage();

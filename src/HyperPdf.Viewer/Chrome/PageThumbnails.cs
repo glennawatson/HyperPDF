@@ -6,6 +6,7 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Rendering;
 using HyperPdf.ViewModels.Viewing;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Viewer.Chrome;
 

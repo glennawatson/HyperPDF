@@ -33,6 +33,7 @@
     <Using Include="ReactiveUI.Primitives" />
     <Using Include="ReactiveUI.Primitives.Concurrency" />
     <Using Include="ReactiveUI.Primitives.Disposables" />
+    <Using Include="ReactiveUI.Primitives.Disposables.CancellingDisposable" Alias="CancellationDisposable" />
     <Using Include="ReactiveUI.Primitives.Signals" />
     <Using Include="HyperPdf.Core.Reactive" />
   </ItemGroup>

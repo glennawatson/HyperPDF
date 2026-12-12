@@ -4,6 +4,7 @@
 
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Tests;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Presentation.Tests;
 
@@ -57,9 +58,9 @@ public sealed class CanvasCaretTests
         var (_, state) = CanvasUnderTest.Create(tab);
         state.RebuildLayout();
 
-        var moved = state.HandleCaretKey(ViewerKey.Right, ViewerModifiers.None);
+        var moved = state.HandleCaretKey(Key.Right, KeyModifiers.None);
         var plain = state.Caret;
-        var extended = state.HandleCaretKey(ViewerKey.Right, ViewerModifiers.Shift);
+        var extended = state.HandleCaretKey(Key.Right, KeyModifiers.Shift);
         var selected = state.Selection.TryGet(out var start, out var end);
 
         await Assert.That(moved).IsTrue();
@@ -82,9 +83,9 @@ public sealed class CanvasCaretTests
         var (_, state) = CanvasUnderTest.Create(tab);
         tab.IsCaretMode = false;
 
-        var off = state.HandleCaretKey(ViewerKey.Right, ViewerModifiers.None);
+        var off = state.HandleCaretKey(Key.Right, KeyModifiers.None);
         tab.IsCaretMode = true;
-        var control = state.HandleCaretKey(ViewerKey.Right, ViewerModifiers.Control);
+        var control = state.HandleCaretKey(Key.Right, KeyModifiers.Control);
 
         await Assert.That(off).IsFalse();
         await Assert.That(control).IsFalse();

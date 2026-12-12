@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Dialogs;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Viewer.Chrome;
 

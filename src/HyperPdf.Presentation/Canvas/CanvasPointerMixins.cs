@@ -167,7 +167,7 @@ public static class CanvasPointerMixins
         /// <returns>Whether a tagged block was selected.</returns>
         private bool ChooseReadingRegion(DocumentTabViewModel tab, in ViewerPress press)
         {
-            if (!tab.IsTagsMode || press.Buttons != ViewerButtons.Left || tab.TagsIfMade is not { ShowReadingOrder: true } tags)
+            if (!tab.IsTagsMode || press.Buttons != PointerButtons.Left || tab.TagsIfMade is not { ShowReadingOrder: true } tags)
             {
                 return false;
             }
@@ -182,7 +182,7 @@ public static class CanvasPointerMixins
         /// <returns>Whether the guide was placed.</returns>
         private bool PlacePageGuide(DocumentTabViewModel tab, in ViewerPress press)
         {
-            if (press.Buttons != ViewerButtons.Left || tab.GuidesIfMade is not { PlaceVerticalGuide: not null } guides)
+            if (press.Buttons != PointerButtons.Left || tab.GuidesIfMade is not { PlaceVerticalGuide: not null } guides)
             {
                 return false;
             }
@@ -256,9 +256,9 @@ public static class CanvasPointerMixins
             var tools = state.Tools;
             fx.Focus = true;
             tools.PressPoint = press.Position;
-            tools.PressedLink = (press.Buttons & ViewerButtons.Left) != ViewerButtons.None && !tools.SpaceHeld ? state.HitTestLink(press.Position) : null;
+            tools.PressedLink = (press.Buttons & PointerButtons.Left) != PointerButtons.None && !tools.SpaceHeld ? state.HitTestLink(press.Position) : null;
             state.BeginPan(press.InScroller);
-            fx.Cursor = ViewerCursor.Move;
+            fx.Cursor = PointerCursor.Move;
             fx.Capture = true;
             fx.Handled = true;
         }
@@ -424,7 +424,7 @@ public static class CanvasPointerMixins
             var point = state.ToPage(tab, page, press.Position);
 
             // Shift or Control adds the object under the press to the pick, or takes it out.
-            if ((press.Modifiers & (ViewerModifiers.Shift | ViewerModifiers.Control)) != ViewerModifiers.None && press.ClickCount < DoubleClick)
+            if ((press.Modifiers & (KeyModifiers.Shift | KeyModifiers.Control)) != KeyModifiers.None && press.ClickCount < DoubleClick)
             {
                 edit.Track(edit.ExtendPick(page, point));
                 fx.Handled = true;
@@ -512,7 +512,7 @@ public static class CanvasPointerMixins
 
                 case DrawingPressKind.ClickTool:
                 {
-                    state.BeginClick(page, (press.Modifiers & ViewerModifiers.Alt) == ViewerModifiers.None);
+                    state.BeginClick(page, (press.Modifiers & KeyModifiers.Alt) == KeyModifiers.None);
                     fx.Handled = true;
                     break;
                 }
@@ -556,7 +556,7 @@ public static class CanvasPointerMixins
 
             var tools = state.Tools;
             tools.PressedLink = state.HitTestLink(press.Position);
-            var extend = (press.Modifiers & ViewerModifiers.Shift) != ViewerModifiers.None;
+            var extend = (press.Modifiers & KeyModifiers.Shift) != KeyModifiers.None;
 
             // Shift keeps the selection and moves its end, so a block started pages earlier grows to the click.
             if (!extend)
@@ -604,7 +604,7 @@ public static class CanvasPointerMixins
 
             // Only a hover shows the tool's pointer; a drag that is selecting, drawing or measuring keeps its own.
             var cursor = state.GetToolCursor();
-            if (tools.Selecting || tab.MeasureIfMade is { IsOn: true } || move.LeftDown || cursor == ViewerCursor.Inherit)
+            if (tools.Selecting || tab.MeasureIfMade is { IsOn: true } || move.LeftDown || cursor == PointerCursor.Inherit)
             {
                 return false;
             }
@@ -625,7 +625,7 @@ public static class CanvasPointerMixins
                 return false;
             }
 
-            fx.Cursor = ViewerCursor.Cross;
+            fx.Cursor = PointerCursor.Cross;
             var page = state.Layout.HitTest(position.X, position.Y);
             if (page >= 0 && tab.Measure.MovePoint(page, state.ToPage(tab, page, position)))
             {

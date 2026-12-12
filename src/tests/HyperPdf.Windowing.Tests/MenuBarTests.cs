@@ -5,12 +5,12 @@
 using System.Diagnostics;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Windowing.Tests;
 
@@ -97,14 +97,14 @@ public sealed class MenuBarTests
         var outcome = Run(static (window, session) =>
         {
             var chrome = session.Chrome;
-            Key(window, ViewerKey.D, ViewerModifiers.Alt);
+            PressKey(window, Key.D, KeyModifiers.Alt);
             var document = PumpUntil(session, () => HasRow(chrome, "Organise Pages") && HasRow(chrome, "Compare with Another Document…"));
-            Key(window, ViewerKey.Right, ViewerModifiers.None);
+            PressKey(window, Key.Right, KeyModifiers.None);
             var comment = PumpUntil(session, () => HasRow(chrome, "Highlight") && HasRow(chrome, "More Marking Tools"));
-            Key(window, ViewerKey.Left, ViewerModifiers.None);
-            Key(window, ViewerKey.Left, ViewerModifiers.None);
+            PressKey(window, Key.Left, KeyModifiers.None);
+            PressKey(window, Key.Left, KeyModifiers.None);
             var view = PumpUntil(session, () => HasRow(chrome, "Zoom In") && HasRow(chrome, "Reading Aids"));
-            Key(window, ViewerKey.Escape, ViewerModifiers.None);
+            PressKey(window, Key.Escape, KeyModifiers.None);
             var closed = PumpUntil(session, () => !chrome.HasOverlay);
             return new MoveOutcome(document, comment, view, closed);
         });
@@ -123,13 +123,13 @@ public sealed class MenuBarTests
         var opened = Run(static (window, session) =>
         {
             var chrome = session.Chrome;
-            Key(window, ViewerKey.D, ViewerModifiers.Alt);
+            PressKey(window, Key.D, KeyModifiers.Alt);
             _ = PumpUntil(session, () => HasRow(chrome, "Organise Pages"));
 
             // Organise Pages is first, then a line, then Pages, which opens a submenu.
-            Key(window, ViewerKey.Down, ViewerModifiers.None);
-            Key(window, ViewerKey.Down, ViewerModifiers.None);
-            Key(window, ViewerKey.Right, ViewerModifiers.None);
+            PressKey(window, Key.Down, KeyModifiers.None);
+            PressKey(window, Key.Down, KeyModifiers.None);
+            PressKey(window, Key.Right, KeyModifiers.None);
             return PumpUntil(session, () => HasRow(chrome, "Back") && HasRow(chrome, "Turn the Page Right"));
         });
 
@@ -143,7 +143,7 @@ public sealed class MenuBarTests
     {
         var outcome = Run(static (window, session) =>
         {
-            Key(window, ViewerKey.W, ViewerModifiers.Control);
+            PressKey(window, Key.W, KeyModifiers.Control);
             _ = PumpUntil(session, () => session.Main.Tabs.Count == 0);
             var main = session.Main;
             var documentOpens = MenuBar.CanOpen(main, DocumentMenu);
@@ -164,11 +164,11 @@ public sealed class MenuBarTests
     [Test]
     public async Task LettersFindTheirMenus()
     {
-        await Assert.That(MenuBar.ForKey(ViewerKey.F)).IsEqualTo(MenuBar.FileMenu);
-        await Assert.That(MenuBar.ForKey(ViewerKey.D)).IsEqualTo(DocumentMenu);
-        await Assert.That(MenuBar.ForKey(ViewerKey.O)).IsEqualTo(FormsMenu);
-        await Assert.That(MenuBar.ForKey(ViewerKey.Z)).IsEqualTo(-1);
-        await Assert.That(MenuBar.ForKey(ViewerKey.F10)).IsEqualTo(-1);
+        await Assert.That(MenuBar.ForKey(Key.F)).IsEqualTo(MenuBar.FileMenu);
+        await Assert.That(MenuBar.ForKey(Key.D)).IsEqualTo(DocumentMenu);
+        await Assert.That(MenuBar.ForKey(Key.O)).IsEqualTo(FormsMenu);
+        await Assert.That(MenuBar.ForKey(Key.Z)).IsEqualTo(-1);
+        await Assert.That(MenuBar.ForKey(Key.F10)).IsEqualTo(-1);
     }
 
     /// <summary>Reads the names on the bar, whether each can open and whether they share one line.</summary>
@@ -235,7 +235,7 @@ public sealed class MenuBarTests
     /// <param name="window">The window.</param>
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
-    private static void Key(HeadlessWindow window, ViewerKey key, ViewerModifiers modifiers) =>
+    private static void PressKey(HeadlessWindow window, Key key, KeyModifiers modifiers) =>
         window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)key, (uint)modifiers));
 
     /// <summary>Pumps the session until a condition holds or the time runs out.</summary>

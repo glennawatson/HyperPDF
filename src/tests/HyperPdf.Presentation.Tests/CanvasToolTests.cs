@@ -2,8 +2,8 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Core.Layout;
 using HyperPdf.ViewModels.Tests;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Presentation.Tests;
 
@@ -77,8 +77,8 @@ public sealed class CanvasToolTests
         var (_, state) = CanvasUnderTest.Create(main.SelectedTab!);
         state.RebuildLayout();
 
-        var first = state.PressSpace(ViewerKey.Space, ViewerModifiers.None, out var firstStarted);
-        var repeat = state.PressSpace(ViewerKey.Space, ViewerModifiers.None, out var repeatStarted);
+        var first = state.PressSpace(Key.Space, KeyModifiers.None, out var firstStarted);
+        var repeat = state.PressSpace(Key.Space, KeyModifiers.None, out var repeatStarted);
         state.BeginPan(new(0, 0));
         state.Tools.Panning = false;
 
@@ -99,7 +99,7 @@ public sealed class CanvasToolTests
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("tool-turn.pdf", Pages)]);
         var (_, state) = CanvasUnderTest.Create(main.SelectedTab!);
 
-        _ = state.PressSpace(ViewerKey.Space, ViewerModifiers.None, out _);
+        _ = state.PressSpace(Key.Space, KeyModifiers.None, out _);
 
         await Assert.That(state.EndSpaceHold()).IsTrue();
         await Assert.That(state.Tools.SpaceHeld).IsFalse();
@@ -115,9 +115,9 @@ public sealed class CanvasToolTests
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("tool-keys.pdf", Pages)]);
         var (_, state) = CanvasUnderTest.Create(main.SelectedTab!);
 
-        await Assert.That(state.PressSpace(ViewerKey.Enter, ViewerModifiers.None, out _)).IsFalse();
-        await Assert.That(state.PressSpace(ViewerKey.Space, ViewerModifiers.Control, out _)).IsFalse();
-        await Assert.That(state.PressSpace(ViewerKey.Space, ViewerModifiers.Shift, out _)).IsTrue();
+        await Assert.That(state.PressSpace(Key.Enter, KeyModifiers.None, out _)).IsFalse();
+        await Assert.That(state.PressSpace(Key.Space, KeyModifiers.Control, out _)).IsFalse();
+        await Assert.That(state.PressSpace(Key.Space, KeyModifiers.Shift, out _)).IsTrue();
     }
 
     /// <summary>Losing the keyboard forgets the hold.</summary>
@@ -129,7 +129,7 @@ public sealed class CanvasToolTests
         using var main = new MainViewModel(test.Services);
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("tool-release.pdf", Pages)]);
         var (_, state) = CanvasUnderTest.Create(main.SelectedTab!);
-        _ = state.PressSpace(ViewerKey.Space, ViewerModifiers.None, out _);
+        _ = state.PressSpace(Key.Space, KeyModifiers.None, out _);
 
         state.ReleaseSpace();
 

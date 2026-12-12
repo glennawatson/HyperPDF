@@ -1,12 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Toolkit-free HyperPDF viewer shared by the native platform heads: it drives the page canvas, the view models and a render backend through a platform window, with no XAML and no UI toolkit.</Description>
+    <Description>Shared HyperPDF viewer. Hosts PDF pages and binds reader commands to HyperPresentation JSON controls.</Description>
     <RootNamespace>HyperPdf.Viewer</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\HyperPdf.Windowing\HyperPdf.Windowing.csproj" />
+    <PackageReference Include="HyperPresentation.Controls" />
+    <PackageReference Include="HyperPresentation.Text" />
+    <PackageReference Include="HyperPresentation.Windowing" />
     <ProjectReference Include="..\HyperPdf.Presentation\HyperPdf.Presentation.csproj" />
     <ProjectReference Include="..\HyperPdf.ViewModels\HyperPdf.ViewModels.csproj" />
     <ProjectReference Include="..\HyperPdf.Core\HyperPdf.Core.csproj" />

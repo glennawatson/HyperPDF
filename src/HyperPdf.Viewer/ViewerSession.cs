@@ -9,7 +9,6 @@ using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Reading;
 using HyperPdf.Core.Theming;
 using HyperPdf.Presentation.Canvas;
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Finding;
@@ -23,7 +22,9 @@ using HyperPdf.ViewModels.Viewing;
 using HyperPdf.Viewer.Accessibility;
 using HyperPdf.Viewer.Chrome;
 using HyperPdf.Viewer.Chrome.Forms;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Controls.Elements;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Builder;
@@ -78,12 +79,6 @@ public sealed class ViewerSession : IDisposable
 
     /// <summary>The canvas of the second view of a split document, or <see langword="null"/> when the view is whole.</summary>
     private ViewerCanvas? _split;
-
-    /// <summary>Whether the keys go to the second view: it was the last one pressed on.</summary>
-    private bool _keysInSecond;
-
-    /// <summary>Whether the pointer was last over the second view.</summary>
-    private bool _pointerInSecond;
 
     /// <summary>Initializes a new instance of the <see cref="ViewerSession"/> class on the thread that pumps the window.</summary>
     /// <param name="window">The window.</param>
@@ -363,8 +358,8 @@ public sealed class ViewerSession : IDisposable
         var x = node.Bounds.X - origin.X + (node.Bounds.Width >> 1);
         var y = node.Bounds.Y - origin.Y + (node.Bounds.Height >> 1);
         Canvas.Input.OnNext(new(WindowEventKind.PointerMoved, x, y, 0, 0));
-        Canvas.Input.OnNext(new(WindowEventKind.PointerDown, x, y, (uint)ViewerButtons.Left, 0));
-        Canvas.Input.OnNext(new(WindowEventKind.PointerUp, x, y, (uint)ViewerButtons.Left, 0));
+        Canvas.Input.OnNext(new(WindowEventKind.PointerDown, x, y, (uint)PointerButtons.Left, 0));
+        Canvas.Input.OnNext(new(WindowEventKind.PointerUp, x, y, (uint)PointerButtons.Left, 0));
     }
 
     /// <summary>Starts filling in the form field an item of the page stands for.</summary>
@@ -596,72 +591,69 @@ public sealed class ViewerSession : IDisposable
     /// <param name="windowEvent">The event.</param>
     private void RoutePageEvent(WindowEvent windowEvent)
     {
-        if (_split is not { } second)
+        if (windowEvent.Kind == WindowEventKind.Resized)
         {
-            Canvas.Input.OnNext(windowEvent);
+            Canvas.Refit();
+            _split?.Refit();
             return;
         }
 
-        switch (windowEvent.Kind)
+        if (windowEvent.Kind == WindowEventKind.Exposed)
         {
-            case WindowEventKind.Resized:
-                {
-                    Canvas.Input.OnNext(windowEvent);
-                    second.Input.OnNext(windowEvent);
-                    break;
-                }
-
-            case WindowEventKind.Exposed:
-                {
-                    Canvas.Input.OnNext(windowEvent);
-                    break;
-                }
-
-            case WindowEventKind.PointerDown or WindowEventKind.PointerUp or WindowEventKind.PointerMoved:
-                {
-                    _pointerInSecond = windowEvent.X >= second.Bounds.X;
-                    _keysInSecond = windowEvent.Kind == WindowEventKind.PointerDown ? _pointerInSecond : _keysInSecond;
-                    (_pointerInSecond ? second : Canvas).Input.OnNext(windowEvent);
-                    break;
-                }
-
-            case WindowEventKind.Scrolled:
-                {
-                    // A scroll carries amounts, not a place, so it goes to the view the pointer last was over.
-                    (_pointerInSecond ? second : Canvas).Input.OnNext(windowEvent);
-                    break;
-                }
-
-            default:
-                {
-                    (_keysInSecond ? second : Canvas).Input.OnNext(windowEvent);
-                    break;
-                }
+            Canvas.DrawFrame();
+            return;
         }
+
+        if (ElementInput.Handle(Chrome.Document.Host, in windowEvent) || windowEvent.Kind == WindowEventKind.PointerMoved)
+        {
+            return;
+        }
+
+        // Before the first pointer move or focus change, the active document takes wheel and key input.
+        Canvas.Handle(windowEvent);
     }
 
-    /// <summary>Lets the pane that holds a scrollbar thumb finish its drag before routing the event to window chrome.</summary>
+    /// <summary>Keeps pointer capture with a PDF canvas while dragging across chrome or another pane.</summary>
     /// <param name="windowEvent">The window event.</param>
-    /// <returns>Whether to send the event to the chrome.</returns>
-    private bool GoesToChrome(WindowEvent windowEvent) =>
-        windowEvent.Kind != WindowEventKind.CloseRequested && !Canvas.ContinueScrollDrag(windowEvent) && _split?.ContinueScrollDrag(windowEvent) != true;
+    /// <returns>Whether the event should reach the chrome.</returns>
+    private bool GoesToChrome(WindowEvent windowEvent)
+    {
+        if (Chrome.Question is { } question && windowEvent.Kind is not (WindowEventKind.CloseRequested or WindowEventKind.Exposed or WindowEventKind.Resized))
+        {
+            question.Handle(windowEvent);
+            return false;
+        }
+
+        if (Chrome.Document.Host.Pressed is Canvas && windowEvent.Kind is WindowEventKind.PointerMoved or WindowEventKind.PointerUp)
+        {
+            _ = ElementInput.Handle(Chrome.Document.Host, in windowEvent);
+            return false;
+        }
+
+        return windowEvent.Kind != WindowEventKind.CloseRequested;
+    }
 
     /// <summary>Shows the second view of a split document beside the first, or puts it away.</summary>
     /// <param name="tab">The second view, or <see langword="null"/> when the view is whole.</param>
     private void ShowSplit(DocumentTabViewModel? tab)
     {
-        _keysInSecond = false;
-        _pointerInSecond = false;
         Canvas.Neighbour = null;
         _split?.Dispose();
         _split = null;
         if (tab is not null)
         {
-            _split = new(_window) { Colors = Canvas.Colors, Chrome = Chrome, Partner = Canvas };
+            _split = new(_window) { Colors = Canvas.Colors, Partner = Canvas, Chrome = Chrome };
             Canvas.Neighbour = _split;
-            _split.ShowTab(tab);
         }
 
+        if (tab is null && Chrome.Document.Host.Focused == Chrome.Document.SecondPages)
+        {
+            Chrome.Document.Host.Focus(Chrome.Document.Pages);
+        }
+
+        Chrome.Document.SecondPane.IsVisible = _split is not null;
+        Chrome.InvalidateBars();
+        _split?.ShowTab(tab);
         Canvas.Refit();
         _split?.Refit();
     }

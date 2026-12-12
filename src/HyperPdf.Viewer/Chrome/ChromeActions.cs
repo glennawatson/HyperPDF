@@ -8,7 +8,7 @@ using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.ViewModels.Sidebar;
 using HyperPdf.ViewModels.Viewing;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Windowing.Windows;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
@@ -264,6 +264,11 @@ internal sealed class ChromeActions : IDisposable
     /// <returns>The bottom left corner of the button, or the top left corner of the window when the bars do not show it.</returns>
     private static ScreenPoint Under(ViewerChrome chrome, ICommand? command)
     {
+        if (chrome.Document.Header.Anchor(command) is { Width: > 0 } button)
+        {
+            return new((int)button.X, (int)button.Bottom);
+        }
+
         var bars = chrome.Bars;
         for (var i = 0; i < bars.Count; i++)
         {

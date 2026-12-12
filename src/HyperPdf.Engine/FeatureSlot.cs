@@ -165,4 +165,7 @@ internal enum FeatureSlot
 
     /// <summary>The writer for processed PDF copies.</summary>
     DocumentCopyWriter = 51,
+
+    /// <summary>The page's declared measurement scale.</summary>
+    PageScale = 52,
 }

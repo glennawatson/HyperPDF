@@ -2,11 +2,11 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Presentation.Input;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Sidebar;
 using HyperPdf.ViewModels.Viewing;
+using HyperPresentation.Core.Input;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
@@ -16,84 +16,84 @@ namespace HyperPdf.Viewer.Chrome;
 internal static class Shortcuts
 {
     /// <summary>Control alone.</summary>
-    private const ViewerModifiers Ctrl = ViewerModifiers.Control;
+    private const KeyModifiers Ctrl = KeyModifiers.Control;
 
     /// <summary>Control with Shift.</summary>
-    private const ViewerModifiers CtrlShift = ViewerModifiers.Control | ViewerModifiers.Shift;
+    private const KeyModifiers CtrlShift = KeyModifiers.Control | KeyModifiers.Shift;
 
     /// <summary>No modifier key.</summary>
-    private const ViewerModifiers Plain = ViewerModifiers.None;
+    private const KeyModifiers Plain = KeyModifiers.None;
 
     /// <summary>The keys, in no order: a key with given modifiers appears once.</summary>
     private static readonly Shortcut[] All =
     [
-        new(ViewerKey.O, Ctrl, static m => m.OpenCommand),
-        new(ViewerKey.N, Ctrl, static m => m.NewWindowCommand),
-        new(ViewerKey.W, Ctrl, static m => m.SelectedTab is null ? null : m.CloseTabCommand) { Parameter = static m => m.SelectedTab },
-        new(ViewerKey.F4, Ctrl, static m => m.SelectedTab is null ? null : m.CloseTabCommand) { Parameter = static m => m.SelectedTab },
-        new(ViewerKey.Tab, Ctrl, static m => m.NextTabCommand),
-        new(ViewerKey.Tab, CtrlShift, static m => m.PreviousTabCommand),
-        new(ViewerKey.PageDown, Ctrl, static m => m.NextTabCommand),
-        new(ViewerKey.PageUp, Ctrl, static m => m.PreviousTabCommand),
-        new(ViewerKey.T, CtrlShift, static m => m.ReopenClosedTabCommand),
-        new(ViewerKey.F, CtrlShift, static m => m.SearchFolderCommand),
-        new(ViewerKey.A, CtrlShift, static m => m.ShowTabFinderCommand),
-        new(ViewerKey.I, Ctrl, static m => m.TogglePageToneCommand),
-        new(ViewerKey.Comma, Ctrl, static m => m.PreferencesCommand),
-        new(ViewerKey.Enter, ViewerModifiers.Alt, static m => m.SelectedTab is null ? null : m.PropertiesCommand),
-        new(ViewerKey.S, Ctrl, static m => m.SelectedTab?.SaveCommand),
-        new(ViewerKey.S, CtrlShift, static m => m.SelectedTab?.SaveAsCommand),
-        new(ViewerKey.P, Ctrl, static m => m.SelectedTab?.Printing.PrintCommand),
-        new(ViewerKey.P, CtrlShift, static m => m.SelectedTab?.Printing.PrintWithSystemDialogCommand),
-        new(ViewerKey.Z, Ctrl, UndoOf),
-        new(ViewerKey.Y, Ctrl, RedoOf),
-        new(ViewerKey.Z, CtrlShift, RedoOf),
-        new(ViewerKey.E, Ctrl, static m => m.SelectedTab?.ContentEdit.ToggleEditingCommand),
-        new(ViewerKey.F, Ctrl, static m => m.SelectedTab?.FindCommand),
-        new(ViewerKey.F3, Plain, static m => m.SelectedTab?.Search.NextCommand),
-        new(ViewerKey.F3, ViewerModifiers.Shift, static m => m.SelectedTab?.Search.PreviousCommand),
-        new(ViewerKey.G, Ctrl, static m => m.SelectedTab?.Search.NextCommand),
-        new(ViewerKey.G, CtrlShift, static m => m.SelectedTab?.Search.PreviousCommand),
-        new(ViewerKey.Plus, Ctrl, static m => m.SelectedTab?.ZoomInCommand),
-        new(ViewerKey.Minus, Ctrl, static m => m.SelectedTab?.ZoomOutCommand),
-        new(ViewerKey.Digit0, Ctrl, static m => m.SelectedTab?.ZoomResetCommand),
-        new(ViewerKey.Digit1, Ctrl, static m => m.SelectedTab?.FitPageCommand),
-        new(ViewerKey.Digit2, Ctrl, static m => m.SelectedTab?.FitWidthCommand),
-        new(ViewerKey.Digit4, Ctrl, static m => m.SelectedTab?.FocusMode.ToggleCommand),
-        new(ViewerKey.Left, Ctrl, static m => m.SelectedTab?.RotateLeftCommand),
-        new(ViewerKey.Right, Ctrl, static m => m.SelectedTab?.RotateRightCommand),
-        new(ViewerKey.Left, ViewerModifiers.Alt, static m => m.SelectedTab?.GoBackCommand),
-        new(ViewerKey.Right, ViewerModifiers.Alt, static m => m.SelectedTab?.GoForwardCommand),
-        new(ViewerKey.Home, Ctrl, static m => m.SelectedTab?.FirstPageCommand),
-        new(ViewerKey.End, Ctrl, static m => m.SelectedTab?.LastPageCommand),
-        new(ViewerKey.F9, Plain, static m => m.SelectedTab?.ToggleSidebarCommand),
-        new(ViewerKey.F7, Plain, static m => m.SelectedTab?.ToggleCaretModeCommand),
-        new(ViewerKey.Y, CtrlShift, static m => m.SelectedTab?.ReadAloud.ToggleCommand),
-        new(ViewerKey.V, CtrlShift, static m => m.SelectedTab?.ReadAloud.ReadThisPageCommand),
-        new(ViewerKey.B, CtrlShift, static m => m.SelectedTab?.ReadAloud.ReadToEndCommand),
-        new(ViewerKey.C, CtrlShift, static m => m.SelectedTab?.ReadAloud.PlayPauseCommand),
-        new(ViewerKey.E, CtrlShift, static m => m.SelectedTab?.ReadAloud.CloseCommand),
-        new(ViewerKey.Period, CtrlShift, static m => m.SelectedTab?.ReadAloud.NextCommand),
-        new(ViewerKey.Comma, CtrlShift, static m => m.SelectedTab?.ReadAloud.PreviousCommand),
-        new(ViewerKey.M, CtrlShift, static m => m.SelectedTab?.Measure.ToggleCommand),
-        new(ViewerKey.F5, Plain, static m => m.SelectedTab?.ReloadCommand),
-        new(ViewerKey.F5, ViewerModifiers.Shift, static m => m.SelectedTab?.PresentCommand),
-        new(ViewerKey.H, Ctrl, static m => m.SelectedTab?.ReadModeCommand),
-        new(ViewerKey.H, CtrlShift, static m => m.SelectedTab?.PageTools.ToggleAutoScrollCommand),
-        new(ViewerKey.Escape, Plain, LeaveFullView),
-        new(ViewerKey.Up, CtrlShift, MoveSelectionUp),
-        new(ViewerKey.Down, CtrlShift, MoveSelectionDown),
-        new(ViewerKey.Right, CtrlShift, NestSelection),
-        new(ViewerKey.Left, CtrlShift, UnnestSelection),
-        new(ViewerKey.Delete, Plain, RemoveSelection),
-        new(ViewerKey.F2, Plain, RenameSelection),
+        new(Key.O, Ctrl, static m => m.OpenCommand),
+        new(Key.N, Ctrl, static m => m.NewWindowCommand),
+        new(Key.W, Ctrl, static m => m.SelectedTab is null ? null : m.CloseTabCommand) { Parameter = static m => m.SelectedTab },
+        new(Key.F4, Ctrl, static m => m.SelectedTab is null ? null : m.CloseTabCommand) { Parameter = static m => m.SelectedTab },
+        new(Key.Tab, Ctrl, static m => m.NextTabCommand),
+        new(Key.Tab, CtrlShift, static m => m.PreviousTabCommand),
+        new(Key.PageDown, Ctrl, static m => m.NextTabCommand),
+        new(Key.PageUp, Ctrl, static m => m.PreviousTabCommand),
+        new(Key.T, CtrlShift, static m => m.ReopenClosedTabCommand),
+        new(Key.F, CtrlShift, static m => m.SearchFolderCommand),
+        new(Key.A, CtrlShift, static m => m.ShowTabFinderCommand),
+        new(Key.I, Ctrl, static m => m.TogglePageToneCommand),
+        new(Key.Comma, Ctrl, static m => m.PreferencesCommand),
+        new(Key.Enter, KeyModifiers.Alt, static m => m.SelectedTab is null ? null : m.PropertiesCommand),
+        new(Key.S, Ctrl, static m => m.SelectedTab?.SaveCommand),
+        new(Key.S, CtrlShift, static m => m.SelectedTab?.SaveAsCommand),
+        new(Key.P, Ctrl, static m => m.SelectedTab?.Printing.PrintCommand),
+        new(Key.P, CtrlShift, static m => m.SelectedTab?.Printing.PrintWithSystemDialogCommand),
+        new(Key.Z, Ctrl, UndoOf),
+        new(Key.Y, Ctrl, RedoOf),
+        new(Key.Z, CtrlShift, RedoOf),
+        new(Key.E, Ctrl, static m => m.SelectedTab?.ContentEdit.ToggleEditingCommand),
+        new(Key.F, Ctrl, static m => m.SelectedTab?.FindCommand),
+        new(Key.F3, Plain, static m => m.SelectedTab?.Search.NextCommand),
+        new(Key.F3, KeyModifiers.Shift, static m => m.SelectedTab?.Search.PreviousCommand),
+        new(Key.G, Ctrl, static m => m.SelectedTab?.Search.NextCommand),
+        new(Key.G, CtrlShift, static m => m.SelectedTab?.Search.PreviousCommand),
+        new(Key.Plus, Ctrl, static m => m.SelectedTab?.ZoomInCommand),
+        new(Key.Minus, Ctrl, static m => m.SelectedTab?.ZoomOutCommand),
+        new(Key.Digit0, Ctrl, static m => m.SelectedTab?.ZoomResetCommand),
+        new(Key.Digit1, Ctrl, static m => m.SelectedTab?.FitPageCommand),
+        new(Key.Digit2, Ctrl, static m => m.SelectedTab?.FitWidthCommand),
+        new(Key.Digit4, Ctrl, static m => m.SelectedTab?.FocusMode.ToggleCommand),
+        new(Key.Left, Ctrl, static m => m.SelectedTab?.RotateLeftCommand),
+        new(Key.Right, Ctrl, static m => m.SelectedTab?.RotateRightCommand),
+        new(Key.Left, KeyModifiers.Alt, static m => m.SelectedTab?.GoBackCommand),
+        new(Key.Right, KeyModifiers.Alt, static m => m.SelectedTab?.GoForwardCommand),
+        new(Key.Home, Ctrl, static m => m.SelectedTab?.FirstPageCommand),
+        new(Key.End, Ctrl, static m => m.SelectedTab?.LastPageCommand),
+        new(Key.F9, Plain, static m => m.SelectedTab?.ToggleSidebarCommand),
+        new(Key.F7, Plain, static m => m.SelectedTab?.ToggleCaretModeCommand),
+        new(Key.Y, CtrlShift, static m => m.SelectedTab?.ReadAloud.ToggleCommand),
+        new(Key.V, CtrlShift, static m => m.SelectedTab?.ReadAloud.ReadThisPageCommand),
+        new(Key.B, CtrlShift, static m => m.SelectedTab?.ReadAloud.ReadToEndCommand),
+        new(Key.C, CtrlShift, static m => m.SelectedTab?.ReadAloud.PlayPauseCommand),
+        new(Key.E, CtrlShift, static m => m.SelectedTab?.ReadAloud.CloseCommand),
+        new(Key.Period, CtrlShift, static m => m.SelectedTab?.ReadAloud.NextCommand),
+        new(Key.Comma, CtrlShift, static m => m.SelectedTab?.ReadAloud.PreviousCommand),
+        new(Key.M, CtrlShift, static m => m.SelectedTab?.Measure.ToggleCommand),
+        new(Key.F5, Plain, static m => m.SelectedTab?.ReloadCommand),
+        new(Key.F5, KeyModifiers.Shift, static m => m.SelectedTab?.PresentCommand),
+        new(Key.H, Ctrl, static m => m.SelectedTab?.ReadModeCommand),
+        new(Key.H, CtrlShift, static m => m.SelectedTab?.PageTools.ToggleAutoScrollCommand),
+        new(Key.Escape, Plain, LeaveFullView),
+        new(Key.Up, CtrlShift, MoveSelectionUp),
+        new(Key.Down, CtrlShift, MoveSelectionDown),
+        new(Key.Right, CtrlShift, NestSelection),
+        new(Key.Left, CtrlShift, UnnestSelection),
+        new(Key.Delete, Plain, RemoveSelection),
+        new(Key.F2, Plain, RenameSelection),
     ];
 
     /// <summary>Determines whether a key with given modifiers is in the table, whether or not it has anything to act on now.</summary>
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
     /// <returns><see langword="true"/> when the key is bound.</returns>
-    internal static bool IsBound(ViewerKey key, ViewerModifiers modifiers)
+    internal static bool IsBound(Key key, KeyModifiers modifiers)
     {
         foreach (var shortcut in All)
         {
@@ -111,7 +111,7 @@ internal static class Shortcuts
     /// <param name="key">The key.</param>
     /// <param name="modifiers">The modifier keys held.</param>
     /// <returns>The command and its value as a menu entry, or <see langword="null"/> when the key runs nothing now.</returns>
-    internal static MenuEntry? Find(MainViewModel main, ViewerKey key, ViewerModifiers modifiers)
+    internal static MenuEntry? Find(MainViewModel main, Key key, KeyModifiers modifiers)
     {
         foreach (var shortcut in All)
         {

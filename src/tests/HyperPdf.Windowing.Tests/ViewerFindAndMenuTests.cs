@@ -5,14 +5,14 @@
 using System.Diagnostics;
 using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
-using HyperPdf.Presentation.Input;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.ViewModels.Viewing;
 using HyperPdf.Viewer;
 using HyperPdf.Viewer.Chrome;
 using HyperPdf.Viewer.Icons;
-using HyperPdf.Windowing.Windows;
+using HyperPresentation.Core.Input;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Windowing.Tests;
 
@@ -95,7 +95,7 @@ public sealed class ViewerFindAndMenuTests
             var afterWheel = session.Chrome.OverlayItems.Where(static item => item.Kind == ChromeItemKind.Row).ToArray();
             var scrolledByWheel = afterWheel.Length > 0 && afterWheel[0].Text != firstBefore;
 
-            window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)ViewerKey.Up, 0));
+            window.Send(new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Up, 0));
             Settle(session);
             var rows = session.Chrome.OverlayItems.Where(static item => item.Kind == ChromeItemKind.Row).ToArray();
             var last = rows.Length == 0 ? null : rows[^1];
@@ -156,8 +156,8 @@ public sealed class ViewerFindAndMenuTests
         var x = (int)(menu.Bounds.X + (menu.Bounds.Width / Half));
         var y = (int)(menu.Bounds.Y + (menu.Bounds.Height / Half));
         window.Send(new(WindowEventKind.PointerMoved, x, y, 0, 0));
-        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)ViewerButtons.Left, 0));
-        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)ViewerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerDown, x, y, (uint)PointerButtons.Left, 0));
+        window.Send(new(WindowEventKind.PointerUp, x, y, (uint)PointerButtons.Left, 0));
         Settle(session);
     }
 

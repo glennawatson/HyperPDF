@@ -3,9 +3,10 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.InteropServices;
-using HyperPdf.Core.Documents;
-using HyperPdf.Rendering.Cpu;
 using HyperPdf.Viewer.Text;
+using HyperPresentation.Core.Rendering;
+using HyperPresentation.Rendering.Cpu;
+using TextRun = HyperPresentation.Text.TextRun;
 
 namespace HyperPdf.Windowing.Tests;
 

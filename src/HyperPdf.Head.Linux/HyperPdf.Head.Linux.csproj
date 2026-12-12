@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <Description>Hyper PDF Viewer for Linux: a native Wayland or X11 window that shows the page canvas through the CPU or GPU render backend, with no UI toolkit.</Description>
+    <Description>HyperPDF for Linux uses HyperPresentation's Wayland and X11 windows with CPU or GPU rendering.</Description>
     <RootNamespace>HyperPdf.Head.Linux</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>
     <!-- The Licences window shows these notices: the packages in the heads' assets, the font and CMap resource packs, and the data the app downloads. -->
@@ -32,14 +32,6 @@
   <ItemGroup>
     <ProjectReference Include="..\HyperPdf.Viewer\HyperPdf.Viewer.csproj" />
     <None Include="..\licenses\notices\HyperPdf.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
-    <ProjectReference Include="..\HyperPdf.Windowing\HyperPdf.Windowing.csproj" />
-    <ProjectReference Include="..\HyperPdf.Rendering.Cpu\HyperPdf.Rendering.Cpu.csproj" />
-    <ProjectReference Include="..\HyperPdf.Rendering.Vulkan\HyperPdf.Rendering.Vulkan.csproj" />
-    <ProjectReference Include="..\HyperPdf.Core\HyperPdf.Core.csproj" />
-    <ProjectReference Include="..\HyperPdf.Platform.Linux\HyperPdf.Platform.Linux.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <InternalsVisibleTo Include="HyperPdf.Windowing.Tests" />
+    <PackageReference Include="HyperPresentation.Platform.Linux" />
   </ItemGroup>
 </Project>

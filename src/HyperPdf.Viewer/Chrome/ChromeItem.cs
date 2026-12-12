@@ -4,8 +4,10 @@
 
 using System.Diagnostics;
 using System.Windows.Input;
-using HyperPdf.Core.Layout;
 using HyperPdf.Viewer.Icons;
+using HyperPresentation.Controls.Elements;
+using HyperPresentation.Controls.Painting;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Viewer.Chrome;
 
@@ -81,4 +83,25 @@ public sealed record ChromeItem(ChromeItemKind Kind, ICommand? Command, int Inde
     /// button. A setting of a dialog sets it. Other controls keep their explanation for a screen reader alone.
     /// </summary>
     internal bool ShowsHelp { get; init; }
+
+    /// <summary>Gets a value indicating whether the generated layout paints this accessibility target.</summary>
+    internal bool Hosted { get; init; }
+
+    /// <summary>Gets a value indicating whether the viewer paints a PDF icon and its adjacent label on this tool button.</summary>
+    internal bool DecoratedByViewer { get; init; }
+
+    /// <summary>Gets the package menu row, including its shortcut and submenu indicator.</summary>
+    internal MenuRow? MenuRow { get; init; }
+
+    /// <summary>Gets the generated tool button activated from the unified window focus order.</summary>
+    internal ToolButton? Control { get; init; }
+
+    /// <summary>Invokes the PDF command if it can still run for this document.</summary>
+    internal void ExecuteCommand()
+    {
+        if (Command is { } command && command.CanExecute(Parameter))
+        {
+            command.Execute(Parameter);
+        }
+    }
 }
