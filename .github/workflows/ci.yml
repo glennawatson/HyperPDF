@@ -60,16 +60,12 @@ jobs:
         uses: glennawatson/actions-common/.github/actions/detect-changes@b6db5397d4c9498202bd71a5ffce8869b0728d2b # main
         with:
           detect-macos: 'true'
-  # The shared build covers x64 Linux, Windows and macOS. These runners cover the other architectures.
+  # The shared build covers x64 Linux, x64 and ARM64 Windows, and ARM64 macOS.
   build-arm:
-    name: Build and test
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-24.04-arm, windows-11-arm]
+    name: Build and test Linux ARM64
     uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@b6db5397d4c9498202bd71a5ffce8869b0728d2b # main
     with:
-      runner: ${{ matrix.runner }}
+      runner: ubuntu-24.04-arm
       srcFolder: 'src'
       solutionFile: HyperPdf.slnx
       minverTagPrefix: ''
