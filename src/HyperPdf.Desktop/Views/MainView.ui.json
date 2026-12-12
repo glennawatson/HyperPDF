@@ -18,6 +18,7 @@
     { "bind": "ShowFolderSearchInteraction" },
     { "bind": "BatchActionsInteraction" },
     { "bind": "ShowPreferencesInteraction" },
+    { "bind": "ShowPropertiesInteraction", "viewModel": "HyperPdf.ViewModels.Preferences.PropertiesViewModel" },
     { "bind": "ClipboardTextInteraction", "clipboard": "paste" }
   ],
   "root": {
