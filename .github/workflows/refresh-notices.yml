@@ -11,7 +11,7 @@ jobs:
   refresh:
     name: Refresh notices
     environment: notices_generate
-    runs-on: ubuntu-latest
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - name: Create notices push token
@@ -30,11 +30,12 @@ jobs:
       - name: Setup .NET
         uses: glennawatson/actions-common/.github/actions/dotnet-environment@b6db5397d4c9498202bd71a5ffce8869b0728d2b # main
         with:
-          src-folder: '.'
+          src-folder: src
+          solution-file: HyperPdf.slnx
           stamp-version: 'false'
-          dotnet-versions: |
-            11.x
-            10.x
+          dotnet-versions: 11.x
+          install-workloads: 'true'
+          xcode-version: '27.2'
       - name: Rebuild the notices and open an auto-merging pull request for any change
         env:
           GH_TOKEN: ${{ steps.notices-token.outputs.token }}

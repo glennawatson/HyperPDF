@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <HyperPresentationVersion>4.0.0</HyperPresentationVersion>
+    <HyperPresentationVersion>5.0.0</HyperPresentationVersion>
     <HyperPdfLibraryVersion>5.1.0</HyperPdfLibraryVersion>
   </PropertyGroup>
 

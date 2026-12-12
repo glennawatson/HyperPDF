@@ -14,7 +14,7 @@
     Downloads the English data into this build's own obj folder, checks its SHA-256 and copies it to tessdata/ beside
     the app. The folder is per target framework because multi-targeted projects build their frameworks in parallel.
   -->
-  <Target Name="AddRecognitionEnglish" BeforeTargets="AssignTargetPaths" Condition="'$(UsesRecognitionData)' == 'true'">
+  <Target Name="AddRecognitionEnglish" BeforeTargets="AssignTargetPaths;_CollectBundleResources" Condition="'$(UsesRecognitionData)' == 'true'">
     <PropertyGroup>
       <RecognitionEnglishDirectory>$(IntermediateOutputPath)tessdata/</RecognitionEnglishDirectory>
     </PropertyGroup>
@@ -27,7 +27,10 @@
     <Error Condition="'$(_RecognitionEnglishHash.ToLowerInvariant())' != '$(RecognitionEnglishSha256)'"
            Text="The downloaded English text recognition data did not match its SHA-256 and was deleted. Build again to download it again." />
     <ItemGroup>
+      <BundleResource Include="$(RecognitionEnglishDirectory)eng.traineddata" LogicalName="tessdata/eng.traineddata"
+                      Condition="'$(TargetPlatformIdentifier)' == 'macos'" />
       <None Include="$(RecognitionEnglishDirectory)eng.traineddata" Link="tessdata/eng.traineddata"
+            Condition="'$(TargetPlatformIdentifier)' != 'macos'"
             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>

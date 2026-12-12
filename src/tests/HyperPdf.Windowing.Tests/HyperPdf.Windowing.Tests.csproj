@@ -18,10 +18,13 @@
   <ItemGroup>
     <PackageReference Include="HyperPresentation.Platform.Linux" />
     <PackageReference Include="HyperPresentation.Platform.Windows" />
-    <PackageReference Include="HyperPresentation.Platform.MacOS" />
     <ProjectReference Include="..\..\HyperPdf.Viewer\HyperPdf.Viewer.csproj" />
     <ProjectReference Include="..\HyperPdf.TestAssets\HyperPdf.TestAssets.csproj" />
-    <!-- Built beside the tests so the macOS test can start it; its types are not used here. -->
-    <ProjectReference Include="..\HyperPdf.CocoaWindowRun\HyperPdf.CocoaWindowRun.csproj" />
+  </ItemGroup>
+
+  <!-- The solution builds the Cocoa runner separately; the portable test host launches it without loading its assemblies. -->
+  <ItemGroup Condition="'$(BuildMacOSTargets)' == 'true'">
+    <AssemblyMetadata Include="CocoaWindowRunner"
+                      Value="$(MSBuildProjectDirectory)/../HyperPdf.CocoaWindowRun/bin/$(Configuration)/$(TargetFramework)-macos/HyperPdf.CocoaWindowRun.app/Contents/MacOS/HyperPdf.CocoaWindowRun" />
   </ItemGroup>
 </Project>

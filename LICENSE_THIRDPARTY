@@ -214,7 +214,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Controls
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -244,7 +244,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Core
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -274,7 +274,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Platform.Linux
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -304,7 +304,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Platform.MacOS
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -334,7 +334,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Platform.Windows
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -364,7 +364,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Cpu
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -394,7 +394,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Direct3D
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -424,7 +424,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Direct3D12
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -454,7 +454,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Metal
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -484,7 +484,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Vulkan
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -514,7 +514,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Text
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -544,7 +544,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Windowing
-- Version: 4.0.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation

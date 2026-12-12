@@ -53,6 +53,11 @@ var head = rid switch
     "win-x64" or "win-arm64" => "HyperPdf.Head.Windows",
     _ => "HyperPdf.Head.MacOS",
 };
+var macOS = head == "HyperPdf.Head.MacOS";
+var framework = macOS ? "net11.0-macos" : "net11.0";
+string[] outputArguments = macOS
+    ? [$"-p:AppBundleDir={Path.Combine(output, "Hyper PDF Viewer.app")}"]
+    : ["-o", output];
 
 string[] arguments = [
     "publish",
@@ -60,11 +65,10 @@ string[] arguments = [
     "-c",
     "Release",
     "-f",
-    "net11.0",
+    framework,
     "-r",
     rid,
-    "-o",
-    output,
+    ..outputArguments,
     ..args[1..]];
 
 var status = await ScriptProcess.RunAsync(ScriptProcess.Dotnet, arguments, root, cancellation.Token);

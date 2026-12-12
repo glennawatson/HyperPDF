@@ -211,7 +211,7 @@ jobs:
       fail-fast: false
       matrix:
         rid: [osx-arm64, osx-x64]
-    runs-on: macos-latest
+    runs-on: xcode-27
     env:
       RID: ${{ matrix.rid }}
       VERSION: ${{ needs.version.outputs.version }}
@@ -224,29 +224,18 @@ jobs:
     - name: Setup .NET Environment
       uses: glennawatson/actions-common/.github/actions/dotnet-environment@b6db5397d4c9498202bd71a5ffce8869b0728d2b # main
       with:
-        src-folder: '.'
+        src-folder: src
+        solution-file: HyperPdf.slnx
         stamp-version: 'false'
         dotnet-versions: 11.0.x
+        install-workloads: 'true'
+        xcode-version: '27.2'
     - name: Publish Native AOT
       run: dotnet run --file src/tools/Publish.cs -- "${{ matrix.rid }}" "-p:Version=${{ needs.version.outputs.version }}" "-p:MinVerVersionOverride=${{ needs.version.outputs.version }}"
-    - name: Lay out the app bundle
-      uses: glennawatson/actions-common/.github/actions/macos-app-bundle@b6db5397d4c9498202bd71a5ffce8869b0728d2b # main
-      with:
-        source: artifacts/${{ matrix.rid }}
-        output: artifacts/macos-${{ matrix.rid }}.noindex/Hyper PDF Viewer.app
-        name: Hyper PDF Viewer
-        bundle-identifier: net.glennwatson.HyperPDF
-        version: ${{ needs.version.outputs.version }}
-        executable: hyperpdf
-        icon: packaging/macos/HyperPdf.icns
-        minimum-system-version: '12.0'
-        document-types: 'com.adobe.pdf: Viewer: PDF Document'
-        category: public.app-category.productivity
-        copyright: Copyright (c) 2026 Glenn Watson. MIT licensed.
-    - name: Move the text recognition data to Resources
-      run: mv "$APP/Contents/MacOS/tessdata" "$APP/Contents/Resources/tessdata"
-    - name: Move the third-party notices to Resources
-      run: mv "$APP/Contents/MacOS/THIRD-PARTY-NOTICES.md" "$APP/Contents/Resources/THIRD-PARTY-NOTICES.md"
+    - name: Stage the app bundle
+      run: |
+        mkdir -p "artifacts/macos-$RID.noindex"
+        mv "artifacts/$RID/Hyper PDF Viewer.app" "$APP"
     - name: Sign the app bundle (ad hoc)
       run: codesign --force --deep --sign - "$APP"
     - name: Build the DMG

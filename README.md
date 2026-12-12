@@ -13,7 +13,7 @@ Download a package from [GitHub releases](https://github.com/glennawatson/HyperP
 | System | Packages |
 |---|---|
 | Windows (x64 and ARM64) | MSI installer, MSIX package, portable zip, and the bare `.exe`. The MSIX needs Windows 10 version 2004 or later. |
-| macOS 12 or later (Apple silicon and Intel) | Disk image (`.dmg`) and app zip. |
+| macOS 15 or later (Apple silicon and Intel) | Disk image (`.dmg`) and app zip. |
 | Linux (x64 and ARM64) | AppImage, `.deb`, `.rpm` and `.tar.gz`. |
 
 1. Choose **Open**, or drop a PDF onto the window.

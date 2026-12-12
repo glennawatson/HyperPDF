@@ -1,7 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
-    <OutputType>Exe</OutputType>
+    <TargetFrameworks Condition="'$(BuildMacOSTargets)' == 'true'">$(MacOSTargetFrameworks)</TargetFrameworks>
+    <OutputType Condition="'$(BuildMacOSTargets)' == 'true'">Exe</OutputType>
+    <ApplicationId>net.glennwatson.HyperPDF.CocoaWindowRun</ApplicationId>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <!-- The two workloads share the same selected Xcode. -->
+    <ValidateXcodeVersion>false</ValidateXcodeVersion>
+    <RunWithOpen>false</RunWithOpen>
+    <UseHardenedRuntime>false</UseHardenedRuntime>
+    <TrimMode>copy</TrimMode>
+    <AppBundleDir Condition="'$(BuildMacOSTargets)' == 'true' and '$(TargetFramework)' != ''">$(MSBuildProjectDirectory)/bin/$(Configuration)/$(TargetFramework)/HyperPdf.CocoaWindowRun.app</AppBundleDir>
     <IsTestProject>false</IsTestProject>
     <IsBenchmarkProject>true</IsBenchmarkProject>
     <IsPackable>false</IsPackable>
@@ -10,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\HyperPdf.Viewer\HyperPdf.Viewer.csproj" />
-    <PackageReference Include="HyperPresentation.Platform.MacOS" />
+    <PackageReference Include="HyperPresentation.Platform.MacOS" Condition="'$(BuildMacOSTargets)' == 'true'" />
+    <Compile Remove="Program.cs" Condition="'$(BuildMacOSTargets)' != 'true'" />
   </ItemGroup>
 </Project>
