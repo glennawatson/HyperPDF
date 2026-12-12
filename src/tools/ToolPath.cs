@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.IO;
+using System.Runtime.CompilerServices;
 
 namespace HyperPdf.Scripts;
 
@@ -16,8 +17,7 @@ internal static class ToolPath
     internal static string FullPath(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        var parts = path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        if (Array.IndexOf(parts, "..") >= 0
+        if (HasParentSegment(path)
             || (Path.IsPathRooted(path) && !Path.IsPathFullyQualified(path))
             || (OperatingSystem.IsWindows() && path.Replace('/', '\\').StartsWith(@"\\", StringComparison.Ordinal)))
         {
@@ -81,7 +81,7 @@ internal static class ToolPath
     internal static string ChildPath(string root, string relative)
     {
         var parts = relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        if (Path.IsPathRooted(relative) || Array.IndexOf(parts, "..") >= 0)
+        if (Path.IsPathRooted(relative) || HasParentSegment(relative))
         {
             throw new ArgumentException("Expected a path under the selected directory.", nameof(relative));
         }
@@ -99,4 +99,13 @@ internal static class ToolPath
 
         return path;
     }
+
+    /// <summary>Checks for parent-directory segments, including segments Windows trims before opening.</summary>
+    /// <param name="path">The path as supplied.</param>
+    /// <returns>Whether it contains a parent traversal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool HasParentSegment(string path) =>
+        Array.Exists(
+            path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+            static part => part == ".." || (OperatingSystem.IsWindows() && part.TrimEnd(' ') == ".."));
 }

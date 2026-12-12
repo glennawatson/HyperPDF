@@ -23,9 +23,6 @@ public class HyperPdfEncryptedDocumentBenchmarks
     /// <summary>The threads that read pages at once.</summary>
     private const int Threads = 8;
 
-    /// <summary>The password of the document.</summary>
-    private const string Password = "benchmark";
-
     /// <summary>The encrypted document.</summary>
     private PdfDocument _document = null!;
 
@@ -34,8 +31,9 @@ public class HyperPdfEncryptedDocumentBenchmarks
     public void Setup()
     {
         using var plain = PdfDocumentReader.Open(TestPdf.CreateTextFilled(Pages, LinesPerPage), null);
-        var options = PdfCompactOptions.Default with { Encryption = new() { Algorithm = PdfEncryptionAlgorithm.Aes128, UserPassword = Password, OwnerPassword = Password } };
-        _document = PdfDocumentReader.Open(PdfCompactWriter.Save(plain.Objects, options), Password);
+        var passphrase = TestPassphrase.Create();
+        var options = PdfCompactOptions.Default with { Encryption = new() { Algorithm = PdfEncryptionAlgorithm.Aes128, UserPassword = passphrase, OwnerPassword = passphrase } };
+        _document = PdfDocumentReader.Open(PdfCompactWriter.Save(plain.Objects, options), passphrase);
     }
 
     /// <summary>Closes the document.</summary>

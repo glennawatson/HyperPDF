@@ -4,6 +4,7 @@
 #:property IsAotCompatible=false
 #:property PublishAot=false
 #:include SourceLines.cs
+#:include ToolPath.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -100,7 +101,7 @@ namespace HyperPdf.Scripts
         /// <exception cref="InvalidDataException">No measured benchmark windows were found.</exception>
         private static List<BenchmarkAllocations> ReadAll(string path, List<ExplainedAllocation> explained)
         {
-            var traces = Directory.Exists(path) ? Directory.GetFiles(path, "*.nettrace", SearchOption.AllDirectories) : [path];
+            var traces = ToolPath.TraceFiles(path);
             var result = new List<BenchmarkAllocations>(traces.Length);
             foreach (var trace in traces)
             {

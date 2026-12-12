@@ -4,6 +4,7 @@
 #:property IsAotCompatible=false
 #:property PublishAot=false
 #:include SourceLines.cs
+#:include ToolPath.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -128,7 +129,7 @@ namespace HyperPdf.Scripts
             var runs = new List<List<BenchmarkProfile>>();
             foreach (var path in paths.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
-                var traces = Directory.Exists(path) ? Directory.GetFiles(path, "*.nettrace", SearchOption.AllDirectories) : [path];
+                var traces = ToolPath.TraceFiles(path);
                 var run = new List<BenchmarkProfile>(traces.Length);
                 foreach (var trace in traces)
                 {

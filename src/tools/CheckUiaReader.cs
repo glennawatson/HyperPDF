@@ -1,10 +1,11 @@
 #!/usr/bin/env -S dotnet run --file
-#:property TargetFrameworks=net11.0-windows
+#:property TargetFramework=net11.0-windows
 #:property UseWPF=true
 #:property AllowUnsafeBlocks=true
 #:property IsAotCompatible=false
 #:property PublishAot=false
 #:include UiaNative.cs
+#:include ToolPath.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -62,18 +63,20 @@ namespace HyperPdf.Scripts
             }
 
             // Both must be existing files, and the PDF goes to the viewer as one argument, so a path with spaces stays whole.
-            var viewerPath = Path.GetFullPath(args[0]);
-            var pdfPath = Path.GetFullPath(args[1]);
-            if (!File.Exists(viewerPath) || !File.Exists(pdfPath))
+            var viewerFile = ToolPath.ExistingFile(ToolPath.FullPath(args[0]));
+            var pdf = ToolPath.ExistingFile(ToolPath.FullPath(args[1]));
+            if ((!viewerFile.Name.Equals("hyperpdf.exe", StringComparison.OrdinalIgnoreCase)
+                && !viewerFile.Name.Equals("HyperPdf.Head.Windows.exe", StringComparison.OrdinalIgnoreCase))
+                || !pdf.Extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
             {
-                await Console.Error.WriteLineAsync("The viewer and the PDF must both be existing files.").ConfigureAwait(false);
+                await Console.Error.WriteLineAsync("Pass the HyperPDF executable and a PDF file.").ConfigureAwait(false);
                 return UsageExitCode;
             }
 
             Environment.SetEnvironmentVariable("HYPERPRESENTATION_RENDER_BACKEND", "Cpu");
-            var start = new ProcessStartInfo(viewerPath) { RedirectStandardError = true };
-            start.ArgumentList.Add(pdfPath);
-            using var viewer = Process.Start(start) ?? throw new InvalidOperationException("The viewer did notstart.");
+            var start = new ProcessStartInfo(viewerFile.FullName) { UseShellExecute = false, RedirectStandardError = true };
+            start.ArgumentList.Add(pdf.FullName);
+            using var viewer = Process.Start(start) ?? throw new InvalidOperationException("The viewer did not start.");
             _ = Task.Run(async () =>
             {
                 string? line;

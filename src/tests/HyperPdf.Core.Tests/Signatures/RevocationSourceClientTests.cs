@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Formats.Asn1;
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -61,6 +62,9 @@ public sealed class RevocationSourceClientTests
         using var client = new RevocationSourceClient(handler);
 
         var reply = await client.GetOcspResponse(certificates.Leaf.RawData, certificates.Root.RawData).ToTask(cancellationToken);
+        var request = new AsnReader(handler.Body!, AsnEncodingRules.DER);
+        var certificateId = request.ReadSequence().ReadSequence().ReadSequence().ReadSequence().ReadSequence();
+        var algorithm = certificateId.ReadSequence();
 
         using (Assert.Multiple())
         {
@@ -68,8 +72,11 @@ public sealed class RevocationSourceClientTests
             await Assert.That(handler.Method).IsEqualTo(HttpMethod.Post);
             await Assert.That(handler.Uri).IsEqualTo(ResponderAddress);
             await Assert.That(handler.ContentType).IsEqualTo("application/ocsp-request");
-            await Assert.That(Convert.ToHexString(handler.Body!)).Contains(certificates.Leaf.SerialNumber);
-            await Assert.That(Convert.ToHexString(handler.Body!)).Contains(Convert.ToHexString(CryptographicOperations.HashData(HashAlgorithmName.SHA1, certificates.Leaf.IssuerName.RawData)));
+            await Assert.That(algorithm.ReadObjectIdentifier()).IsEqualTo("2.16.840.1.101.3.4.2.1");
+            await Assert.That(algorithm.HasData).IsFalse();
+            await Assert.That(certificateId.ReadOctetString()).IsEquivalentTo(SHA256.HashData(certificates.Leaf.IssuerName.RawData));
+            await Assert.That(certificateId.ReadOctetString()).IsEquivalentTo(SHA256.HashData(certificates.Root.PublicKey.EncodedKeyValue.RawData));
+            await Assert.That(certificateId.ReadInteger()).IsEqualTo(new(Convert.FromHexString(certificates.Leaf.SerialNumber), isUnsigned: true, isBigEndian: true));
         }
     }
 

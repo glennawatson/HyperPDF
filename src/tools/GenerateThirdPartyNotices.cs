@@ -1,6 +1,7 @@
 #!/usr/bin/env -S dotnet run --file
 #:property IsAotCompatible=false
 #:property PublishAot=false
+#:include ToolPath.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -206,22 +207,33 @@ namespace HyperPdf.Scripts
         /// <summary>Writes a file only when its content changed, so incremental builds keep the timestamp.</summary>
         /// <param name="file">The path.</param>
         /// <param name="content">The content.</param>
+        /// <exception cref="ArgumentException">The path does not name an output file.</exception>
         private static void WriteIfChanged(string file, string content)
         {
-            if (File.Exists(file) && File.ReadAllText(file) == content)
+            var requested = ToolPath.FullPath(file);
+            var folder = Path.GetDirectoryName(requested) ?? throw new ArgumentException("Expected an output file.", nameof(file));
+            var output = ToolPath.ChildPath(folder, Path.GetFileName(requested));
+            if (File.Exists(output) && File.ReadAllText(output) == content)
             {
                 return;
             }
 
-            var folder = Path.GetDirectoryName(Path.GetFullPath(file));
-            if (!string.IsNullOrEmpty(folder))
+            _ = Directory.CreateDirectory(folder);
+            var temporary = ToolPath.ChildPath(folder, $"{Path.GetFileName(output)}.{Guid.NewGuid():N}.tmp");
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                _ = Directory.CreateDirectory(folder);
+                using var writer = new StreamWriter(stream, new UTF8Encoding(false));
+                writer.Write(content);
             }
 
-            var temporary = $"{file}.{Environment.ProcessId}.tmp";
-            File.WriteAllText(temporary, content, new UTF8Encoding(false));
-            File.Move(temporary, file, true);
+            try
+            {
+                File.Move(temporary, output, true);
+            }
+            finally
+            {
+                File.Delete(temporary);
+            }
         }
 
         /// <summary>Reads project.assets.json files.</summary>

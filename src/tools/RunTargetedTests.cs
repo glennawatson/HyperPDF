@@ -10,6 +10,7 @@ using System.Diagnostics;
 using HyperPdf.Scripts;
 
 const int usageError = 2;
+
 const string usage = "Usage: RunTargetedTests.cs <project> <net11.0|all> <class> [class ...] [--ready-dependencies]."
     + " Runs only the named classes in one build and test command."
     + " Use --ready-dependencies only after a successful build when referenced projects have not changed.";
@@ -28,26 +29,35 @@ if (args is not [var project, var framework, .. var selections]
 }
 
 var ready = selections is [.., "--ready-dependencies"];
+
 var classes = ready ? selections[..^1] : selections;
-if (classes.Length == 0 || classes.Any(static name => !IsClassName(name)))
+
+if (classes.Length == 0 || Array.Exists(classes, static name => !IsClassName(name)))
 {
     Console.Error.WriteLine(usage);
     return usageError;
 }
 
 var root = ScriptProcess.Root();
+
 var projectPath = Path.GetFullPath(project, root);
+
 if (!File.Exists(projectPath) || Path.GetExtension(projectPath) != ".csproj")
 {
     Console.Error.WriteLine("The project must be an existing .csproj file.");
     return usageError;
 }
 
-var segment = classes.Length == 1 ? classes[0] : string.Join('|', classes.Select(static name => $"({name})"));
+var segment = classes.Length == 1 ? classes[0] : string.Join('|', Array.ConvertAll(classes, static name => $"({name})"));
+
 var filter = $"/*/*/{segment}/*";
+
 string[] frameworks = framework == "all" ? [] : ["--framework", framework];
+
 string[] dependencies = ready ? ["--no-dependencies"] : [];
+
 using var cancellation = new CancellationTokenSource();
+
 Console.CancelKeyPress += (_, e) =>
 {
     e.Cancel = true;
@@ -55,6 +65,7 @@ Console.CancelKeyPress += (_, e) =>
 };
 
 var elapsed = Stopwatch.StartNew();
+
 try
 {
     var result = await ScriptProcess.RunAsync(
@@ -76,9 +87,7 @@ catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
     return 1;
 }
 
-/// <summary>Accepts exact class identifiers, not filter operators or wildcards.</summary>
-/// <param name="name">The requested class name.</param>
-/// <returns>Whether the name can be used as one exact filter selection.</returns>
+// Accept exact class identifiers, not filter operators or wildcards.
 static bool IsClassName(string name)
 {
     if (name.Length == 0 || !(char.IsLetter(name[0]) || name[0] == '_'))

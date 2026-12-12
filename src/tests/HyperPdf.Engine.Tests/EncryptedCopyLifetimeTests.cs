@@ -27,7 +27,7 @@ public sealed class EncryptedCopyLifetimeTests
     private const int TextLength = 20;
 
     /// <summary>The owner password the document is opened with.</summary>
-    private const string OwnerPassword = "owner-pass";
+    private static readonly string OwnerPassword = TestPassphrase.Create();
 
     /// <summary>The signing time every test uses.</summary>
     private static readonly DateTimeOffset Time = new(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
@@ -237,7 +237,7 @@ public sealed class EncryptedCopyLifetimeTests
     {
         using var plain = new HyperPdfTestDocument(TestPdf.Create(Pages));
         await using var output = new MemoryStream();
-        var request = new ProtectionRequest { Format = ProtectionFormat.Strong, UserPassword = "user-pass", OwnerPassword = OwnerPassword, Permissions = ProtectionPermissions.All };
+        var request = new ProtectionRequest { Format = ProtectionFormat.Strong, UserPassword = TestPassphrase.Create(), OwnerPassword = OwnerPassword, Permissions = ProtectionPermissions.All };
         var result = await DocumentFeature<IDocumentProtector>.Cast(plain.Document)!.Protect(request, output).ToTask(cancellationToken);
         await Assert.That(result.Written).IsTrue().Because(result.Refusal ?? string.Empty);
         var path = Path.Combine(Path.GetTempPath(), $"hyperpdf-encrypted-copy-{Guid.NewGuid():N}.pdf");

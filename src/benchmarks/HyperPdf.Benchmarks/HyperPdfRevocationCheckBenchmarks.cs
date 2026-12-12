@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
-using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using BenchmarkDotNet.Attributes;
 using HyperPdf.TestAssets;
@@ -19,9 +18,6 @@ public class HyperPdfRevocationCheckBenchmarks
 
     /// <summary>The days a certificate is valid for.</summary>
     private const int ValidDays = 30;
-
-    /// <summary>The key that signs the certificates and the responses.</summary>
-    private ECDsa _issuerKey = null!;
 
     /// <summary>The issuing certificate.</summary>
     private X509Certificate2 _issuer = null!;
@@ -43,18 +39,14 @@ public class HyperPdfRevocationCheckBenchmarks
     {
         var from = TimeProvider.System.GetUtcNow().AddDays(-1);
         var to = from.AddDays(ValidDays);
-        _issuerKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var authority = new CertificateRequest("CN=Benchmark Authority", _issuerKey, HashAlgorithmName.SHA256);
-        authority.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
-        _issuer = authority.CreateSelfSigned(from, to);
+        _issuer = EcdsaTestCertificates.CreateIssuer("CN=Benchmark Authority", from, to);
+        using var issuerKey = _issuer.GetECDsaPrivateKey() ?? throw new InvalidOperationException("The benchmark issuer has no signing key.");
         _leaves = new X509Certificate2[Certificates];
         var responses = new byte[Certificates][];
         for (var i = 0; i < Certificates; i++)
         {
-            using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-            var request = new CertificateRequest($"CN=Leaf {i}", key, HashAlgorithmName.SHA256);
-            _leaves[i] = request.Create(_issuer, from, to, [SerialPrefix, (byte)i]);
-            responses[i] = OcspResponses.Build(_issuerKey, _issuer, _leaves[i], from, false);
+            _leaves[i] = EcdsaTestCertificates.Issue(_issuer, $"CN=Leaf {i}", from, to, [SerialPrefix, (byte)i]);
+            responses[i] = OcspResponses.Build(issuerKey, _issuer, _leaves[i], from, false);
         }
 
         _store = new([_issuer.RawData], responses, [], new ReadOnlyDictionary<string, PdfValidationRelatedInfo>(new Dictionary<string, PdfValidationRelatedInfo>(StringComparer.Ordinal)));
@@ -64,7 +56,7 @@ public class HyperPdfRevocationCheckBenchmarks
         }
     }
 
-    /// <summary>Releases the certificates and the key.</summary>
+    /// <summary>Releases the certificates.</summary>
     [GlobalCleanup]
     public void Cleanup()
     {
@@ -74,7 +66,6 @@ public class HyperPdfRevocationCheckBenchmarks
         }
 
         _issuer.Dispose();
-        _issuerKey.Dispose();
     }
 
     /// <summary>Checks every certificate against the store.</summary>

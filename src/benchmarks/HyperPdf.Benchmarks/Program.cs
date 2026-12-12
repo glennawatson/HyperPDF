@@ -8,6 +8,7 @@ using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Engines;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Running;
+using HyperPdf.Scripts;
 using Microsoft.Diagnostics.Tracing.Parsers;
 
 namespace HyperPdf.Benchmarks;
@@ -68,14 +69,15 @@ public static class Program
     private static ManualConfig CreateConfig(string[] args, bool cpuLines)
     {
         var config = ManualConfig.Create(DefaultConfig.Instance);
-        config.ArtifactsPath = ArtifactsPath(args);
+        var artifacts = ArtifactsPath(args);
+        config.ArtifactsPath = Directory.CreateDirectory(artifacts).FullName;
         if (cpuLines)
         {
-            _ = config.AddJob(new Job().WithEnvironmentVariables(CpuTrace(ArtifactsPath(args))).AsMutator());
+            _ = config.AddJob(new Job().WithEnvironmentVariables(CpuTrace(config.ArtifactsPath)).AsMutator());
         }
         else if (Array.IndexOf(args, "--profiler") < 0)
         {
-            _ = config.AddJob(new Job().WithEnvironmentVariables(AllocationTrace(ArtifactsPath(args))).AsMutator());
+            _ = config.AddJob(new Job().WithEnvironmentVariables(AllocationTrace(config.ArtifactsPath)).AsMutator());
         }
 
         return config;
@@ -89,7 +91,6 @@ public static class Program
     /// <returns>The environment variables.</returns>
     private static EnvironmentVariable[] CpuTrace(string artifacts)
     {
-        _ = Directory.CreateDirectory(artifacts);
         var sampler = string.Create(CultureInfo.InvariantCulture, $"Microsoft-DotNETCore-SampleProfiler:0x0:{(int)EventLevel.Verbose}");
         var runtime = string.Create(CultureInfo.InvariantCulture, $"{ClrTraceEventParser.ProviderName}:0x{JitKeywords:X}:{(int)EventLevel.Verbose}");
         var engine = string.Create(CultureInfo.InvariantCulture, $"{EngineEventSource.SourceName}:0xFFFFFFFFFFFFFFFF:{(int)EventLevel.Verbose}");
@@ -109,7 +110,6 @@ public static class Program
     /// <returns>The environment variables.</returns>
     private static EnvironmentVariable[] AllocationTrace(string artifacts)
     {
-        _ = Directory.CreateDirectory(artifacts);
         var runtime = string.Create(CultureInfo.InvariantCulture, $"{ClrTraceEventParser.ProviderName}:0x{AllocationKeywords:X}:{(int)EventLevel.Verbose}");
         var engine = string.Create(CultureInfo.InvariantCulture, $"{EngineEventSource.SourceName}:0xFFFFFFFFFFFFFFFF:{(int)EventLevel.Verbose}");
         return
@@ -128,7 +128,7 @@ public static class Program
         var at = Array.IndexOf(args, "--artifacts");
         if (at >= 0 && at + 1 < args.Length)
         {
-            return Path.GetFullPath(args[at + 1]);
+            return ToolPath.FullPath(args[at + 1]);
         }
 
         for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)

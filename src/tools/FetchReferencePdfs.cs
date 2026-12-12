@@ -1,5 +1,6 @@
 #!/usr/bin/env -S dotnet run --file
 #:property TargetFramework=net11.0
+#:include ToolPath.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -69,8 +70,8 @@ internal static class FetchReferencePdfs
             throw new ArgumentException("Provide a manifest path, destination directory and one or more reference PDF IDs.");
         }
 
-        var manifestPath = Path.GetFullPath(args[0]);
-        var destination = Path.GetFullPath(args[1]);
+        var manifestPath = ToolPath.ExistingFile(ToolPath.FullPath(args[0])).FullName;
+        var destination = ToolPath.FullPath(args[1]);
         var requestedIds = GetRequestedIds(args);
         _ = Directory.CreateDirectory(destination);
 
@@ -321,7 +322,7 @@ internal static class FetchReferencePdfs
     /// <exception cref="InvalidDataException">The response does not match the manifest.</exception>
     private static async Task FetchOneAsync(HttpClient client, ReferencePdfEntry entry, string destination, CancellationToken cancellationToken)
     {
-        var path = Path.GetFullPath(Path.Combine(destination, entry.Id + DocumentExtension));
+        var path = ToolPath.ChildPath(destination, entry.Id + DocumentExtension);
         EnsureInsideDirectory(path, destination);
         if (await IsVerifiedCacheAsync(path, entry, cancellationToken))
         {

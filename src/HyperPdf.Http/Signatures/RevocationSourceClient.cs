@@ -33,8 +33,8 @@ public sealed class RevocationSourceClient : ISignatureRevocationSource, IDispos
     /// <summary>How long a server may take to answer.</summary>
     private const int TimeoutSeconds = 15;
 
-    /// <summary>The object identifier of the SHA-1 digest, which RFC 6960 interoperability requires for the certificate identifier.</summary>
-    private const string Sha1Oid = "1.3.14.3.2.26";
+    /// <summary>The object identifier of the SHA-256 digest used for certificate identifiers in RFC 9919.</summary>
+    private const string Sha256Oid = "2.16.840.1.101.3.4.2.1";
 
     /// <summary>The object identifier of the CRL distribution points extension.</summary>
     private const string CrlDistributionPointsOid = "2.5.29.31";
@@ -151,13 +151,12 @@ public sealed class RevocationSourceClient : ISignatureRevocationSource, IDispos
                         {
                             using (writer.PushSequence())
                             {
-                                writer.WriteObjectIdentifier(Sha1Oid);
-                                writer.WriteNull();
+                                writer.WriteObjectIdentifier(Sha256Oid);
                             }
 
-                            // The format fixes SHA-1 for the certificate identifier; it only names the certificate and protects nothing.
-                            writer.WriteOctetString(CryptographicOperations.HashData(HashAlgorithmName.SHA1, subject.IssuerName.RawData));
-                            writer.WriteOctetString(CryptographicOperations.HashData(HashAlgorithmName.SHA1, issuer.PublicKey.EncodedKeyValue.RawData));
+                            // RFC 9919 requires SHA-256 for the issuer name and public-key hashes.
+                            writer.WriteOctetString(SHA256.HashData(subject.IssuerName.RawData));
+                            writer.WriteOctetString(SHA256.HashData(issuer.PublicKey.EncodedKeyValue.RawData));
                             writer.WriteIntegerUnsigned(Convert.FromHexString(subject.SerialNumber));
                         }
                     }

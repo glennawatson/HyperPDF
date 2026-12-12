@@ -1,5 +1,6 @@
 #!/usr/bin/env -S dotnet run --file
 #:property TargetFramework=net11.0
+#:include ToolPath.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -33,13 +34,14 @@ internal static class PackScriptFonts
             throw new ArgumentException("Provide the folder of Noto*-Regular.ttf files and the folder to write the .ttf.z files to.");
         }
 
-        var output = Path.GetFullPath(args[1]);
+        var source = ToolPath.FullPath(args[0]);
+        var output = ToolPath.FullPath(args[1]);
         _ = Directory.CreateDirectory(output);
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(TimeoutMinutes));
         var packed = 0;
-        foreach (var path in Directory.GetFiles(Path.GetFullPath(args[0]), "Noto*-Regular.ttf"))
+        foreach (var path in Directory.EnumerateFiles(source, "Noto*-Regular.ttf", ToolPath.Files(false)))
         {
-            var target = Path.Combine(output, $"{Path.GetFileName(path)}.z");
+            var target = ToolPath.ChildPath(output, $"{Path.GetFileName(path)}.z");
             var before = await PackAsync(path, target, timeout.Token).ConfigureAwait(false);
             await Console.Out.WriteLineAsync($"{Path.GetFileName(target)}: {before} -> {new FileInfo(target).Length} bytes").ConfigureAwait(false);
             packed++;

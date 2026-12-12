@@ -183,29 +183,29 @@ public static class KdeGlobalsParser
     /// <summary>Gets a colour or a fallback.</summary>
     /// <param name="ini">The parsed file.</param>
     /// <param name="section">The section.</param>
-    /// <param name="key">The key.</param>
+    /// <param name="entryName">The setting name.</param>
     /// <param name="fallback">The fallback.</param>
     /// <returns>The colour.</returns>
-    private static uint GetColor(Dictionary<string, Dictionary<string, string>> ini, string section, string key, uint fallback) =>
-        TryGetColor(ini, section, key, out var color) ? color : fallback;
+    private static uint GetColor(Dictionary<string, Dictionary<string, string>> ini, string section, string entryName, uint fallback) =>
+        TryGetColor(ini, section, entryName, out var color) ? color : fallback;
 
     /// <summary>Gets a colour.</summary>
     /// <param name="ini">The parsed file.</param>
     /// <param name="section">The section.</param>
-    /// <param name="key">The key.</param>
+    /// <param name="entryName">The setting name.</param>
     /// <param name="color">The colour.</param>
     /// <returns><see langword="true"/> when found.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool TryGetColor(Dictionary<string, Dictionary<string, string>> ini, string section, string key, out uint color) =>
-        TryParseColor(Get(ini, section, key), out color);
+    private static bool TryGetColor(Dictionary<string, Dictionary<string, string>> ini, string section, string entryName, out uint color) =>
+        TryParseColor(Get(ini, section, entryName), out color);
 
     /// <summary>Gets a raw value.</summary>
     /// <param name="ini">The parsed file.</param>
     /// <param name="section">The section.</param>
-    /// <param name="key">The key.</param>
+    /// <param name="entryName">The setting name.</param>
     /// <returns>The value or <see langword="null"/>.</returns>
-    private static string? Get(Dictionary<string, Dictionary<string, string>> ini, string section, string key) =>
-        ini.TryGetValue(section, out var values) && values.TryGetValue(key, out var value) ? value : null;
+    private static string? Get(Dictionary<string, Dictionary<string, string>> ini, string section, string entryName) =>
+        ini.TryGetValue(section, out var values) && values.TryGetValue(entryName, out var value) ? value : null;
 
     /// <summary>Parses INI text into sections of key/value pairs.</summary>
     /// <param name="content">The text.</param>

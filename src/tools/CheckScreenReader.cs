@@ -3,6 +3,7 @@
 #:property IsAotCompatible=false
 #:property PublishAot=false
 #:include ScriptProcess.cs
+#:include ToolPath.cs
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
@@ -92,12 +93,11 @@ while (appIndex < args.Length && args[appIndex].StartsWith("--", StringCompariso
 // The options are followed by the application's path.
 ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(appIndex, args.Length, nameof(args));
 
-var app = Path.GetFullPath(args[appIndex]);
+var app = ToolPath.ExistingFile(ToolPath.FullPath(args[appIndex]));
 
-// The check starts the application it is given, so it must be a file that exists.
-if (!File.Exists(app))
+if (app.Name is not ("hyperpdf" or "HyperPdf.Head.Linux"))
 {
-    throw new ArgumentException($"'{app}' is not an application file.", nameof(args));
+    throw new ArgumentException("Pass the HyperPDF executable, not an arbitrary command.", nameof(args));
 }
 
 var minimumIndex = appIndex + 1;
@@ -211,7 +211,7 @@ try
         token,
         environment);
 
-    Start(app, [pdf]);
+    Start(app.FullName, [pdf]);
     string? failure = null;
     var readResult = 0;
     await PollAsync(

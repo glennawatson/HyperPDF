@@ -221,13 +221,10 @@ public sealed class ExternalSignViewModelTests
     {
         using var test = new TestServices();
         var now = TimeProvider.System.GetUtcNow();
-        using var rootKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var rootRequest = new CertificateRequest("CN=Chain Root", rootKey, HashAlgorithmName.SHA256);
-        rootRequest.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
-        using var root = rootRequest.CreateSelfSigned(now.AddDays(-1), now.AddDays(ValidDays));
-        using var leafKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var leafRequest = new CertificateRequest("CN=Chain Leaf", leafKey, HashAlgorithmName.SHA256);
-        using var leaf = leafRequest.Create(root, now.AddDays(-1), now.AddDays(ValidDays), BitConverter.GetBytes(Serial));
+        var from = now.AddDays(-1);
+        var until = now.AddDays(ValidDays);
+        using var root = EcdsaTestCertificates.CreateIssuer("CN=Chain Root", from, until);
+        using var leaf = EcdsaTestCertificates.Issue(root, "CN=Chain Leaf", from, until, BitConverter.GetBytes(Serial));
         var bundle = Path.Combine(test.Directory, "bundle.pem");
 
         // The root is written first, so the order in the file is not the order of the chain.

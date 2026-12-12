@@ -73,17 +73,17 @@ public sealed class ViewerChromeTests
     /// <summary>The turns of the loop given to a dialog that should not come back.</summary>
     private const int SettleTurns = 10;
 
-    /// <summary>The password of the locked test document.</summary>
-    private const string Password = "open-sesame";
-
-    /// <summary>What the typing box shows for that password: one dot for each character.</summary>
-    private const string MaskedPassword = "•••••••••••";
-
     /// <summary>The name of the settings file each run keeps in its own folder.</summary>
     private const string SettingsFile = "settings.json";
 
     /// <summary>The divisor that finds the middle of a control.</summary>
     private const double Half = 2;
+
+    /// <summary>The password of the locked test document.</summary>
+    private static readonly string Password = TestPassphrase.Create();
+
+    /// <summary>What the typing box shows for that password: one dot for each character.</summary>
+    private static readonly string MaskedInput = new('•', Password.Length);
 
     /// <summary>The tab strip, toolbar and status bar are drawn, and their controls change the page, open menus and files, and copy text.</summary>
     /// <returns>A task.</returns>
@@ -268,7 +268,7 @@ public sealed class ViewerChromeTests
         await Assert.That(outcome.AskedFirst).IsTrue();
         await Assert.That(outcome.DeclinedStaysClosed).IsTrue();
         await Assert.That(outcome.AskedAgainOnReturn).IsTrue();
-        await Assert.That(outcome.ShownWhileTyping).IsEqualTo(MaskedPassword);
+        await Assert.That(outcome.ShownWhileTyping).IsEqualTo(MaskedInput);
         await Assert.That(outcome.Opened).IsTrue();
     }
 
@@ -334,7 +334,7 @@ public sealed class ViewerChromeTests
     private static LockedOutcome RunLocked(string folder)
     {
         var path = Path.Combine(folder, "locked.pdf");
-        File.WriteAllBytes(path, UserPasswordPdf.Create(Password, "owner"));
+        File.WriteAllBytes(path, UserPasswordPdf.Create(Password, TestPassphrase.Create()));
         using var window = new HeadlessWindow(Width, Height);
         var context = ViewerSession.UseWindowThread(window);
         using var services = new AppServices(new SettingsStore(Path.Combine(folder, SettingsFile)), new HyperPdfEngine(), new FallbackPlatform(), new ViewerRenderHead(window));
