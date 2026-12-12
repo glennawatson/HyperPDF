@@ -1,0 +1,54 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.BatchActionsView",
+  "viewModel": "HyperPdf.ViewModels.Output.BatchActionsViewModel",
+  "interactions": [
+    { "bind": "InputsInteraction", "files": { "title": "Choose the documents", "multiple": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } },
+    { "bind": "InputFolderInteraction", "files": { "title": "Choose a folder of documents", "folders": true } },
+    { "bind": "OutputFolderInteraction", "files": { "title": "Choose where to save the results", "folders": true } },
+    { "bind": "LoadInteraction", "files": { "title": "Load an action", "filters": [ { "name": "Actions", "patterns": [ "*.json" ] } ] } },
+    { "bind": "SaveInteraction", "files": { "title": "Save the action", "save": true, "filters": [ { "name": "Actions", "patterns": [ "*.json" ] } ] } }
+  ],
+  "root": {
+    "type": "Dialog",
+    "title": "Batch actions",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          {
+            "type": "Row",
+            "children": [
+              { "type": "Button", "name": "chooseInputs", "text": "Choose documents…", "clicked": { "command": "ChooseInputsCommand" } },
+              { "type": "Button", "name": "chooseInputFolder", "text": "Choose a folder…", "clicked": { "command": "ChooseInputFolderCommand" } }
+            ]
+          },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "Button", "name": "chooseOutputFolder", "text": "Save results to…", "clicked": { "command": "ChooseOutputFolderCommand" } },
+              { "type": "Label", "name": "outputFolder", "text": { "bind": "OutputFolder" } }
+            ]
+          },
+          { "type": "CheckBox", "name": "removeMetadata", "text": "Remove document information", "isChecked": { "bind": "RemoveMetadata", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "removeScripts", "text": "Remove scripts", "isChecked": { "bind": "RemoveScripts", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "removeAttachments", "text": "Remove attached files", "isChecked": { "bind": "RemoveAttachments", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "optimize", "text": "Make the files smaller", "isChecked": { "bind": "Optimize", "mode": "twoWay" } },
+          { "type": "BusyIndicator", "name": "busy", "isVisible": { "bind": "IsRunning" } },
+          { "type": "ListView", "name": "results", "grow": 1, "visibleRows": 10, "itemList": { "bind": "Results" } },
+          { "type": "Label", "name": "status", "text": { "bind": "Status" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "load", "text": "Load action…", "clicked": { "command": "LoadActionCommand" } },
+              { "type": "Button", "name": "save", "text": "Save action…", "clicked": { "command": "SaveActionCommand" } },
+              { "type": "Button", "name": "run", "text": "Run", "isDefault": true, "clicked": { "command": "RunCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "clicked": { "command": "StopCommand" } },
+              { "type": "Button", "name": "close", "text": "Close", "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -16,6 +16,7 @@
     { "bind": "ConfirmInteraction", "view": "HyperPdf.Desktop.Views.ConfirmView" },
     { "bind": "ShowLicencesInteraction" },
     { "bind": "ShowFolderSearchInteraction" },
+    { "bind": "BatchActionsInteraction" },
     { "bind": "ClipboardTextInteraction", "clipboard": "paste" }
   ],
   "root": {
