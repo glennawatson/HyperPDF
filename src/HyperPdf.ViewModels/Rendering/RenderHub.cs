@@ -63,6 +63,7 @@ public sealed partial class RenderHub : ReactiveObject, IDisposable
         Cache = new(cacheBytes);
         _surfaceFactory = head.CreateSurfaceFactory(RequestSoftwareRecovery);
         Scheduler = new(_surfaceFactory, RenderScheduler.DefaultWorkers);
+        Sheets = new(_surfaceFactory, cacheBytes, RenderScheduler.DefaultWorkers);
         Preparer = new(HasVisibleWork, UnderPressure, NeighbourPagePreparer.DefaultDebounce, TaskPoolSequencer.Default);
         TilesArrived = this.WhenChanged(static hub => hub.TileVersion).Skip(1).AsSignal();
         PreviewsArrived = this.WhenChanged(static hub => hub.PreviewVersion).Skip(1).AsSignal();
@@ -86,6 +87,7 @@ public sealed partial class RenderHub : ReactiveObject, IDisposable
         _subscriptions.Add(Preparer);
         _subscriptions.Add(Scheduler);
         _subscriptions.Add(Cache);
+        _subscriptions.Add(Sheets);
     }
 
     /// <summary>Gets notifications, on the UI thread, that new tiles were added to the cache.</summary>
@@ -113,6 +115,9 @@ public sealed partial class RenderHub : ReactiveObject, IDisposable
 
     /// <summary>Gets the worker that prepares the pages next to the one being read.</summary>
     public NeighbourPagePreparer Preparer { get; }
+
+    /// <summary>Gets the renderer whose threads and tile cache the page views draw from.</summary>
+    public HyperPresentation.Controls.Sheets.SheetRenderer Sheets { get; }
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

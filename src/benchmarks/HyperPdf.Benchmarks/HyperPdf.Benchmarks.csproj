@@ -26,7 +26,7 @@
     <PackageReference Include="HyperPresentation.Rendering.Direct3D" />
     <PackageReference Include="HyperPresentation.Rendering.Direct3D12" />
     <ProjectReference Include="..\..\HyperPdf.Localisation\HyperPdf.Localisation.csproj" />
-    <ProjectReference Include="..\..\HyperPdf.Viewer\HyperPdf.Viewer.csproj" />
+    <ProjectReference Include="..\..\HyperPdf.Desktop\HyperPdf.Desktop.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Platform.Cups\HyperPdf.Platform.Cups.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Platform.Linux\HyperPdf.Platform.Linux.csproj" />
     <ProjectReference Include="..\..\HyperPdf.Engine\HyperPdf.Engine.csproj" />
@@ -48,15 +48,11 @@
     <Compile Remove="SelectionRectsBenchmarks.cs" />
   </ItemGroup>
 
-  <!-- Newer refs have the toolkit-neutral presentation layer, which brings the view models, so their sources are referenced and not linked. -->
+  <!-- Newer refs have the view models, so their sources are referenced and not linked. -->
   <ItemGroup Condition="'$(ViewModelsProject)' == 'true'">
-    <ProjectReference Include="..\..\HyperPdf.Presentation\HyperPdf.Presentation.csproj" />
 
     <!-- The view model tests' services with a fake render head, so a benchmark can open a document in a tab without a window. -->
     <Compile Include="..\..\tests\HyperPdf.ViewModels.Tests\TestServices.cs" Link="ViewModelSupport\TestServices.cs" />
-    <!-- The window with no display and its bridge, so a benchmark can run the native viewer end to end. -->
-    <Compile Include="..\..\tests\HyperPdf.Windowing.Tests\HeadlessWindow.cs" Link="ViewerSupport\HeadlessWindow.cs" />
-    <Compile Include="..\..\tests\HyperPdf.Windowing.Tests\RecordingAccessibilityBridge.cs" Link="ViewerSupport\RecordingAccessibilityBridge.cs" />
     <Compile Include="..\..\tests\HyperPdf.ViewModels.Tests\TestHeads.cs" Link="ViewModelSupport\TestHeads.cs" />
     <Compile Include="..\..\tests\HyperPdf.ViewModels.Tests\TestWait.cs" Link="ViewModelSupport\TestWait.cs" />
     <Compile Include="..\..\tests\HyperPdf.ViewModels.Tests\Fake*.cs" Link="ViewModelSupport\%(Filename)%(Extension)" />

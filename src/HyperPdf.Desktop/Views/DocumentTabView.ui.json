@@ -1,0 +1,58 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.DocumentTabView",
+  "viewModel": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel",
+  "root": {
+    "type": "TabPage",
+    "header": { "bind": "Title" },
+    "isClosable": true,
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          {
+            "type": "Row",
+            "name": "navigation",
+            "children": [
+              { "type": "Button", "name": "back", "text": "Back", "clicked": { "command": "GoBackCommand" } },
+              { "type": "Button", "name": "forward", "text": "Forward", "clicked": { "command": "GoForwardCommand" } },
+              { "type": "Button", "name": "first", "text": "First page", "clicked": { "command": "FirstPageCommand" } },
+              { "type": "Button", "name": "previous", "text": "Previous page", "clicked": { "command": "PreviousPageCommand" } },
+              { "type": "TextField", "name": "page", "columns": 5, "placeholder": "Page", "text": { "bind": "PageEntry", "mode": "twoWay" } },
+              { "type": "Button", "name": "go", "text": "Go", "clicked": { "command": "GoToPageEntryCommand" } },
+              { "type": "Button", "name": "next", "text": "Next page", "clicked": { "command": "NextPageCommand" } },
+              { "type": "Button", "name": "last", "text": "Last page", "clicked": { "command": "LastPageCommand" } },
+              { "type": "Button", "name": "zoomOut", "text": "Zoom out", "clicked": { "command": "ZoomOutCommand" } },
+              { "type": "Label", "name": "zoomText", "text": { "bind": "ZoomText" } },
+              { "type": "Button", "name": "zoomIn", "text": "Zoom in", "clicked": { "command": "ZoomInCommand" } },
+              { "type": "Button", "name": "fitWidth", "text": "Fit width", "clicked": { "command": "FitWidthCommand" } },
+              { "type": "Button", "name": "fitPage", "text": "Fit page", "clicked": { "command": "FitPageCommand" } },
+              { "type": "Button", "name": "save", "text": "Save", "clicked": { "command": "SaveCommand" } },
+              { "type": "Button", "name": "print", "text": "Print", "clicked": { "command": "PrintCommand" } }
+            ]
+          },
+          {
+            "type": "Row",
+            "name": "password",
+            "isVisible": { "bind": "NeedsPassword" },
+            "children": [
+              { "type": "Label", "text": "This document is locked. Enter its password to open it." },
+              { "type": "TextField", "name": "passwordEntry", "kind": "password", "text": { "bind": "PasswordEntry", "mode": "twoWay" } },
+              { "type": "Button", "name": "unlock", "text": "Open", "isDefault": true, "clicked": { "command": "SubmitPasswordCommand" } }
+            ]
+          },
+          { "type": "Label", "name": "error", "text": { "bind": "ErrorMessage" } },
+          {
+            "type": "SheetView",
+            "name": "pages",
+            "grow": 1,
+            "source": { "bind": "Sheets" },
+            "renderer": { "bind": "SheetRenderer", "mode": "oneTime" },
+            "zoom": { "bind": "Zoom" },
+            "currentSheet": { "bind": "CurrentPageIndex" }
+          }
+        ]
+      }
+    ]
+  }
+}

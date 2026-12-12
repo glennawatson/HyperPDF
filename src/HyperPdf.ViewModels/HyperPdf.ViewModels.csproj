@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Toolkit-free view models, services and render hub for the HyperPDF viewer, so any render head can present them.</Description>
+    <Description>View models, services and render hub for the HyperPDF viewer, which HyperPresentation layouts bind to.</Description>
     <RootNamespace>HyperPdf.ViewModels</RootNamespace>
   </PropertyGroup>
 
@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="HyperPresentation.Controls" />
     <PackageReference Include="ReactiveUI" />
     <PackageReference Include="ReactiveUI.Binding" />
     <PackageReference Include="ReactiveUI.Primitives.ObservableEvents" PrivateAssets="all" />
@@ -24,7 +25,6 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="HyperPdf.ViewModels.Tests" />
-    <InternalsVisibleTo Include="HyperPdf.Presentation.Tests" />
     <InternalsVisibleTo Include="HyperPdf.Benchmarks" />
   </ItemGroup>
 

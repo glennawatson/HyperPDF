@@ -1093,6 +1093,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     private RxVoid ShowLoaded(IDocument document)
     {
         CompleteLoad(document);
+        Sheets = new DocumentSheets(document, TileId);
         return RxVoid.Default;
     }
 

@@ -3,9 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Settings;
-using HyperPdf.ViewModels.Services;
-using HyperPdf.Viewer;
-using HyperPdf.Viewer.Services;
+using HyperPdf.Desktop;
 using HyperPresentation.Platform.Linux;
 
 namespace HyperPdf.Head.Linux;
@@ -26,13 +24,7 @@ internal static class Program
         }
 
         // The id matches StartupWMClass in packaging/linux/net.glennwatson.HyperPDF.desktop, so the desktop shows the app's icon.
-        using var opened = LinuxPlatform.Open("hyperpdf", RenderBackendSettings.ToPreference(new SettingsStore().Load().RenderBackend));
-        var context = ViewerSession.UseWindowThread(opened.Window);
-        using var services = AppServices.CreateDefault(DesktopPlatforms.Detect(), new ViewerRenderHead(opened.Window), SpellCheckers.Create);
-        using var session = new ViewerSession(opened.Window, services, context);
-        session.Follow(instance.Requests);
-        session.Open(args);
-        session.AskForLanguage();
-        session.Run();
+        var opened = LinuxPlatform.Open("hyperpdf", RenderBackendSettings.ToPreference(new SettingsStore().Load().RenderBackend));
+        DesktopApp.Run(opened.Window, opened, args, instance.Requests);
     }
 }

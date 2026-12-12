@@ -1,0 +1,41 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.MainView",
+  "viewModel": "HyperPdf.ViewModels.MainViewModel",
+  "title": { "bind": "WindowTitle" },
+  "interactions": [
+    {
+      "bind": "OpenFileInteraction",
+      "files": { "title": "Open documents", "multiple": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] }
+    },
+    {
+      "bind": "ConvertPicturesInteraction",
+      "files": { "title": "Choose pictures", "multiple": true, "filters": [ { "name": "Pictures", "patterns": [ "*.png", "*.jpg", "*.jpeg", "*.tif", "*.tiff", "*.webp" ] } ] }
+    },
+    { "bind": "ConvertDestinationInteraction", "files": { "title": "Save the PDF as", "save": true } },
+    { "bind": "ConfirmInteraction", "view": "HyperPdf.Desktop.Views.ConfirmView" }
+  ],
+  "root": {
+    "type": "Column",
+    "children": [
+      {
+        "type": "Row",
+        "name": "tools",
+        "children": [
+          { "type": "Button", "name": "open", "text": "Open", "toolTip": "Open documents", "clicked": { "command": "OpenCommand" } },
+          { "type": "Button", "name": "convert", "text": "Pictures to PDF", "clicked": { "command": "ConvertPicturesCommand" } },
+          { "type": "Button", "name": "close", "text": "Close tab", "clicked": { "command": "CloseTabCommand", "parameter": { "bind": "SelectedTab" } } },
+          { "type": "Button", "name": "tone", "text": "Page tone", "clicked": { "command": "TogglePageToneCommand" } }
+        ]
+      },
+      {
+        "type": "TabView",
+        "name": "tabs",
+        "grow": 1,
+        "itemViews": { "bind": "Tabs", "view": "HyperPdf.Desktop.Views.DocumentTabView", "selected": "SelectedTab" },
+        "closeRequested": { "command": "CloseTabCommand" }
+      },
+      { "type": "Label", "name": "status", "text": { "bind": "StatusMessage" } }
+    ]
+  }
+}

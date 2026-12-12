@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\HyperPdf.Desktop\HyperPdf.Desktop.csproj" />
+  </ItemGroup>
+</Project>

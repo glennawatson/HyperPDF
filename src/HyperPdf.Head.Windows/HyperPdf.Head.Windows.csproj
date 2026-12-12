@@ -32,7 +32,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\HyperPdf.Viewer\HyperPdf.Viewer.csproj" />
+    <ProjectReference Include="..\HyperPdf.Desktop\HyperPdf.Desktop.csproj" />
     <None Include="..\licenses\notices\HyperPdf.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
     <PackageReference Include="HyperPresentation.Platform.Windows" />
   </ItemGroup>

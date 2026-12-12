@@ -39,7 +39,7 @@
     <Compile Remove="Program.cs" Condition="'$(BuildMacOSTargets)' != 'true'" />
   </ItemGroup>
   <ItemGroup Condition="'$(BuildMacOSTargets)' == 'true'">
-    <ProjectReference Include="..\HyperPdf.Viewer\HyperPdf.Viewer.csproj" />
+    <ProjectReference Include="..\HyperPdf.Desktop\HyperPdf.Desktop.csproj" />
     <PackageReference Include="HyperPresentation.Platform.MacOS" />
     <BundleResource Include="..\licenses\notices\HyperPdf.md" LogicalName="THIRD-PARTY-NOTICES.md" />
     <BundleResource Include="..\..\packaging\macos\HyperPdf.icns" LogicalName="HyperPdf.icns" />
