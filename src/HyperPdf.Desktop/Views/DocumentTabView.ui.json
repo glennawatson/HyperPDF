@@ -2,6 +2,14 @@
   "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
   "class": "HyperPdf.Desktop.Views.DocumentTabView",
   "viewModel": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel",
+  "interactions": [
+    { "bind": "SaveAsInteraction", "files": { "title": "Save the document as", "save": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } },
+    { "bind": "ExportInteraction", "files": { "title": "Export to", "save": true } },
+    { "bind": "ImportInteraction", "files": { "title": "Choose the file to import" } },
+    { "bind": "FormResponsesInteraction", "files": { "title": "Choose the filled forms", "multiple": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } },
+    { "bind": "EmbeddedImageFolderInteraction", "files": { "title": "Choose a folder for the pictures", "folders": true } },
+    { "bind": "CertificateBrowseInteraction", "files": { "title": "Choose a certificate", "filters": [ { "name": "Certificates", "patterns": [ "*.pfx", "*.p12" ] } ] } }
+  ],
   "root": {
     "type": "TabPage",
     "header": { "bind": "Title" },
