@@ -22,6 +22,7 @@ using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
+using MenuEntry = HyperPdf.ViewModels.Dialogs.MenuEntry;
 using SheetMark = HyperPresentation.Controls.Sheets.SheetMark;
 
 namespace HyperPdf.ViewModels.Viewing;
@@ -416,6 +417,13 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets the areas marked over the pages: every search match, the match in hand, and the sentence and word read aloud.</summary>
     [Reactive]
     public partial SheetMark[] PageMarks { get; private set; } = [];
+
+    /// <summary>Gets the entries of the right-click menu for the last point on the pages it was asked for.</summary>
+    [Reactive]
+    public partial MenuEntry[] PageMenu { get; private set; } = [];
+
+    /// <summary>Gets the interaction that puts text on the clipboard.</summary>
+    public Interaction<string, RxVoid> CopyTextInteraction { get; } = new();
 
     /// <summary>Gets or sets a value indicating whether the sidebar is shown.</summary>
     [Reactive]

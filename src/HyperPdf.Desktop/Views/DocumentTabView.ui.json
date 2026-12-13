@@ -15,6 +15,7 @@
     { "bind": "EmbeddedImageMinimumInteraction", "viewModel": "HyperPdf.ViewModels.Dialogs.PromptViewModel" },
     { "bind": "CertificateBrowseInteraction", "files": { "title": "Choose a certificate", "filters": [ { "name": "Certificates", "patterns": [ "*.pfx", "*.p12" ] } ] } },
     { "bind": "OpenLinkInteraction", "method": "HyperPdf.Desktop.ShellLauncher.OpenLink" },
+    { "bind": "CopyTextInteraction", "clipboard": "copy" },
     { "bind": "LinksIfMade.ConfirmOpenFileInteraction", "view": "HyperPdf.Desktop.Views.ConfirmView" },
     { "bind": "LinksIfMade.LaunchFileInteraction", "method": "HyperPdf.Desktop.ShellLauncher.OpenFile" },
     { "bind": "CopiesIfMade.Pdf20SaveInteraction", "view": "HyperPdf.Desktop.Views.ConfirmView" },
@@ -286,7 +287,9 @@
                 "currentSheet": { "bind": "CurrentPageIndex" },
                 "currentSheetChanged": { "command": "ReportScrolledPageCommand" },
                 "marks": { "bind": "PageMarks" },
-                "sheetClicked": { "command": "ClickPageCommand" }
+                "sheetClicked": { "command": "ClickPageCommand" },
+                "contextRequested": { "command": "PreparePageMenuCommand" },
+                "contextMenu": { "type": "Menu", "itemViews": "PageMenu" }
               }
             ]
           }

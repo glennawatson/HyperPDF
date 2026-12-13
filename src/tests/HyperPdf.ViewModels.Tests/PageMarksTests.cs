@@ -97,4 +97,43 @@ public sealed class PageMarksTests
 
         await Assert.That(opened.Select(static uri => uri.ToString())).IsEquivalentTo([Address]);
     }
+
+    /// <summary>
+    /// Verifies the right-click menu offers following and copying a link under the point, the page's own entries elsewhere and beside
+    /// the pages, and that a disabled entry has no command to run.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PageMenu_FitsWhatIsUnderThePoint()
+    {
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("menu.pdf", Pages)]);
+        var tab = main.SelectedTab!;
+        using var ask = tab.Annotations.PromptInteraction.RegisterHandler(static context => context.SetOutput(Address));
+        _ = await tab.Annotations.LinkSelectionCommand.Execute(LinkedLine).ToTask();
+        var copied = new List<string>();
+        using var copy = tab.CopyTextInteraction.RegisterHandler(context =>
+        {
+            copied.Add(context.Input);
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _ = await tab.PreparePageMenuCommand.Execute(OnTheLink).ToTask();
+        var linkMenu = tab.PageMenu;
+        _ = await tab.PreparePageMenuCommand.Execute(OffTheLink).ToTask();
+        var pageMenu = tab.PageMenu;
+        _ = await tab.PreparePageMenuCommand.Execute(OnTheLink with { Sheet = -1 }).ToTask();
+        var besideMenu = tab.PageMenu;
+        var copyEntry = linkMenu[1];
+        copyEntry.Command!.Execute(copyEntry.Parameter);
+        var back = pageMenu.First(static entry => entry.Parameter is null && entry.Header.Contains("Back", StringComparison.Ordinal));
+
+        await Assert.That(ReferenceEquals(linkMenu[0].Command, tab.FollowLinkCommand)).IsTrue();
+        await Assert.That(copied).IsEquivalentTo([Address]);
+        await Assert.That(ReferenceEquals(pageMenu[0].Command, tab.ReadAloud.ReadFromPointCommand)).IsTrue();
+        await Assert.That(besideMenu.Length).IsEqualTo(pageMenu.Length);
+        await Assert.That(back.IsEnabled).IsFalse();
+        await Assert.That(back.Command).IsNull();
+    }
 }

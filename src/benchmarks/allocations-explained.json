@@ -1,5 +1,10 @@
 [
   {
+    "type": "HyperPdf.ViewModels.Dialogs.MenuEntry[]",
+    "frame": "HyperPdf.ViewModels.Dialogs.PointMenus.Runnable",
+    "reason": "The array is the menu handed to the page view for one right click, sized once from the entries built for that click, and kept by the view while the menu is open."
+  },
+  {
     "type": "HyperPresentation.Controls.Sheets.SheetMark[]",
     "frame": "HyperPdf.ViewModels.Viewing.PageMarkLists.Build",
     "reason": "The array is the new set of marks handed to the page view, which keeps it and redraws when it is given a different one, so it is made once per change of the search or the words read aloud, sized exactly."

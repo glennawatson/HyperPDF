@@ -4,7 +4,7 @@
 
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
-using HyperPdf.Core.Geometry;
+using HyperPdf.ViewModels.Dialogs;
 using HyperPresentation.Controls.Sheets;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -50,18 +50,24 @@ public sealed partial class DocumentTabViewModel
             return;
         }
 
-        var at = new PagePoint((float)point.X, (float)point.Y);
-        foreach (var link in document.GetLinks(point.Sheet))
+        if (PointMenus.LinkAt(document, point.Sheet, new((float)point.X, (float)point.Y)) is { } link)
         {
-            if (!link.Bounds.Contains(at))
-            {
-                continue;
-            }
-
             Navigate(link.Target);
-            return;
         }
     }
+
+    /// <summary>Fills the page menu for what is under the point a right click or the Menu key asks for, before the menu opens.</summary>
+    /// <param name="point">The point, in page units from the page's top left corner, or on no page.</param>
+    [ReactiveCommand]
+    private void PreparePageMenu(SheetPoint point) =>
+        PageMenu = PointMenus.At(this, point.Sheet, new((float)point.X, (float)point.Y), CopyTextCommand);
+
+    /// <summary>Puts text on the clipboard, such as a link's address.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>A signal that ends once the text is copied.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> CopyText(string text) => CopyTextInteraction.Handle(text).ToSignal().Select(static _ => RxVoid.Default);
 
     /// <summary>Starts or stops organising the pages. Starting shows the pages in the side panel, where they are chosen.</summary>
     [ReactiveCommand]
