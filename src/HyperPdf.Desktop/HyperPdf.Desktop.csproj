@@ -2,6 +2,7 @@
   <PropertyGroup>
     <Description>Starts the HyperPDF viewer in a HyperPresentation window: the desktop services each head shares, and its windows and dialogs as HyperPresentation layouts bound to the view models.</Description>
     <RootNamespace>HyperPdf.Desktop</RootNamespace>
+    <HyperPresentationTranslate>HyperPdf.Desktop.Views.LayoutText.Watch</HyperPresentationTranslate>
   </PropertyGroup>
 
   <ItemGroup>

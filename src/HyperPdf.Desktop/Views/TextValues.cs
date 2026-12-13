@@ -2,6 +2,8 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace HyperPdf.Desktop.Views;
 
 /// <summary>Turns view model text into the values layouts bind elements to.</summary>
@@ -11,4 +13,10 @@ public static class TextValues
     /// <param name="text">The text.</param>
     /// <returns><see langword="true"/> when the text is not null or empty.</returns>
     public static bool HasText(string? text) => !string.IsNullOrEmpty(text);
+
+    /// <summary>Gets the name of a file without its folders, as a menu of recent documents shows it.</summary>
+    /// <param name="path">The file's path.</param>
+    /// <returns>The file's name.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string FileName(string path) => Path.GetFileName(path);
 }

@@ -2,7 +2,6 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperCodecs.Images;
 using HyperPdf.Core.Settings;
 using HyperPdf.Desktop.Views;
 using HyperPdf.Engine;
@@ -11,11 +10,7 @@ using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Services;
 using HyperPdf.ViewModels.Sidebar;
 using HyperPdf.ViewModels.Viewing;
-using HyperPresentation.Controls.Elements;
-using HyperPresentation.Controls.Shapes;
-using HyperPresentation.Controls.Theming;
 using HyperPresentation.Rendering.Cpu;
-using HyperPresentation.Text;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HyperPdf.Desktop.Tests;
@@ -25,12 +20,6 @@ public sealed class DocumentTabViewDrawingTests
 {
     /// <summary>The pages in the sample document, each with a bookmark.</summary>
     private const int Pages = 3;
-
-    /// <summary>The picture's width in pixels.</summary>
-    private const int Width = 1280;
-
-    /// <summary>The picture's height in pixels.</summary>
-    private const int Height = 800;
 
     /// <summary>The longest wait for the document to load.</summary>
     private static readonly TimeSpan LoadLimit = TimeSpan.FromSeconds(30);
@@ -48,7 +37,7 @@ public sealed class DocumentTabViewDrawingTests
         try
         {
             using var backend = new CpuRenderBackend(static (_, _, _) => { });
-            backend.Resize(new(Width, Height));
+            backend.Resize(new(ViewPictures.Width, ViewPictures.Height));
             using var services = new AppServices(new SettingsStore(Path.Combine(folder, "settings.json")), new HyperPdfEngine(), new FallbackPlatform(), new CpuRenderHead(backend));
             using var main = new MainViewModel(services);
             var path = Path.Combine(folder, "bookmarks.pdf");
@@ -72,7 +61,7 @@ public sealed class DocumentTabViewDrawingTests
 
             var window = new MainView();
             using var windowBindings = window.Bind(main, NullLogger.Instance);
-            await DrawAsync(backend, window.Content, "document-tab-outline.png", cancellationToken);
+            await ViewPictures.DrawAsync(backend, window.Content, "document-tab-outline.png", cancellationToken);
         }
         finally
         {
@@ -93,29 +82,5 @@ public sealed class DocumentTabViewDrawingTests
         {
             _ = await timer.WaitForNextTickAsync(limit.Token);
         }
-    }
-
-    /// <summary>Lays out and draws an element tree, then saves the picture beside the tests.</summary>
-    /// <param name="backend">The software backend to draw on.</param>
-    /// <param name="root">The tree.</param>
-    /// <param name="file">The picture's file name.</param>
-    /// <param name="cancellationToken">Ends the save early.</param>
-    /// <returns>A task that completes when the picture is saved.</returns>
-    private static async Task DrawAsync(CpuRenderBackend backend, IElement root, string file, CancellationToken cancellationToken)
-    {
-        using var shapes = new ShapeCache(backend.Surfaces);
-        using var text = new FontTextPainter(backend.Surfaces);
-        var palette = SoftPalettes.Light;
-        using var host = ElementHost.Attach(root, new(palette, ControlMetrics.Default, shapes, text));
-        host.Resize(new(0, 0, Width, Height));
-        _ = ElementLayout.Update(host);
-        using (var pass = backend.BeginFrame())
-        {
-            pass.Clear(palette.Window.Background);
-            ElementPainter.Paint(pass, host);
-        }
-
-        var image = RedGreenBlueAlphaImage.CopyFromPremultipliedBlueGreenRedAlpha(new(Width, Height), backend.FramePixels, backend.Stride, cancellationToken);
-        await ImageFiles.SaveAsync(Path.Combine(AppContext.BaseDirectory, file), image, cancellationToken);
     }
 }

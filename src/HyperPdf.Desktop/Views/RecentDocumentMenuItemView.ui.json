@@ -1,0 +1,6 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.RecentDocumentMenuItemView",
+  "viewModel": "HyperPdf.Core.Platform.RecentDocument",
+  "root": { "type": "MenuItem", "text": { "bind": "FilePath", "mode": "oneTime", "convert": "HyperPdf.Desktop.Views.TextValues.FileName" }, "toolTip": { "bind": "FilePath", "mode": "oneTime" } }
+}
