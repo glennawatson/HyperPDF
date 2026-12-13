@@ -1,0 +1,55 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.SignatureMarkView",
+  "viewModel": "HyperPdf.ViewModels.Markup.SignatureMarkViewModel",
+  "interactions": [
+    {
+      "bind": "BrowseImageInteraction",
+      "files": { "title": "Choose a picture of your signature", "filters": [ { "name": "Pictures", "patterns": [ "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.webp" ] } ] }
+    }
+  ],
+  "root": {
+    "type": "Dialog",
+    "title": { "bind": "Title" },
+    "dialogResult": { "bind": "Answered" },
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "RadioButton", "name": "typed", "groupName": "style", "text": "Type it", "isChecked": { "bind": "IsTyped", "mode": "twoWay" } },
+          { "type": "Label", "text": { "bind": "TextLabel" }, "isVisible": { "bind": "IsTyped" } },
+          { "type": "TextField", "name": "text", "columns": 40, "isVisible": { "bind": "IsTyped" }, "text": { "bind": "Text", "mode": "twoWay" } },
+          { "type": "RadioButton", "name": "drawn", "groupName": "style", "text": "Draw it", "isChecked": { "bind": "IsDrawn", "mode": "twoWay" } },
+          {
+            "type": "InkPad",
+            "name": "pad",
+            "text": "Draw here with a mouse, pen or finger",
+            "isVisible": { "bind": "IsDrawn" },
+            "strokes": { "bind": "Strokes" },
+            "strokeDrawn": "Draw"
+          },
+          { "type": "Button", "name": "clear", "text": "Clear the drawing", "isVisible": { "bind": "IsDrawn" }, "clicked": { "command": "ClearDrawingCommand" } },
+          { "type": "RadioButton", "name": "image", "groupName": "style", "text": "Use a picture", "isChecked": { "bind": "IsImage", "mode": "twoWay" } },
+          {
+            "type": "Row",
+            "isVisible": { "bind": "IsImage" },
+            "children": [
+              { "type": "Button", "name": "chooseImage", "text": "Choose a picture…", "clicked": { "command": "ChooseImageCommand" } },
+              { "type": "CheckBox", "name": "removePaper", "text": "Remove the white paper", "isChecked": { "bind": "RemovePaper", "mode": "twoWay" } }
+            ]
+          },
+          { "type": "Label", "name": "imageError", "text": { "bind": "ImageError" } },
+          { "type": "CheckBox", "name": "remember", "text": "Remember it on this computer", "isChecked": { "bind": "Remember", "mode": "twoWay" } },
+          { "type": "Button", "name": "forget", "text": "Forget the remembered one", "isVisible": { "bind": "HasSaved" }, "clicked": { "command": "ForgetCommand" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "use", "isDefault": true, "text": { "bind": "UseText" }, "clicked": { "command": "UseCommand" } },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "clicked": { "command": "CancelCommand" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

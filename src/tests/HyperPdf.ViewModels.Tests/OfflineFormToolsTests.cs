@@ -25,7 +25,7 @@ public sealed class OfflineFormToolsTests
         var design = tab.FormDesign;
         using var review = design.ReviewDetectedFieldsInteraction.RegisterHandler(static context =>
         {
-            context.Input.SetSelected(0, true);
+            context.Input.ChosenRows = [0];
             context.SetOutput(true);
         });
 

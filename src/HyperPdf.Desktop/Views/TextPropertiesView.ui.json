@@ -1,0 +1,56 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.TextPropertiesView",
+  "viewModel": "HyperPdf.ViewModels.Markup.TextPropertiesViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Text box",
+    "dialogResult": { "bind": "Answered" },
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "text": "Text" },
+          { "type": "TextField", "name": "text", "kind": "multiLine", "rows": 4, "columns": 40, "text": { "bind": "Text", "mode": "twoWay" } },
+          {
+            "type": "Grid",
+            "columns": 2,
+            "children": [
+              { "type": "Label", "text": "Font" },
+              { "type": "TextField", "name": "font", "columns": 24, "suggestions": { "bind": "FontFamilies", "mode": "oneTime" }, "text": { "bind": "FontFamily", "mode": "twoWay" } },
+              { "type": "Label", "text": "Size in points" },
+              { "type": "NumberBox", "name": "size", "minimum": 1, "maximum": 400, "step": 1, "decimals": 1, "value": { "bind": "FontSize", "mode": "twoWay" } },
+              { "type": "Label", "text": "Colour" },
+              { "type": "ComboBox", "name": "colour", "items": { "bind": "ColorNames", "mode": "oneTime" }, "selectedIndex": { "bind": "ColorIndex", "mode": "twoWay" } },
+              { "type": "Label", "text": "Line up" },
+              { "type": "ComboBox", "name": "alignment", "items": { "bind": "Alignments", "mode": "oneTime" }, "selectedIndex": { "bind": "AlignmentIndex", "mode": "twoWay" } },
+              { "type": "Label", "text": "Line height, times the size" },
+              { "type": "NumberBox", "name": "lineSpacing", "minimum": 0.5, "maximum": 5, "step": 0.1, "decimals": 2, "value": { "bind": "LineSpacing", "mode": "twoWay" } },
+              { "type": "Label", "text": "Space between letters in points" },
+              { "type": "NumberBox", "name": "characterSpacing", "minimum": -10, "maximum": 50, "step": 0.5, "decimals": 1, "value": { "bind": "CharacterSpacing", "mode": "twoWay" } },
+              { "type": "Label", "text": "Boxes for one letter each, 0 for none" },
+              { "type": "NumberBox", "name": "combCells", "minimum": 0, "maximum": 200, "step": 1, "decimals": 0, "value": { "bind": "CombCells", "mode": "twoWay" } },
+              { "type": "Label", "text": "Wrap lines at, in points, 0 to grow" },
+              { "type": "NumberBox", "name": "wrapWidth", "minimum": 0, "maximum": 5000, "step": 10, "decimals": 0, "value": { "bind": "WrapWidth", "mode": "twoWay" } }
+            ]
+          },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "CheckBox", "name": "bold", "text": "Bold", "isChecked": { "bind": "IsBold", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "italic", "text": "Italic", "isChecked": { "bind": "IsItalic", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "underline", "text": "Underline", "isChecked": { "bind": "IsUnderline", "mode": "twoWay" } }
+            ]
+          },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "accept", "text": "Apply", "isDefault": true, "clicked": { "command": "AcceptCommand" } },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "clicked": { "command": "CancelCommand" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

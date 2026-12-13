@@ -8,6 +8,7 @@ using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.TestAssets;
+using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Finding;
 using HyperPdf.ViewModels.Markup;
 using HyperPdf.ViewModels.Output;
@@ -82,12 +83,7 @@ public class OfflineReviewToolsBenchmarks
             results.Add(new(page, 0, new(new(page, 0, MatchLength), [RedactionBounds]), "Word"));
         }
 
-        var review = new RedactionMatchesViewModel(results);
-        for (var index = 0; index < PageCount; index++)
-        {
-            review.SetSelected(index, true);
-        }
-
+        var review = new RedactionMatchesViewModel(results) { ChosenRows = ChoiceRows.All(PageCount) };
         return review.GetBounds().Count;
     }
 

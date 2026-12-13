@@ -1,0 +1,28 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.SignaturesView",
+  "viewModel": "HyperPdf.ViewModels.Signing.SignaturesViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Digital signatures",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
+          { "type": "Label", "name": "summary", "text": { "bind": "StatusSummary" } },
+          { "type": "BusyIndicator", "name": "checking", "isVisible": { "bind": "IsChecking" } },
+          { "type": "ListView", "name": "signatures", "grow": 1, "visibleRows": 8, "itemList": { "bind": "Signatures", "text": "Summary" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "check", "text": "Check again", "clicked": { "command": "CheckCommand" } },
+              { "type": "Button", "name": "sign", "text": "Sign with a certificate…", "clicked": { "command": "SignWithCertificateCommand" } },
+              { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -66,7 +66,7 @@ public sealed class OfflineReviewToolsTests
         _ = await TestWait.UntilAsync(() => search.Results.Count >= Pages && !search.IsSearching);
         using var review = search.RedactionMatchesInteraction.RegisterHandler(static context =>
         {
-            context.Input.SetSelected(0, true);
+            context.Input.ChosenRows = [0];
             context.SetOutput(true);
         });
 

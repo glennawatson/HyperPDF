@@ -184,13 +184,22 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     public Interaction<RxVoid, string[]> InsertImagesInteraction { get; } = new();
 
     /// <summary>Gets the settings that number a run of pages a different way, such as i, ii, iii for the front matter.</summary>
-    public PageLabelsViewModel Labels => _labels ??= new PageLabelsViewModel(_owner);
+    public PageLabelsViewModel Labels => _labels ?? Announced(_labels = new(_owner), nameof(LabelsIfMade));
+
+    /// <summary>Gets the page numbering settings once they have been used, or <see langword="null"/> before. Reading it does not make them.</summary>
+    public PageLabelsViewModel? LabelsIfMade => _labels;
 
     /// <summary>Gets the settings that take hidden information out of the document before it is shared.</summary>
-    public SanitizeViewModel Sanitize => _sanitize ??= new SanitizeViewModel(_owner);
+    public SanitizeViewModel Sanitize => _sanitize ?? Announced(_sanitize = new(_owner), nameof(SanitizeIfMade));
+
+    /// <summary>Gets the sanitising settings once they have been used, or <see langword="null"/> before. Reading it does not make them.</summary>
+    public SanitizeViewModel? SanitizeIfMade => _sanitize;
 
     /// <summary>Gets the comparison of the open document with another file.</summary>
-    public CompareViewModel Compare => _compare ??= new CompareViewModel(_owner, _owner.Services);
+    public CompareViewModel Compare => _compare ?? Announced(_compare = new(_owner, _owner.Services), nameof(CompareIfMade));
+
+    /// <summary>Gets the comparison once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
+    public CompareViewModel? CompareIfMade => _compare;
 
     /// <summary>Gets the interaction asking where to save the selected pages.</summary>
     public Interaction<string, string?> ExtractInteraction { get; } = new();
@@ -408,6 +417,17 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
         }
 
         return pages;
+    }
+
+    /// <summary>Tells a binding waiting on a part that it has just been made.</summary>
+    /// <typeparam name="TPart">The part's type.</typeparam>
+    /// <param name="part">The new part, already in its field.</param>
+    /// <param name="madeName">The property that reads the part without making it.</param>
+    /// <returns>The same part.</returns>
+    private TPart Announced<TPart>(TPart part, string madeName)
+    {
+        this.RaisePropertyChanged(madeName);
+        return part;
     }
 
     /// <summary>Selects the pages of the thumbnails the thumbnail control selected, in document order.</summary>
