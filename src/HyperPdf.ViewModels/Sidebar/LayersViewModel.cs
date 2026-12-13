@@ -93,6 +93,10 @@ public sealed partial class LayersViewModel : ReactiveObject, IDisposable, ILoca
     [Reactive]
     public partial int SelectedConfigurationIndex { get; set; }
 
+    /// <summary>Gets or sets the layer chosen in the list, which the show, hide and show-only commands act on; <see langword="null"/> for none.</summary>
+    [Reactive]
+    public partial LayerItemViewModel? SelectedLayer { get; set; }
+
     /// <summary>Gets or sets the subscriptions to the listed layers' check boxes.</summary>
     [Reactive]
     private partial MultipleDisposable? ItemChanges { get; set; }
@@ -216,6 +220,7 @@ public sealed partial class LayersViewModel : ReactiveObject, IDisposable, ILoca
     {
         Items.Clear();
         _byId.Clear();
+        SelectedLayer = null;
         var layers = new Dictionary<int, DocumentLayer>();
         MultipleDisposable itemChanges = [];
         foreach (var layer in source?.GetLayers() ?? [])
@@ -326,22 +331,27 @@ public sealed partial class LayersViewModel : ReactiveObject, IDisposable, ILoca
     }
 
     /// <summary>Shows a hidden layer or hides a shown one.</summary>
-    /// <param name="layer">The layer.</param>
+    /// <param name="layer">The layer, or <see langword="null"/> when none is chosen.</param>
     [ReactiveCommand]
-    private void ToggleLayer(LayerItemViewModel layer)
+    private void ToggleLayer(LayerItemViewModel? layer)
     {
         // A layer from another document's list is left alone.
-        if (layer.CanToggle && _byId.ContainsKey(layer.Id))
+        if (layer is { CanToggle: true } && _byId.ContainsKey(layer.Id))
         {
             layer.IsVisible = !layer.IsVisible;
         }
     }
 
     /// <summary>Shows one layer and hides every other layer that can be hidden.</summary>
-    /// <param name="layer">The layer to keep.</param>
+    /// <param name="layer">The layer to keep, or <see langword="null"/> when none is chosen.</param>
     [ReactiveCommand]
-    private void ShowOnly(LayerItemViewModel layer)
+    private void ShowOnly(LayerItemViewModel? layer)
     {
+        if (layer is null)
+        {
+            return;
+        }
+
         foreach (var item in _byId.Values)
         {
             if (item.CanToggle)

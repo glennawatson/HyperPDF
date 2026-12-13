@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\..\HyperPdf.Desktop\HyperPdf.Desktop.csproj" />
+    <ProjectReference Include="..\HyperPdf.TestAssets\HyperPdf.TestAssets.csproj" />
+    <PackageReference Include="HyperPresentation.Rendering.Cpu" />
   </ItemGroup>
 </Project>

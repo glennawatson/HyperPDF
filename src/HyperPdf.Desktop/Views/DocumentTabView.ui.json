@@ -51,11 +51,15 @@
     "children": [
       {
         "type": "Column",
+        "grow": 1,
         "children": [
           {
-            "type": "Row",
+            "type": "ToolBar",
             "name": "navigation",
+            "wrap": true,
             "children": [
+              { "type": "ToolButton", "name": "sidebar", "text": "Sidebar", "showText": true, "isToggle": true, "isChecked": { "bind": "SidebarVisible", "mode": "twoWay" } },
+              { "type": "Button", "name": "find", "text": "Find", "clicked": { "command": "FindCommand" } },
               { "type": "Button", "name": "back", "text": "Back", "clicked": { "command": "GoBackCommand" } },
               { "type": "Button", "name": "forward", "text": "Forward", "clicked": { "command": "GoForwardCommand" } },
               { "type": "Button", "name": "first", "text": "First page", "clicked": { "command": "FirstPageCommand" } },
@@ -83,15 +87,167 @@
               { "type": "Button", "name": "unlock", "text": "Open", "isDefault": true, "clicked": { "command": "SubmitPasswordCommand" } }
             ]
           },
-          { "type": "Label", "name": "error", "text": { "bind": "ErrorMessage" } },
+          { "type": "Label", "name": "error", "text": { "bind": "ErrorMessage" }, "isVisible": { "bind": "ErrorMessage", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
           {
-            "type": "SheetView",
-            "name": "pages",
+            "type": "Row",
+            "name": "body",
             "grow": 1,
-            "source": { "bind": "Sheets" },
-            "renderer": { "bind": "SheetRenderer", "mode": "oneTime" },
-            "zoom": { "bind": "Zoom" },
-            "currentSheet": { "bind": "CurrentPageIndex" }
+            "children": [
+              {
+                "type": "Column",
+                "name": "sidebarPane",
+                "width": 320,
+                "isVisible": { "bind": "SidebarVisible" },
+                "children": [
+                  {
+                    "type": "WrapPanel",
+                    "name": "sidebarModes",
+                    "children": [
+                      { "type": "ToolButton", "text": "Pages", "showText": true, "isToggle": true, "isChecked": { "bind": "IsThumbnailsMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Bookmarks", "showText": true, "isToggle": true, "isChecked": { "bind": "IsOutlineMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Search", "showText": true, "isToggle": true, "isChecked": { "bind": "IsSearchMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Comments", "showText": true, "isToggle": true, "isChecked": { "bind": "IsAnnotationsMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Attachments", "showText": true, "isToggle": true, "isChecked": { "bind": "IsAttachmentsMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Layers", "showText": true, "isToggle": true, "isChecked": { "bind": "IsLayersMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Tags", "showText": true, "isToggle": true, "isChecked": { "bind": "IsTagsMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Parts", "showText": true, "isToggle": true, "isChecked": { "bind": "IsPartsMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Media", "showText": true, "isToggle": true, "isChecked": { "bind": "IsMediaMode", "mode": "twoWay" } }
+                    ]
+                  },
+                  {
+                    "type": "ListView",
+                    "name": "pageList",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsThumbnailsMode" },
+                    "itemList": { "bind": "Thumbnails", "text": "Caption", "selected": "SelectedThumbnail" }
+                  },
+                  {
+                    "type": "Column",
+                    "name": "outlinePane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsOutlineMode" },
+                    "children": [
+                      { "type": "Label", "kind": "hint", "text": "This document has no bookmarks.", "isVisible": { "bind": "HasOutline", "invert": true } },
+                      { "type": "TreeView", "name": "outline", "grow": 1, "itemTree": { "bind": "Outline", "text": "Title", "children": "Children", "selected": "SelectedOutlineItem" } }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "searchPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsSearchMode" },
+                    "children": [
+                      { "type": "TextField", "name": "searchQuery", "kind": "search", "placeholder": "Find in this document", "text": { "bind": "Search.Query", "mode": "twoWay" } },
+                      { "type": "CheckBox", "text": "Match case", "isChecked": { "bind": "Search.MatchCase", "mode": "twoWay" } },
+                      { "type": "CheckBox", "text": "Whole words only", "isChecked": { "bind": "Search.WholeWord", "mode": "twoWay" } },
+                      { "type": "CheckBox", "text": "Ignore accents", "isChecked": { "bind": "Search.IgnoreDiacritics", "mode": "twoWay" } },
+                      { "type": "Label", "name": "searchStatus", "kind": "hint", "text": { "bind": "Search.Status" } },
+                      { "type": "ListView", "name": "searchResults", "grow": 1, "itemList": { "bind": "Search.Results", "text": "Caption", "selected": "Search.SelectedResult" } }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "commentsPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsAnnotationsMode" },
+                    "children": [
+                      { "type": "TextField", "name": "commentFilter", "kind": "search", "placeholder": "Filter comments", "text": { "bind": "Annotations.FilterText", "mode": "twoWay" } },
+                      { "type": "Label", "kind": "hint", "text": "No comments match.", "isVisible": { "bind": "Annotations.NoMatches" } },
+                      { "type": "ListView", "name": "comments", "grow": 1, "itemList": { "bind": "Annotations.VisibleItems", "text": "Summary", "activated": "Annotations.GoToCommand" } }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "attachmentsPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsAttachmentsMode" },
+                    "children": [
+                      { "type": "Label", "kind": "hint", "text": { "bind": "Attachments.PortfolioText" }, "isVisible": { "bind": "Attachments.ShowsPortfolio" } },
+                      { "type": "ListView", "name": "attachments", "grow": 1, "itemList": { "bind": "Attachments.Items", "text": "Name", "selected": "Attachments.Selected" } },
+                      {
+                        "type": "WrapPanel",
+                        "children": [
+                          { "type": "Button", "text": "Open", "clicked": { "command": "Attachments.OpenSelectedCommand" } },
+                          { "type": "Button", "text": "Save a copy", "clicked": { "command": "Attachments.SaveCommand" } },
+                          { "type": "Button", "text": "Attach files", "clicked": { "command": "Attachments.AttachFilesCommand" } },
+                          { "type": "Button", "text": "Take it out", "clicked": { "command": "Attachments.RemoveSelectedCommand" } }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "layersPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsLayersMode" },
+                    "children": [
+                      { "type": "ComboBox", "name": "layerConfiguration", "items": { "bind": "Layers.ConfigurationNames" }, "selectedIndex": { "bind": "Layers.SelectedConfigurationIndex", "mode": "twoWay" }, "isVisible": { "bind": "Layers.HasConfigurations" } },
+                      { "type": "TreeView", "name": "layers", "grow": 1, "itemTree": { "bind": "Layers.Items", "text": "SpokenName", "children": "Children", "selected": "Layers.SelectedLayer" } },
+                      {
+                        "type": "WrapPanel",
+                        "children": [
+                          { "type": "Button", "text": "Show or hide", "clicked": { "command": "Layers.ToggleLayerCommand", "parameter": { "bind": "Layers.SelectedLayer" } } },
+                          { "type": "Button", "text": "Show only this", "clicked": { "command": "Layers.ShowOnlyCommand", "parameter": { "bind": "Layers.SelectedLayer" } } },
+                          { "type": "Button", "text": "Reset", "clicked": { "command": "Layers.ResetCommand" } }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "tagsPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsTagsMode" },
+                    "children": [
+                      { "type": "ListView", "name": "tags", "grow": 1, "itemList": { "bind": "Tags.Items", "text": "Row", "selected": "Tags.SelectedItem" } }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "partsPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsPartsMode" },
+                    "children": [
+                      { "type": "TreeView", "name": "parts", "grow": 1, "itemTree": { "bind": "Parts.Parts", "text": "Name", "children": "Children", "selected": "Parts.SelectedPart" } },
+                      { "type": "ListView", "name": "threads", "isVisible": { "bind": "Parts.HasThreads" }, "itemList": { "bind": "Parts.Threads", "text": "Title", "selected": "Parts.SelectedThread" } },
+                      { "type": "Label", "name": "partPlace", "kind": "hint", "text": { "bind": "Parts.PlaceText" } },
+                      {
+                        "type": "Row",
+                        "children": [
+                          { "type": "Button", "text": "Previous", "clicked": { "command": "Parts.PreviousPlaceCommand" } },
+                          { "type": "Button", "text": "Next", "clicked": { "command": "Parts.NextPlaceCommand" } }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "mediaPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsMediaMode" },
+                    "children": [
+                      { "type": "ListView", "name": "media", "grow": 1, "itemList": { "bind": "Media.Items", "text": "Name", "selected": "Media.Selected" } },
+                      {
+                        "type": "WrapPanel",
+                        "children": [
+                          { "type": "Button", "text": "Open with another app", "clicked": { "command": "Media.OpenSelectedCommand" } },
+                          { "type": "Button", "text": "Save a copy", "clicked": { "command": "Media.SaveCommand" } }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "SheetView",
+                "name": "pages",
+                "grow": 1,
+                "source": { "bind": "Sheets" },
+                "renderer": { "bind": "SheetRenderer", "mode": "oneTime" },
+                "zoom": { "bind": "Zoom" },
+                "currentSheet": { "bind": "CurrentPageIndex" }
+              }
+            ]
           }
         ]
       }

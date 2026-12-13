@@ -1,0 +1,14 @@
+// Copyright (c) Glenn Watson and Contributors. All rights reserved.
+// Glenn Watson and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace HyperPdf.Desktop.Views;
+
+/// <summary>Turns view model text into the values layouts bind elements to.</summary>
+public static class TextValues
+{
+    /// <summary>Gets whether there is text to show, so an element with nothing to say takes no room.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns><see langword="true"/> when the text is not null or empty.</returns>
+    public static bool HasText(string? text) => !string.IsNullOrEmpty(text);
+}
