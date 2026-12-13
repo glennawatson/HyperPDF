@@ -279,7 +279,11 @@
                 "source": { "bind": "Sheets" },
                 "renderer": { "bind": "SheetRenderer", "mode": "oneTime" },
                 "zoom": { "bind": "Zoom" },
-                "currentSheet": { "bind": "CurrentPageIndex" }
+                "zoomChanged": { "command": "ReportUserZoomCommand" },
+                "fit": { "bind": "ZoomMode" },
+                "tone": { "bind": "PageTone", "convert": "HyperPdf.Desktop.Views.PageToneValues.ToSheetTone" },
+                "currentSheet": { "bind": "CurrentPageIndex" },
+                "currentSheetChanged": { "command": "ReportScrolledPageCommand" }
               }
             ]
           }

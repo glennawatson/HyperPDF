@@ -1182,6 +1182,18 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ZoomReset() => SetZoom(1);
 
+    /// <summary>Takes the page the reader scrolled to, so the page number and everything that follows it keep up.</summary>
+    /// <param name="pageIndex">The page in the middle of the view.</param>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ReportScrolledPage(int pageIndex) => CurrentPageIndex = Math.Clamp(pageIndex, 0, Math.Max(0, PageCount - 1));
+
+    /// <summary>Takes a zoom the reader made by hand, which lets go of fitting the width or the page.</summary>
+    /// <param name="zoom">The zoom.</param>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ReportUserZoom(double zoom) => SetZoom(zoom);
+
     /// <summary>Fits the page width to the window.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
