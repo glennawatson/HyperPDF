@@ -25,6 +25,7 @@ using ReactiveUI.SourceGenerators;
 using MenuEntry = HyperPdf.ViewModels.Dialogs.MenuEntry;
 using SheetArea = HyperPresentation.Controls.Sheets.SheetArea;
 using SheetMark = HyperPresentation.Controls.Sheets.SheetMark;
+using SheetPointerMode = HyperPresentation.Controls.Sheets.SheetPointerMode;
 
 namespace HyperPdf.ViewModels.Viewing;
 
@@ -200,6 +201,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         _subscriptions.Add(_contentVersionHelper);
         _subscriptions.Add(FollowPageMarks());
         _subscriptions.Add(FollowPageStructure());
+        _subscriptions.Add(FollowPointerMode());
 
         // The file watcher reports on its own thread; the tab answers on the UI thread.
         _subscriptions.Add(FileWatch.Changes.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(_ => CheckChangedFile(), ErrorTrace.Write));
@@ -426,8 +428,12 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     [Reactive]
     public partial SheetArea ShownArea { get; private set; }
 
-    /// <summary>Gets the box a Zoom to Area or Snapshot drag covers while the button is held, or an empty box.</summary>
-    public SheetArea DragBox { get; private set; }
+    /// <summary>Gets the drawing on the pages that is not finished: a box being dragged, ink being traced or corners clicked.</summary>
+    public PageDrawingState Drawing { get; } = new();
+
+    /// <summary>Gets what a drag with the main button does on the pages for the page and annotation tools chosen.</summary>
+    [Reactive]
+    public partial SheetPointerMode PagePointerMode { get; private set; } = SheetPointerMode.Choose;
 
     /// <summary>Gets the entries of the right-click menu for the last point on the pages it was asked for.</summary>
     [Reactive]
@@ -1586,7 +1592,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Makes the page marks again from the search, the words read aloud and the selected text.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void RefreshPageMarks() => PageMarks = PageMarkLists.Build(_search, _readAloud, Selection, TryGetDocument(), DragBox);
+    private void RefreshPageMarks() => PageMarks = PageMarkLists.Build(_search, _readAloud, Selection, TryGetDocument(), Drawing);
 
     /// <summary>Ends the shared signals kept for the tab. They are made again the next time the tab is shown.</summary>
     private void ReleaseKeptSignals()

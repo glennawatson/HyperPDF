@@ -513,6 +513,11 @@ public sealed partial class AnnotationsViewModel
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void FinishText() => _ = CommitText();
 
+    /// <summary>Drops the text being typed without writing it.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void DropText() => CancelText();
+
     /// <summary>Turns bold on or off for the text being typed and the picked text box.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

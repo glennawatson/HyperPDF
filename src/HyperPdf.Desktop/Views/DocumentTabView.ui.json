@@ -288,11 +288,60 @@
                 "currentSheetChanged": { "command": "ReportScrolledPageCommand" },
                 "marks": { "bind": "PageMarks" },
                 "sheetClicked": { "command": "ClickPageCommand" },
-                "pointerMode": { "bind": "PageTools.PageTool", "convert": "HyperPdf.Desktop.Views.PageToolValues.PointerModeOf" },
+                "pointerMode": { "bind": "PagePointerMode" },
                 "spanChosen": { "command": "ChooseOnPagesCommand" },
                 "shownArea": { "bind": "ShownArea" },
                 "contextRequested": { "command": "PreparePageMenuCommand" },
                 "contextMenu": { "type": "Menu", "itemViews": "PageMenu" }
+              },
+              {
+                "type": "Column",
+                "name": "notePanel",
+                "width": 320,
+                "isVisible": { "bind": "AnnotationsInUse.HasBubble" },
+                "children": [
+                  { "type": "Label", "kind": "heading", "text": { "bind": "AnnotationsInUse.ActiveBubble.Heading" } },
+                  { "type": "TextField", "name": "noteText", "kind": "multiLine", "rows": 6, "placeholder": "Write the note", "text": { "bind": "AnnotationsInUse.BubbleNoteText", "mode": "twoWay" } },
+                  { "type": "Label", "name": "noteReplies", "text": { "bind": "AnnotationsInUse.ActiveBubble.RepliesText" }, "isVisible": { "bind": "AnnotationsInUse.ShowBubbleReplies" } },
+                  { "type": "TextField", "name": "replyText", "kind": "multiLine", "rows": 3, "placeholder": "Write a reply", "text": { "bind": "AnnotationsInUse.BubbleReplyText", "mode": "twoWay" }, "isVisible": { "bind": "AnnotationsInUse.IsReplyingInBubble" } },
+                  {
+                    "type": "WrapPanel",
+                    "children": [
+                      { "type": "Button", "text": "Save", "isDefault": true, "clicked": { "command": "AnnotationsInUse.SaveBubbleCommand" } },
+                      { "type": "Button", "text": "Reply", "isVisible": { "bind": "AnnotationsInUse.CanReplyInBubble" }, "clicked": { "command": "AnnotationsInUse.StartBubbleReplyCommand" } },
+                      { "type": "Button", "text": "Send reply", "isVisible": { "bind": "AnnotationsInUse.IsReplyingInBubble" }, "clicked": { "command": "AnnotationsInUse.SendBubbleReplyCommand" } },
+                      { "type": "Button", "text": "Delete", "isVisible": { "bind": "AnnotationsInUse.IsExistingBubble" }, "clicked": { "command": "AnnotationsInUse.DeleteBubbleAnnotationCommand" } },
+                      { "type": "Button", "text": "Close", "clicked": { "command": "AnnotationsInUse.CloseBubbleCommand" } }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Column",
+                "name": "textPanel",
+                "width": 320,
+                "isVisible": { "bind": "AnnotationsInUse.IsEditingText" },
+                "children": [
+                  { "type": "Label", "kind": "heading", "text": "Text on the page" },
+                  { "type": "TextField", "name": "pageText", "kind": "multiLine", "rows": 6, "placeholder": "Type the text to write on the page", "text": { "bind": "AnnotationsInUse.EditingText", "mode": "twoWay" } },
+                  {
+                    "type": "WrapPanel",
+                    "children": [
+                      { "type": "Button", "text": "Bold", "clicked": { "command": "AnnotationsInUse.ToggleBoldCommand" } },
+                      { "type": "Button", "text": "Italic", "clicked": { "command": "AnnotationsInUse.ToggleItalicCommand" } },
+                      { "type": "Button", "text": "Larger", "clicked": { "command": "AnnotationsInUse.GrowTextCommand" } },
+                      { "type": "Button", "text": "Smaller", "clicked": { "command": "AnnotationsInUse.ShrinkTextCommand" } },
+                      { "type": "Button", "text": "More settings…", "clicked": { "command": "AnnotationsInUse.EditTextPropertiesCommand" } }
+                    ]
+                  },
+                  {
+                    "type": "WrapPanel",
+                    "children": [
+                      { "type": "Button", "text": "Done", "isDefault": true, "clicked": { "command": "AnnotationsInUse.FinishTextCommand" } },
+                      { "type": "Button", "text": "Cancel", "clicked": { "command": "AnnotationsInUse.DropTextCommand" } }
+                    ]
+                  }
+                ]
               }
             ]
           }

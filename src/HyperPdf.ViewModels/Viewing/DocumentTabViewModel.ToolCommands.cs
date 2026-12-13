@@ -24,17 +24,17 @@ public sealed partial class DocumentTabViewModel
     /// <summary>Turns Focus Mode on or off.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ToggleFocusMode() => Signal.Return(RxVoid.Default).InvokeCommand(FocusMode.ToggleCommand).Dispose();
+    private void ToggleFocusMode() => DoneSignal.Instance.InvokeCommand(FocusMode.ToggleCommand).Dispose();
 
     /// <summary>Starts or ends Fill and Sign.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ToggleFillAndSign() => Signal.Return(RxVoid.Default).InvokeCommand(FillAndSign.ToggleCommand).Dispose();
+    private void ToggleFillAndSign() => DoneSignal.Instance.InvokeCommand(FillAndSign.ToggleCommand).Dispose();
 
     /// <summary>Starts or ends editing the page's own content.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ToggleContentEditing() => Signal.Return(RxVoid.Default).InvokeCommand(ContentEdit.ToggleEditingCommand).Dispose();
+    private void ToggleContentEditing() => DoneSignal.Instance.InvokeCommand(ContentEdit.ToggleEditingCommand).Dispose();
 
     /// <summary>Goes where a link or a bookmark points.</summary>
     /// <param name="target">The place.</param>
@@ -42,7 +42,10 @@ public sealed partial class DocumentTabViewModel
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void FollowLink(LinkTarget target) => Navigate(target);
 
-    /// <summary>Follows the link under a click on a page, if there is one; a click anywhere else does nothing.</summary>
+    /// <summary>
+    /// Acts on a click on a page: an annotation tool places what it makes or adds a polygon corner there, and otherwise the link
+    /// under the click is followed, if there is one.
+    /// </summary>
     /// <param name="point">The point clicked, in page units from the page's top left corner.</param>
     [ReactiveCommand]
     private void ClickPage(SheetPoint point)
@@ -52,6 +55,12 @@ public sealed partial class DocumentTabViewModel
         {
             Selection.Clear();
             RefreshPageMarks();
+        }
+
+        if (AnnotationsInUse is { } annotations && PageDrawing.Click(annotations, Drawing, point))
+        {
+            RefreshPageMarks();
+            return;
         }
 
         if (!point.IsOnSheet || TryGetDocument() is not { IsDisposed: false } document || point.Sheet >= document.PageCount)
@@ -66,8 +75,9 @@ public sealed partial class DocumentTabViewModel
     }
 
     /// <summary>
-    /// Acts on a drag over the pages for the tool chosen: the Select Text tool selects the text it covers, and the Zoom to Area and
-    /// Snapshot tools outline the box it covers, then zoom to it or save it as a picture when the button is let go.
+    /// Acts on a drag over the pages for the tool chosen. An annotation tool draws with it. Otherwise the Select Text tool selects
+    /// the text it covers, and the Zoom to Area and Snapshot tools outline the box it covers, then zoom to it or save it as a
+    /// picture when the button is let go.
     /// </summary>
     /// <param name="span">The span dragged.</param>
     /// <returns>A signal that ends once the drag is acted on.</returns>
@@ -76,9 +86,51 @@ public sealed partial class DocumentTabViewModel
     {
         if (TryGetDocument() is not { IsDisposed: false } document)
         {
-            return Signal.Return(RxVoid.Default);
+            return DoneSignal.Instance;
         }
 
+        if (AnnotationsInUse is { Tool: not AnnotationTool.Select } annotations)
+        {
+            var drawn = PageDrawing.Drag(annotations, Drawing, Selection, document, span);
+            RefreshPageMarks();
+            return drawn;
+        }
+
+        return ChooseWithPageTool(document, span);
+    }
+
+    /// <summary>
+    /// Keeps what a drag on the pages does in step with the page tool and the annotation tool. The annotation tool is followed
+    /// from when the tools are first used, and a change of tool drops a drawing that was not finished.
+    /// </summary>
+    /// <returns>The subscription.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IDisposable FollowPointerMode() =>
+        PageTools.WhenChanged(static p => p.PageTool)
+            .CombineLatest(
+                this.WhenChanged(static t => t.AnnotationsInUse)
+                    .SwitchMap(static marks => marks is null ? Signal.Return(AnnotationTool.Select) : marks.WhenChanged(static m => m.Tool)),
+                PageDrawing.ModeOf)
+            .SubscribeSafe(
+                mode =>
+                {
+                    PagePointerMode = mode;
+                    if (!Drawing.IsDrawing)
+                    {
+                        return;
+                    }
+
+                    Drawing.Clear();
+                    RefreshPageMarks();
+                },
+                ErrorTrace.Write);
+
+    /// <summary>Acts on a drag for the page tool chosen, when no annotation tool is.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="span">The span dragged.</param>
+    /// <returns>A signal that ends once the drag is acted on.</returns>
+    private IObservable<RxVoid> ChooseWithPageTool(IDocument document, in SheetSpan span)
+    {
         var tool = PageTools.PageTool;
         if (tool == PageTool.SelectText)
         {
@@ -87,20 +139,20 @@ public sealed partial class DocumentTabViewModel
                 RefreshPageMarks();
             }
 
-            return Signal.Return(RxVoid.Default);
+            return DoneSignal.Instance;
         }
 
         if (tool is not (PageTool.ZoomArea or PageTool.Snapshot))
         {
-            return Signal.Return(RxVoid.Default);
+            return DoneSignal.Instance;
         }
 
         var area = SheetArea.Between(span.Start, span.End);
-        DragBox = span.IsFinished ? default : area;
+        Drawing.Box = span.IsFinished ? default : area;
         RefreshPageMarks();
         if (!span.IsFinished || !area.IsUsable)
         {
-            return Signal.Return(RxVoid.Default);
+            return DoneSignal.Instance;
         }
 
         if (tool == PageTool.Snapshot)
@@ -109,7 +161,7 @@ public sealed partial class DocumentTabViewModel
         }
 
         ShownArea = area;
-        return Signal.Return(RxVoid.Default);
+        return DoneSignal.Instance;
     }
 
     /// <summary>Asks where to save a snapshot of an area, then renders and writes it there on the pool.</summary>
@@ -125,7 +177,7 @@ public sealed partial class DocumentTabViewModel
             .Catch<RxVoid, Exception>(static error =>
             {
                 ErrorTrace.Write(error);
-                return Signal.Return(RxVoid.Default);
+                return DoneSignal.Instance;
             });
 
     /// <summary>Puts the selected text on the clipboard.</summary>
@@ -134,7 +186,7 @@ public sealed partial class DocumentTabViewModel
     private IObservable<RxVoid> CopySelection()
     {
         var text = Selection.GetText(TryGetDocument());
-        return text.Length == 0 ? Signal.Return(RxVoid.Default) : CopyText(text);
+        return text.Length == 0 ? DoneSignal.Instance : CopyText(text);
     }
 
     /// <summary>Fills the page menu for what is under the point a right click or the Menu key asks for, before the menu opens.</summary>
@@ -167,10 +219,10 @@ public sealed partial class DocumentTabViewModel
     /// <summary>Prints the document.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Print() => Signal.Return(RxVoid.Default).InvokeCommand(Printing.PrintCommand).Dispose();
+    private void Print() => DoneSignal.Instance.InvokeCommand(Printing.PrintCommand).Dispose();
 
     /// <summary>Opens or closes Read Aloud.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ToggleReadAloud() => Signal.Return(RxVoid.Default).InvokeCommand(ReadAloud.ToggleCommand).Dispose();
+    private void ToggleReadAloud() => DoneSignal.Instance.InvokeCommand(ReadAloud.ToggleCommand).Dispose();
 }

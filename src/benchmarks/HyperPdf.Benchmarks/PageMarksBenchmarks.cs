@@ -31,6 +31,12 @@ public class PageMarksBenchmarks
     /// <summary>The buffer each snapshot is encoded into, reused so only the encoding is measured.</summary>
     private readonly ArrayBufferWriter<byte> _picture = new(1 << 20);
 
+    /// <summary>The ink being traced, cleared before each measured stroke.</summary>
+    private readonly PageDrawingState _ink = new();
+
+    /// <summary>The annotation tools, with the Draw tool chosen.</summary>
+    private AnnotationsViewModel _annotations = null!;
+
     /// <summary>The settings and files created for the run.</summary>
     private TestServices _test = null!;
 
@@ -66,6 +72,11 @@ public class PageMarksBenchmarks
         _ = await TestWait.UntilAsync(() => _search.Results.Count >= Pages && !_search.IsSearching);
         _search.Next();
         _document = _main.SelectedTab!.TryGetDocument()!;
+        _annotations = _main.SelectedTab.Annotations;
+        _annotations.Tool = AnnotationTool.Draw;
+
+        // Making the annotation tools starts a scan of the system fonts in the background; finishing it here keeps it out of the measurements.
+        _ = _test.Services.FontCatalog;
         _selection = new();
         var first = _search.Results[0].Hit!;
         var next = _search.Results[1].Hit!;
@@ -96,6 +107,18 @@ public class PageMarksBenchmarks
         _ = PageMarkLists.Build(null, null, _selection, _document);
         _ = PageTextChoosing.Follow(_selection, _document, _longDrag);
         return PageMarkLists.Build(null, null, _selection, _document);
+    }
+
+    /// <summary>Traces two pointer moves of freehand ink, as a drag with the Draw tool does, and marks the points each time.</summary>
+    /// <returns>The marks of the last move.</returns>
+    [Benchmark]
+    public SheetMark[] TraceInk()
+    {
+        _ink.Clear();
+        _ = PageDrawing.Drag(_annotations, _ink, _selection, _document, _shortDrag);
+        _ = PageMarkLists.Build(null, null, null, null, _ink);
+        _ = PageDrawing.Drag(_annotations, _ink, _selection, _document, _longDrag);
+        return PageMarkLists.Build(null, null, null, null, _ink);
     }
 
     /// <summary>Renders a box a third of a page wide as a sharp snapshot and encodes it as a PNG, into a reused buffer.</summary>

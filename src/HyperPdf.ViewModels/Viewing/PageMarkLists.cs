@@ -31,19 +31,19 @@ public static class PageMarkLists
     /// <returns>The marks, in page units from each page's top left corner.</returns>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public static SheetMark[] Build(SearchViewModel? search, ReadAloudViewModel? reader, TextSelection? selection, IDocument? document) =>
-        Build(search, reader, selection, document, default);
+        Build(search, reader, selection, document, null);
 
-    /// <summary>Builds the marks of a tab's search, reading aloud, selected text and a box being dragged; a part not yet used marks nothing.</summary>
+    /// <summary>Builds the marks of a tab's search, reading aloud, selected text and a drawing in progress; a part not yet used marks nothing.</summary>
     /// <param name="search">The tab's search, or <see langword="null"/> while it is unused.</param>
     /// <param name="reader">The tab's reading aloud, or <see langword="null"/> while it is unused.</param>
     /// <param name="selection">The selected text, or <see langword="null"/> for none.</param>
     /// <param name="document">The document the selection is in, or <see langword="null"/> while none is open.</param>
-    /// <param name="box">A box being dragged, outlined when it is usable.</param>
+    /// <param name="drawing">A drawing in progress, or <see langword="null"/>: a box being dragged, ink being traced or corners clicked.</param>
     /// <returns>The marks, in page units from each page's top left corner.</returns>
-    public static SheetMark[] Build(SearchViewModel? search, ReadAloudViewModel? reader, TextSelection? selection, IDocument? document, SheetArea box)
+    public static SheetMark[] Build(SearchViewModel? search, ReadAloudViewModel? reader, TextSelection? selection, IDocument? document, PageDrawingState? drawing)
     {
-        var outlined = box.IsUsable ? 1 : 0;
-        var count = CountFound(search) + CountSpoken(reader) + CountSelected(selection, document) + outlined;
+        var drawn = drawing is null ? 0 : PageDrawing.CountMarks(drawing);
+        var count = CountFound(search) + CountSpoken(reader) + CountSelected(selection, document) + drawn;
         if (count == 0)
         {
             return [];
@@ -53,9 +53,9 @@ public static class PageMarkLists
         var next = AddFound(search, marks, 0);
         next = AddSpoken(reader, marks, next);
         next = AddSelected(selection, document, marks, next);
-        if (outlined == 1)
+        if (drawing is not null)
         {
-            marks[next] = new(box.Sheet, box.X, box.Y, box.Width, box.Height, SheetMarkKind.Outline);
+            _ = PageDrawing.AddMarks(drawing, marks, next);
         }
 
         return marks;
