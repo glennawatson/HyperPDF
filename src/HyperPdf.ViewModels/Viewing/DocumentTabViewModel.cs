@@ -19,8 +19,10 @@ using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
+using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
+using SheetMark = HyperPresentation.Controls.Sheets.SheetMark;
 
 namespace HyperPdf.ViewModels.Viewing;
 
@@ -194,13 +196,8 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
             .Scan(0, static (version, _) => version + 1)
             .ToProperty(this, static vm => vm.ContentVersion);
         _subscriptions.Add(_contentVersionHelper);
-
-        // Page management counts its edits to the page order and geometry; each one reads the pages again.
-        _subscriptions.Add(
-            this.WhenChanged(static vm => vm.PagesInUse).KeepNotNull().SwitchMap(
-                static pages => pages.WhenChanged(
-                    static p => p
-                    .StructureVersion).Skip(1)).SubscribeSafe(_ => RereadPageStructure(), ErrorTrace.Write));
+        _subscriptions.Add(FollowPageMarks());
+        _subscriptions.Add(FollowPageStructure());
 
         // The file watcher reports on its own thread; the tab answers on the UI thread.
         _subscriptions.Add(FileWatch.Changes.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(_ => CheckChangedFile(), ErrorTrace.Write));
@@ -415,6 +412,10 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets or sets the paper and ink colours pages are drawn with.</summary>
     [Reactive]
     public partial PageTone PageTone { get; set; } = PageTone.None;
+
+    /// <summary>Gets the areas marked over the pages: every search match, the match in hand, and the sentence and word read aloud.</summary>
+    [Reactive]
+    public partial SheetMark[] PageMarks { get; private set; } = [];
 
     /// <summary>Gets or sets a value indicating whether the sidebar is shown.</summary>
     [Reactive]
@@ -1541,6 +1542,28 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         this.RaisePropertyChanged(madeName);
         return part;
     }
+
+    /// <summary>Reads the pages again after each edit page management makes to the page order and geometry.</summary>
+    /// <returns>The subscription.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IDisposable FollowPageStructure() =>
+        this.WhenChanged(static vm => vm.PagesInUse).KeepNotNull()
+            .SwitchMap(static pages => pages.WhenChanged(static p => p.StructureVersion).Skip(1))
+            .SubscribeSafe(_ => RereadPageStructure(), ErrorTrace.Write);
+
+    /// <summary>
+    /// Makes the page marks again each time the search's highlights or the words read aloud change. Each part is followed from
+    /// when it is first used, so an unused tab makes neither.
+    /// </summary>
+    /// <returns>The subscription.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IDisposable FollowPageMarks() =>
+        Signal.Merge(
+            PartChanges<SearchViewModel>(static search => search.WhenChanged(static s => s.HighlightVersion).AsSignal()),
+            PartChanges<ReadAloudViewModel>(static aloud => Signal.Merge(
+                aloud.WhenChanged(static a => a.SpokenBounds).AsSignal(),
+                aloud.WhenChanged(static a => a.SpokenWordBounds).AsSignal())))
+        .SubscribeSafe(_ => PageMarks = PageMarkLists.Build(_search, _readAloud), ErrorTrace.Write);
 
     /// <summary>Ends the shared signals kept for the tab. They are made again the next time the tab is shown.</summary>
     private void ReleaseKeptSignals()

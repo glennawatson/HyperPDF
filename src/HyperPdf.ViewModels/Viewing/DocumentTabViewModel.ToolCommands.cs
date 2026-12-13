@@ -4,6 +4,8 @@
 
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
+using HyperPdf.Core.Geometry;
+using HyperPresentation.Controls.Sheets;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
@@ -37,6 +39,29 @@ public sealed partial class DocumentTabViewModel
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void FollowLink(LinkTarget target) => Navigate(target);
+
+    /// <summary>Follows the link under a click on a page, if there is one; a click anywhere else does nothing.</summary>
+    /// <param name="point">The point clicked, in page units from the page's top left corner.</param>
+    [ReactiveCommand]
+    private void ClickPage(SheetPoint point)
+    {
+        if (!point.IsOnSheet || TryGetDocument() is not { IsDisposed: false } document || point.Sheet >= document.PageCount)
+        {
+            return;
+        }
+
+        var at = new PagePoint((float)point.X, (float)point.Y);
+        foreach (var link in document.GetLinks(point.Sheet))
+        {
+            if (!link.Bounds.Contains(at))
+            {
+                continue;
+            }
+
+            Navigate(link.Target);
+            return;
+        }
+    }
 
     /// <summary>Starts or stops organising the pages. Starting shows the pages in the side panel, where they are chosen.</summary>
     [ReactiveCommand]

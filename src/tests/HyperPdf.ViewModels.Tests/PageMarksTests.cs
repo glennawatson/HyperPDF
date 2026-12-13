@@ -1,0 +1,100 @@
+// Copyright (c) Glenn Watson and Contributors. All rights reserved.
+// Glenn Watson and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using HyperPdf.Core.Geometry;
+using HyperPdf.ViewModels.Viewing;
+using HyperPresentation.Controls.Sheets;
+using ReactiveUI.Primitives;
+
+namespace HyperPdf.ViewModels.Tests;
+
+/// <summary>Checks the marks a tab gives its page view and what a click on a page does.</summary>
+public sealed class PageMarksTests
+{
+    /// <summary>The pages of the documents.</summary>
+    private const int Pages = 2;
+
+    /// <summary>A word on every page of the generated documents.</summary>
+    private const string SearchWord = "quick";
+
+    /// <summary>The address the test link goes to.</summary>
+    private const string Address = "https://example.org/";
+
+    /// <summary>The selected line the test link covers.</summary>
+    private static readonly Dictionary<int, List<PageRect>> LinkedLine = new() { [0] = [new(72, 100, 200, 14)] };
+
+    /// <summary>A point inside the test link.</summary>
+    private static readonly SheetPoint OnTheLink = new(0, 80, 105);
+
+    /// <summary>A point on the first page, below the test link.</summary>
+    private static readonly SheetPoint OffTheLink = new(0, 300, 400);
+
+    /// <summary>Verifies that a tab whose search and reading aloud are unused marks nothing.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task UnusedParts_MarkNothing()
+    {
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("plain.pdf", Pages)]);
+
+        await Assert.That(main.SelectedTab!.PageMarks).IsEmpty();
+        await Assert.That(PageMarkLists.Build(null, null)).IsEmpty();
+    }
+
+    /// <summary>Verifies that a search marks every area of every match, the match in hand as current, and closing it takes the marks away.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task Search_MarksEveryMatchAndTheOneInHand()
+    {
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("search.pdf", Pages)]);
+        var tab = main.SelectedTab!;
+        var search = tab.Search;
+        search.Open();
+        search.Query = SearchWord;
+        _ = await TestWait.UntilAsync(() => search.Results.Count >= Pages && !search.IsSearching);
+        search.Next();
+        var current = search.CurrentHit!;
+        var areas = search.Results.Sum(static result => result.Hit?.Bounds.Length ?? 0);
+        var marks = tab.PageMarks;
+        var currentMarks = marks.Where(static mark => mark.Kind == SheetMarkKind.Current).ToArray();
+        search.Close();
+
+        await Assert.That(marks.Length).IsEqualTo(areas);
+        await Assert.That(currentMarks.Length).IsEqualTo(current.Bounds.Length);
+        await Assert.That(currentMarks[0].Sheet).IsEqualTo(current.Match.PageIndex);
+        await Assert.That(currentMarks[0].X).IsEqualTo(current.Bounds[0].Left);
+        await Assert.That(currentMarks[0].Y).IsEqualTo(current.Bounds[0].Top);
+        await Assert.That(tab.PageMarks).IsEmpty();
+    }
+
+    /// <summary>Verifies that a click on a link opens where it goes, and a click beside it, past the last page or on no page does nothing.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task Click_FollowsOnlyTheLinkUnderThePoint()
+    {
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("link.pdf", Pages)]);
+        var tab = main.SelectedTab!;
+        using var ask = tab.Annotations.PromptInteraction.RegisterHandler(static context => context.SetOutput(Address));
+        _ = await tab.Annotations.LinkSelectionCommand.Execute(LinkedLine).ToTask();
+        var opened = new List<Uri>();
+        using var open = tab.OpenLinkInteraction.RegisterHandler(context =>
+        {
+            opened.Add(context.Input);
+            context.SetOutput(RxVoid.Default);
+        });
+
+        SheetPoint[] clicks = [OffTheLink, OnTheLink with { Sheet = -1 }, OnTheLink with { Sheet = Pages }, OnTheLink];
+        foreach (var click in clicks)
+        {
+            _ = await tab.ClickPageCommand.Execute(click).ToTask();
+        }
+
+        await Assert.That(opened.Select(static uri => uri.ToString())).IsEquivalentTo([Address]);
+    }
+}

@@ -1,5 +1,10 @@
 [
   {
+    "type": "HyperPresentation.Controls.Sheets.SheetMark[]",
+    "frame": "HyperPdf.ViewModels.Viewing.PageMarkLists.Build",
+    "reason": "The array is the new set of marks handed to the page view, which keeps it and redraws when it is given a different one, so it is made once per change of the search or the words read aloud, sized exactly."
+  },
+  {
     "type": "System.String",
     "frame": "HyperPdf.ViewModels.Markup.MetadataDifferenceText.Describe",
     "reason": "The string is the line the comparison list shows for a differing property, the result handed to the caller, made once when the list is filled."
