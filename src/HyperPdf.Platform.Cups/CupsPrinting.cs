@@ -7,7 +7,6 @@ using System.Runtime.InteropServices;
 using System.Text;
 using HyperPdf.Core.Platform;
 using HyperPdf.Core.Printing;
-using HyperPresentation.Core.Platform;
 
 namespace HyperPdf.Platform.Cups;
 
@@ -23,11 +22,8 @@ public static unsafe class CupsPrinting
     /// <summary>The option holding a printer's description.</summary>
     private const string InfoOption = "printer-info";
 
-    /// <summary>The libcups file names, most specific first.</summary>
-    private static readonly string[] Candidates = OperatingSystem.IsMacOS() ? ["/usr/lib/libcups.2.dylib", "libcups.2.dylib"] : ["libcups.so.2", "libcups.so"];
-
     /// <summary>Gets a value indicating whether libcups can be loaded.</summary>
-    public static bool IsAvailable { get; } = LoadLibrary();
+    public static bool IsAvailable => NativeMethods.IsLoaded;
 
     /// <summary>Gets the printers, the default first.</summary>
     /// <returns>The printers; empty when CUPS is not installed or not running.</returns>
@@ -138,20 +134,6 @@ public static unsafe class CupsPrinting
         PaperSize.Tabloid => "na_ledger_11x17in",
         _ => "iso_a4_210x297mm",
     };
-
-    /// <summary>Installs the import resolver and checks that libcups can be loaded.</summary>
-    /// <returns>Whether one of the CUPS library names loaded.</returns>
-    private static bool LoadLibrary()
-    {
-        _ = NativeLibraries.Register(typeof(CupsPrinting).Assembly, new Dictionary<string, string[]> { [NativeMethods.Library] = Candidates });
-        if (!NativeLibraries.TryLoad(Candidates, out var handle))
-        {
-            return false;
-        }
-
-        NativeLibrary.Free(handle);
-        return true;
-    }
 
     /// <summary>Copies an option's name and value into native memory, which the caller frees.</summary>
     /// <param name="name">The option name.</param>

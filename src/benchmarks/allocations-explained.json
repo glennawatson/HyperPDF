@@ -5426,51 +5426,6 @@
   },
   {
     "type": "",
-    "frame": "HyperPdf.Viewer.ViewerSession.FollowTab(",
-    "reason": "Each time a tab is shown the window follows it. ViewerSession.FollowTab registers the window's handlers for the tab's interactions (save as, prompts, form import, print preview) and subscribes to the tab's password, certificate, typing, note, presenting and search status properties through WhenChanged, ObserveOn, SwitchMap and SubscribeSafe. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. The chain ends in this window's controls, so the tab cannot keep it for the next time it is shown as it keeps its redraw and control signals."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.TabRequests.Follow(",
-    "reason": "Each time a tab is shown, TabRequests.Follow registers the window's handlers for the tab's tool interactions (focus settings, text recognition languages, measuring, media, forms and copies) with RegisterHandler and gathers them in a MultipleDisposable. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. Each handler opens a form in this window, so the registrations belong to the window and the tab cannot keep them."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.TabRequests.Copy",
-    "reason": "Each time a tab is shown, TabRequests.Copy registers the window's handler for one of the tab's copy actions with RegisterHandler. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. The handler opens a form in this window, so the registration belongs to the window and the tab cannot keep it."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.ViewerSession.ShowTab(",
-    "reason": "Showing a tab swaps the window's subscriptions to the tab shown before for the new tab's: ViewerSession.ShowTab sets the SwapDisposable that owns what FollowTab and ViewerCanvas.ShowTab subscribe. This object is part of that ReactiveUI.Primitives chain, made once for each tab shown and released when the tab is left."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBindings.Panel(",
-    "reason": "Each time a tab is shown the window's side panel follows the list the tab's panel shows: ChromeBindings.Panel subscribes to the panel's list through SwitchMap and SubscribeSafe. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. It ends in this window's controls, so the tab cannot keep it."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBindings.Tab(",
-    "reason": "Each time a tab is shown the window's controls follow it: ChromeBindings.Tab subscribes to the tab's side panel, annotation and tool state with WhenChanged and SubscribeSafe and gathers the subscriptions in a MultipleDisposable. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. It ends in this window's controls, so the tab cannot keep it."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.JoinTab(",
-    "reason": "Each time a tab is shown the window's controls join it: ViewerChrome.JoinTab replaces the bindings ChromeBindings.Tab made for the tab shown before. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.ViewerCanvas.FollowTab(",
-    "reason": "Each time a tab is shown the page canvas follows it: ViewerCanvas.FollowTab subscribes to the tab's kept redraw and layout signals and to its destinations, page reads, caret mode, page tool and scrolling with SubscribeSafe, and gathers the subscriptions in a MultipleDisposable. The signals behind the redraws are kept by the tab and only followed here. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.ViewerCanvas.ShowTab(",
-    "reason": "Showing a tab ends the page canvas's subscriptions to the tab shown before and starts the new tab's. This object is part of the ReactiveUI.Primitives chain ViewerCanvas.FollowTab makes, released when the tab is left."
-  },
-  {
-    "type": "",
     "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.set_IsSelected(",
     "reason": "Selecting a tab raises its IsSelected property, and the tab's own WhenChanged(IsSelected).DistinctUntilChanged().SwitchMap chain starts the work a selected tab does and ends the work of the tab left. This object is part of that ReactiveUI.Primitives chain and lives while the tab is selected."
   },
@@ -5506,18 +5461,8 @@
   },
   {
     "type": "",
-    "frame": "HyperPdf.Presentation.Canvas.CanvasTabMixins.get_",
-    "reason": "The page canvas follows this state of the tab through one property: WhenChanged, then Skip, Where or AsSignal. With a single property behind it the signal costs no more to make than a kept one would to follow, so it is made each time the tab is shown and not kept. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left."
-  },
-  {
-    "type": "",
     "frame": "HyperPdf.ViewModels.MainViewModel.RaiseWindowTitle(",
     "reason": "Selecting a tab changes the window title, which the main view model raises as a property change for its WhenChanged followers. This object is the event of that ReactiveUI change, made once for each tab selected."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Presentation.Canvas.CanvasViewportMixins.ScrollToPosition(",
-    "reason": "Showing a tab puts the reader back where they were in it. The place is restored once the layout has been measured, so ScrollToPosition keeps it in a delegate until then. It is one delegate for each time a tab is shown."
   },
   {
     "type": "",
@@ -5528,276 +5473,6 @@
     "type": "",
     "frame": "HyperPdf.ViewModels.MainViewModel+<>c.<.ctor>",
     "reason": "Selecting a tab moves the main view model's own WhenChanged(SelectedTab) chains to the new tab. This object is part of one of those ReactiveUI.Primitives chains and lives until another tab is selected."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
   },
   {
     "type": "",
@@ -5818,11 +5493,6 @@
     "type": "System.Buffers.SharedArrayPoolThreadLocalArray[]",
     "frame": "HyperPdfLibrary.IO.PooledArrays.Return(!!0[]&,int32,bool)",
     "reason": "Opening a document reads its file through a byte source with pooled pages. This object is the source's state for the new file or a buffer the pool had to grow, made once for each document opened."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.TabRequests.FollowWhenMade(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel,class System.Func`2<!!0,class System.IDisposable>)",
-    "reason": "Each time a tab is shown the window waits for the parts of the tab that are made on first use: MadeParts, OfType, Take, SwitchMap and Signal.Using. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. It stands in place of the part and its dialog handlers, which are no longer made for a tab that never uses the part."
   },
   {
     "type": "",
@@ -6055,21 +5725,6 @@
     "reason": "The first time a tab is shown it makes the signal of its control changes: a Merge of WhenChanged over what the tool bar, the marking bar and the side panel show, kept connected by the tab. This object is part of that ReactiveUI.Primitives chain, made once for the tab and reused each time it is shown again."
   },
   {
-    "type": "",
-    "frame": "HyperPdf.Presentation.Canvas.CanvasTabMixins+<>c.<get_MarkRedraws>b__4_0(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "The first time a tab is shown it makes the signals of its redraws and layout settings: Merges of WhenChanged over what the page canvas draws, kept connected by the tab. This object is part of one of those ReactiveUI.Primitives chains, made once for the tab and reused each time it is shown again."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Presentation.Canvas.CanvasTabMixins+<>c.<get_LayoutSettingsChanges>b__6_0(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "The first time a tab is shown it makes the signals of its redraws and layout settings: Merges of WhenChanged over what the page canvas draws, kept connected by the tab. This object is part of one of those ReactiveUI.Primitives chains, made once for the tab and reused each time it is shown again."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Presentation.Canvas.CanvasTabMixins+<>c.<get_CanvasRedraws>b__5_0(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "The first time a tab is shown it makes the signals of its redraws and layout settings: Merges of WhenChanged over what the page canvas draws, kept connected by the tab. This object is part of one of those ReactiveUI.Primitives chains, made once for the tab and reused each time it is shown again."
-  },
-  {
     "type": "System.Collections.Generic.List`1[HyperPdf.Core.Annotations.AnnotationChange]",
     "frame": "HyperPdf.Core.Annotations.AnnotationHistory..ctor()",
     "reason": "Opening a document makes the tab's history of annotation edits, for undo. It is made once for each tab opened."
@@ -6253,11 +5908,6 @@
     "type": "HyperPdfLibrary.Text.TextStyleTable",
     "frame": "HyperPdfLibrary.Text.TextStyleTable.<Clone>$()",
     "reason": "Opening a document reads the text of its first page to find web links for the reader. This object is the page's text, its styles or the parser's scratch, made once for each page whose links are read."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.ViewerSession.FocusOn(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "Each time a tab is shown the window follows whether focus mode is on, without making the tab's focus mode: MadeParts, OfType, Take, SwitchMap and StartWith. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left."
   },
   {
     "type": "System.Threading.Lock",
@@ -6508,11 +6158,6 @@
     "type": "",
     "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.Owned(",
     "reason": "A part the tab makes on first use is handed to the tab's lifetime, which releases it when the tab closes. This object is room the list of what the tab owns takes as it grows, made a few times for each tab opened."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.TabRequests.FollowParts(class HyperPdf.Viewer.Chrome.ViewerChrome,class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "Each time a tab is shown the window subscribes once to the parts the tab makes on first use, and answers the questions of each part from when it is made: SubscribeSafe over the tab's MadeParts signal, with the registrations gathered in a MultipleDisposable. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. It stands in place of the parts themselves and their dialog handlers, which are no longer made for a tab that never uses them."
   },
   {
     "type": "",
@@ -6898,66 +6543,6 @@
     "type": "",
     "frame": "HyperPdf.ViewModels.Dialogs.SidebarContextMenus.",
     "reason": "A menu's entries are made when the menu opens, from what the document allows at that moment: which entries can be chosen and which are ticked. It is one set of entries for each opening, not for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuBarMenus.",
-    "reason": "A menu's entries are made when the menu opens, from what the document allows at that moment: which entries can be chosen and which are ticked. It is one set of entries for each opening, not for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ToolMenus.",
-    "reason": "A menu's entries are made when the menu opens, from what the document allows at that moment: which entries can be chosen and which are ticked. It is one set of entries for each opening, not for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MainMenu.",
-    "reason": "A menu's entries are made when the menu opens, from what the document allows at that moment: which entries can be chosen and which are ticked. It is one set of entries for each opening, not for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeText.WithoutAccessMark",
-    "reason": "The words of each entry are copied once without the access mark when a menu is shown, and the menu names once when the menu bar is laid out again. Nothing is copied for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuOverlays.Headers",
-    "reason": "The words of each entry are copied once without the access mark when a menu is shown, and the menu names once when the menu bar is laid out again. Nothing is copied for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuOverlays.AddEntry",
-    "reason": "Each row of an open menu is one immutable ChromeItem in each layout of the menu, made when the menu opens or the keyboard moves in it. Nothing is made for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuOverlays.AddRightDecoration",
-    "reason": "Each row of an open menu is one immutable ChromeItem in each layout of the menu, made when the menu opens or the keyboard moves in it. Nothing is made for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuOverlays.Open",
-    "reason": "Opening a menu makes its input signal, the state that follows the keys and presses, and the subscriptions that run the chosen entry and close the menu. They live while the menu is open and are let go when it closes."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.OverlayStates.Track",
-    "reason": "Opening a menu makes its input signal, the state that follows the keys and presses, and the subscriptions that run the chosen entry and close the menu. They live while the menu is open and are let go when it closes."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Show",
-    "reason": "Opening a menu makes its input signal, the state that follows the keys and presses, and the subscriptions that run the chosen entry and close the menu. They live while the menu is open and are let go when it closes."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.ReleaseRetired",
-    "reason": "Opening a menu makes its input signal, the state that follows the keys and presses, and the subscriptions that run the chosen entry and close the menu. They live while the menu is open and are let go when it closes."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuState.<Clone>",
-    "reason": "Each key or press in an open menu makes the next immutable state of the menu. It is one record for each key or press a person makes."
   },
   {
     "type": "",

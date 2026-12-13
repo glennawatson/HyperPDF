@@ -7,7 +7,6 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using HyperPdf.Core.Reactive;
 using HyperPdf.Core.Speech;
-using HyperPresentation.Core.Platform;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Platform.Linux.Audio;
@@ -42,9 +41,6 @@ public sealed unsafe class PulseAudioOutput : IAudioOutput
 
     /// <summary>How far ahead of playback audio is written.</summary>
     private static readonly TimeSpan MaxAhead = TimeSpan.FromMilliseconds(300);
-
-    /// <summary>The libpulse-simple file names.</summary>
-    private static readonly string[] Candidates = ["libpulse-simple.so.0", "libpulse-simple.so"];
 
     /// <summary>Whether libpulse-simple loads, worked out on first use.</summary>
     private static readonly Lazy<bool> Loaded = new(LoadLibrary);
@@ -149,12 +145,11 @@ public sealed unsafe class PulseAudioOutput : IAudioOutput
         }
     }
 
-    /// <summary>Registers and loads libpulse-simple, once.</summary>
+    /// <summary>Checks once that libpulse-simple loads by the file name the imports use.</summary>
     /// <returns><see langword="true"/> when found.</returns>
     private static bool LoadLibrary()
     {
-        _ = NativeLibraries.Register(typeof(PulseAudioOutput).Assembly, new Dictionary<string, string[]> { [NativeMethods.Library] = Candidates });
-        if (!NativeLibraries.TryLoad(Candidates, out var handle))
+        if (!NativeLibrary.TryLoad(NativeMethods.Library, out var handle))
         {
             return false;
         }

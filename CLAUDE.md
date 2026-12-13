@@ -38,10 +38,10 @@ HyperPDF is a local PDF viewer for Linux, Windows and macOS. Primary users are p
 - The PDF engine and renderers come from published NuGet packages. Make engine changes in [HyperPDFLibrary](https://github.com/glennawatson/HyperPDFLibrary).
 - `src/HyperPdf.Engine` adapts the library to the app. `src/HyperPdf.Core` is viewer domain logic.
 - `src/HyperPdf.ViewModels` — toolkit-free view models and services; what a head supplies comes through `IRenderHead`.
-- `src/HyperPdf.Presentation` — toolkit-free input vocabulary, key and pointer routing and page canvas state through `ICanvasHost` and `ITilePainter`. UI state such as scroll offsets lives here, never in a view model.
-- Windowing, render backends, platform windows, accessibility, controls and UI text come from the HyperPresentation NuGet packages. Define viewer controls in `.ui.json` and inject the PDF renderer through the canvas content interface. Report missing shared features in [HyperPresentation](https://github.com/glennawatson/HyperPresentation/issues).
-- `src/HyperPdf.Head.Linux`, `src/HyperPdf.Head.Windows`, `src/HyperPdf.Head.MacOS` — the executables: each opens its window with `LinuxPlatform.Open`, `WindowsPlatform.Open` or `MacOSPlatform.Open` and runs the viewer in it.
-- `src/HyperPdf.Viewer` hosts the PDF canvas and the shared viewer loop. `Chrome/` contains the JSON control trees and binds them to PDF commands. `Text/` fits viewer labels using HyperPresentation text.
+- Windowing, render backends, platform windows, accessibility, controls, binding, page canvases and UI text come from the HyperPresentation NuGet packages. Report missing shared features in [HyperPresentation](https://github.com/glennawatson/HyperPresentation/issues) and add them there; never write UI, icon, accessibility or canvas code in this repository.
+- `src/HyperPdf.Desktop` — the `.ui.json` views in `Views/`, each bound to a view model by HyperPresentation's generator, and the app start-up the heads share.
+- `src/HyperPdf.Head.Linux`, `src/HyperPdf.Head.Windows`, `src/HyperPdf.Head.MacOS` — the executables: each opens its window with `LinuxPlatform.Open`, `WindowsPlatform.Open` or `MacOSPlatform.Open` and shows the main view in it.
+- `HyperPdf.Presentation`, `HyperPdf.Viewer` and `HyperPdf.Viewer.Generator` are deleted for good. Do not bring them back.
 - `src/HyperPdf.Platform.*` — operating system services (printing, audio, shell, spelling).
 - Tests are in `src/tests`, benchmarks in `src/benchmarks`, single-file tools in `src/tools`.
 

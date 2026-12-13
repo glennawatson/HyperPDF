@@ -35,7 +35,7 @@ Use this repository to test and measure the viewer and its adapters. Keep covera
 
 ## Change the interface
 
-Edit the `.ui.json` files in [the viewer's chrome](src/HyperPdf.Viewer/Chrome) to change the window, toolbars, or simple dialogs. HyperPresentation generates the controls at build time. Keep PDF command bindings in the viewer and PDF file operations in HyperPDFLibrary.
+Edit the `.ui.json` files in [the app's views](src/HyperPdf.Desktop/Views) to change the window, tool bars or dialogs. HyperPresentation binds each view to its view model at build time. Put commands and state in the view models, PDF file operations in HyperPDFLibrary, and any control the views lack in HyperPresentation.
 
 Keep controls predictable for people with ADHD, autistic people and people with low vision. For example, when adding a dialog, check that you can reach its controls by keyboard, that each control has a spoken label, and that focus returns somewhere predictable when the dialog closes. [Design research](docs/research/README.md) · [Screen-reader guide](docs/SCREEN-READERS.md).
 
