@@ -1,5 +1,15 @@
 [
   {
+    "type": "System.String",
+    "frame": "HyperPdf.ViewModels.Markup.MetadataDifferenceText.Describe",
+    "reason": "The string is the line the comparison list shows for a differing property, the result handed to the caller, made once when the list is filled."
+  },
+  {
+    "type": "System.String",
+    "frame": "HyperPdf.ViewModels.Markup.ReviewHistoryText.Describe",
+    "reason": "The string is the line the review history list shows for a reply, the result handed to the caller, made once when the list is filled."
+  },
+  {
     "type": "System.Byte[]",
     "frame": "HyperPdfLibrary.Export.BmpRasterWriter.Write",
     "reason": "The array is the bitmap file, the result handed to the caller, sized once from the header and the padded rows."
