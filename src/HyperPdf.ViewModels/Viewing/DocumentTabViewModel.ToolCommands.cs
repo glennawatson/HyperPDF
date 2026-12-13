@@ -65,21 +65,68 @@ public sealed partial class DocumentTabViewModel
         }
     }
 
-    /// <summary>Selects the text a drag over the pages covers while the Select Text tool is on.</summary>
+    /// <summary>
+    /// Acts on a drag over the pages for the tool chosen: the Select Text tool selects the text it covers, and the Zoom to Area and
+    /// Snapshot tools outline the box it covers, then zoom to it or save it as a picture when the button is let go.
+    /// </summary>
     /// <param name="span">The span dragged.</param>
+    /// <returns>A signal that ends once the drag is acted on.</returns>
     [ReactiveCommand]
-    private void ChooseOnPages(SheetSpan span)
+    private IObservable<RxVoid> ChooseOnPages(SheetSpan span)
     {
-        if (PageTools.PageTool != PageTool.SelectText || TryGetDocument() is not { IsDisposed: false } document)
+        if (TryGetDocument() is not { IsDisposed: false } document)
         {
-            return;
+            return Signal.Return(RxVoid.Default);
         }
 
-        if (PageTextChoosing.Follow(Selection, document, span))
+        var tool = PageTools.PageTool;
+        if (tool == PageTool.SelectText)
         {
-            RefreshPageMarks();
+            if (PageTextChoosing.Follow(Selection, document, span))
+            {
+                RefreshPageMarks();
+            }
+
+            return Signal.Return(RxVoid.Default);
         }
+
+        if (tool is not (PageTool.ZoomArea or PageTool.Snapshot))
+        {
+            return Signal.Return(RxVoid.Default);
+        }
+
+        var area = SheetArea.Between(span.Start, span.End);
+        DragBox = span.IsFinished ? default : area;
+        RefreshPageMarks();
+        if (!span.IsFinished || !area.IsUsable)
+        {
+            return Signal.Return(RxVoid.Default);
+        }
+
+        if (tool == PageTool.Snapshot)
+        {
+            return SaveSnapshot(document, area);
+        }
+
+        ShownArea = area;
+        return Signal.Return(RxVoid.Default);
     }
+
+    /// <summary>Asks where to save a snapshot of an area, then renders and writes it there on the pool.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="area">The area.</param>
+    /// <returns>A signal that ends once the picture is saved, or the reader chose no file.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> SaveSnapshot(IDocument document, SheetArea area) =>
+        PageTools.SaveImageInteraction.Handle(PageTools.SnapshotName).ToSignal()
+            .Where(static path => path is { Length: > 0 })
+            .SwitchMap(path => Signal.Start(() => PageSnapshots.Save(path!, document, area), TaskPoolSequencer.Default))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Catch<RxVoid, Exception>(static error =>
+            {
+                ErrorTrace.Write(error);
+                return Signal.Return(RxVoid.Default);
+            });
 
     /// <summary>Puts the selected text on the clipboard.</summary>
     /// <returns>A signal that ends once the text is copied, or at once when nothing is selected.</returns>

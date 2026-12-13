@@ -21,6 +21,12 @@ public sealed class PageMarksTests
     /// <summary>Half, to find the middle of a line.</summary>
     private const double Half = 0.5;
 
+    /// <summary>Where a dragged box starts, across and down, in page units.</summary>
+    private const double BoxStart = 20;
+
+    /// <summary>Where a dragged box ends, across and down, in page units.</summary>
+    private const double BoxEnd = 120;
+
     /// <summary>How far inside a word's edges a drag starts and ends, in page units.</summary>
     private const double Inside = 1;
 
@@ -35,6 +41,9 @@ public sealed class PageMarksTests
 
     /// <summary>A point on the first page, below the test link.</summary>
     private static readonly SheetPoint OffTheLink = new(0, 300, 400);
+
+    /// <summary>The eight bytes every PNG file starts with.</summary>
+    private static readonly byte[] PngSignature = [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A];
 
     /// <summary>Verifies that a tab whose search and reading aloud are unused marks nothing.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
@@ -149,6 +158,39 @@ public sealed class PageMarksTests
         await Assert.That(ReferenceEquals(menu[0].Command, tab.CopyTextCommand)).IsTrue();
         await Assert.That(afterClick).IsEqualTo(0);
         await Assert.That(tab.Selection.Anchor.Page).IsEqualTo(-1);
+    }
+
+    /// <summary>
+    /// Verifies a Zoom to Area drag outlines its box while held and zooms to it when let go, and a Snapshot drag saves the box as a
+    /// PNG picture.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task BoxTools_ZoomToAndSaveTheArea()
+    {
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("box.pdf", Pages)]);
+        var tab = main.SelectedTab!;
+        var start = new SheetPoint(1, BoxStart, BoxStart);
+        var end = new SheetPoint(1, BoxEnd, BoxEnd);
+        var saved = Path.Combine(test.Directory, "box.png");
+        using var save = tab.PageTools.SaveImageInteraction.RegisterHandler(context => context.SetOutput(saved));
+
+        tab.PageTools.PageTool = Markup.PageTool.ZoomArea;
+        _ = await tab.ChooseOnPagesCommand.Execute(new(start, end, false)).ToTask();
+        var held = tab.PageMarks;
+        _ = await tab.ChooseOnPagesCommand.Execute(new(start, end, true)).ToTask();
+        var shown = tab.ShownArea;
+        var afterZoom = tab.PageMarks.Length;
+        tab.PageTools.PageTool = Markup.PageTool.Snapshot;
+        _ = await tab.ChooseOnPagesCommand.Execute(new(start, end, true)).ToTask();
+        var picture = await File.ReadAllBytesAsync(saved);
+
+        await Assert.That(held).IsEquivalentTo([new SheetMark(1, BoxStart, BoxStart, BoxEnd - BoxStart, BoxEnd - BoxStart, SheetMarkKind.Outline)]);
+        await Assert.That(shown).IsEqualTo(SheetArea.Between(start, end));
+        await Assert.That(afterZoom).IsEqualTo(0);
+        await Assert.That(picture[..PngSignature.Length]).IsEquivalentTo(PngSignature, TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 
     /// <summary>

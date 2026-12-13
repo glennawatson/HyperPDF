@@ -2,11 +2,13 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Buffers;
 using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Finding;
+using HyperPdf.ViewModels.Markup;
 using HyperPdf.ViewModels.Reading;
 using HyperPdf.ViewModels.Tests;
 using HyperPdf.ViewModels.Viewing;
@@ -22,6 +24,12 @@ public class PageMarksBenchmarks
 
     /// <summary>A word on every page of the generated document.</summary>
     private const string SearchWord = "quick";
+
+    /// <summary>The box the snapshot benchmark saves: 200 page units square, near the first page's top left corner.</summary>
+    private static readonly SheetArea SnapshotBox = new(0, 72, 72, 200, 200);
+
+    /// <summary>The buffer each snapshot is encoded into, reused so only the encoding is measured.</summary>
+    private readonly ArrayBufferWriter<byte> _picture = new(1 << 20);
 
     /// <summary>The settings and files created for the run.</summary>
     private TestServices _test = null!;
@@ -88,6 +96,16 @@ public class PageMarksBenchmarks
         _ = PageMarkLists.Build(null, null, _selection, _document);
         _ = PageTextChoosing.Follow(_selection, _document, _longDrag);
         return PageMarkLists.Build(null, null, _selection, _document);
+    }
+
+    /// <summary>Renders a box a third of a page wide as a sharp snapshot and encodes it as a PNG, into a reused buffer.</summary>
+    /// <returns>How many bytes the picture took.</returns>
+    [Benchmark]
+    public int Snapshot()
+    {
+        _picture.ResetWrittenCount();
+        _ = PageSnapshots.Encode(_document, SnapshotBox, _picture, CancellationToken.None);
+        return _picture.WrittenCount;
     }
 
     /// <summary>Gets a point just inside one end of a word, half way down it.</summary>

@@ -29,9 +29,21 @@ public static class PageMarkLists
     /// <param name="selection">The selected text, or <see langword="null"/> for none.</param>
     /// <param name="document">The document the selection is in, or <see langword="null"/> while none is open.</param>
     /// <returns>The marks, in page units from each page's top left corner.</returns>
-    public static SheetMark[] Build(SearchViewModel? search, ReadAloudViewModel? reader, TextSelection? selection, IDocument? document)
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public static SheetMark[] Build(SearchViewModel? search, ReadAloudViewModel? reader, TextSelection? selection, IDocument? document) =>
+        Build(search, reader, selection, document, default);
+
+    /// <summary>Builds the marks of a tab's search, reading aloud, selected text and a box being dragged; a part not yet used marks nothing.</summary>
+    /// <param name="search">The tab's search, or <see langword="null"/> while it is unused.</param>
+    /// <param name="reader">The tab's reading aloud, or <see langword="null"/> while it is unused.</param>
+    /// <param name="selection">The selected text, or <see langword="null"/> for none.</param>
+    /// <param name="document">The document the selection is in, or <see langword="null"/> while none is open.</param>
+    /// <param name="box">A box being dragged, outlined when it is usable.</param>
+    /// <returns>The marks, in page units from each page's top left corner.</returns>
+    public static SheetMark[] Build(SearchViewModel? search, ReadAloudViewModel? reader, TextSelection? selection, IDocument? document, SheetArea box)
     {
-        var count = CountFound(search) + CountSpoken(reader) + CountSelected(selection, document);
+        var outlined = box.IsUsable ? 1 : 0;
+        var count = CountFound(search) + CountSpoken(reader) + CountSelected(selection, document) + outlined;
         if (count == 0)
         {
             return [];
@@ -40,7 +52,12 @@ public static class PageMarkLists
         var marks = new SheetMark[count];
         var next = AddFound(search, marks, 0);
         next = AddSpoken(reader, marks, next);
-        _ = AddSelected(selection, document, marks, next);
+        next = AddSelected(selection, document, marks, next);
+        if (outlined == 1)
+        {
+            marks[next] = new(box.Sheet, box.X, box.Y, box.Width, box.Height, SheetMarkKind.Outline);
+        }
+
         return marks;
     }
 

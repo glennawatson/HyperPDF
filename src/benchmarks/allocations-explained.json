@@ -7,7 +7,22 @@
   {
     "type": "HyperPresentation.Controls.Sheets.SheetMark[]",
     "frame": "HyperPdf.ViewModels.Viewing.PageMarkLists.Build",
-    "reason": "The array is the new set of marks handed to the page view, which keeps it and redraws when it is given a different one, so it is made once per change of the search or the words read aloud, sized exactly."
+    "reason": "The array is the new set of marks handed to the page view, which keeps it and redraws when it is given a different one, so it is made once per change of the search, the words read aloud, the selected text or a dragged box, sized exactly."
+  },
+  {
+    "type": "ZLibStreamHandle",
+    "frame": "HyperPdf.ViewModels.Markup.PageSnapshots.Encode",
+    "reason": "HyperCodecs' PNG encoder opens one zlib stream for each picture it writes and its public API takes no stream to reuse, so a snapshot the reader saves makes one. It is made once per saved picture, never while drawing."
+  },
+  {
+    "type": "System.IO.Compression.DeflateEncoder",
+    "frame": "HyperPdf.ViewModels.Markup.PageSnapshots.Encode",
+    "reason": "The managed wrapper around the zlib stream HyperCodecs' PNG encoder opens for each picture, made once per snapshot the reader saves."
+  },
+  {
+    "type": "System.IO.Compression.ZLibEncoder",
+    "frame": "HyperPdf.ViewModels.Markup.PageSnapshots.Encode",
+    "reason": "The zlib framing over the deflate stream HyperCodecs' PNG encoder opens for each picture, made once per snapshot the reader saves."
   },
   {
     "type": "System.String",

@@ -23,6 +23,7 @@ using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
 using MenuEntry = HyperPdf.ViewModels.Dialogs.MenuEntry;
+using SheetArea = HyperPresentation.Controls.Sheets.SheetArea;
 using SheetMark = HyperPresentation.Controls.Sheets.SheetMark;
 
 namespace HyperPdf.ViewModels.Viewing;
@@ -420,6 +421,13 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Gets the text selected on the pages.</summary>
     public TextSelection Selection { get; } = new();
+
+    /// <summary>Gets the area the page view zooms to fill itself with, which the Zoom to Area tool sets.</summary>
+    [Reactive]
+    public partial SheetArea ShownArea { get; private set; }
+
+    /// <summary>Gets the box a Zoom to Area or Snapshot drag covers while the button is held, or an empty box.</summary>
+    public SheetArea DragBox { get; private set; }
 
     /// <summary>Gets the entries of the right-click menu for the last point on the pages it was asked for.</summary>
     [Reactive]
@@ -1578,7 +1586,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Makes the page marks again from the search, the words read aloud and the selected text.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void RefreshPageMarks() => PageMarks = PageMarkLists.Build(_search, _readAloud, Selection, TryGetDocument());
+    private void RefreshPageMarks() => PageMarks = PageMarkLists.Build(_search, _readAloud, Selection, TryGetDocument(), DragBox);
 
     /// <summary>Ends the shared signals kept for the tab. They are made again the next time the tab is shown.</summary>
     private void ReleaseKeptSignals()
