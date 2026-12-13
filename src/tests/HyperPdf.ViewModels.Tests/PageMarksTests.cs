@@ -18,6 +18,12 @@ public sealed class PageMarksTests
     /// <summary>A word on every page of the generated documents.</summary>
     private const string SearchWord = "quick";
 
+    /// <summary>Half, to find the middle of a line.</summary>
+    private const double Half = 0.5;
+
+    /// <summary>How far inside a word's edges a drag starts and ends, in page units.</summary>
+    private const double Inside = 1;
+
     /// <summary>The address the test link goes to.</summary>
     private const string Address = "https://example.org/";
 
@@ -96,6 +102,53 @@ public sealed class PageMarksTests
         }
 
         await Assert.That(opened.Select(static uri => uri.ToString())).IsEquivalentTo([Address]);
+    }
+
+    /// <summary>
+    /// Verifies a drag over a word with the Select Text tool selects and marks it, the menu and Copy then offer it, a click lets it go,
+    /// and with the hand a drag selects nothing.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task Drag_SelectsCopiesAndMarksText()
+    {
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("select.pdf", Pages)]);
+        var tab = main.SelectedTab!;
+        var search = tab.Search;
+        search.Open();
+        search.Query = SearchWord;
+        _ = await TestWait.UntilAsync(() => search.Results.Count >= Pages && !search.IsSearching);
+        var word = search.Results[0].Hit!.Bounds[0];
+        var page = search.Results[0].Hit!.Match.PageIndex;
+        search.Close();
+        var middle = word.Top + (word.Height * Half);
+        var span = new SheetSpan(new(page, word.Left + Inside, middle), new(page, word.Right - Inside, middle), true);
+        var copied = new List<string>();
+        using var copy = tab.CopyTextInteraction.RegisterHandler(context =>
+        {
+            copied.Add(context.Input);
+            context.SetOutput(RxVoid.Default);
+        });
+
+        _ = await tab.ChooseOnPagesCommand.Execute(span).ToTask();
+        var selected = tab.Selection.GetText(tab.TryGetDocument());
+        var marks = tab.PageMarks.Length;
+        _ = await tab.CopySelectionCommand.Execute().ToTask();
+        _ = await tab.PreparePageMenuCommand.Execute(span.End).ToTask();
+        var menu = tab.PageMenu;
+        _ = await tab.ClickPageCommand.Execute(OffTheLink).ToTask();
+        var afterClick = tab.PageMarks.Length;
+        tab.PageTools.PageTool = Markup.PageTool.Hand;
+        _ = await tab.ChooseOnPagesCommand.Execute(span).ToTask();
+
+        await Assert.That(selected).Contains(SearchWord, StringComparison.OrdinalIgnoreCase);
+        await Assert.That(marks).IsGreaterThan(0);
+        await Assert.That(copied).IsEquivalentTo([selected]);
+        await Assert.That(ReferenceEquals(menu[0].Command, tab.CopyTextCommand)).IsTrue();
+        await Assert.That(afterClick).IsEqualTo(0);
+        await Assert.That(tab.Selection.Anchor.Page).IsEqualTo(-1);
     }
 
     /// <summary>

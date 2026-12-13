@@ -3,8 +3,11 @@
 // See the LICENSE file in the project root for full license information.
 
 using BenchmarkDotNet.Attributes;
+using HyperPdf.Core.Documents;
+using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Finding;
+using HyperPdf.ViewModels.Reading;
 using HyperPdf.ViewModels.Tests;
 using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Controls.Sheets;
@@ -29,6 +32,18 @@ public class PageMarksBenchmarks
     /// <summary>The finished search.</summary>
     private SearchViewModel _search = null!;
 
+    /// <summary>The searched document.</summary>
+    private IDocument _document = null!;
+
+    /// <summary>The selection a drag moves.</summary>
+    private TextSelection _selection = null!;
+
+    /// <summary>A drag from the first match to the end of the same word.</summary>
+    private SheetSpan _shortDrag;
+
+    /// <summary>A drag from the first match to the next match on the following page.</summary>
+    private SheetSpan _longDrag;
+
     /// <summary>Opens the document and searches it to the end, outside the measurement.</summary>
     /// <returns>A task that ends when the search has finished.</returns>
     [GlobalSetup]
@@ -42,6 +57,13 @@ public class PageMarksBenchmarks
         _search.Query = SearchWord;
         _ = await TestWait.UntilAsync(() => _search.Results.Count >= Pages && !_search.IsSearching);
         _search.Next();
+        _document = _main.SelectedTab!.TryGetDocument()!;
+        _selection = new();
+        var first = _search.Results[0].Hit!;
+        var next = _search.Results[1].Hit!;
+        var start = MiddleOf(first.Match.PageIndex, first.Bounds[0], false);
+        _shortDrag = new(start, MiddleOf(first.Match.PageIndex, first.Bounds[0], true), false);
+        _longDrag = new(start, MiddleOf(next.Match.PageIndex, next.Bounds[0], true), false);
     }
 
     /// <summary>Closes the window and removes the generated files.</summary>
@@ -56,4 +78,23 @@ public class PageMarksBenchmarks
     /// <returns>The marks.</returns>
     [Benchmark]
     public SheetMark[] BuildSearchMarks() => PageMarkLists.Build(_search, null);
+
+    /// <summary>Moves a text selection's end between two words, as two steps of a drag do, and marks the selection each time.</summary>
+    /// <returns>The marks of the last step.</returns>
+    [Benchmark]
+    public SheetMark[] DragSelection()
+    {
+        _ = PageTextChoosing.Follow(_selection, _document, _shortDrag);
+        _ = PageMarkLists.Build(null, null, _selection, _document);
+        _ = PageTextChoosing.Follow(_selection, _document, _longDrag);
+        return PageMarkLists.Build(null, null, _selection, _document);
+    }
+
+    /// <summary>Gets a point just inside one end of a word, half way down it.</summary>
+    /// <param name="page">The word's page.</param>
+    /// <param name="word">The word's box.</param>
+    /// <param name="atEnd">Whether the point is at the word's end rather than its start.</param>
+    /// <returns>The point.</returns>
+    private static SheetPoint MiddleOf(int page, PageRect word, bool atEnd) =>
+        new(page, atEnd ? word.Right - 1 : word.Left + 1, word.Top + (word.Height / (1 + 1)));
 }

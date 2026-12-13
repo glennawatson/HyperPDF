@@ -5,6 +5,7 @@
 using System.Windows.Input;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
+using HyperPdf.ViewModels.Reading;
 using HyperPdf.ViewModels.Viewing;
 
 namespace HyperPdf.ViewModels.Dialogs;
@@ -25,6 +26,12 @@ public static class PointMenus
         if (tab.TryGetDocument() is not { IsDisposed: false } document || document.PageCount == 0)
         {
             return [];
+        }
+
+        // Selected text wins, as the reader right-clicks to copy or mark what they chose.
+        if (tab.Selection.TryGet(out var start, out var end))
+        {
+            return Runnable(ContextMenus.ForSelection(tab, copy, tab.Selection.GetText(document), SelectedLines(tab.Selection, document, start.Page, end.Page), start));
         }
 
         if (page < 0 || page >= document.PageCount)
@@ -62,6 +69,23 @@ public static class PointMenus
         }
 
         return null;
+    }
+
+    /// <summary>Gets the selected lines of each page the selection covers, as the ways to mark text take them.</summary>
+    /// <param name="selection">The selection.</param>
+    /// <param name="document">The document.</param>
+    /// <param name="first">The first page selected.</param>
+    /// <param name="last">The last page selected.</param>
+    /// <returns>Each page's lines.</returns>
+    private static Dictionary<int, List<PageRect>> SelectedLines(TextSelection selection, IDocument document, int first, int last)
+    {
+        var lines = new Dictionary<int, List<PageRect>>(last - first + 1);
+        for (var page = first; page <= last; page++)
+        {
+            lines[page] = [.. selection.GetRects(document, page)];
+        }
+
+        return lines;
     }
 
     /// <summary>Takes the command off every disabled entry, at any depth, so a menu item shows it disabled whatever the command says.</summary>

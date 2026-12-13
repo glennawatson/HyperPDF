@@ -5,6 +5,8 @@
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.ViewModels.Dialogs;
+using HyperPdf.ViewModels.Markup;
+using HyperPdf.ViewModels.Reading;
 using HyperPresentation.Controls.Sheets;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -45,6 +47,13 @@ public sealed partial class DocumentTabViewModel
     [ReactiveCommand]
     private void ClickPage(SheetPoint point)
     {
+        // A click lets go of selected text, as in any reader.
+        if (Selection.Anchor.Page >= 0)
+        {
+            Selection.Clear();
+            RefreshPageMarks();
+        }
+
         if (!point.IsOnSheet || TryGetDocument() is not { IsDisposed: false } document || point.Sheet >= document.PageCount)
         {
             return;
@@ -54,6 +63,31 @@ public sealed partial class DocumentTabViewModel
         {
             Navigate(link.Target);
         }
+    }
+
+    /// <summary>Selects the text a drag over the pages covers while the Select Text tool is on.</summary>
+    /// <param name="span">The span dragged.</param>
+    [ReactiveCommand]
+    private void ChooseOnPages(SheetSpan span)
+    {
+        if (PageTools.PageTool != PageTool.SelectText || TryGetDocument() is not { IsDisposed: false } document)
+        {
+            return;
+        }
+
+        if (PageTextChoosing.Follow(Selection, document, span))
+        {
+            RefreshPageMarks();
+        }
+    }
+
+    /// <summary>Puts the selected text on the clipboard.</summary>
+    /// <returns>A signal that ends once the text is copied, or at once when nothing is selected.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> CopySelection()
+    {
+        var text = Selection.GetText(TryGetDocument());
+        return text.Length == 0 ? Signal.Return(RxVoid.Default) : CopyText(text);
     }
 
     /// <summary>Fills the page menu for what is under the point a right click or the Menu key asks for, before the menu opens.</summary>

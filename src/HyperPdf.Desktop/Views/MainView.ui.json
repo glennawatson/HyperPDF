@@ -93,6 +93,8 @@
             "type": "MenuItem",
             "text": "_Edit",
             "children": [
+              { "type": "MenuItem", "text": "_Copy", "shortcutKey": "c", "shortcutModifiers": "control", "clicked": { "command": "SelectedTab.CopySelectionCommand" } },
+              { "type": "Separator" },
               { "type": "MenuItem", "text": "F_ind…", "shortcutKey": "f", "shortcutModifiers": "control", "clicked": { "command": "SelectedTab.FindCommand" } },
               { "type": "MenuItem", "text": "Find and _Replace in the Pages…", "clicked": { "command": "SelectedTab.FindAndReplaceCommand" } },
               { "type": "MenuItem", "text": "Search _Options…", "clicked": { "command": "SelectedTab.Search.ShowOptionsCommand" } },

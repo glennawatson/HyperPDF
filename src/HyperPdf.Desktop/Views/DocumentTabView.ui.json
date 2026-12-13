@@ -288,6 +288,8 @@
                 "currentSheetChanged": { "command": "ReportScrolledPageCommand" },
                 "marks": { "bind": "PageMarks" },
                 "sheetClicked": { "command": "ClickPageCommand" },
+                "pointerMode": { "bind": "PageTools.PageTool", "convert": "HyperPdf.Desktop.Views.PageToolValues.PointerModeOf" },
+                "spanChosen": { "command": "ChooseOnPagesCommand" },
                 "contextRequested": { "command": "PreparePageMenuCommand" },
                 "contextMenu": { "type": "Menu", "itemViews": "PageMenu" }
               }

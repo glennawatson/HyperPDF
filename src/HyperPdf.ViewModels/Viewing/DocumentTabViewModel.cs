@@ -418,6 +418,9 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     [Reactive]
     public partial SheetMark[] PageMarks { get; private set; } = [];
 
+    /// <summary>Gets the text selected on the pages.</summary>
+    public TextSelection Selection { get; } = new();
+
     /// <summary>Gets the entries of the right-click menu for the last point on the pages it was asked for.</summary>
     [Reactive]
     public partial MenuEntry[] PageMenu { get; private set; } = [];
@@ -1571,7 +1574,11 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
             PartChanges<ReadAloudViewModel>(static aloud => Signal.Merge(
                 aloud.WhenChanged(static a => a.SpokenBounds).AsSignal(),
                 aloud.WhenChanged(static a => a.SpokenWordBounds).AsSignal())))
-        .SubscribeSafe(_ => PageMarks = PageMarkLists.Build(_search, _readAloud), ErrorTrace.Write);
+        .SubscribeSafe(_ => RefreshPageMarks(), ErrorTrace.Write);
+
+    /// <summary>Makes the page marks again from the search, the words read aloud and the selected text.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void RefreshPageMarks() => PageMarks = PageMarkLists.Build(_search, _readAloud, Selection, TryGetDocument());
 
     /// <summary>Ends the shared signals kept for the tab. They are made again the next time the tab is shown.</summary>
     private void ReleaseKeptSignals()

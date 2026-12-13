@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels.Finding;
 using HyperPdf.ViewModels.Reading;
@@ -9,16 +10,28 @@ using HyperPresentation.Controls.Sheets;
 
 namespace HyperPdf.ViewModels.Viewing;
 
-/// <summary>Collects what the page view marks over the pages: every search match, the match in hand, and the sentence and word read aloud.</summary>
+/// <summary>
+/// Collects what the page view marks over the pages: every search match, the match in hand, the sentence and word read aloud, and
+/// the selected text.
+/// </summary>
 public static class PageMarkLists
 {
     /// <summary>Builds the marks of a tab's search and reading aloud; a part not yet used marks nothing.</summary>
     /// <param name="search">The tab's search, or <see langword="null"/> while it is unused.</param>
     /// <param name="reader">The tab's reading aloud, or <see langword="null"/> while it is unused.</param>
     /// <returns>The marks, in page units from each page's top left corner.</returns>
-    public static SheetMark[] Build(SearchViewModel? search, ReadAloudViewModel? reader)
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public static SheetMark[] Build(SearchViewModel? search, ReadAloudViewModel? reader) => Build(search, reader, null, null);
+
+    /// <summary>Builds the marks of a tab's search, reading aloud and selected text; a part not yet used marks nothing.</summary>
+    /// <param name="search">The tab's search, or <see langword="null"/> while it is unused.</param>
+    /// <param name="reader">The tab's reading aloud, or <see langword="null"/> while it is unused.</param>
+    /// <param name="selection">The selected text, or <see langword="null"/> for none.</param>
+    /// <param name="document">The document the selection is in, or <see langword="null"/> while none is open.</param>
+    /// <returns>The marks, in page units from each page's top left corner.</returns>
+    public static SheetMark[] Build(SearchViewModel? search, ReadAloudViewModel? reader, TextSelection? selection, IDocument? document)
     {
-        var count = CountFound(search) + CountSpoken(reader);
+        var count = CountFound(search) + CountSpoken(reader) + CountSelected(selection, document);
         if (count == 0)
         {
             return [];
@@ -26,8 +39,55 @@ public static class PageMarkLists
 
         var marks = new SheetMark[count];
         var next = AddFound(search, marks, 0);
-        _ = AddSpoken(reader, marks, next);
+        next = AddSpoken(reader, marks, next);
+        _ = AddSelected(selection, document, marks, next);
         return marks;
+    }
+
+    /// <summary>Counts the areas of the selected text.</summary>
+    /// <param name="selection">The selection, or <see langword="null"/>.</param>
+    /// <param name="document">The document, or <see langword="null"/>.</param>
+    /// <returns>The count.</returns>
+    private static int CountSelected(TextSelection? selection, IDocument? document)
+    {
+        if (selection is null || document is null || !selection.TryGet(out var start, out var end))
+        {
+            return 0;
+        }
+
+        var count = 0;
+        for (var page = start.Page; page <= end.Page; page++)
+        {
+            count += selection.GetRects(document, page).Count;
+        }
+
+        return count;
+    }
+
+    /// <summary>Adds the selected text's areas as soft fills.</summary>
+    /// <param name="selection">The selection, or <see langword="null"/>.</param>
+    /// <param name="document">The document, or <see langword="null"/>.</param>
+    /// <param name="marks">The marks being filled.</param>
+    /// <param name="next">The first free place.</param>
+    /// <returns>The next free place.</returns>
+    private static int AddSelected(TextSelection? selection, IDocument? document, SheetMark[] marks, int next)
+    {
+        if (selection is null || document is null || !selection.TryGet(out var start, out var end))
+        {
+            return next;
+        }
+
+        // The rectangles were worked out and kept while counting, so this reads them again without working them out.
+        for (var page = start.Page; page <= end.Page; page++)
+        {
+            foreach (var area in selection.GetRects(document, page))
+            {
+                marks[next] = new(page, area.Left, area.Top, area.Width, area.Height, SheetMarkKind.Found);
+                next++;
+            }
+        }
+
+        return next;
     }
 
     /// <summary>Counts the areas of every search match.</summary>
