@@ -1,0 +1,56 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.ExportPagesView",
+  "viewModel": "HyperPdf.ViewModels.Output.ExportPagesViewModel",
+  "interactions": [
+    { "bind": "SaveInteraction", "files": { "title": "Export the pages as", "save": true } }
+  ],
+  "root": {
+    "type": "Dialog",
+    "title": "Export pages",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
+          { "type": "Label", "text": "Kind of file" },
+          { "type": "ComboBox", "name": "format", "itemList": { "bind": "Formats", "text": "Name", "selected": "SelectedFormat" } },
+          { "type": "Label", "name": "formatAbout", "text": { "bind": "SelectedFormat.Description" } },
+          { "type": "Label", "text": "Pages" },
+          { "type": "ComboBox", "name": "scope", "itemList": { "bind": "Scopes", "text": "Name", "selected": "SelectedScope" } },
+          {
+            "type": "TextField",
+            "name": "pages",
+            "columns": 20,
+            "isVisible": { "bind": "SelectedScope.Kind", "convert": "HyperPdf.Desktop.Views.ExportPageValues.IsTypedPages" },
+            "text": { "bind": "PagesText", "mode": "twoWay" }
+          },
+          { "type": "Label", "text": "Resolution in dots to the inch", "isVisible": { "bind": "SelectedFormat.IsRaster" } },
+          {
+            "type": "NumberBox",
+            "name": "dpi",
+            "minimum": 10,
+            "maximum": 2400,
+            "step": 50,
+            "decimals": 0,
+            "isVisible": { "bind": "SelectedFormat.IsRaster" },
+            "value": { "bind": "Dpi", "mode": "twoWay" }
+          },
+          { "type": "CheckBox", "name": "markup", "text": "Include comments, form fields and other marks", "isChecked": { "bind": "IncludeMarkup", "mode": "twoWay" } },
+          { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsRunning" }, "value": { "bind": "ProgressPercent", "convert": "HyperPdf.Desktop.Views.PercentValues.Fraction" } },
+          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "InfoBar", "name": "error", "kind": "error", "message": { "bind": "Error" }, "isVisible": { "bind": "Error", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "InfoBar", "name": "result", "kind": "success", "message": { "bind": "ResultText" }, "isVisible": { "bind": "ResultText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "save", "text": "Export…", "isDefault": true, "clicked": { "command": "SaveCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "isVisible": { "bind": "IsRunning" }, "clicked": { "command": "CancelCommand" } },
+              { "type": "Button", "name": "close", "text": "Close", "clicked": { "command": "CloseCommand" }, "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -12,8 +12,8 @@ public sealed partial class AnnotationsViewModel
     /// <summary>Gets the interaction that shows the selected note's review history.</summary>
     public Interaction<AnnotationItemViewModel, RxVoid> ShowReviewHistoryInteraction { get; } = new();
 
-    /// <summary>Gets the format choice: true for PDF, false for text, or null on cancellation.</summary>
-    public Interaction<RxVoid, bool?> CommentSummaryFormatInteraction { get; } = new();
+    /// <summary>Gets the format choice, which answers with the request's result: true for PDF, false for text, or null on cancellation.</summary>
+    public Interaction<CommentSummaryFormatViewModel, bool?> CommentSummaryFormatInteraction { get; } = new();
 
     /// <summary>Saves a PDF or text summary of the comments shown by the current filters.</summary>
     /// <returns>A signal that ends when saving finishes.</returns>
@@ -28,7 +28,7 @@ public sealed partial class AnnotationsViewModel
         }
 
         AnnotationItemViewModel[] snapshot = [.. VisibleItems];
-        return CommentSummaryFormatInteraction.Handle(RxVoid.Default).ToSignal()
+        return CommentSummaryFormatInteraction.Handle(new()).ToSignal()
             .SwitchMap(pdf => pdf switch
             {
                 true => _owner.SaveLocalReport("-comment-summary.pdf", (stream, token) => LocalReviewReports.WriteCommentsPdfAsync(stream, snapshot, token)),

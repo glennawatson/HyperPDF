@@ -1,0 +1,35 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.ArchiveCopyView",
+  "viewModel": "HyperPdf.ViewModels.Output.ArchiveCopyViewModel",
+  "interactions": [
+    { "bind": "SaveInteraction", "files": { "title": "Save the PDF/A copy as", "save": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } }
+  ],
+  "root": {
+    "type": "Dialog",
+    "title": "Save a PDF/A copy",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
+          { "type": "Label", "text": "Archive level" },
+          { "type": "ComboBox", "name": "level", "itemList": { "bind": "Levels", "text": "Name", "selected": "SelectedLevel" } },
+          { "type": "Label", "name": "levelAbout", "text": { "bind": "SelectedLevel.Description" } },
+          { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsRunning" }, "value": { "bind": "ProgressPercent", "convert": "HyperPdf.Desktop.Views.PercentValues.Fraction" } },
+          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "InfoBar", "name": "error", "kind": "error", "message": { "bind": "Error" }, "isVisible": { "bind": "Error", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "InfoBar", "name": "result", "kind": "success", "message": { "bind": "ResultText" }, "isVisible": { "bind": "ResultText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "save", "text": "Save copy…", "isDefault": true, "clicked": { "command": "SaveCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "isVisible": { "bind": "IsRunning" }, "clicked": { "command": "CancelCommand" } },
+              { "type": "Button", "name": "close", "text": "Close", "clicked": { "command": "CloseCommand" }, "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

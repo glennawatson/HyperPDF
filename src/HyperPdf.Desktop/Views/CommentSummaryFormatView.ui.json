@@ -1,0 +1,21 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.CommentSummaryFormatView",
+  "viewModel": "HyperPdf.ViewModels.Markup.CommentSummaryFormatViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Save a summary of the comments",
+    "dialogResult": { "bind": "Answered" },
+    "children": [
+      { "type": "Label", "text": "Save the comments shown now as a PDF to read or print, or as plain text to paste somewhere else." },
+      {
+        "type": "DialogButtons",
+        "children": [
+          { "type": "Button", "name": "pdf", "text": "Save as PDF", "isDefault": true, "clicked": { "command": "SavePdfCommand" } },
+          { "type": "Button", "name": "text", "text": "Save as text", "clicked": { "command": "SaveTextCommand" } },
+          { "type": "Button", "name": "cancel", "text": "Cancel", "clicked": { "command": "CancelCommand" } }
+        ]
+      }
+    ]
+  }
+}

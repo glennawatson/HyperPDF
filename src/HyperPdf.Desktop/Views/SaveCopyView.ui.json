@@ -1,0 +1,90 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.SaveCopyView",
+  "viewModel": "HyperPdf.ViewModels.Output.SaveCopyViewModel",
+  "interactions": [
+    { "bind": "SaveInteraction", "files": { "title": "Save the copy as", "save": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } }
+  ],
+  "root": {
+    "type": "Dialog",
+    "title": "Save a copy",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
+          { "type": "Label", "text": "Kind of copy" },
+          { "type": "ComboBox", "name": "format", "itemList": { "bind": "Formats", "text": "Name", "selected": "SelectedFormat" } },
+          { "type": "Label", "name": "formatAbout", "text": { "bind": "SelectedFormat.Description" } },
+          {
+            "type": "Group",
+            "name": "optimizeOptions",
+            "title": "Optimised copy",
+            "isVisible": { "bind": "IsOptimizeFormat" },
+            "children": [
+              {
+                "type": "Column",
+                "children": [
+                  { "type": "ComboBox", "name": "preset", "itemList": { "bind": "Optimize.Presets", "text": "Name", "selected": "Optimize.SelectedPreset" } },
+                  { "type": "Label", "name": "presetAbout", "text": { "bind": "Optimize.SelectedPreset.Description" } },
+                  { "type": "CheckBox", "name": "accessibility", "text": "Fix what screen readers need", "isChecked": { "bind": "Optimize.FixAccessibility", "mode": "twoWay" } },
+                  { "type": "Label", "text": "Language to set when the document has none, such as en-AU", "isVisible": { "bind": "Optimize.FixAccessibility" } },
+                  { "type": "TextField", "name": "language", "columns": 12, "isVisible": { "bind": "Optimize.FixAccessibility" }, "text": { "bind": "Optimize.Language", "mode": "twoWay" } },
+                  { "type": "CheckBox", "name": "tags", "text": "Add tags worked out from the page layout", "isVisible": { "bind": "Optimize.FixAccessibility" }, "isChecked": { "bind": "Optimize.AddInferredTags", "mode": "twoWay" } },
+                  { "type": "CheckBox", "name": "describe", "text": "Describe pictures that have no description", "isEnabled": { "bind": "Optimize.CanDescribePictures", "mode": "oneTime" }, "isChecked": { "bind": "Optimize.DescribePictures", "mode": "twoWay" } },
+                  { "type": "Label", "name": "describeNote", "text": { "bind": "Optimize.PictureDescriptionNote", "mode": "oneTime" } },
+                  { "type": "CheckBox", "name": "cleanUp", "text": "Remove thumbnails and hidden extras", "isChecked": { "bind": "Optimize.CleanUp", "mode": "twoWay" } }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Group",
+            "name": "archiveOptions",
+            "title": "PDF/A copy",
+            "isVisible": { "bind": "IsArchiveFormat" },
+            "children": [
+              {
+                "type": "Column",
+                "children": [
+                  { "type": "ComboBox", "name": "level", "itemList": { "bind": "Archive.Levels", "text": "Name", "selected": "Archive.SelectedLevel" } },
+                  { "type": "Label", "name": "levelAbout", "text": { "bind": "Archive.SelectedLevel.Description" } }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Group",
+            "name": "flattenOptions",
+            "title": "Flattened copy",
+            "isVisible": { "bind": "IsFlattenFormat" },
+            "children": [
+              {
+                "type": "Column",
+                "children": [
+                  { "type": "ComboBox", "name": "scope", "itemList": { "bind": "Flatten.Scopes", "text": "Name", "selected": "Flatten.SelectedScope" } },
+                  { "type": "Label", "name": "scopeAbout", "text": { "bind": "Flatten.SelectedScope.Description" } },
+                  { "type": "ComboBox", "name": "look", "itemList": { "bind": "Flatten.Looks", "text": "Name", "selected": "Flatten.SelectedLook" } },
+                  { "type": "Label", "name": "lookAbout", "text": { "bind": "Flatten.SelectedLook.Description" } },
+                  { "type": "CheckBox", "name": "upright", "text": "Turn pages upright", "isChecked": { "bind": "Flatten.TurnPagesUpright", "mode": "twoWay" } }
+                ]
+              }
+            ]
+          },
+          { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsRunning" }, "value": { "bind": "ProgressPercent", "convert": "HyperPdf.Desktop.Views.PercentValues.Fraction" } },
+          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "InfoBar", "name": "error", "kind": "error", "message": { "bind": "Error" }, "isVisible": { "bind": "Error", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "InfoBar", "name": "result", "kind": "success", "message": { "bind": "ResultText" }, "isVisible": { "bind": "ResultText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "save", "text": "Save copy…", "isDefault": true, "clicked": { "command": "SaveCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "isVisible": { "bind": "IsRunning" }, "clicked": { "command": "CancelCommand" } },
+              { "type": "Button", "name": "close", "text": "Close", "clicked": { "command": "CloseCommand" }, "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Media;
+using HyperPresentation.Controls.Elements;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -21,7 +22,7 @@ namespace HyperPdf.ViewModels.Sidebar;
 /// opening it with the system player still work.
 /// </summary>
 [DebuggerDisplay("MediaPlayerViewModel: {State}")]
-public sealed partial class MediaPlayerViewModel : ReactiveObject, IDisposable, ILocalisationChildren
+public sealed partial class MediaPlayerViewModel : ReactiveObject, IDisposable, ILocalisationChildren, IFrameSource
 {
     /// <summary>How far the skip buttons move, in seconds.</summary>
     private const double SkipSeconds = 10;
@@ -123,6 +124,15 @@ public sealed partial class MediaPlayerViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets a value indicating whether the loaded media has a picture.</summary>
     [Reactive]
     public partial bool HasPicture { get; private set; }
+
+    /// <summary>Gets the pictures, which the player's view copies each time <see cref="FrameVersion"/> changes.</summary>
+    public IFrameSource Frames => this;
+
+    /// <inheritdoc/>
+    int IFrameSource.FrameWidth => FrameSize.Width;
+
+    /// <inheritdoc/>
+    int IFrameSource.FrameHeight => FrameSize.Height;
 
     /// <summary>Gets a value indicating whether Play can run.</summary>
     [Reactive]
@@ -407,4 +417,13 @@ public sealed partial class MediaPlayerViewModel : ReactiveObject, IDisposable, 
     [ReactiveCommand(CanExecute = nameof(_canMove))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void SkipForward() => _player?.Seek(TimeSpan.FromSeconds(PositionSeconds + SkipSeconds));
+
+    /// <summary>Goes to where the reader moved the position bar; a value the bar took while following the player is ignored.</summary>
+    /// <param name="seconds">The value of the bar, in seconds.</param>
+    [ReactiveCommand]
+    private void SeekTo(double seconds)
+    {
+        NoteSeek(seconds);
+        CompleteSeek();
+    }
 }

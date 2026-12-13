@@ -1,0 +1,31 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.ReadAloudSettingsView",
+  "viewModel": "HyperPdf.ViewModels.Reading.ReadAloudViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Read aloud settings",
+    "children": [
+      {
+        "type": "Grid",
+        "columns": 2,
+        "children": [
+          { "type": "Label", "text": "Voice" },
+          { "type": "ComboBox", "name": "voice", "items": { "bind": "VoiceNames", "mode": "oneTime" }, "selectedIndex": { "bind": "VoiceIndex", "mode": "twoWay" } },
+          { "type": "Label", "text": "Speed" },
+          { "type": "ComboBox", "name": "speed", "items": { "bind": "SpeedNames", "mode": "oneTime" }, "selectedIndex": { "bind": "SpeedIndex", "mode": "twoWay" } }
+        ]
+      },
+      { "type": "CheckBox", "name": "dimRest", "text": "Dim the page away from the sentence being read", "isChecked": { "bind": "DimRest", "mode": "twoWay" } },
+      { "type": "Button", "name": "downloadVoice", "text": "Download a voice", "isVisible": { "bind": "CanDownloadVoice" }, "clicked": { "command": "DownloadVoiceCommand" } },
+      { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsDownloading" }, "value": { "bind": "DownloadProgress" } },
+      { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+      {
+        "type": "DialogButtons",
+        "children": [
+          { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "cancel" }
+        ]
+      }
+    ]
+  }
+}
