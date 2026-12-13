@@ -34,6 +34,9 @@ public sealed class PageDrawingTests
     /// <summary>The points traced, and the corners clicked, before a drawing is finished.</summary>
     private const int Steps = 3;
 
+    /// <summary>How far inside a comment a drag grabs it, and how far the drag moves it, in page units.</summary>
+    private const double Step = 10;
+
     /// <summary>Verifies the pages move under a drag only with the hand and no annotation tool.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -167,6 +170,44 @@ public sealed class PageDrawingTests
 
         await Assert.That(bubble).IsTrue();
         await Assert.That(KindsOn(tab)).IsEquivalentTo([AnnotationKind.Stamp]);
+    }
+
+    /// <summary>
+    /// Verifies a click with no annotation tool picks the comment under it, a drag that starts on the picked comment moves it by the
+    /// drag, and a click on no comment lets it go.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PickedComment_MovesByADrag()
+    {
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("move.pdf", Pages)]);
+        var tab = main.SelectedTab!;
+        var annotations = tab.Annotations;
+        annotations.Tool = AnnotationTool.Rectangle;
+        _ = await tab.ChooseOnPagesCommand.Execute(Span(true)).ToTask();
+        annotations.Tool = AnnotationTool.Select;
+        var drawn = new List<PageAnnotation>();
+        tab.GetPageAnnotations(Page, drawn);
+        var before = drawn[0].Bounds;
+
+        // A hollow shape is picked by its outline, so the grab is on its left edge.
+        var grab = new SheetPoint(Page, before.Left + 1, before.Top + (before.Height * Half));
+
+        _ = await tab.ClickPageCommand.Execute(grab).ToTask();
+        var picked = annotations.Selected;
+        _ = await tab.ChooseOnPagesCommand.Execute(new(grab, new(Page, grab.X + Step, grab.Y + Step), false)).ToTask();
+        var outline = tab.PageMarks;
+        _ = await tab.ChooseOnPagesCommand.Execute(new(grab, new(Page, grab.X + Step, grab.Y + Step), true)).ToTask();
+        var after = annotations.Selected!.Bounds;
+        _ = await tab.ClickPageCommand.Execute(new(0, Near, Near)).ToTask();
+
+        await Assert.That(picked?.Kind).IsEqualTo(AnnotationKind.Rectangle);
+        await Assert.That(outline.Length).IsEqualTo(1);
+        await Assert.That(after.Left).IsEqualTo(before.Left + (float)Step);
+        await Assert.That(after.Top).IsEqualTo(before.Top + (float)Step);
+        await Assert.That(annotations.Selected).IsNull();
     }
 
     /// <summary>Gets a span from the near corner to the far corner of the page drawn on.</summary>

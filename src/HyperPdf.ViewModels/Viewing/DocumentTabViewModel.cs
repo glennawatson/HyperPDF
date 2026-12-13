@@ -54,6 +54,9 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Owns everything the tab holds: its subscriptions, its parts and its work, released in the order they were added.</summary>
     private readonly MultipleDisposable _subscriptions = [];
 
+    /// <summary>Room for a page's comments while a click looks for one to pick, kept so clicks make no list.</summary>
+    private readonly List<PageAnnotation> _pickScratch = [];
+
     /// <summary>Whether Back has somewhere to go.</summary>
     private readonly IObservable<bool> _canGoBack;
 

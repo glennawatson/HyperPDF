@@ -6,6 +6,7 @@ using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels.Reading;
+using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Controls.Sheets;
 
 namespace HyperPdf.ViewModels.Markup;
@@ -89,6 +90,65 @@ public static class PageDrawing
         }
 
         ClickTools.Run(annotations, point.Sheet, at, true);
+        return true;
+    }
+
+    /// <summary>
+    /// Picks the comment under a click with no annotation tool: a note opens to be read and answered, and a click on no comment lets
+    /// the picked one go. The tools are made only when the page has comments.
+    /// </summary>
+    /// <param name="tab">The tab.</param>
+    /// <param name="point">The point clicked.</param>
+    /// <param name="scratch">Room for the page's comments; it is overwritten.</param>
+    /// <returns><see langword="true"/> when a comment was under the click, so it does not follow a link.</returns>
+    public static bool Pick(DocumentTabViewModel tab, SheetPoint point, List<PageAnnotation> scratch)
+    {
+        ArgumentNullException.ThrowIfNull(tab);
+        if (!point.IsOnSheet || !tab.HasAnnotationsOn(point.Sheet, scratch))
+        {
+            tab.AnnotationsInUse?.Select(null);
+            return false;
+        }
+
+        var annotations = tab.Annotations;
+        var hit = annotations.HitTest(point.Sheet, new((float)point.X, (float)point.Y));
+        annotations.Select(hit);
+        if (hit is { Kind: AnnotationKind.Note })
+        {
+            _ = annotations.OpenBubble(hit);
+        }
+
+        return hit is not null;
+    }
+
+    /// <summary>
+    /// Moves the picked comment by a drag that starts on it: its new place is outlined while held and it moves there when let go.
+    /// A drag that starts anywhere else is left to the page tool.
+    /// </summary>
+    /// <param name="annotations">The annotation tools.</param>
+    /// <param name="drawing">The drawing in progress, whose box shows the new place.</param>
+    /// <param name="span">The span dragged.</param>
+    /// <returns><see langword="true"/> when the drag moves the picked comment.</returns>
+    public static bool Move(AnnotationsViewModel annotations, PageDrawingState drawing, in SheetSpan span)
+    {
+        ArgumentNullException.ThrowIfNull(annotations);
+        ArgumentNullException.ThrowIfNull(drawing);
+        if (annotations.Selected is not { IsMovable: true } picked || span.Start.Sheet != picked.PageIndex
+            || !picked.Bounds.Contains(new((float)span.Start.X, (float)span.Start.Y)))
+        {
+            return false;
+        }
+
+        var bounds = picked.Bounds;
+        var across = (float)(span.End.Sheet == picked.PageIndex ? span.End.X - span.Start.X : 0);
+        var down = (float)(span.End.Sheet == picked.PageIndex ? span.End.Y - span.Start.Y : 0);
+        var moved = new PageRect(bounds.Left + across, bounds.Top + down, bounds.Width, bounds.Height);
+        drawing.Box = span.IsFinished ? default : new(picked.PageIndex, moved.Left, moved.Top, moved.Width, moved.Height);
+        if (span.IsFinished)
+        {
+            _ = annotations.Move(picked, moved, false);
+        }
+
         return true;
     }
 

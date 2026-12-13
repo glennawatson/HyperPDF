@@ -4,6 +4,7 @@
 
 using System.Buffers;
 using BenchmarkDotNet.Attributes;
+using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels;
@@ -25,6 +26,9 @@ public class PageMarksBenchmarks
     /// <summary>A word on every page of the generated document.</summary>
     private const string SearchWord = "quick";
 
+    /// <summary>Where the rectangle drawn for the pick and move benchmarks starts, across and down, in page units.</summary>
+    private const float Edge = 100;
+
     /// <summary>The box the snapshot benchmark saves: 200 page units square, near the first page's top left corner.</summary>
     private static readonly SheetArea SnapshotBox = new(0, 72, 72, 200, 200);
 
@@ -33,6 +37,15 @@ public class PageMarksBenchmarks
 
     /// <summary>The ink being traced, cleared before each measured stroke.</summary>
     private readonly PageDrawingState _ink = new();
+
+    /// <summary>Room for a page's comments while a click looks for one to pick.</summary>
+    private readonly List<PageAnnotation> _pickScratch = [];
+
+    /// <summary>A point on the left edge of the rectangle drawn for the pick and move benchmarks.</summary>
+    private readonly SheetPoint _onComment = new(0, Edge + 1, Edge + Edge);
+
+    /// <summary>A drag from the rectangle's edge, part way to a new place.</summary>
+    private readonly SheetSpan _moveDrag = new(new(0, Edge + 1, Edge + Edge), new(0, Edge + Edge, Edge + Edge + Edge), false);
 
     /// <summary>The annotation tools, with the Draw tool chosen.</summary>
     private AnnotationsViewModel _annotations = null!;
@@ -73,6 +86,8 @@ public class PageMarksBenchmarks
         _search.Next();
         _document = _main.SelectedTab!.TryGetDocument()!;
         _annotations = _main.SelectedTab.Annotations;
+        _ = _annotations.AddShape(0, AnnotationKind.Rectangle, new(Edge, Edge), new(Edge * (1 + 1 + 1), Edge * (1 + 1 + 1)));
+        _ = PageDrawing.Pick(_main.SelectedTab, _onComment, _pickScratch);
         _annotations.Tool = AnnotationTool.Draw;
 
         // Making the annotation tools starts a scan of the system fonts in the background; finishing it here keeps it out of the measurements.
@@ -118,6 +133,20 @@ public class PageMarksBenchmarks
         _ = PageDrawing.Drag(_annotations, _ink, _selection, _document, _shortDrag);
         _ = PageMarkLists.Build(null, null, null, null, _ink);
         _ = PageDrawing.Drag(_annotations, _ink, _selection, _document, _longDrag);
+        return PageMarkLists.Build(null, null, null, null, _ink);
+    }
+
+    /// <summary>Picks the comment under a click on its outline, as a click with no annotation tool does.</summary>
+    /// <returns>Whether a comment was picked.</returns>
+    [Benchmark]
+    public bool PickComment() => PageDrawing.Pick(_main.SelectedTab!, _onComment, _pickScratch);
+
+    /// <summary>Follows one pointer move of a drag that moves the picked comment, and marks its new place.</summary>
+    /// <returns>The marks.</returns>
+    [Benchmark]
+    public SheetMark[] MoveComment()
+    {
+        _ = PageDrawing.Move(_annotations, _ink, _moveDrag);
         return PageMarkLists.Build(null, null, null, null, _ink);
     }
 

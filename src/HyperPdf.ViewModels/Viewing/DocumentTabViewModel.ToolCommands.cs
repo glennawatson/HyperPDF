@@ -63,6 +63,11 @@ public sealed partial class DocumentTabViewModel
             return;
         }
 
+        if (PageDrawing.Pick(this, point, _pickScratch))
+        {
+            return;
+        }
+
         if (!point.IsOnSheet || TryGetDocument() is not { IsDisposed: false } document || point.Sheet >= document.PageCount)
         {
             return;
@@ -89,11 +94,22 @@ public sealed partial class DocumentTabViewModel
             return DoneSignal.Instance;
         }
 
-        if (AnnotationsInUse is { Tool: not AnnotationTool.Select } annotations)
+        if (AnnotationsInUse is not { } annotations)
+        {
+            return ChooseWithPageTool(document, span);
+        }
+
+        if (annotations.Tool != AnnotationTool.Select)
         {
             var drawn = PageDrawing.Drag(annotations, Drawing, Selection, document, span);
             RefreshPageMarks();
             return drawn;
+        }
+
+        if (PageDrawing.Move(annotations, Drawing, span))
+        {
+            RefreshPageMarks();
+            return DoneSignal.Instance;
         }
 
         return ChooseWithPageTool(document, span);
