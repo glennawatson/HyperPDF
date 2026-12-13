@@ -10,6 +10,7 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Forms.Scripting;
 using HyperPdf.Core.Geometry;
+using HyperPdf.ViewModels.Dialogs;
 using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
@@ -85,10 +86,10 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
     public bool HasForm => Filler?.HasForm == true;
 
     /// <summary>
-    /// Gets the question asked before a form's Import Data action loads a file: the file name the form asked for in,
+    /// Gets the question asked before a form's Import Data action loads a file, naming the file the form asked for;
     /// <see langword="true"/> out to go on.
     /// </summary>
-    public Interaction<string, bool> ConfirmImportInteraction { get; } = new();
+    public Interaction<ConfirmRequest, bool> ConfirmImportInteraction { get; } = new();
 
     /// <summary>
     /// Gets the file chooser for a form's Import Data action: the file name the form asked for in, the path the reader

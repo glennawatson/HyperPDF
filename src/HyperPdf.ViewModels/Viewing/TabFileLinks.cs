@@ -4,6 +4,7 @@
 
 using System.Diagnostics;
 using HyperPdf.Core.Documents;
+using HyperPdf.ViewModels.Dialogs;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 
@@ -23,8 +24,8 @@ public sealed class TabFileLinks : ReactiveObject, ILocalisationChildren, IDispo
     /// <param name="owner">The owning tab.</param>
     internal TabFileLinks(DocumentTabViewModel owner) => _owner = owner;
 
-    /// <summary>Gets the question asked before a file opens in another app: the file's name in, <see langword="true"/> to open it.</summary>
-    public Interaction<string, bool> ConfirmOpenFileInteraction { get; } = new();
+    /// <summary>Gets the question asked before a file opens in another app, naming the file; <see langword="true"/> to open it.</summary>
+    public Interaction<ConfirmRequest, bool> ConfirmOpenFileInteraction { get; } = new();
 
     /// <summary>Gets the request to open a file the reader agreed to open with the desktop's app, as a full path.</summary>
     public Interaction<string, RxVoid> LaunchFileInteraction { get; } = new();
@@ -55,7 +56,11 @@ public sealed class TabFileLinks : ReactiveObject, ILocalisationChildren, IDispo
             return Signal.Return(false);
         }
 
-        return ConfirmOpenFileInteraction.Handle(name).ToSignal()
+        var question = new ConfirmRequest(
+            LocalizedMessage.Format(UiText, "Open {0}", name),
+            LocalizedMessage.Format(UiText, "Open {0} in another app? Only open files you trust.", name),
+            LocalizedMessage.Get(UiText, "Open"));
+        return ConfirmOpenFileInteraction.Handle(question).ToSignal()
             .SwitchMap(confirmed => confirmed ? LaunchFileInteraction.Handle(fullPath).ToSignal().Select(static _ => true) : Signal.Return(false));
     }
 
