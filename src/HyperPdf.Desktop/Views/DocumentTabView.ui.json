@@ -68,6 +68,7 @@
     { "bind": "ReadAloudIfMade.ShowSettingsInteraction" },
     { "bind": "TextRecognitionInUse.ManageLanguagesInteraction" },
     { "bind": "TextRecognitionInUse.CorrectWordsInteraction" },
+    { "bind": "TagsIfMade.EditInteraction" },
     { "bind": "PagesInUse.CompareIfMade.ChooseFileInteraction", "files": { "title": "Choose the document to compare with", "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } },
     { "bind": "PagesInUse.CompareIfMade.ShowInteraction" },
     { "bind": "OutlineEditingIfMade.PromptInteraction", "viewModel": "HyperPdf.ViewModels.Dialogs.PromptViewModel" },
