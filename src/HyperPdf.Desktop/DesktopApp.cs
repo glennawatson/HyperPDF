@@ -24,24 +24,28 @@ public static class DesktopApp
     /// <summary>Shows the viewer in a window and reads its events until it closes.</summary>
     /// <param name="window">The platform window.</param>
     /// <param name="owned">What the window disposes with itself, such as its screen reader bridge.</param>
-    /// <param name="paths">The files or addresses to open first.</param>
-    /// <param name="requests">Files another launch hands to this one.</param>
-    public static void Run(IPlatformWindow window, IDisposable owned, IEnumerable<string> paths, IObservable<string> requests)
+    /// <param name="instance">This launch: the files or addresses it opens first, whether it is another window, and the files later launches hand to it.</param>
+    public static void Run(IPlatformWindow window, IDisposable owned, SingleInstance instance)
     {
         ArgumentNullException.ThrowIfNull(window);
-        ArgumentNullException.ThrowIfNull(paths);
-        ArgumentNullException.ThrowIfNull(requests);
+        ArgumentNullException.ThrowIfNull(instance);
         var view = new MainView();
         using var ui = UiWindow.Attach(window, view.Content, new("Hyper PDF Viewer", FirstWidth, FirstHeight), owned);
         UseWindowThread(ui.Context);
         using var services = AppServices.CreateDefault(DesktopPlatforms.Detect(), new WindowRenderHead(window), SpellCheckers.Create);
-        using var main = new MainViewModel(services);
+        using var main = new MainViewModel(services) { IsSecondaryWindow = instance.IsNewWindow };
 
         // The tree is in the window before it binds, so the layout's title reaches the window.
         using var bindings = view.Bind(main, NullLogger.Instance);
-        using var handed = requests.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(path => main.Open([path]), ErrorTrace.Write);
-        main.RestoreSession();
-        main.Open(paths);
+        using var handed = instance.Requests.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(path => main.Open([path]), ErrorTrace.Write);
+
+        // Another window opens only the documents it was started on; the first window brings back the last session.
+        if (!instance.IsNewWindow)
+        {
+            main.RestoreSession();
+        }
+
+        main.Open(instance.Paths);
         ui.Run();
         main.SaveSession();
     }

@@ -192,8 +192,8 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     [Reactive]
     public partial DocumentTabViewModel? SplitTab { get; private set; }
 
-    /// <summary>Gets the interaction that shows another window, given its view model.</summary>
-    public Interaction<MainViewModel, RxVoid> NewWindowInteraction { get; } = new();
+    /// <summary>Gets the interaction that starts another window on the documents it names.</summary>
+    public Interaction<NewWindowRequest, RxVoid> NewWindowInteraction { get; } = new();
 
     /// <summary>Gets a value indicating whether this is a window opened from another, which leaves the session to the first window.</summary>
     public bool IsSecondaryWindow { get; init; }
@@ -1036,17 +1036,19 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     private void TogglePageTone() => PageToneEnabled = !PageToneEnabled;
 
     /// <summary>Opens another window, showing the selected document at the same page.</summary>
-    /// <returns>A signal that ends when the window is put away.</returns>
+    /// <returns>A signal that ends once the window was asked for.</returns>
     [ReactiveCommand]
     private IObservable<RxVoid> NewWindow()
     {
-        var window = new MainViewModel(_services) { IsSecondaryWindow = true, PageToneEnabled = PageToneEnabled };
-        if (SelectedTab is { } current && current.FilePath.Length > 0)
+        if (SelectedTab is not { FilePath.Length: > 0 } current)
         {
-            window.OpenAt(current.FilePath, Math.Max(0, current.CurrentPageIndex), string.Empty);
+            return NewWindowInteraction.Handle(new([])).ToSignal();
         }
 
-        return NewWindowInteraction.Handle(window).ToSignal().Select(static _ => RxVoid.Default);
+        // The new window reads the saved settings, so saving where this tab is makes it open at the same page.
+        RememberPage(current);
+        _services.SaveSettings();
+        return NewWindowInteraction.Handle(new([current.FilePath])).ToSignal();
     }
 
     /// <summary>Opens a recent document.</summary>

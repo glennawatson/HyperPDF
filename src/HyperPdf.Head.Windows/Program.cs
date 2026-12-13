@@ -26,6 +26,6 @@ internal static class Program
         }
 
         var opened = WindowsPlatform.Open(RenderBackendSettings.ToPreference(new SettingsStore().Load().RenderBackend));
-        DesktopApp.Run(opened.Window, opened, args, instance.Requests);
+        DesktopApp.Run(opened.Window, opened, instance);
     }
 }

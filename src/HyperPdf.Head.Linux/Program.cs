@@ -25,6 +25,6 @@ internal static class Program
 
         // The id matches StartupWMClass in packaging/linux/net.glennwatson.HyperPDF.desktop, so the desktop shows the app's icon.
         var opened = LinuxPlatform.Open("hyperpdf", RenderBackendSettings.ToPreference(new SettingsStore().Load().RenderBackend));
-        DesktopApp.Run(opened.Window, opened, args, instance.Requests);
+        DesktopApp.Run(opened.Window, opened, instance);
     }
 }

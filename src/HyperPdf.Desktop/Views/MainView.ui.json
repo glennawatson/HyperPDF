@@ -4,6 +4,7 @@
   "viewModel": "HyperPdf.ViewModels.MainViewModel",
   "title": { "bind": "WindowTitle" },
   "interactions": [
+    { "bind": "NewWindowInteraction", "method": "HyperPdf.Desktop.ShellLauncher.OpenWindow" },
     {
       "bind": "OpenFileInteraction",
       "files": { "title": "Open documents", "multiple": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] }

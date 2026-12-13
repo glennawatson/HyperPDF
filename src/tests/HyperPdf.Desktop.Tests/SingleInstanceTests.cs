@@ -63,6 +63,25 @@ public sealed class SingleInstanceTests
         await Assert.That(only).IsNotNull();
     }
 
+    /// <summary>A new window launch keeps its files while a viewer runs, leaves the session to the first window, and hands over nothing.</summary>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task NewWindowLaunchKeepsItsFiles()
+    {
+        var name = TestPipeName();
+        var received = new List<string>();
+        using var first = SingleInstance.Start([], name);
+        using var follow = first!.Requests.SubscribeSafe(received.Add, ErrorTrace.Write);
+        using var window = SingleInstance.Start([SingleInstance.NewWindowOption, SecondFile], name);
+
+        await Assert.That(window).IsNotNull();
+        await Assert.That(window!.IsNewWindow).IsTrue();
+        await Assert.That(window.Paths).IsEquivalentTo([SecondFile]);
+        await Assert.That(first.IsNewWindow).IsFalse();
+        await Assert.That(first.Paths).IsEmpty();
+        await Assert.That(received).IsEmpty();
+    }
+
     /// <summary>A long user name is shortened so the pipe path fits a macOS socket, and the same name always gives the same pipe.</summary>
     /// <returns>A task.</returns>
     [Test]

@@ -39,19 +39,32 @@ public sealed class SingleInstance : IDisposable
     /// <summary>Carries each file a second launch handed over.</summary>
     private readonly Signal<string> _requests = new();
 
-    /// <summary>The wait for second launches, which runs until the viewer ends.</summary>
-    private readonly IDisposable _listening;
+    /// <summary>The wait for second launches, which runs until the viewer ends, or <see langword="null"/> for a new window, which leaves them to the first.</summary>
+    private readonly IDisposable? _listening;
 
     /// <summary>Initializes a new instance of the <see cref="SingleInstance"/> class.</summary>
     /// <param name="name">The pipe's name.</param>
-    private SingleInstance(string name)
+    /// <param name="paths">The files or addresses this launch opens.</param>
+    /// <param name="isNewWindow">Whether this launch is another window of a viewer already running.</param>
+    private SingleInstance(string name, string[] paths, bool isNewWindow)
     {
         _name = name;
-        _listening = Listen().SubscribeSafe(static _ => { }, ErrorTrace.Write);
+        Paths = paths;
+        IsNewWindow = isNewWindow;
+        _listening = isNewWindow ? null : Listen().SubscribeSafe(static _ => { }, ErrorTrace.Write);
     }
+
+    /// <summary>Gets the option that starts another window of the viewer already running, which keeps its files instead of handing them over.</summary>
+    public static string NewWindowOption => "--new-window";
 
     /// <summary>Gets the files that second launches handed over, one value for each file.</summary>
     public IObservable<string> Requests => _requests;
+
+    /// <summary>Gets the files or addresses this launch opens, without the new window option.</summary>
+    public string[] Paths { get; }
+
+    /// <summary>Gets a value indicating whether this launch is another window, which leaves the saved session to the first window.</summary>
+    public bool IsNewWindow { get; }
 
     /// <summary>Hands the files to the viewer that is already running, or becomes the viewer that runs.</summary>
     /// <param name="paths">The files or addresses named on the command line.</param>
@@ -62,7 +75,7 @@ public sealed class SingleInstance : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
-        _listening.Dispose();
+        _listening?.Dispose();
         _requests.Dispose();
     }
 
@@ -77,7 +90,15 @@ public sealed class SingleInstance : IDisposable
     /// <param name="paths">The files or addresses named on the command line.</param>
     /// <param name="name">The pipe's name.</param>
     /// <returns>The viewer's pipe when this launch is the first, or <see langword="null"/> when the files went to the first.</returns>
-    internal static SingleInstance? Start(ReadOnlySpan<string> paths, string name) => !paths.IsEmpty && Forward(name, paths) ? null : new(name);
+    internal static SingleInstance? Start(ReadOnlySpan<string> paths, string name)
+    {
+        if (!paths.IsEmpty && paths[0] == NewWindowOption)
+        {
+            return new(name, paths[1..].ToArray(), true);
+        }
+
+        return !paths.IsEmpty && Forward(name, paths) ? null : new(name, paths.ToArray(), false);
+    }
 
     /// <summary>Writes the files to the running viewer, one on each line.</summary>
     /// <param name="name">The pipe's name.</param>

@@ -4,6 +4,7 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Services;
 
 namespace HyperPdf.Desktop;
@@ -32,19 +33,23 @@ public static class ShellLauncher
         return File.Exists(path) && Launch(Path.GetFullPath(path));
     }
 
-    /// <summary>Starts another viewer window on some documents. Each window is its own process, so one window cannot take another down with it.</summary>
-    /// <param name="paths">The documents the new window opens, or none for an empty window.</param>
+    /// <summary>
+    /// Starts another viewer window on some documents. Each window is its own process, with a render backend of its own, so one window
+    /// cannot take another down with it. The new window does not hand its documents to the viewer already running.
+    /// </summary>
+    /// <param name="request">The documents the new window opens.</param>
     /// <returns><see langword="true"/> when the new window was started.</returns>
-    public static bool OpenWindow(IEnumerable<string> paths)
+    public static bool OpenWindow(NewWindowRequest request)
     {
-        ArgumentNullException.ThrowIfNull(paths);
+        ArgumentNullException.ThrowIfNull(request);
         if (Environment.ProcessPath is not { Length: > 0 } viewer)
         {
             return false;
         }
 
         var start = new ProcessStartInfo(viewer) { UseShellExecute = false };
-        foreach (var path in paths)
+        start.ArgumentList.Add(SingleInstance.NewWindowOption);
+        foreach (var path in request.Paths)
         {
             start.ArgumentList.Add(path);
         }
