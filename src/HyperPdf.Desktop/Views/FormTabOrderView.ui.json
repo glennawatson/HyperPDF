@@ -1,0 +1,45 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.FormTabOrderView",
+  "viewModel": "HyperPdf.ViewModels.FormFilling.FormTabOrderViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Tab order",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "text": "The Tab key moves through the fields in this order. Choose a field, then move it earlier or later." },
+          {
+            "type": "Row",
+            "grow": 1,
+            "children": [
+              {
+                "type": "ListView",
+                "name": "stops",
+                "grow": 1,
+                "visibleRows": 12,
+                "itemList": { "bind": "Stops", "text": "Name" },
+                "selectedIndex": { "bind": "SelectedIndex", "mode": "twoWay" }
+              },
+              {
+                "type": "Column",
+                "children": [
+                  { "type": "Button", "name": "earlier", "text": "Move earlier", "clicked": { "command": "MoveEarlierCommand" } },
+                  { "type": "Button", "name": "later", "text": "Move later", "clicked": { "command": "MoveLaterCommand" } }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "save", "text": "Save order", "isDefault": true, "dialogAction": "accept" },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

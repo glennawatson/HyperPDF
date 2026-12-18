@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Text;
+using HyperPdf.Engine;
+using HyperPdfLibrary.Document;
 
 namespace HyperPdf.Core.Documents;
 
@@ -18,7 +20,7 @@ public static class RepairWarnings
     /// <summary>Describes the repairs, one per line.</summary>
     /// <param name="repairs">The repairs.</param>
     /// <returns>The details, or <see langword="null"/> when nothing was repaired.</returns>
-    public static string? Describe(ReadOnlySpan<RepairNote> repairs)
+    public static string? Describe(ReadOnlySpan<PdfDiagnostic> repairs)
     {
         if (repairs.IsEmpty)
         {
@@ -43,9 +45,9 @@ public static class RepairWarnings
     /// <summary>Appends one repair and its object number.</summary>
     /// <param name="builder">The builder.</param>
     /// <param name="repair">The repair.</param>
-    private static void AppendLine(StringBuilder builder, RepairNote repair)
+    private static void AppendLine(StringBuilder builder, in PdfDiagnostic repair)
     {
-        _ = builder.Append(UiText.Get(repair.Description));
+        _ = builder.Append(UiText.Get(HyperPdfRepairs.Describe(repair.Code)));
         if (repair.ObjectNumber > 0)
         {
             _ = builder.Append(UiText.Format(" (object {0})", repair.ObjectNumber));

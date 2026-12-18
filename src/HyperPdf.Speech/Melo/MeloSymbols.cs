@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using HyperPdf.Core;
 
 namespace HyperPdf.Speech.Melo;
 
@@ -202,7 +203,7 @@ internal sealed class MeloSymbols
     {
         while (reader.Read() && reader.TokenType == JsonTokenType.String)
         {
-            symbols.Add(reader.GetString()!);
+            symbols.Add(Required.Value(reader.GetString()));
         }
     }
 
@@ -213,7 +214,7 @@ internal sealed class MeloSymbols
     {
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            var speaker = reader.GetString()!;
+            var speaker = Required.Value(reader.GetString());
             _ = reader.Read();
             speakers[speaker] = reader.GetInt32();
         }

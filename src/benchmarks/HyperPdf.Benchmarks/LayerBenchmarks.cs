@@ -18,9 +18,6 @@ public class LayerBenchmarks
     /// <summary>The tile size rendered.</summary>
     private const int Tile = 512;
 
-    /// <summary>The layered document's bytes.</summary>
-    private byte[] _file = [];
-
     /// <summary>The open document.</summary>
     private BenchmarkPdfDocument _document = null!;
 
@@ -40,8 +37,7 @@ public class LayerBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        _file = TestPdf.CreateWithLayers();
-        _document = new(_file);
+        _document = new(TestPdf.CreateWithLayers());
         _layers = DocumentFeature<ILayerSource>.Cast(_document.Document)!;
         _notes = _layers.GetLayers()[1].Id;
         _ = _layers.SetLayerVisible(_notes, true);
@@ -52,11 +48,6 @@ public class LayerBenchmarks
     /// <summary>Closes the document.</summary>
     [GlobalCleanup]
     public void Cleanup() => _document.Dispose();
-
-    /// <summary>Reads a document's layers from its bytes.</summary>
-    /// <returns>The layer count.</returns>
-    [Benchmark]
-    public int ReadLayers() => PdfLayers.Read(_file).Count;
 
     /// <summary>Shows or hides a layer, rebuilding the view pages are drawn from.</summary>
     /// <returns>Whether it applied.</returns>

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.FocusModeView",
+  "viewModel": "HyperPdf.ViewModels.Reading.FocusModeViewModel",
+  "icons": {
+    "Back": { "file": "../Icons/Back.svg" },
+    "Close": { "file": "../Icons/Close.svg" },
+    "Forward": { "file": "../Icons/Forward.svg" },
+    "Settings": { "file": "../Icons/TextSize.svg" },
+    "ZoomIn": { "file": "../Icons/ZoomIn.svg" },
+    "ZoomOut": { "file": "../Icons/ZoomOut.svg" }
+  },
+  "root": {
+    "type": "Column",
+    "isVisible": { "bind": "IsOn" },
+    "children": [
+      {
+        "type": "WrapPanel",
+        "children": [
+          { "type": "Button", "name": "previous", "text": "Previous page", "iconName": "Back", "clicked": { "command": "PreviousTextPageCommand" } },
+          { "type": "Label", "name": "place", "text": { "bind": "ColumnLabel" } },
+          { "type": "Button", "name": "next", "text": "Next page", "iconName": "Forward", "clicked": { "command": "NextTextPageCommand" } },
+          { "type": "Button", "name": "smaller", "text": "Smaller", "iconName": "ZoomOut", "clicked": { "command": "SmallerCommand" } },
+          { "type": "Button", "name": "larger", "text": "Larger", "iconName": "ZoomIn", "clicked": { "command": "LargerCommand" } },
+          { "type": "Button", "name": "settings", "text": "Focus mode settings", "iconName": "Settings", "clicked": { "command": "ShowSettingsCommand" } },
+          { "type": "Button", "name": "leave", "text": "Show the pages", "iconName": "Close", "clicked": { "command": "ToggleCommand" } }
+        ]
+      },
+      { "type": "Label", "name": "empty", "text": "This page has no text.", "isVisible": { "bind": "IsColumnEmpty" } },
+      {
+        "type": "BlockList",
+        "name": "column",
+        "grow": 1,
+        "label": "Focus mode text",
+        "source": { "bind": "Column" },
+        "firstVisible": { "bind": "TopBlock" },
+        "firstVisibleChanged": { "command": "ReachBlockCommand" },
+        "sentenceHighlight": { "bind": "Sentence" },
+        "wordHighlight": { "bind": "Word" },
+        "current": { "bind": "CurrentBlock" },
+        "dimming": { "bind": "Dimming" },
+        "fontFamily": { "bind": "Family" },
+        "fontSize": { "bind": "FontSize" },
+        "lineSpacing": { "bind": "LineSpacing" },
+        "paragraphSpacing": { "bind": "ParagraphSpacing" },
+        "maxLineChars": { "bind": "LineCharacters" },
+        "paper": { "bind": "Paper" },
+        "ink": { "bind": "Ink" },
+        "chosen": { "command": "ReadBlockCommand" }
+      }
+    ]
+  }
+}

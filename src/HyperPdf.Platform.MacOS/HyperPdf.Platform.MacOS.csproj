@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>macOS desktop integration (CoreAudio sound, Finder, the Dock's recent documents, single instance, CUPS printing and system colours) for HyperPDF.</Description>
+    <Description>macOS desktop integration (Finder, the Dock's recent documents, single instance, CUPS printing and system colours) for HyperPDF.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -9,6 +9,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="HyperPdf.Core.Tests" />
+    <PackageReference Include="HyperCodecs.Platform.Mac" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HyperPdf.Platform.MacOS.Tests" />
   </ItemGroup>
 </Project>

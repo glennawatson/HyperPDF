@@ -1,29 +1,42 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "config:best-practices already brings config:recommended, GitHub Actions digest pinning, config migration PRs, abandoned package reporting (abandonments:recommended) and a weekly lock file refresh.",
+    "Options that only repeat a Renovate default (mode, recreateWhen, automergeType, prConcurrentLimit, the separate major and minor presets, the vulnerability alert schedule) are left out on purpose."
+  ],
   "extends": [
     "config:best-practices",
-    "helpers:pinGitHubActionDigests",
-    ":separateMajorReleases",
-    ":combinePatchMinorReleases",
     "group:dotnetMonorepo",
     "group:nugetMonorepo",
     "security:openssf-scorecard"
   ],
-  "mode": "full",
   "timezone": "Australia/Melbourne",
-  "prConcurrentLimit": 10,
   "prHourlyLimit": 10,
   "labels": ["dependencies"],
-  "recreateWhen": "auto",
   "semanticCommits": "enabled",
   "semanticCommitType": "build",
   "semanticCommitScope": "deps",
   "commitMessageAction": "bump",
   "automerge": true,
-  "automergeType": "pr",
   "platformAutomerge": false,
   "osvVulnerabilityAlerts": true,
   "customManagers": [
+    {
+      "description": "Update the HyperPresentation packages together from their common version property.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)Directory\\.Packages\\.props$/"],
+      "matchStrings": ["<HyperPresentationVersion>(?<currentValue>[^<]+)</HyperPresentationVersion>"],
+      "datasourceTemplate": "nuget",
+      "depNameTemplate": "HyperPresentation.Core"
+    },
+    {
+      "description": "Update the PDF library and both renderers from their common version property.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)Directory\\.Packages\\.props$/"],
+      "matchStrings": ["<HyperPdfLibraryVersion>(?<currentValue>[^<]+)</HyperPdfLibraryVersion>"],
+      "datasourceTemplate": "nuget",
+      "depNameTemplate": "HyperPdfLibrary"
+    },
     {
       "description": "Packages a file-based app pins inline with #:package Name@Version. Versionless #:package lines take their version from Directory.Packages.props, which the nuget manager already reads.",
       "customType": "regex",
@@ -41,10 +54,34 @@
     }
   ],
   "vulnerabilityAlerts": {
-    "schedule": ["at any time"],
+    "description": "Security updates skip minimumReleaseAge, so a fix is raised as soon as it is found.",
     "labels": ["dependencies", "security"]
   },
   "packageRules": [
+    {
+      "description": "Our versions are bare (Version=\"1.2.3\"), which NuGet reads as an open-ended minimum. Since Renovate 43.208.2 only the bump strategy keeps finding updates for them, and Renovate plans to drop its built-in bump default.",
+      "matchManagers": ["nuget"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "Wait 3 days after a NuGet release before raising an update, so scanners can catch a malicious or pulled package. strict raises no branch until a version is old enough. Security updates are exempt.",
+      "matchDatasources": ["nuget"],
+      "minimumReleaseAge": "3 days",
+      "internalChecksFilter": "strict"
+    },
+    {
+      "description": "No release age wait for what glennawatson publishes: the HyperCodecs, HyperPdfLibrary and HyperPresentation packages (authors checked on nuget.org), the StyleSharp, PerformanceSharp and SecuritySharp analyzers (RoslynCommonAnalyzers repository), and every glennawatson GitHub Action. null turns the wait off for this rule.",
+      "matchPackageNames": [
+        "/^HyperCodecs(\\.|$)/",
+        "/^HyperPdfLibrary(\\.|$)/",
+        "/^HyperPresentation(\\.|$)/",
+        "StyleSharp.Analyzers",
+        "PerformanceSharp.Analyzers",
+        "SecuritySharp.Analyzers",
+        "glennawatson/**"
+      ],
+      "minimumReleaseAge": null
+    },
     {
       "matchManagers": ["nuget"],
       "matchPackageNames": ["/^HyperCodecs(\\.|$)/"],
@@ -88,23 +125,6 @@
       "groupName": "shared actions"
     },
     {
-      "description": "Keep .NET 10 package entries on 10.x.",
-      "matchDatasources": ["nuget"],
-      "matchPackageNames": [
-        "/^Microsoft\\.Extensions\\./",
-        "/^Microsoft\\.AspNetCore\\./",
-        "/^Microsoft\\.NETCore\\./",
-        "/^Microsoft\\.SourceLink\\./",
-        "Microsoft.Build.Tasks.Git",
-        "/^System\\./"
-      ],
-      "matchCurrentValue": "/^10\\./",
-      "allowedVersions": "/^10\\./",
-      "ignoreUnstable": true,
-      "groupName": ".NET 10 packages",
-      "groupSlug": "dotnet-10"
-    },
-    {
       "description": "Keep .NET 11 package entries on 11.x.",
       "matchDatasources": ["nuget"],
       "matchPackageNames": [
@@ -120,6 +140,17 @@
       "ignoreUnstable": false,
       "groupName": ".NET 11 packages",
       "groupSlug": "dotnet-11"
+    },
+    {
+      "description": "Roslyn stays on 5.0.0. Renovate must not change these packages. The analyzer packages (Analyzers, NetAnalyzers, PublicApiAnalyzers) have their own versions and are not pinned here.",
+      "matchDatasources": ["nuget"],
+      "matchPackageNames": [
+        "/^Microsoft\\.CodeAnalysis\\./",
+        "!Microsoft.CodeAnalysis.Analyzers",
+        "!Microsoft.CodeAnalysis.NetAnalyzers",
+        "!Microsoft.CodeAnalysis.PublicApiAnalyzers"
+      ],
+      "enabled": false
     }
   ]
 }

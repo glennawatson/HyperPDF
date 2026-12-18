@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using ReactiveUI.Primitives;
@@ -120,7 +121,7 @@ public sealed partial class PageContentEditViewModel
             ? Signal.Return(RxVoid.Default)
             : _owner.Annotations.ChoosePictureInteraction.Handle(RxVoid.Default).ToSignal()
                 .Where(static path => path is { Length: > 0 })
-                .SwitchMap(path => PlacePicture(editor, path!));
+                .SwitchMap(path => PlacePicture(editor, Required.Value(path)));
 
     /// <summary>Reads a picture file and places it on the current page, in the middle of it.</summary>
     /// <param name="editor">The page editor.</param>
@@ -180,7 +181,7 @@ public sealed partial class PageContentEditViewModel
     {
         // A lambda cannot capture an in parameter, so the draft is copied once.
         var added = draft;
-        return Call(Editor!.Add(page, added))
+        return Call(Required.Value(Editor).Add(page, added))
             .SwitchMap(_ => Reread(page))
             .Select(_ => DraftAdded(page, added))
             .Catch<RxVoid, Exception>(EditFailed);

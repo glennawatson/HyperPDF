@@ -2,6 +2,8 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using HyperPresentation.Core.Rendering;
+
 namespace HyperPdf.ViewModels.Rendering;
 
 /// <summary>What the UI toolkit supplies to the viewer: where tiles are drawn, how a frame is requested and how pictures are read.</summary>
@@ -10,10 +12,8 @@ public interface IRenderHead
     /// <summary>Gets the folder that holds the third-party notices file the Licences window shows.</summary>
     string NoticesFolder { get; }
 
-    /// <summary>Creates the factory for the tiles the render workers fill.</summary>
-    /// <param name="recoverSoftware">Asks for software tiles on the UI thread after the graphics device is lost.</param>
-    /// <returns>The factory; the caller disposes it.</returns>
-    IOwnedSurfaceFactory CreateSurfaceFactory(Action recoverSoftware);
+    /// <summary>Gets the factory for the tiles the render workers fill; the window's render backend owns it.</summary>
+    IRenderSurfaceFactory Surfaces { get; }
 
     /// <summary>Starts a frame for every open window, even when no page canvas is attached.</summary>
     void InvalidateDisplay();

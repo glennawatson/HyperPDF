@@ -1,0 +1,61 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.FolderSearchView",
+  "viewModel": "HyperPdf.ViewModels.Finding.FolderSearchViewModel",
+  "interactions": [
+    { "bind": "ChooseFolderInteraction", "files": { "title": "Choose the folder to search", "folders": true } }
+  ],
+  "root": {
+    "type": "Dialog",
+    "title": "Search a folder",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          {
+            "type": "Row",
+            "children": [
+              { "type": "TextField", "name": "folder", "grow": 1, "placeholder": "Folder", "text": { "bind": "Folder", "mode": "twoWay" } },
+              { "type": "Button", "name": "chooseFolder", "text": "Choose…", "clicked": { "command": "ChooseFolderCommand" } }
+            ]
+          },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "TextField", "name": "query", "kind": "search", "grow": 1, "placeholder": "Words to find", "text": { "bind": "Query", "mode": "twoWay" } },
+              { "type": "Button", "name": "search", "text": "Search", "isDefault": true, "clicked": { "command": "SearchCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "clicked": { "command": "StopCommand" } }
+            ]
+          },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "CheckBox", "name": "matchCase", "text": "Match case", "isChecked": { "bind": "MatchCase", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "wholeWord", "text": "Whole words", "isChecked": { "bind": "WholeWord", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "ignoreDiacritics", "text": "Ignore accents", "isChecked": { "bind": "IgnoreDiacritics", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "foldCompatibility", "text": "Match similar characters", "isChecked": { "bind": "FoldCompatibility", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "subfolders", "text": "Include subfolders", "isChecked": { "bind": "IncludeSubfolders", "mode": "twoWay" } }
+            ]
+          },
+          { "type": "BusyIndicator", "name": "busy", "isVisible": { "bind": "IsSearching" } },
+          {
+            "type": "ListView",
+            "name": "results",
+            "grow": 1,
+            "visibleRows": 14,
+            "itemList": { "bind": "Results", "text": "SpokenText", "activated": "OpenCommand" }
+          },
+          { "type": "Label", "name": "status", "text": { "bind": "Status" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "buildIndex", "text": "Build local index", "clicked": { "command": "BuildLocalIndexCommand" } },
+              { "type": "Button", "name": "clearIndex", "text": "Clear local index", "clicked": { "command": "ClearLocalIndexCommand" } },
+              { "type": "Button", "name": "close", "text": "Close", "dialogAction": "cancel", "clicked": { "command": "CloseCommand" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

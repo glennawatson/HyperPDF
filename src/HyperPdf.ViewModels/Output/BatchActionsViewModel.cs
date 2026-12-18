@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using HyperPdf.Core.Search;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI.Binding;
 using ReactiveUI.SourceGenerators;
 
@@ -22,6 +23,12 @@ public sealed partial class BatchActionsViewModel : ReactiveObject, IDisposable
     /// <summary>Owns the active run.</summary>
     private readonly IDisposable _lifetime;
 
+    /// <summary>Cancelled when the dialog is disposed, which stops file reads and writes still going.</summary>
+    private readonly CancellationTokenSource _closed = new();
+
+    /// <summary>The token of <see cref="_closed"/>, kept so that it can still be read after the source is disposed.</summary>
+    private readonly CancellationToken _closedToken;
+
     /// <summary>The chosen input files.</summary>
     private string[] _inputs = [];
 
@@ -33,6 +40,7 @@ public sealed partial class BatchActionsViewModel : ReactiveObject, IDisposable
     internal BatchActionsViewModel(AppServices services)
     {
         _services = services;
+        _closedToken = _closed.Token;
         _lifetime = this.WhenChanged(static m => m.BatchRun).OwnLatest().SubscribeSafeErrors(ErrorTrace.Write);
     }
 
@@ -94,8 +102,12 @@ public sealed partial class BatchActionsViewModel : ReactiveObject, IDisposable
     private partial CancellationDisposable? BatchRun { get; set; }
 
     /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Dispose() => _lifetime.Dispose();
+    public void Dispose()
+    {
+        _lifetime.Dispose();
+        _closed.Cancel();
+        _closed.Dispose();
+    }
 
     /// <summary>Saves the current recipe into the temporary stream.</summary>
     /// <param name="stream">The JSON destination.</param>
@@ -142,7 +154,7 @@ public sealed partial class BatchActionsViewModel : ReactiveObject, IDisposable
     private IObservable<RxVoid> LoadAction() => LoadInteraction.Handle(RxVoid.Default).ToSignal()
         .SwitchMap(path => string.IsNullOrEmpty(path)
             ? Signal.Return(RxVoid.Default)
-            : Signal.FromAsync(token => BatchActions.ReadAsync(path, token)).ObserveOn(RxSchedulers.MainThreadScheduler).Select(ApplyRecipe));
+            : Signal.FromAsync(token => BatchActions.ReadAsync(path, token), _closedToken).ObserveOn(RxSchedulers.MainThreadScheduler).Select(ApplyRecipe));
 
     /// <summary>Saves the selected operations for a later run.</summary>
     /// <returns>A signal ending with the save or cancellation.</returns>
@@ -229,7 +241,7 @@ public sealed partial class BatchActionsViewModel : ReactiveObject, IDisposable
     private IObservable<RxVoid> SaveRecipe(string path, BatchActionRecipe recipe) => CopyFile.WriteSignal(
             path,
             $".{Guid.NewGuid():N}.tmp",
-            stream => Signal.FromAsync(token => WriteRecipeAsync(stream, recipe, token)),
+            stream => Signal.FromAsync(token => WriteRecipeAsync(stream, recipe, token), _closedToken),
             static saved => saved)
         .Select(_ => Show(UiText.Format("Saved the action to {0}.", Path.GetFileName(path))))
         .Catch<RxVoid, IOException>(error => Signal.Return(Show(error.Message)))
@@ -250,7 +262,11 @@ public sealed partial class BatchActionsViewModel : ReactiveObject, IDisposable
                 yield break;
             }
 
-            yield return Signal.FromAsync(async _ => new FileOutcome(Path.GetFileName(path), await BatchActions.ProcessAsync(_services.Engine, path, folder, recipe, token).ConfigureAwait(false)))
+            yield return Signal.FromAsync(
+                    async linked => new FileOutcome(
+                        Path.GetFileName(path),
+                        await BatchActions.ProcessAsync(_services.Engine, path, folder, recipe, linked).ConfigureAwait(false)),
+                    token)
                 .SubscribeOn(TaskPoolSequencer.Default);
         }
     }

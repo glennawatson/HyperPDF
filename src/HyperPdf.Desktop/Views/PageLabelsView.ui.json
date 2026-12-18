@@ -1,0 +1,34 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.PageLabelsView",
+  "viewModel": "HyperPdf.ViewModels.Markup.PageLabelsViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": { "bind": "Title", "mode": "oneTime" },
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "text": "From page" },
+          { "type": "TextField", "name": "fromPage", "columns": 10, "text": { "bind": "FromPage", "mode": "twoWay" } },
+          { "type": "Label", "text": "To page, or leave empty for the end of the document" },
+          { "type": "TextField", "name": "toPage", "columns": 10, "text": { "bind": "ToPage", "mode": "twoWay" } },
+          { "type": "Label", "text": "How the number is written" },
+          { "type": "ComboBox", "name": "style", "items": { "bind": "StyleNames", "mode": "oneTime" }, "selectedIndex": { "bind": "StyleIndex", "mode": "twoWay" } },
+          { "type": "Label", "text": "Words before the number, such as A-" },
+          { "type": "TextField", "name": "prefix", "columns": 20, "text": { "bind": "Prefix", "mode": "twoWay" } },
+          { "type": "Label", "text": "Number of the first page" },
+          { "type": "TextField", "name": "firstNumber", "columns": 10, "text": { "bind": "FirstNumber", "mode": "twoWay" } },
+          { "type": "Button", "name": "reset", "text": "Number every page 1, 2, 3 again", "clicked": { "command": "ResetCommand" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "accept", "text": "Number these pages", "isDefault": true, "dialogAction": "accept" },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

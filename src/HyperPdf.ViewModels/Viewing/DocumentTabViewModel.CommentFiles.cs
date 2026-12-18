@@ -2,8 +2,10 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
+using HyperPdf.Core.Forms;
 using HyperPdf.ViewModels.FormFilling;
 using ReactiveUI;
 using ReactiveUI.Primitives;
@@ -30,11 +32,24 @@ public sealed partial class DocumentTabViewModel
     /// <summary>Writes an FDF file that can be imported into another copy of this PDF.</summary>
     /// <returns>A signal that completes when the choice or export ends.</returns>
     [ReactiveCommand]
-    private IObservable<RxVoid> ExportCommentData() =>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ExportCommentData() => ExportCommentDataCore(FormDataFormat.Fdf, "-comments.fdf");
+
+    /// <summary>Writes an XFDF file that can be imported into another copy of this PDF.</summary>
+    /// <returns>A signal that completes when the choice or export ends.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ExportCommentDataAsXfdf() => ExportCommentDataCore(FormDataFormat.Xfdf, "-comments.xfdf");
+
+    /// <summary>Exports editable comments in the chosen interchange format.</summary>
+    /// <param name="format">The interchange format.</param>
+    /// <param name="suffix">The suggested file suffix.</param>
+    /// <returns>A signal that completes when the choice or export ends.</returns>
+    private IObservable<RxVoid> ExportCommentDataCore(FormDataFormat format, string suffix) =>
         DocumentFeature<ICommentDataExchange>.Get(TryGetDocument()) is { } exchange
-            ? SaveLocalExport("-comments.fdf", "Saved editable comments to {0}.", async (stream, token) =>
+            ? SaveLocalExport(suffix, "Saved editable comments to {0}.", async (stream, token) =>
             {
-                await stream.WriteAsync(exchange.Export(token), token).ConfigureAwait(false);
+                await stream.WriteAsync(exchange.Export(format, token), token).ConfigureAwait(false);
                 return true;
             })
             : ExportFailed(UiText.Get("This document cannot export editable comments."));
@@ -53,7 +68,7 @@ public sealed partial class DocumentTabViewModel
         return ImportInteraction.Handle(RxVoid.Default).ToSignal()
             .SwitchMap(path => string.IsNullOrEmpty(path)
                 ? Signal.Return(RxVoid.Default)
-                : Signal.FromAsync(token => ReadCommentDataAsync(exchange, path, token))
+                : Signal.FromAsync(token => ReadCommentDataAsync(exchange, path, token), LifetimeToken)
                     .SubscribeOn(TaskPoolSequencer.Default)
                     .ObserveOn(RxSchedulers.MainThreadScheduler)
                     .Select(ShowImportedComments));

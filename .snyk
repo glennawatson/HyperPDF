@@ -1,0 +1,7 @@
+# Snyk (https://snyk.io) policy file.
+version: v1.25.0
+exclude:
+  global:
+    # Where the tests make the elliptic curve keys of their certificates. X.509 and PDF signatures (ISO 32000-2 12.8)
+    # fix RSA and elliptic curve keys, and neither has a post-quantum alternative.
+    - src/tests/HyperPdf.TestAssets/EcdsaTestCertificates.cs

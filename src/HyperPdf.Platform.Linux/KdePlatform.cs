@@ -4,10 +4,10 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Media;
+using HyperCodecs;
+using HyperCodecs.Platform.Audio;
+using HyperCodecs.Platform.Video;
 using HyperPdf.Core.Platform;
-using HyperPdf.Core.Speech;
-using HyperPdf.Platform.Linux.Audio;
 using HyperPdf.Platform.Linux.DBus;
 using HyperPdf.Platform.Linux.Kde;
 using HyperPdf.Platform.Linux.Recent;
@@ -40,11 +40,11 @@ public sealed class KdePlatform : IDesktopPlatform
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IAudioOutput CreateAudioOutput() => new PulseAudioOutput();
+    public IStreamingAudioOutput CreateStreamingAudioOutput() => PlatformAudioOutputs.Create() ?? NullStreamingAudioOutput.Instance;
 
-    /// <inheritdoc/>
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IStreamingAudioOutput CreateStreamingAudioOutput() => new PulseStreamingAudioOutput();
+    public VideoDecoder? CreateVideoDecoder(MediaTrack track) => PlatformVideoDecoders.Create(track);
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

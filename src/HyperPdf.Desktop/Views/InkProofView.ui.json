@@ -1,0 +1,33 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.InkProofView",
+  "viewModel": "HyperPdf.ViewModels.Output.InkProofViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Preview page inks",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "ImageView", "name": "picture", "grow": 1, "description": "The page with the chosen inks", "image": { "bind": "Picture", "convert": "HyperPdf.Desktop.Views.PagePictures.ToImage" } },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "ComboBox", "name": "view", "items": { "bind": "Views", "mode": "oneTime" }, "selectedIndex": { "bind": "SelectedView", "mode": "twoWay" } },
+              { "type": "Label", "text": "Total ink limit" },
+              { "type": "TextField", "name": "limit", "columns": 6, "text": { "bind": "Limit", "mode": "twoWay" } },
+              { "type": "Button", "name": "update", "text": "Update preview", "clicked": { "command": "UpdatePreviewCommand" } }
+            ]
+          },
+          { "type": "Label", "name": "status", "text": { "bind": "Status" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "accept" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

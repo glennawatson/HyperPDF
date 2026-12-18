@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
+using HyperPdfLibrary.Features;
 
 namespace HyperPdf.Core.Presentation;
 
@@ -19,7 +20,7 @@ namespace HyperPdf.Core.Presentation;
 [DebuggerDisplay("PresentationStep: {Style} as {Effect}, advance {AdvanceAfterSeconds}")]
 public readonly record struct PresentationStep(
     int Sequence,
-    TransitionStyle Style,
+    PdfTransitionStyle Style,
     TransitionEffect Effect,
     double DurationSeconds,
     bool Vertical,

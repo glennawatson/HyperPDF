@@ -223,7 +223,7 @@ public sealed class PipeSingleInstance : ISingleInstance
     /// <returns>The message.</returns>
     private static string ReadMessage(NamedPipeServerStream server, CancellationToken token)
     {
-        using var stop = token.UnsafeRegister(static state => ((NamedPipeServerStream)state!).Dispose(), server);
+        using var stop = token.UnsafeRegister(static state => ((NamedPipeServerStream)Required.Value(state)).Dispose(), server);
         server.WaitForConnection();
         using var reader = new StreamReader(server, Encoding.UTF8);
         return reader.ReadToEnd();

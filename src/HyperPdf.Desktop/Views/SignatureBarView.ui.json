@@ -1,0 +1,20 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.SignatureBarView",
+  "viewModel": "HyperPdf.ViewModels.Signing.SignaturesViewModel",
+  "icons": {
+    "Certificate": { "file": "../Icons/Certificate.svg" },
+    "Signature": { "file": "../Icons/Signature.svg" }
+  },
+  "root": {
+    "type": "WrapPanel",
+    "isVisible": { "bind": "IsSigned" },
+    "children": [
+      { "type": "Label", "name": "status", "text": { "bind": "BarText" } },
+      { "type": "Button", "name": "details", "text": "Details…", "isVisible": { "bind": "CanShowDetails" }, "clicked": { "command": "ShowDetailsCommand" } },
+      { "type": "Button", "name": "check", "text": "Check signatures", "iconName": "Certificate", "isVisible": { "bind": "IsChecked", "invert": true }, "clicked": { "command": "CheckInlineCommand" } },
+      { "type": "Button", "name": "checkAgain", "text": "Check again", "iconName": "Certificate", "isVisible": { "bind": "IsChecked" }, "clicked": { "command": "CheckInlineCommand" } },
+      { "type": "Button", "name": "sign", "text": "Sign with a certificate…", "iconName": "Signature", "clicked": { "command": "SignWithCertificateCommand" } }
+    ]
+  }
+}

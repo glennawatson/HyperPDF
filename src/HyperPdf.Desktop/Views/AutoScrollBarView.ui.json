@@ -1,0 +1,20 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.AutoScrollBarView",
+  "viewModel": "HyperPdf.ViewModels.Markup.PageToolsViewModel",
+  "icons": {
+    "Decrease": { "file": "../Icons/Decrease.svg" },
+    "Increase": { "file": "../Icons/Increase.svg" },
+    "Stop": { "file": "../Icons/Stop.svg" }
+  },
+  "root": {
+    "type": "WrapPanel",
+    "isVisible": { "bind": "IsAutoScrolling" },
+    "children": [
+      { "type": "Label", "name": "speed", "text": { "bind": "AutoScrollText" } },
+      { "type": "Button", "name": "slower", "text": "Slower", "iconName": "Decrease", "clicked": { "command": "SlowerAutoScrollCommand" } },
+      { "type": "Button", "name": "faster", "text": "Faster", "iconName": "Increase", "clicked": { "command": "FasterAutoScrollCommand" } },
+      { "type": "Button", "name": "stop", "text": "Stop", "iconName": "Stop", "clicked": { "command": "StopAutoScrollCommand" } }
+    ]
+  }
+}

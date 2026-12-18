@@ -3,6 +3,7 @@
 #:property IsAotCompatible=false
 #:property PublishAot=false
 #:include ScriptProcess.cs
+#:include ToolPath.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -48,13 +49,13 @@ for (var index = 0; index < args.Length; index += OptionWidth)
     {
         case "--prefix":
         {
-            prefix = Path.GetFullPath(args[index + 1]);
+            prefix = ToolPath.FullPath(args[index + 1]);
             break;
         }
 
         case "--from":
         {
-            source = Path.GetFullPath(args[index + 1]);
+            source = ToolPath.FullPath(args[index + 1]);
             break;
         }
 
@@ -65,13 +66,15 @@ for (var index = 0; index < args.Length; index += OptionWidth)
 
 const string appId = "net.glennwatson.HyperPDF";
 
-var library = Path.Combine(prefix, "lib", ExecutableName);
+_ = ToolPath.ExistingFile(ToolPath.ChildPath(source, ExecutableName));
 
-var bin = Path.Combine(prefix, "bin");
+var library = ToolPath.ChildPath(prefix, Path.Combine("lib", ExecutableName));
 
-var applications = Path.Combine(prefix, ShareDirectory, "applications");
+var bin = ToolPath.ChildPath(prefix, "bin");
 
-var metadata = Path.Combine(prefix, ShareDirectory, "metainfo");
+var applications = ToolPath.ChildPath(prefix, Path.Combine(ShareDirectory, "applications"));
+
+var metadata = ToolPath.ChildPath(prefix, Path.Combine(ShareDirectory, "metainfo"));
 
 foreach (var directory in new[]
 {
@@ -88,9 +91,9 @@ foreach (var directory in new[]
 
 var executable = Path.Combine(library, ExecutableName);
 
-foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+foreach (var file in Directory.EnumerateFiles(source, "*", ToolPath.Files(true)))
 {
-    var destination = Path.Combine(library, Path.GetRelativePath(source, file));
+    var destination = ToolPath.ChildPath(library, Path.GetRelativePath(source, file));
     _ = Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
     File.Copy(file, destination, true);
 }
@@ -123,15 +126,15 @@ for (var index = 0; index < lines.Length; index++)
 
 desktop = string.Join('\n', lines);
 
-await File.WriteAllTextAsync(Path.Combine(applications, $"{appId}.desktop"), desktop, CancellationToken.None);
+await File.WriteAllTextAsync(ToolPath.ChildPath(applications, $"{appId}.desktop"), desktop, CancellationToken.None);
 
-File.Copy(Path.Combine(root, PackagingDirectory, LinuxDirectory, $"{appId}.metainfo.xml"), Path.Combine(metadata, $"{appId}.metainfo.xml"), true);
+File.Copy(Path.Combine(root, PackagingDirectory, LinuxDirectory, $"{appId}.metainfo.xml"), ToolPath.ChildPath(metadata, $"{appId}.metainfo.xml"), true);
 
 var icons = Path.Combine(root, PackagingDirectory, LinuxDirectory, "icons", "hicolor");
 
-foreach (var file in Directory.EnumerateFiles(icons, "*", SearchOption.AllDirectories))
+foreach (var file in Directory.EnumerateFiles(icons, "*", ToolPath.Files(true)))
 {
-    var destination = Path.Combine(prefix, ShareDirectory, "icons", "hicolor", Path.GetRelativePath(icons, file));
+    var destination = ToolPath.ChildPath(prefix, Path.Combine(ShareDirectory, "icons", "hicolor", Path.GetRelativePath(icons, file)));
     _ = Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
     File.Copy(file, destination, true);
 }

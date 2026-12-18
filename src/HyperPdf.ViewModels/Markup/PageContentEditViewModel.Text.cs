@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using ReactiveUI.SourceGenerators;
 
@@ -28,7 +29,7 @@ public sealed partial class PageContentEditViewModel
         }
 
         var style = new PageTextStyle(NewTextFamily, NewTextBold, NewTextItalic, points);
-        Track(Edit(picked, _ => Editor!.RestyleText(picked.Page, picked.Object.Index, style), picked.Object.Bounds, UiText.Get("Changed the font.")));
+        Track(Edit(picked, _ => Required.Value(Editor).RestyleText(picked.Page, picked.Object.Index, style), picked.Object.Bounds, UiText.Get("Changed the font.")));
         return true;
     }
 

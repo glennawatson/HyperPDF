@@ -4,10 +4,12 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels.Viewing;
 using HyperPdfLibrary;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -278,7 +280,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         }
         else if (text != edit.Object.Text)
         {
-            Track(Edit(edit, _ => Editor!.ReplaceText(edit.Page, edit.Object.Index, text), edit.Object.Bounds, UiText.Get("Changed the text.")));
+            Track(Edit(edit, _ => Required.Value(Editor).ReplaceText(edit.Page, edit.Object.Index, text), edit.Object.Bounds, UiText.Get("Changed the text.")));
         }
     }
 
@@ -312,7 +314,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         }
 
         var bounds =picked.Object.Bounds with { Left = picked.Object.Bounds.Left + deltaX, Top = picked.Object.Bounds.Top + deltaY };
-        Track(Edit(picked, _ => Editor!.Move(picked.Page, picked.Object.Index, deltaX, deltaY), bounds, UiText.Get("Moved.")));
+        Track(Edit(picked, _ => Required.Value(Editor).Move(picked.Page, picked.Object.Index, deltaX, deltaY), bounds, UiText.Get("Moved.")));
         return true;
     }
 
@@ -330,7 +332,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
             return false;
         }
 
-        Track(Edit(picked, _ => Editor!.Delete(picked.Page, picked.Object.Index), default, UiText.Get("Removed.")));
+        Track(Edit(picked, _ => Required.Value(Editor).Delete(picked.Page, picked.Object.Index), default, UiText.Get("Removed.")));
         return true;
     }
 

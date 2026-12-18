@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using HyperCodecs.Platform.Audio;
 using HyperPdf.Core.Platform;
 using HyperPdf.Core.Settings;
 using HyperPdf.Core.Speech;
@@ -25,7 +26,7 @@ public sealed record SpeechSetup(
     string VoiceDirectory,
     Func<AppSettings, SpeechModelFile[]> VoiceFilesFor,
     Func<AppSettings, string, ISpeechEngine> CreateEngine,
-    Func<IAudioOutput> CreateAudio,
+    Func<IStreamingAudioOutput> CreateAudio,
     Func<AppSettings, IProgress<double>, IObservable<RxVoid>> DownloadVoice) : IDisposable
 {
     /// <summary>Gets the default voice folder, <c>~/.local/share/hyperpdf/voices</c> on Linux.</summary>
@@ -51,7 +52,7 @@ public sealed record SpeechSetup(
             DefaultVoiceDirectory,
             FilesFor,
             CreateEngineFor,
-            platform.CreateAudioOutput,
+            platform.CreateStreamingAudioOutput,
             (settings, progress) => downloads.Download([..FilesFor(settings)], DefaultVoiceDirectory, progress))
         { Downloads = downloads, };
     }

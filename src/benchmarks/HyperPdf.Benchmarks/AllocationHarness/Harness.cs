@@ -2,7 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Text.RegularExpressions;
+using System.IO.Enumeration;
 
 namespace AllocationHarness;
 
@@ -23,10 +23,11 @@ internal static class Harness
     internal static async Task<int> RunAsync(string[] args, TextWriter output)
     {
         var filterAt = Array.IndexOf(args, FilterOption);
-        var filters = filterAt < 0 ? [] : args[(filterAt + 1)..].Where(static a => !a.StartsWith("--", StringComparison.Ordinal)).Select(Glob).ToArray();
+        var filters = filterAt < 0 ? [] : args[(filterAt + 1)..].Where(static a => !a.StartsWith("--", StringComparison.Ordinal)).ToArray();
         var all = new List<CaseEntry>();
         GeneratedCases.Add(all);
-        var cases = all.Where(entry => filters.Length == 0 || Array.Exists(filters, filter => filter.IsMatch(entry.FilterName))).ToList();
+        var cases = all.Where(entry => filters.Length == 0
+            || Array.Exists(filters, filter => FileSystemName.MatchesSimpleExpression(filter, entry.FilterName))).ToList();
         await output.WriteLineAsync($"Allocation harness: {cases.Count} benchmark(s).");
         var failed = 0;
         foreach (var entry in cases)
@@ -45,10 +46,4 @@ internal static class Harness
         await output.WriteLineAsync($"Allocation harness finished: {cases.Count - failed} ran, {failed} failed.");
         return cases.Count == 0 || failed != 0 ? 1 : 0;
     }
-
-    /// <summary>Turns a glob with <c>*</c> and <c>?</c> into a case-insensitive expression.</summary>
-    /// <param name="glob">The glob.</param>
-    /// <returns>The expression.</returns>
-    private static Regex Glob(string glob) =>
-        new($"^{Regex.Escape(glob).Replace("\\*", ".*", StringComparison.Ordinal).Replace("\\?", ".", StringComparison.Ordinal)}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 }

@@ -8,7 +8,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="HyperPdf.Core.Tests" />
+    <InternalsVisibleTo Include="HyperPdf.Platform.Linux.Tests" />
+    <InternalsVisibleTo Include="HyperPdf.Platform.MacOS.Tests" />
     <InternalsVisibleTo Include="HyperPdf.Benchmarks" />
   </ItemGroup>
 </Project>

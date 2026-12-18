@@ -34,7 +34,6 @@ publish/
 *.pfx
 
 # Large static data tables, generated notices, and external fixture sets
-src/tests/reference-pdfs/*.pdf
 src/tests/listening/
 src/tests/HyperPdfLibrary.Tests/Conformance/VeraPdf/Data/verapdf-results.tsv
 src/HyperPdfLibrary/Conformance/Data/PdfARules.tsv

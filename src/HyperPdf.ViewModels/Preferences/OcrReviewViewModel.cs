@@ -43,6 +43,9 @@ public sealed partial class OcrReviewViewModel : ReactiveObject, IDisposable
     /// <summary>The text the reviewer corrected.</summary>
     private readonly Dictionary<int, string> _corrections = [];
 
+    /// <summary>Whether the review includes all recognised words.</summary>
+    private bool _showAll;
+
     /// <summary>Initializes a new instance of the <see cref="OcrReviewViewModel"/> class.</summary>
     /// <param name="document">The scanned document.</param>
     /// <param name="pageIndex">The page the words came from.</param>
@@ -59,7 +62,8 @@ public sealed partial class OcrReviewViewModel : ReactiveObject, IDisposable
             }
         }
 
-        ShowAll = _uncertain.Count == 0;
+        _showAll = _uncertain.Count == 0;
+        Answered = Signal.Merge(KeepCommand, DiscardCommand);
         _preview = this.WhenChanged(static model => model.Position, static model => model.ShowAll, static (position, all) => new WordPosition(position, all))
             .Do(_ => Preview = default)
             .SwitchMap(selection => DrawCrop(document, CropBounds(selection)))
@@ -74,12 +78,15 @@ public sealed partial class OcrReviewViewModel : ReactiveObject, IDisposable
     public int Count => ShowAll ? _words.Count : _uncertain.Count;
 
     /// <summary>Gets the current position in the active review list.</summary>
-    [Reactive]
+    [Reactive(nameof(Original), nameof(Corrected), nameof(PlaceText))]
     public partial int Position { get; private set; }
 
-    /// <summary>Gets whether the review includes all recognised words.</summary>
-    [Reactive]
-    public partial bool ShowAll { get; private set; }
+    /// <summary>Gets or sets a value indicating whether the review includes all recognised words; it stays on when no word is uncertain.</summary>
+    public bool ShowAll
+    {
+        get => _showAll;
+        set => SetShowAll(value);
+    }
 
     /// <summary>Gets the image around the reviewed word.</summary>
     [Reactive]
@@ -88,8 +95,22 @@ public sealed partial class OcrReviewViewModel : ReactiveObject, IDisposable
     /// <summary>Gets the uncorrected recognition for the current word.</summary>
     public string Original => _words[WordIndex].Text;
 
-    /// <summary>Gets the proposed text for the current word.</summary>
-    public string Corrected => _corrections.GetValueOrDefault(WordIndex) ?? Original;
+    /// <summary>Gets or sets the proposed text for the current word; empty leaves the word out.</summary>
+    public string Corrected
+    {
+        get => _corrections.GetValueOrDefault(WordIndex) ?? Original;
+        set
+        {
+            SetText(value);
+            this.RaisePropertyChanged();
+        }
+    }
+
+    /// <summary>Gets where the reviewed word is in the list, in plain words.</summary>
+    public string PlaceText => UiText.Format("Word {0} of {1}", Position + 1, Count);
+
+    /// <summary>Gets the answer, which closes the window: <see langword="true"/> to keep the corrections.</summary>
+    public IObservable<bool> Answered { get; }
 
     /// <summary>Gets the current word's index in the original result.</summary>
     private int WordIndex => ShowAll ? Position : _uncertain[Position];
@@ -102,13 +123,17 @@ public sealed partial class OcrReviewViewModel : ReactiveObject, IDisposable
     /// <param name="showAll">Whether to show every word.</param>
     public void SetShowAll(bool showAll)
     {
-        if (showAll == ShowAll || (!showAll && _uncertain.Count == 0))
+        if (showAll == _showAll || (!showAll && _uncertain.Count == 0))
         {
             return;
         }
 
         Position = 0;
-        ShowAll = showAll;
+        _ = this.RaiseAndSetIfChanged(ref _showAll, showAll, nameof(ShowAll));
+        this.RaisePropertyChanged(nameof(Count));
+        this.RaisePropertyChanged(nameof(Original));
+        this.RaisePropertyChanged(nameof(Corrected));
+        this.RaisePropertyChanged(nameof(PlaceText));
     }
 
     /// <summary>Moves within the current list of words.</summary>
@@ -136,6 +161,18 @@ public sealed partial class OcrReviewViewModel : ReactiveObject, IDisposable
 
         return words;
     }
+
+    /// <summary>Keeps the corrections, which writes them into the page's text layer.</summary>
+    /// <returns>Always <see langword="true"/>.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool Keep() => true;
+
+    /// <summary>Leaves the page's text as it was recognised.</summary>
+    /// <returns>Always <see langword="false"/>.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool Discard() => false;
 
     /// <summary>Renders an unmodified part of the scan into a small image.</summary>
     /// <param name="document">The scanned document.</param>
@@ -173,6 +210,16 @@ public sealed partial class OcrReviewViewModel : ReactiveObject, IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<PageImageSource> DrawCrop(IDocument document, PageRect area) =>
         Signal.FromAsync(token => Task.FromResult(RenderCrop(document, PageIndex, area, token))).SubscribeOn(TaskPoolSequencer.Default);
+
+    /// <summary>Goes to the word before.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void Previous() => Move(-1);
+
+    /// <summary>Goes to the word after.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void Next() => Move(1);
 
     /// <summary>A position in the current word list.</summary>
     /// <param name="Index">The position.</param>

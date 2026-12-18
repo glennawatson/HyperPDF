@@ -95,7 +95,7 @@ public sealed partial class DocumentPartsViewModel : ReactiveObject, IDisposable
     /// <summary>Lists the document's parts and articles; called when the document loads and when its pages change.</summary>
     public void Refresh()
     {
-        var chosenThread = Threads.IndexOf(SelectedThread!);
+        var chosenThread = SelectedThread is { } thread ? Threads.IndexOf(thread) : -1;
         _updating = true;
         try
         {

@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Attachments;
 using HyperPdf.Core.Documents;
+using HyperPdfLibrary.Document;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Concurrency;
@@ -31,7 +32,7 @@ public sealed partial class TabNoticesViewModel : ReactiveObject, ILocalisationC
     private DocumentIntegrity? _integrity;
 
     /// <summary>The repairs already read for the expanded details.</summary>
-    private RepairNote[] _repairs = [];
+    private PdfDiagnostic[] _repairs = [];
 
     /// <summary>Initializes a new instance of the <see cref="TabNoticesViewModel"/> class.</summary>
     /// <param name="source">The tab's document source.</param>
@@ -157,7 +158,7 @@ public sealed partial class TabNoticesViewModel : ReactiveObject, ILocalisationC
     /// <param name="document">The document.</param>
     internal void CheckRepairs(IDocument document)
     {
-        if (RepairNoticeShown || DocumentFeature<IRepairReport>.Get(document) is not { WasRepaired: true })
+        if (RepairNoticeShown || document is not { IsDisposed: false, Library: { } library } || !PdfDocumentCheck.WasRepaired(library))
         {
             return;
         }
@@ -228,7 +229,7 @@ public sealed partial class TabNoticesViewModel : ReactiveObject, ILocalisationC
             return;
         }
 
-        _repairs = DocumentFeature<IRepairReport>.Get(_source.Acquire()) is { } report ? report.GetRepairs() : [];
+        _repairs = _source.Acquire() is { IsDisposed: false, Library: { } library } ? PdfDocumentCheck.GetRepairs(library) : [];
         RepairDetails = RepairWarnings.Describe(_repairs);
     }
 

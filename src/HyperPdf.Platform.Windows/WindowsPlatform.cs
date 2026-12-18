@@ -4,11 +4,9 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using HyperCodecs.Platform.Audio;
 using HyperPdf.Core.Documents;
-using HyperPdf.Core.Media;
 using HyperPdf.Core.Platform;
-using HyperPdf.Core.Speech;
-using HyperPdf.Platform.Windows.Audio;
 using HyperPdf.Platform.Windows.Printing;
 using HyperPdf.Platform.Windows.Shell;
 using HyperPdf.Platform.Windows.Theme;
@@ -61,11 +59,7 @@ public sealed class WindowsPlatform : IDesktopPlatform
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IAudioOutput CreateAudioOutput() => new WasapiAudioOutput();
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IStreamingAudioOutput CreateStreamingAudioOutput() => new WasapiStreamingAudioOutput();
+    public IStreamingAudioOutput CreateStreamingAudioOutput() => PlatformAudioOutputs.Create() ?? NullStreamingAudioOutput.Instance;
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

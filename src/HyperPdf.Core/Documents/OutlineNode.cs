@@ -14,7 +14,7 @@ namespace HyperPdf.Core.Documents;
 [DebuggerDisplay("OutlineNode: {Title}")]
 public sealed record OutlineNode(string Title, LinkTarget Target, OutlineNode[] Children, bool IsOpen)
 {
-    /// <summary>Gets the entry's object number in the file, which <see cref="IOutlineEditor"/> takes to name the entry; 0 when the entry cannot be edited.</summary>
+    /// <summary>Gets the entry's object number in the file, which the library's outline editing takes to name the entry; 0 when the entry cannot be edited.</summary>
     public int Id { get; init; }
 
     /// <summary>Gets how the document asks for the title to look, or <see langword="null"/> when the entry sets no colour or style.</summary>

@@ -7,6 +7,8 @@ using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Layout;
 using HyperPdf.Core.Presentation;
+using HyperPdfLibrary.Features;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Benchmarks;
 
@@ -202,5 +204,5 @@ public class CanvasMathBenchmarks
     /// <param name="flag">Whether it moves inward and runs vertically.</param>
     /// <returns>The run.</returns>
     private static TransitionRun Reveal(TransitionEffect effect, bool flag) =>
-        new(true, new(1, TransitionStyle.Wipe, effect, 1, flag, flag, 0, false, null), Stopwatch.GetTimestamp() - (Stopwatch.Frequency / HalfASecond));
+        new(true, new(1, PdfTransitionStyle.Wipe, effect, 1, flag, flag, 0, false, null), Stopwatch.GetTimestamp() - (Stopwatch.Frequency / HalfASecond));
 }

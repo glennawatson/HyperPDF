@@ -191,7 +191,7 @@ public sealed partial class PageManagementViewModel
         return SplitFolderInteraction.Handle(RxVoid.Default).ToSignal()
             .SwitchMap(folder => string.IsNullOrWhiteSpace(folder)
                 ? Signal.Return(default(PageManagementOperationResult))
-                : Signal.FromAsync(token => WriteSplitAsync(manager, folder, name, total, new(limit, bySize), ReportProgressAsync, token))
+                : Signal.FromAsync(token => WriteSplitAsync(manager, folder, name, total, new(limit, bySize), ReportProgressAsync, token), _owner.LifetimeToken)
                     .SubscribeOn(TaskPoolSequencer.Default)
                     .TakeUntil(_lifetime)
                     .ObserveOn(RxSchedulers.MainThreadScheduler)

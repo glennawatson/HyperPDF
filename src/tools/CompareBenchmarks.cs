@@ -29,12 +29,7 @@ if (args.Length < MinimumArguments || args[0] == "--help")
 
 var root = ScriptProcess.Root();
 
-var framework = Environment.GetEnvironmentVariable("BENCHMARK_FRAMEWORK") ?? "net11.0";
-
-if (framework is not ("net10.0" or "net11.0"))
-{
-    throw new ArgumentException("BENCHMARK_FRAMEWORK must be net10.0 or net11.0.");
-}
+const string framework = "net11.0";
 
 var leewayIndex = Array.IndexOf(args, "--leeway");
 
@@ -79,12 +74,6 @@ if (added != 0)
 
 try
 {
-    var dependencies = await ScriptProcess.RunAsync("git", ["submodule", "update", "--init"], baseline, token);
-    if (dependencies != 0)
-    {
-        return dependencies;
-    }
-
     var relative = Path.Combine("src", "benchmarks", "HyperPdf.Benchmarks");
     CopyBenchmarks(Path.Combine(root, relative), Path.Combine(baseline, relative));
     string[] allocation = [

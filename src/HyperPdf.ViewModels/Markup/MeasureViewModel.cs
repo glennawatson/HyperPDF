@@ -86,8 +86,14 @@ public sealed partial class MeasureViewModel : ReactiveObject, IDisposable, ILoc
     }
 
     /// <summary>Gets or sets the scale as written, such as "1 cm = 2 m" or "1:100".</summary>
-    [Reactive(nameof(IsScaleValid))]
+    [Reactive(nameof(IsScaleValid), nameof(ScaleError))]
     public partial string ScaleText { get; set; }
+
+    /// <summary>Gets why the scale cannot be read, or empty when it can.</summary>
+    public string ScaleError => IsScaleValid ? string.Empty : UiText.Get("Enter a scale such as 1:100 or 1 in = 10 ft.");
+
+    /// <summary>Gets the measurement, or what to do while there is none.</summary>
+    public string Status => Result.Length > 0 ? Result : UiText.Get("Click the points to measure between.");
 
     /// <summary>Gets a value indicating whether the scale text can be read.</summary>
     public bool IsScaleValid => MeasureScale.TryParse(ScaleText, out _);
@@ -103,7 +109,7 @@ public sealed partial class MeasureViewModel : ReactiveObject, IDisposable, ILoc
     public partial bool IsFinished { get; private set; }
 
     /// <summary>Gets the measurement as shown and read out, such as "Area 6.25 m²".</summary>
-    [Reactive(nameof(CanKeep))]
+    [Reactive(nameof(CanKeep), nameof(Status))]
     public partial string Result { get; private set; } = string.Empty;
 
     /// <summary>Gets a value indicating whether the finished measurement can be kept on the page.</summary>
@@ -191,8 +197,12 @@ public sealed partial class MeasureViewModel : ReactiveObject, IDisposable, ILoc
     public MeasureScale CurrentScale() => MeasureScale.TryParse(ScaleText, out var scale) ? scale : DefaultScale;
 
     /// <inheritdoc/>
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_owner, visited);
+    void ILocalisationChildren.Refresh(HashSet<object> visited)
+    {
+        this.RaisePropertyChanged(nameof(Status));
+        this.RaisePropertyChanged(nameof(ScaleError));
+        LocalisationRefresh.RefreshCore(_owner, visited);
+    }
 
     /// <summary>Starts a measurement on a page, taking the page's declared scale when it has one.</summary>
     /// <param name="page">The page.</param>
@@ -220,7 +230,8 @@ public sealed partial class MeasureViewModel : ReactiveObject, IDisposable, ILoc
         MeasureScale? scale = null;
         try
         {
-            scale = File.Exists(_owner.FilePath) ? PdfViewports.ReadScale(File.ReadAllBytes(_owner.FilePath), page) : null;
+            var library = _owner.TryGetDocument()?.Library;
+            scale = library is null ? null : PageScales.Read(library, page, CancellationToken.None);
         }
         catch (IOException)
         {
@@ -293,6 +304,12 @@ public sealed partial class MeasureViewModel : ReactiveObject, IDisposable, ILoc
         if (on)
         {
             Mode = mode;
+            return;
         }
+
+        // One mode is always on, so a button switched off by a click on the mode in use is told to show it again.
+        this.RaisePropertyChanged(nameof(IsDistance));
+        this.RaisePropertyChanged(nameof(IsPerimeter));
+        this.RaisePropertyChanged(nameof(IsArea));
     }
 }

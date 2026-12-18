@@ -1,0 +1,36 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.ScanCleanupView",
+  "viewModel": "HyperPdf.ViewModels.Output.ScanCleanupViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Clean up a scanned page",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          {
+            "type": "Row",
+            "grow": 1,
+            "children": [
+              { "type": "ImageView", "name": "cleaned", "grow": 1, "description": "The page after cleaning", "image": { "bind": "Cleaned", "convert": "HyperPdf.Desktop.Views.PagePictures.ToImage" }, "isVisible": { "bind": "ShowOriginal", "invert": true } },
+              { "type": "ImageView", "name": "original", "grow": 1, "description": "The page as scanned", "image": { "bind": "Original", "mode": "oneTime", "convert": "HyperPdf.Desktop.Views.PagePictures.ToImage" }, "isVisible": { "bind": "ShowOriginal" } }
+            ]
+          },
+          { "type": "Label", "text": "Straighten by degrees" },
+          { "type": "TextField", "name": "angle", "columns": 8, "text": { "bind": "Angle", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "cleanPaper", "text": "Clean the paper", "isChecked": { "bind": "CleanPaper", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "keepTextSharp", "text": "Keep text sharp", "isChecked": { "bind": "KeepTextSharp", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "showOriginal", "text": "Show the original", "isChecked": { "bind": "ShowOriginal", "mode": "twoWay" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "apply", "text": "Apply", "isDefault": true, "isEnabled": { "bind": "IsValid" }, "dialogAction": "accept" },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

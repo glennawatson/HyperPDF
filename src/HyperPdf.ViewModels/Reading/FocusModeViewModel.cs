@@ -79,12 +79,20 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
         _subscriptions.Add(
             Signal.Merge(
                 owner.ReadAloud.WhenChanged(static reader => reader.MarksVersion).Skip(1).AsSignal(),
-                this.WhenChanged(static x => x.FocusBand).Skip(1).AsSignal()).SubscribeSafe(_ => MarkSpoken(), ErrorTrace.Write));
+                this.WhenChanged(static x => x.FocusBand).Skip(1).AsSignal(),
+                this.WhenChanged(static x => x.WordHighlight).Skip(1).AsSignal()).SubscribeSafe(_ => MarkSpoken(), ErrorTrace.Write));
 
         // Opening shows the place being viewed; closing returns to the pages at the place read.
         var switches = this.WhenChanged(static x => x.IsOn).Skip(1);
         _subscriptions.Add(switches.Where(static on => on).SubscribeSafe(_ => Open(), ErrorTrace.Write));
         _subscriptions.Add(switches.Where(static on => !on).SubscribeSafe(_ => ReturnToPages(), ErrorTrace.Write));
+
+        // A jump made while Focus Mode is open, such as to a bookmark, a search result or a page, moves the text there.
+        _subscriptions.Add(
+            owner.WhenChanged(static tab => tab.Destination)
+                .Skip(1)
+                .Where(_ => IsOn)
+                .SubscribeSafe(Follow, ErrorTrace.Write));
 
         // Text that changes while Focus Mode is open (a reload, recognised text, moved pages) is shown at once.
         _subscriptions.Add(
@@ -163,25 +171,38 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
     public double TextWidth
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, Math.Round(value));
+        set
+        {
+            _ = this.RaiseAndSetIfChanged(ref field, Math.Round(value));
+            this.RaisePropertyChanged(nameof(LineCharacters));
+        }
     }
 
     /// <summary>Gets or sets the page colour's index in <see cref="PageColourOptions"/>; values outside the options are clamped.</summary>
     public int PageColour
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, Math.Clamp(value, 0, PageColourOptions.Count - 1));
+        set
+        {
+            _ = this.RaiseAndSetIfChanged(ref field, Math.Clamp(value, 0, PageColourOptions.Count - 1));
+            this.RaisePropertyChanged(nameof(Paper));
+            this.RaisePropertyChanged(nameof(Ink));
+        }
     }
 
     /// <summary>Gets or sets the typeface's index in <see cref="FontOptions"/>; values outside the options are clamped.</summary>
     public int Font
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, Math.Clamp(value, 0, FontOptions.Count - 1));
+        set
+        {
+            _ = this.RaiseAndSetIfChanged(ref field, Math.Clamp(value, 0, FontOptions.Count - 1));
+            this.RaisePropertyChanged(nameof(Family));
+        }
     }
 
     /// <summary>Gets or sets a value indicating whether text away from what is being read aloud is dimmed.</summary>
-    [Reactive]
+    [Reactive(nameof(Dimming))]
     public partial bool FocusBand { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the word being read aloud is marked as well as the sentence.</summary>
@@ -200,7 +221,12 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
     /// <summary>Asks the view to bring a place into view; a newer request replaces one that has not finished.</summary>
     /// <param name="pageIndex">The page.</param>
     /// <param name="fraction">How far down the page, from 0 to 1.</param>
-    public void ScrollTo(int pageIndex, double fraction) => ScrollTarget = ScrollTarget.Next(pageIndex, fraction);
+    public void ScrollTo(int pageIndex, double fraction)
+    {
+        ScrollTarget = ScrollTarget.Next(pageIndex, fraction);
+        ReportTop(pageIndex, fraction);
+        ShowColumn(pageIndex, fraction);
+    }
 
     /// <summary>Starts reading aloud at a block.</summary>
     /// <param name="block">The block.</param>
@@ -222,12 +248,17 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
     }
 
     /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Dispose() => _subscriptions.Dispose();
+    public void Dispose()
+    {
+        _column.Dispose();
+        _filling?.Dispose();
+        _subscriptions.Dispose();
+    }
 
     /// <inheritdoc/>
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
+        this.RaisePropertyChanged(nameof(ColumnLabel));
         LocalisationRefresh.RefreshCore(_owner, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
     }
@@ -248,19 +279,36 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
 
             _builtFor = key;
             Pages = pages;
+            StartColumn();
         }
 
         var position = _owner.Position;
-        ReportTop(position.PageIndex, position.OffsetFraction);
         ScrollTo(position.PageIndex, position.OffsetFraction);
+    }
+
+    /// <summary>Moves the text to where a jump through the document went.</summary>
+    /// <param name="place">The place jumped to.</param>
+    private void Follow(NavigationRequest place)
+    {
+        if (place.IsRequest)
+        {
+            ScrollTo(place.PageIndex, place.Target is { } area ? FractionOf(place.PageIndex, area.Top) : place.OffsetFraction);
+        }
     }
 
     /// <summary>Shows the pages again at the place that was at the top of Focus Mode.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ReturnToPages() => _owner.NavigateTo(_topPage, null, _topFraction);
 
-    /// <summary>Marks what is being read aloud, and follows it to a new page.</summary>
+    /// <summary>Marks what is being read aloud, follows it to a new page and shows the marks in the column.</summary>
     private void MarkSpoken()
+    {
+        MarkPages();
+        MarkColumn();
+    }
+
+    /// <summary>Marks what is being read aloud on its page, and follows it to a new page.</summary>
+    private void MarkPages()
     {
         var reader = _owner.ReadAloud;
         if (_markedPage >= 0 && _markedPage < Pages.Length && _markedPage != reader.SpokenPage)
@@ -276,10 +324,19 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
 
         var page = Pages[_markedPage];
         page.Mark(reader.SpokenRange, reader.SpokenWord, FocusBand);
-        if (IsOn && reader.IsPlaying && _markedPage != _topPage)
+        FollowSpoken(_markedPage);
+    }
+
+    /// <summary>Reads up to the page being read aloud when the column has not reached it; once there, its current paragraph is followed.</summary>
+    /// <param name="pageIndex">The page being read aloud.</param>
+    private void FollowSpoken(int pageIndex)
+    {
+        if (!IsOn || !_owner.ReadAloud.IsPlaying || pageIndex == _topPage || _filling?.StartOf(pageIndex) is >= 0)
         {
-            ScrollTo(_markedPage, 0);
+            return;
         }
+
+        ScrollTo(pageIndex, 0);
     }
 
     /// <summary>Writes one setting and saves the settings.</summary>

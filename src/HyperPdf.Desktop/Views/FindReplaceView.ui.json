@@ -1,0 +1,28 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.FindReplaceView",
+  "viewModel": "HyperPdf.ViewModels.Viewing.FindReplaceViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Find and replace",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "text": "Find" },
+          { "type": "TextField", "name": "find", "columns": 40, "text": { "bind": "Find", "mode": "twoWay" } },
+          { "type": "Label", "text": "Replace with" },
+          { "type": "TextField", "name": "replacement", "columns": 40, "text": { "bind": "Replacement", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "matchCase", "text": "Match case", "isChecked": { "bind": "MatchCase", "mode": "twoWay" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "replace", "text": "Replace all", "isDefault": true, "dialogAction": "accept" },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

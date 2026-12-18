@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- These tests run only on macOS (Directory.Build.targets). -->
+    <TestHostPlatform>OSX</TestHostPlatform>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\HyperPdf.Platform.MacOS\HyperPdf.Platform.MacOS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\HyperPdf.Platform.SharedTests\CupsPrintingTests.cs" Link="Shared\CupsPrintingTests.cs" />
+    <Compile Include="..\HyperPdf.Platform.SharedTests\SystemFontTestsBase.cs" Link="Shared\SystemFontTestsBase.cs" />
+    <Compile Include="..\HyperPdf.Core.Tests\TestThreadPool.cs" Link="Shared\TestThreadPool.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
+  </ItemGroup>
+</Project>

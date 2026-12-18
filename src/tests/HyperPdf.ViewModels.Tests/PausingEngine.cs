@@ -10,6 +10,7 @@ using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Printing;
 using HyperPdf.Core.Reading;
 using HyperPdf.Engine;
+using HyperPresentation.Core.Rendering;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 

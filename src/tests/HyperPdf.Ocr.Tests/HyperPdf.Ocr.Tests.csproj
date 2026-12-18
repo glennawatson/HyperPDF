@@ -5,7 +5,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\HyperPdf.Ocr\HyperPdf.Ocr.csproj" />
-    <ProjectReference Include="..\..\HyperPdf.Engine\HyperPdf.Engine.csproj" />
     <ProjectReference Include="..\HyperPdf.TestAssets\HyperPdf.TestAssets.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
   </ItemGroup>
 </Project>

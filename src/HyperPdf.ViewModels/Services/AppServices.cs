@@ -5,10 +5,11 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using HyperCodecs.Platform.Audio;
+using HyperCodecs.Playback;
 using HyperPdf.Core.Diagnostics;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
-using HyperPdf.Core.Media;
 using HyperPdf.Core.Ocr;
 using HyperPdf.Core.Platform;
 using HyperPdf.Core.Rendering;
@@ -50,7 +51,7 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     private SpeechEngineKey _speechEngineFor;
 
     /// <summary>The sound output, created when first used.</summary>
-    private IAudioOutput? _audio;
+    private IStreamingAudioOutput? _audio;
 
     /// <summary>How media plays, made when first needed.</summary>
     private MediaPlaybackFactory? _mediaPlayback;
@@ -178,10 +179,10 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     public FontCatalog? LoadedFontCatalog => _fontCatalog.IsValueCreated ? _fontCatalog.Value : null;
 
     /// <summary>Gets the sound output shared by every tab.</summary>
-    public IAudioOutput Audio => _audio ??= Own(Speech.CreateAudio());
+    public IStreamingAudioOutput Audio => _audio ??= Own(Speech.CreateAudio());
 
     /// <summary>Gets how media plays on this computer, which every tab shares.</summary>
-    public MediaPlaybackFactory MediaPlayback => _mediaPlayback ??= new(Platform.CreateStreamingAudioOutput);
+    public MediaPlaybackFactory MediaPlayback => _mediaPlayback ??= new(Platform.CreateStreamingAudioOutput, Platform.CreateVideoDecoder);
 
     /// <summary>Gets the resolved theme, re-resolved when the settings or the desktop palette change; the current value is replayed on subscription.</summary>
     public IObservable<ResolvedTheme> Theme { get; }

@@ -3,6 +3,7 @@
 #:property IsAotCompatible=false
 #:property PublishAot=false
 #:include ScriptProcess.cs
+#:include ToolPath.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -11,12 +12,18 @@
 using HyperPdf.Scripts;
 
 // Build once, measure all requested filters in one process, then explain the trace.
+const string AllowedFilterCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.*?+-";
+
+const string WorktreePrefix = "worktree ";
+
+const string Framework = "net11.0";
+
 var toolRoot = ScriptProcess.Root();
 
 if (args.Contains("--help"))
 {
     Console.WriteLine(
-        "dotnet run --file src/tools/AuditAllocations.cs -- [--root checkout] [benchmark filters]\nBENCHMARK_FRAMEWORK selects net11.0 (default) or net10.0.");
+        "dotnet run --file src/tools/AuditAllocations.cs -- [--root worktree] [benchmark filters]");
     return 0;
 }
 
@@ -30,7 +37,7 @@ Console.CancelKeyPress += (_, e) =>
 
 var token = cancellation.Token;
 
-var root = toolRoot;
+string? requestedRoot = null;
 
 var filters = new List<string>();
 
@@ -44,20 +51,17 @@ for (var index = 0; index < args.Length; index++)
             throw new ArgumentException("--root requires a checkout path.");
         }
 
-        root = Path.GetFullPath(args[index]);
+        requestedRoot = ToolPath.FullPath(args[index]);
     }
     else if (args[index] != "--filter")
     {
-        filters.Add(args[index]);
+        filters.Add(SanitizeFilter(args[index]));
     }
 }
 
-var framework = Environment.GetEnvironmentVariable("BENCHMARK_FRAMEWORK") ?? "net11.0";
-
-if (framework is not ("net10.0" or "net11.0"))
-{
-    throw new ArgumentException("BENCHMARK_FRAMEWORK must be net10.0 or net11.0.");
-}
+var root = requestedRoot is null || string.Equals(requestedRoot, toolRoot, StringComparison.Ordinal)
+    ? toolRoot
+    : await ResolveWorktreeAsync(requestedRoot);
 
 var project = Path.Combine(root, "src", "benchmarks", "HyperPdf.Benchmarks");
 
@@ -80,7 +84,7 @@ var build = await ScriptProcess.RunAsync(
         "-c",
         "Release",
         "-f",
-        framework,
+        Framework,
         "-m:1",
         "/nr:false",
         "/p:UseSharedCompilation=false",
@@ -111,7 +115,7 @@ var environment = new Dictionary<string, string?>
 var harness = await ScriptProcess.RunAsync(
     ScriptProcess.Dotnet,
     [
-        Path.Combine(project, "bin", "Release", framework, "HyperPdf.Benchmarks.dll"),
+        Path.Combine(project, "bin", "Release", Framework, "HyperPdf.Benchmarks.dll"),
         "--alloc",
         "--filter",
         ..filters],
@@ -138,3 +142,51 @@ var audit = await ScriptProcess.RunAsync(
     token);
 
 return harness == 0 ? audit : harness;
+
+static string SanitizeFilter(string filter)
+{
+    ArgumentException.ThrowIfNullOrWhiteSpace(filter);
+    if (filter.StartsWith('-'))
+    {
+        throw new ArgumentException($"Benchmark filter '{filter}' cannot start with '-'.", nameof(filter));
+    }
+
+    var buffer = new char[filter.Length];
+    for (var i = 0; i < filter.Length; i++)
+    {
+        var allowedIndex = AllowedFilterCharacters.IndexOf(filter[i]);
+        if (allowedIndex < 0)
+        {
+            throw new ArgumentException($"Benchmark filter '{filter}' contains unsupported character '{filter[i]}'.", nameof(filter));
+        }
+
+        buffer[i] = AllowedFilterCharacters[allowedIndex];
+    }
+
+    return new(buffer);
+}
+
+async Task<string> ResolveWorktreeAsync(string candidatePath)
+{
+    var listing = await ScriptProcess.CaptureAsync(
+        "git",
+        ["-C", toolRoot, "worktree", "list", "--porcelain"],
+        toolRoot,
+        token);
+    var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+    foreach (var rawLine in listing.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    {
+        if (!rawLine.StartsWith(WorktreePrefix, StringComparison.Ordinal))
+        {
+            continue;
+        }
+
+        var listedPath = Path.GetFullPath(rawLine[WorktreePrefix.Length..]);
+        if (string.Equals(listedPath, candidatePath, comparison))
+        {
+            return listedPath;
+        }
+    }
+
+    throw new ArgumentException("--root must select a worktree of this HyperPDF repository.");
+}

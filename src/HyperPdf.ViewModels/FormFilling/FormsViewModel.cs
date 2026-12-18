@@ -8,8 +8,10 @@ using System.Runtime.InteropServices;
 using System.Windows.Input;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
-using HyperPdf.Core.Forms.Scripting;
 using HyperPdf.Core.Geometry;
+using HyperPdf.ViewModels.Dialogs;
+using HyperPdfLibrary.Forms.Scripting;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -32,6 +34,9 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
 
     /// <summary>Runs the close actions of the page that stops being the current page and the open actions of the one that becomes it, until the tab closes.</summary>
     private readonly IDisposable _pageTurns;
+
+    /// <summary>Keeps the field editor in step with the field open.</summary>
+    private readonly IDisposable _openField;
 
     /// <summary>Fields read for hit testing, reused.</summary>
     private readonly List<FormField> _scratch = [];
@@ -70,6 +75,7 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         // The page that stops being the current page runs its close actions, then the page that becomes it runs its open
         // actions. A page that turns while the actions of an earlier turn still run waits its place in the queue instead
         // of being skipped: it is queued first, and the running command drains the queue.
+        _openField = FollowOpenField();
         _pageTurns = owner.WhenChanged(static tab => tab.CurrentPageIndex)
             .Skip(1)
             .WhereWith(this, static (forms, page) => forms.QueueTurn(page))
@@ -84,10 +90,10 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
     public bool HasForm => Filler?.HasForm == true;
 
     /// <summary>
-    /// Gets the question asked before a form's Import Data action loads a file: the file name the form asked for in,
+    /// Gets the question asked before a form's Import Data action loads a file, naming the file the form asked for;
     /// <see langword="true"/> out to go on.
     /// </summary>
-    public Interaction<string, bool> ConfirmImportInteraction { get; } = new();
+    public Interaction<ConfirmRequest, bool> ConfirmImportInteraction { get; } = new();
 
     /// <summary>
     /// Gets the file chooser for a form's Import Data action: the file name the form asked for in, the path the reader
@@ -139,7 +145,7 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         return null;
     }
 
-    /// <summary>Acts on a click on a field: edit text, toggle a box or radio button. Choices are handled by the view's menu.</summary>
+    /// <summary>Acts on a click on a field: edit text, toggle a box or radio button, or show a box's choices.</summary>
     /// <param name="field">The field.</param>
     /// <returns><see langword="true"/> when handled here.</returns>
     public bool Activate(FormField field)
@@ -175,6 +181,12 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
                     return StartButton(field);
                 }
 
+            case FormFieldKind.ComboBox or FormFieldKind.ListBox:
+                {
+                    ShowChoices(field);
+                    return true;
+                }
+
             default:
                 {
                     return false;
@@ -198,7 +210,11 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Dispose() => _pageTurns.Dispose();
+    public void Dispose()
+    {
+        _pageTurns.Dispose();
+        _openField.Dispose();
+    }
 
     /// <summary>Runs the actions a page does when it opens.</summary>
     /// <param name="pageIndex">The zero based page index.</param>
@@ -621,9 +637,7 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
 
         _scripts = [with(StringComparer.Ordinal)];
         _calculated = [];
-        if (DocumentFeature<IFormScriptSource>.Get(_owner.TryGetDocument()) is not
-            {
-            } source)
+        if (_owner.TryGetDocument()?.Library is not { } library)
         {
             return _calculated;
         }
@@ -631,7 +645,7 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         var all = new List<FieldScripts>();
         for (var page = 0; page < _owner.PageCount; page++)
         {
-            source.GetScripts(page, all);
+            PdfFormScripts.GetFieldScripts(library, page, all);
         }
 
         foreach (var scripts in all)

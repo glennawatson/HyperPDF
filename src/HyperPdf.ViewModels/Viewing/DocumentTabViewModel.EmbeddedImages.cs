@@ -105,7 +105,7 @@ public sealed partial class DocumentTabViewModel
     private IObservable<RxVoid> SaveEmbeddedImages(IEmbeddedImageExporter exporter, string folder, int minimum)
     {
         var prefix = ExportName;
-        return Signal.FromAsync(token => WriteImagesAsync(exporter, folder, prefix, minimum, token))
+        return Signal.FromAsync(token => WriteImagesAsync(exporter, folder, prefix, minimum, token), LifetimeToken)
             .SubscribeOn(TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(result => ReportEmbeddedImages(result, folder));

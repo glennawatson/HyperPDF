@@ -8,6 +8,8 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Text;
 using HyperPdf.ViewModels.FormFilling;
+using HyperPdf.ViewModels.Services;
+using HyperPdfLibrary.Document;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.SourceGenerators;
@@ -84,7 +86,7 @@ public sealed partial class DocumentTabViewModel
     [ReactiveCommand]
     private IObservable<RxVoid> EditDocumentInfo()
     {
-        if (DocumentFeature<IDocumentInfoEditor>.Get(TryGetDocument()) is not { } editor)
+        if (TryGetDocument()?.Library is not { } library)
         {
             SetNotice(LocalizedMessage.Get(UiText, "This document's details cannot be changed."));
             return Signal.Return(RxVoid.Default);
@@ -96,7 +98,7 @@ public sealed partial class DocumentTabViewModel
         return DocumentInfoInteraction.Handle(details).ToSignal()
             .SwitchMap(accepted => !accepted
                 ? Signal.Return(RxVoid.Default)
-                : editor.SetInfo(details.ToEdit())
+                : Signal.Start(() => LibraryEdit.Run(library, document => PdfDocumentMetadataEditing.SetMetadata(document, details.ToEdit())), TaskPoolSequencer.Default)
                     .ObserveOn(RxSchedulers.MainThreadScheduler)
                     .Select(result => Exported(result.Succeeded, result.Problem ?? refused, done)));
     }
@@ -117,7 +119,7 @@ public sealed partial class DocumentTabViewModel
         return ExportInteraction.Handle(name).ToSignal()
             .SwitchMap(path => string.IsNullOrEmpty(path)
                 ? Signal.Return(RxVoid.Default)
-                : Signal.FromAsync(token => WriteBytesAsync(path, exporter.Export(format), token))
+                : Signal.FromAsync(token => WriteBytesAsync(path, exporter.Export(format), token), LifetimeToken)
                     .ObserveOn(RxSchedulers.MainThreadScheduler)
                     .Select(written => Exported(true, string.Empty, UiText.Format("Saved the form's answers to {0}.", Path.GetFileName(written)))))
             .Catch<RxVoid, IOException>(error => ExportFailed(error.Message))
@@ -156,7 +158,7 @@ public sealed partial class DocumentTabViewModel
         return ExportInteraction.Handle(string.Concat(ExportName, ExtensionOf(format))).ToSignal()
             .SwitchMap(path => string.IsNullOrEmpty(path)
                 ? Signal.Return(RxVoid.Default)
-                : Signal.FromAsync(token => WriteTextAsync(exporter, path, format, token))
+                : Signal.FromAsync(token => WriteTextAsync(exporter, path, format, token), LifetimeToken)
                     .ObserveOn(RxSchedulers.MainThreadScheduler)
                     .Select(written => Exported(true, string.Empty, UiText.Format("Saved the text to {0}.", Path.GetFileName(written)))))
             .Catch<RxVoid, IOException>(error => ExportFailed(error.Message))

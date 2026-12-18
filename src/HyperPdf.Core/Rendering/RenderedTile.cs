@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Core.Rendering;
 

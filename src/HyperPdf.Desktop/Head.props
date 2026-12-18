@@ -1,0 +1,43 @@
+<Project>
+  <!--
+    What every app head shares. A head adds the one HyperPresentation platform package and the one HyperPDF platform project of
+    its system; those decide the platform, so the app never asks which system it runs on.
+  -->
+  <PropertyGroup>
+    <!-- The app's id, names and icon. Its id matches StartupWMClass in packaging/linux/net.glennwatson.HyperPDF.desktop. -->
+    <HyperPresentationAppDescription>$(MSBuildThisFileDirectory)app.ui.json</HyperPresentationAppDescription>
+    <!-- The Licences window shows these notices: the packages in the heads' assets, the font and CMap resource packs, and the data the app downloads. -->
+    <NoticesComponents>unicode-ucd;open-font-pack;adobe-cmaps;opus-reference-decoder;pv-aac-decoder;tessdata-fast;kokoro;distilvit;misaki;melotts;bert-base-uncased;g2p-en;cmudict;verapdf-profile-text</NoticesComponents>
+    <!-- Ships the English text recognition data (Directory.Build.targets). -->
+    <UsesRecognitionData>true</UsesRecognitionData>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <!-- The published program is called hyperpdf. A build keeps the project's own name, because the tests load every head side by side. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <AssemblyName>hyperpdf</AssemblyName>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Native AOT">
+    <PublishAot>true</PublishAot>
+    <EventSourceSupport>true</EventSourceSupport>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <StripSymbols>true</StripSymbols>
+    <TieredPGO>true</TieredPGO>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Start\*.cs" LinkBase="Start" />
+    <!-- The build writes half of the app class from this file. -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)app.ui.json" Link="app.ui.json" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)HyperPdf.Desktop.csproj" />
+    <PackageReference Include="HyperPresentation.App" />
+    <None Include="$(MSBuildThisFileDirectory)..\licenses\notices\HyperPdf.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

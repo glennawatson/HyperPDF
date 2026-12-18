@@ -1,0 +1,23 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.PropertiesView",
+  "viewModel": "HyperPdf.ViewModels.Preferences.PropertiesViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": { "bind": "Title", "mode": "oneTime" },
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "ScrollView", "grow": 1, "children": [ { "type": "Column", "name": "entries", "itemViews": { "bind": "Entries", "view": "HyperPdf.Desktop.Views.PropertyEntryView" } } ] },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "accept" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

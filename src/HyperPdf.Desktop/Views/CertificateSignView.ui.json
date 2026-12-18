@@ -1,0 +1,65 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.CertificateSignView",
+  "viewModel": "HyperPdf.ViewModels.Signing.CertificateSignViewModel",
+  "interactions": [
+    { "bind": "BrowseInteraction", "files": { "title": "Choose a certificate", "filters": [ { "name": "Certificates", "patterns": [ "*.pfx", "*.p12" ] } ] } },
+    { "bind": "SaveDestinationInteraction", "files": { "title": "Save the signed copy as", "save": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } }
+  ],
+  "root": {
+    "type": "Dialog",
+    "title": "Sign with a certificate",
+    "dialogResult": { "bind": "Answered" },
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "text": "Certificates you asked to remember", "isVisible": { "bind": "HasRemembered" } },
+          {
+            "type": "ListView",
+            "name": "remembered",
+            "visibleRows": 4,
+            "isVisible": { "bind": "HasRemembered" },
+            "itemList": { "bind": "Remembered", "text": "Subject", "selected": "SelectedCertificate" }
+          },
+          { "type": "Button", "name": "forget", "text": "Forget this certificate", "isVisible": { "bind": "HasRemembered" }, "clicked": { "command": "ForgetCommand" } },
+          { "type": "Label", "text": "Certificate file" },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "TextField", "name": "certificatePath", "grow": 1, "columns": 40, "text": { "bind": "CertificatePath", "mode": "twoWay" } },
+              { "type": "Button", "name": "browse", "text": "Choose…", "clicked": { "command": "BrowseCommand" } }
+            ]
+          },
+          { "type": "Label", "text": "Password" },
+          { "type": "TextField", "name": "password", "kind": "password", "columns": 30, "text": { "bind": "Password", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "remember", "text": "Remember this certificate on this computer", "isChecked": { "bind": "Remember", "mode": "twoWay" } },
+          { "type": "Label", "text": "Why you are signing (optional)" },
+          { "type": "TextField", "name": "reason", "columns": 40, "text": { "bind": "Reason", "mode": "twoWay" } },
+          { "type": "Label", "text": "Where you are signing (optional)" },
+          { "type": "TextField", "name": "location", "columns": 40, "text": { "bind": "Location", "mode": "twoWay" } },
+          { "type": "Label", "text": "Kind of signature" },
+          { "type": "ComboBox", "name": "certification", "items": { "bind": "CertificationChoices", "mode": "oneTime" }, "selectedIndex": { "bind": "CertificationIndex", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "visible", "text": "Show the signature on the page", "isChecked": { "bind": "IsVisibleSignature", "mode": "twoWay" } },
+          { "type": "Label", "text": "Save the signed copy as" },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "TextField", "name": "destination", "grow": 1, "columns": 40, "text": { "bind": "DestinationPath", "mode": "twoWay" } },
+              { "type": "Button", "name": "chooseDestination", "text": "Choose…", "clicked": { "command": "ChooseDestinationCommand" } }
+            ]
+          },
+          { "type": "Label", "name": "preview", "isVisible": { "bind": "HasPreview", "mode": "oneTime" }, "text": { "bind": "PreviewText" } },
+          { "type": "Label", "name": "error", "text": { "bind": "Error" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "sign", "text": "Sign", "isDefault": true, "clicked": { "command": "SignCommand" } },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "clicked": { "command": "CancelCommand" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

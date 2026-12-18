@@ -4,8 +4,8 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Documents;
 using HyperPdf.Core.Presentation;
+using HyperPdfLibrary.Document;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -90,11 +90,11 @@ public sealed partial class PagePresentationViewModel : ReactiveObject, IDisposa
             return;
         }
 
-        var source = DocumentFeature<IPageTransitionSource>.Get(_owner.TryGetDocument());
+        var library = _owner.TryGetDocument()?.Library;
         var settings = _services.Settings;
         PresentationOptions options = new(settings.FollowPageTransitions, settings.FollowPageTimings, _services.CurrentTheme.ReduceMotion);
         _sequence++;
-        var step = PresentationPlanner.Plan(_sequence, source?.GetTransition(showing.Page), options);
+        var step = PresentationPlanner.Plan(_sequence, library is null ? null : PdfDocumentViewerPreferences.GetPresentation(library, showing.Page), options);
         Current = step;
         if (!step.IsApproximate || _approximationTold)
         {

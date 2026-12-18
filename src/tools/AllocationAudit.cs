@@ -4,6 +4,7 @@
 #:property IsAotCompatible=false
 #:property PublishAot=false
 #:include SourceLines.cs
+#:include ToolPath.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -48,6 +49,9 @@ namespace HyperPdf.Scripts
 
         /// <summary>The namespace prefix of the managed PDF engine under audit.</summary>
         private const string EnginePrefix = "HyperPdfLibrary.";
+
+        /// <summary>The namespace prefix of the HyperPresentation windowing and render backends under audit.</summary>
+        private const string UiPrefix = "HyperPresentation.";
 
         /// <summary>The benchmark entry point, which configures the measurement process rather than the workload.</summary>
         private const string BenchmarkEntryPointPrefix = "HyperPdf.Benchmarks.Program.";
@@ -97,7 +101,7 @@ namespace HyperPdf.Scripts
         /// <exception cref="InvalidDataException">No measured benchmark windows were found.</exception>
         private static List<BenchmarkAllocations> ReadAll(string path, List<ExplainedAllocation> explained)
         {
-            var traces = Directory.Exists(path) ? Directory.GetFiles(path, "*.nettrace", SearchOption.AllDirectories) : [path];
+            var traces = ToolPath.TraceFiles(path);
             var result = new List<BenchmarkAllocations>(traces.Length);
             foreach (var trace in traces)
             {
@@ -390,7 +394,7 @@ namespace HyperPdf.Scripts
                     continue;
                 }
 
-                if (name.StartsWith(LibraryPrefix, StringComparison.Ordinal) || name.StartsWith(EnginePrefix, StringComparison.Ordinal))
+                if (name.StartsWith(LibraryPrefix, StringComparison.Ordinal) || name.StartsWith(EnginePrefix, StringComparison.Ordinal) || name.StartsWith(UiPrefix, StringComparison.Ordinal))
                 {
                     return frame.CodeAddress;
                 }
@@ -424,6 +428,7 @@ namespace HyperPdf.Scripts
             {
                 var name = frame.CodeAddress.FullMethodName ?? string.Empty;
                 if (name.StartsWith(EnginePrefix, StringComparison.Ordinal)
+                    || name.StartsWith(UiPrefix, StringComparison.Ordinal)
                     || (name.StartsWith(LibraryPrefix, StringComparison.Ordinal)
                         && !name.StartsWith("HyperPdf.Benchmarks.", StringComparison.Ordinal)))
                 {

@@ -40,14 +40,14 @@ public sealed partial class FormDesignViewModel
         var designs = new FormFieldDesign[review.SelectedCount];
         var number = 1;
         var index = 0;
-        for (var i = 0; i < review.Regions.Count; i++)
+        foreach (var row in review.ChosenRows)
         {
-            if (!review.IsSelected(i))
+            if ((uint)row >= (uint)review.Regions.Count)
             {
                 continue;
             }
 
-            var region = review.Regions[i];
+            var region = review.Regions[row];
             var name = NextDetectedName(taken, ref number);
             designs[index] = new(FormFieldKind.Text, name, [new(review.PageIndex, region.Bounds)])
             {
@@ -58,7 +58,7 @@ public sealed partial class FormDesignViewModel
             index++;
         }
 
-        return designs;
+        return index == designs.Length ? designs : designs[..index];
     }
 
     /// <summary>Finds the next free field name.</summary>
@@ -128,7 +128,7 @@ public sealed partial class FormDesignViewModel
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> DetectFields(IFormDesigner designer, FormFieldInfo[] fields, int page, DetectionSource source) =>
         designer.Document.PreparePage(page)
-            .SwitchMap(_ => Signal.FromAsync(token => Task.FromResult(FindNewAreas(designer.Document, page, fields, token))).SubscribeOn(TaskPoolSequencer.Default))
+            .SwitchMap(_ => Signal.FromAsync(token => Task.FromResult(FindNewAreas(designer.Document, page, fields, token)), _owner.LifetimeToken).SubscribeOn(TaskPoolSequencer.Default))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SwitchMap(regions => ReviewFields(designer, fields, new(page, regions), source));
 

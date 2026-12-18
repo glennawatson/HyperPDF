@@ -85,4 +85,4 @@ Best first within each area. Build a benchmark before each change.
 6. `ReadAloudViewModel.MarkWord` allocates two lists per word; `ReadingOffset` and `SentenceAt` are linear scans.
 7. `SkiaTypeface.TryGetStream` copies the font on every call; `DocumentSearch` allocates two lists per page without a hit.
 
-`HyperPdf.Skia/NativeMethods.cs` is an accepted native boundary (Skia, for what SkiaSharp does not expose); see the native code rule in `CLAUDE.md`.
+`HyperPdf.Skia/NativeMethods.cs` is an accepted native boundary (Skia, for what SkiaSharp does not expose); see the native code rule in `AGENTS.md`.

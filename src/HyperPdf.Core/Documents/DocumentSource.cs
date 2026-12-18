@@ -80,6 +80,11 @@ public sealed class DocumentSource
     /// <summary>Gets the time the document was last acquired, in <see cref="Environment.TickCount64"/> units.</summary>
     public long LastUsed { get; private set; }
 
+    /// <summary>Gets a new identifier to key cached tiles of a document that has no source, such as a print preview; no source ever takes it.</summary>
+    /// <returns>The identifier.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int NewTileId() => Interlocked.Increment(ref _lastId);
+
     /// <summary>Uses a certificate file for this tab's next open and any cache reopen.</summary>
     /// <param name="certificatePath">The PKCS #12 file path.</param>
     /// <param name="certificatePassword">The password, held only in memory while this tab is open.</param>

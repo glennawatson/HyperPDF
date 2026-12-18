@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="56 52 392 392">
+  <defs>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="270" y1="100" x2="220" y2="390">
+      <stop offset="0" stop-color="#0b2f8f"/>
+      <stop offset="0.45" stop-color="#1668e3"/>
+      <stop offset="0.75" stop-color="#2bc4ff"/>
+      <stop offset="1" stop-color="#0a4fc4"/>
+    </linearGradient>
+    <linearGradient id="violet" gradientUnits="userSpaceOnUse" x1="90" y1="380" x2="420" y2="220">
+      <stop offset="0" stop-color="#2a1a7a"/>
+      <stop offset="0.5" stop-color="#8a2be2"/>
+      <stop offset="1" stop-color="#3b3ff0"/>
+    </linearGradient>
+    <linearGradient id="redTop" gradientUnits="userSpaceOnUse" x1="230" y1="125" x2="240" y2="240">
+      <stop offset="0" stop-color="#ff3b30"/>
+      <stop offset="1" stop-color="#c80815"/>
+    </linearGradient>
+    <linearGradient id="redBand" gradientUnits="userSpaceOnUse" x1="130" y1="330" x2="350" y2="220">
+      <stop offset="0" stop-color="#8d0712"/>
+      <stop offset="0.55" stop-color="#e3121f"/>
+      <stop offset="1" stop-color="#ff4a3d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Blue swoosh around the page -->
+  <path fill="url(#blue)" stroke="#0a1f5c" stroke-width="3" stroke-linejoin="round"
+        d="M 232 108 C 330 92 432 130 440 200 C 448 290 330 372 176 392 C 290 352 392 290 397 218 C 401 160 330 116 232 108 Z"/>
+  <path fill="none" stroke="#bfeaff" stroke-width="5" stroke-linecap="round"
+        d="M 298 116 C 372 128 422 162 424 210 C 424 262 372 312 300 346"/>
+
+  <!-- Violet and blue trails under the page -->
+  <path fill="url(#violet)" stroke="#1b1158" stroke-width="3" stroke-linejoin="round"
+        d="M 90 392 C 200 370 330 322 404 224 C 388 318 268 392 90 392 Z"/>
+  <path fill="#2e7cff" d="M 108 372 C 210 352 310 312 372 248 C 320 318 224 366 108 372 Z"/>
+  <path fill="#7a2bd6" d="M 66 296 L 190 250 L 176 270 Z"/>
+  <path fill="#1d4fd8" d="M 74 340 L 168 302 L 150 326 Z"/>
+  <path fill="#3b1f99" d="M 98 262 L 176 236 L 166 248 Z"/>
+
+  <!-- Red ribbon that carries the page -->
+  <path fill="url(#redBand)" stroke="#4a0309" stroke-width="4" stroke-linejoin="round"
+        d="M 126 356 L 162 280 L 330 212 L 388 186 L 372 232 C 310 300 222 340 126 356 Z"/>
+  <path fill="#ff8a80" d="M 160 292 L 340 219 L 334 230 L 156 302 Z"/>
+
+  <!-- The page: front face and folded side -->
+  <path fill="url(#redTop)" stroke="#4a0309" stroke-width="4" stroke-linejoin="round"
+        d="M 192 140 L 334 128 L 314 240 L 150 270 Z"/>
+  <path fill="#ff5a4c" stroke="#4a0309" stroke-width="4" stroke-linejoin="round"
+        d="M 334 128 L 394 186 L 314 240 Z"/>
+  <path fill="#ffb0a8" d="M 334 134 L 340 141 L 320 232 L 316 236 Z"/>
+
+  <!-- PDF, drawn as shapes so no font is needed -->
+  <g fill="#ffffff" transform="translate(203 160) skewX(-9)">
+    <path fill-rule="evenodd" d="M 0 0 H 24 C 45 0 45 34 24 34 H 13 V 52 H 0 Z M 13 11 V 23 H 22 C 30 23 30 11 22 11 Z"/>
+    <path fill-rule="evenodd" d="M 41 0 H 61 C 95 0 95 52 61 52 H 41 Z M 54 11 V 41 H 60 C 76 41 76 11 60 11 Z"/>
+    <path d="M 93 0 H 129 V 11 H 106 V 21 H 126 V 32 H 106 V 52 H 93 Z"/>
+  </g>
+
+  <!-- Spark -->
+  <path fill="#7fc8ff" d="M 149 108 L 156 148 L 196 156 L 156 164 L 149 204 L 142 164 L 102 156 L 142 148 Z"/>
+  <path fill="#ffffff" stroke="#4aa8f0" stroke-width="2" stroke-linejoin="round"
+        d="M 149 122 L 154 151 L 183 156 L 154 161 L 149 190 L 144 161 L 115 156 L 144 151 Z"/>
+</svg>

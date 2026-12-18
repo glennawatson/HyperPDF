@@ -5,12 +5,12 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using HyperCodecs.Playback;
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Layout;
-using HyperPdf.Core.Media;
 using HyperPdf.Core.Navigation;
 using HyperPdf.Core.Printing;
 using HyperPdf.Core.Reading;
@@ -19,8 +19,13 @@ using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
+using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
+using MenuEntry = HyperPdf.ViewModels.Dialogs.MenuEntry;
+using SheetArea = HyperPresentation.Controls.Sheets.SheetArea;
+using SheetMark = HyperPresentation.Controls.Sheets.SheetMark;
+using SheetPointerMode = HyperPresentation.Controls.Sheets.SheetPointerMode;
 
 namespace HyperPdf.ViewModels.Viewing;
 
@@ -48,6 +53,9 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Owns everything the tab holds: its subscriptions, its parts and its work, released in the order they were added.</summary>
     private readonly MultipleDisposable _subscriptions = [];
+
+    /// <summary>Room for a page's comments while a click looks for one to pick, kept so clicks make no list.</summary>
+    private readonly List<PageAnnotation> _pickScratch = [];
 
     /// <summary>Whether Back has somewhere to go.</summary>
     private readonly IObservable<bool> _canGoBack;
@@ -170,6 +178,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         _subscriptions.Add(
             this.WhenChanged(static x => x.SelectedThumbnail).Skip(1).KeepNotNull().Where(thumbnail => thumbnail.PageIndex != CurrentPageIndex)
             .SubscribeSafe(thumbnail => GoToPage(thumbnail.PageIndex), ErrorTrace.Write));
+        _subscriptions.Add(FollowPagePictures());
 
         // Picking a bookmark goes to it, unless the bookmark is being selected as part of an edit. The filter reads the
         // tab's own flag: a constructor cannot hand 'this' to a state-passing operator.
@@ -194,13 +203,9 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
             .Scan(0, static (version, _) => version + 1)
             .ToProperty(this, static vm => vm.ContentVersion);
         _subscriptions.Add(_contentVersionHelper);
-
-        // Page management counts its edits to the page order and geometry; each one reads the pages again.
-        _subscriptions.Add(
-            this.WhenChanged(static vm => vm.PagesInUse).KeepNotNull().SwitchMap(
-                static pages => pages.WhenChanged(
-                    static p => p
-                    .StructureVersion).Skip(1)).SubscribeSafe(_ => RereadPageStructure(), ErrorTrace.Write));
+        _subscriptions.Add(FollowPageMarks());
+        _subscriptions.Add(FollowPageStructure());
+        _subscriptions.Add(FollowPointerMode());
 
         // The file watcher reports on its own thread; the tab answers on the UI thread.
         _subscriptions.Add(FileWatch.Changes.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(_ => CheckChangedFile(), ErrorTrace.Write));
@@ -267,7 +272,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public NavigationHistory History { get; } = new();
 
     /// <summary>Gets the search state, created on first use.</summary>
-    public SearchViewModel Search => _search ?? Made(out _search, Owned(new SearchViewModel(this)));
+    public SearchViewModel Search => _search ?? Made(out _search, Owned(new SearchViewModel(this)), nameof(SearchIfMade));
 
     /// <summary>Gets the search once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
     public SearchViewModel? SearchIfMade => _search;
@@ -395,18 +400,18 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public partial bool IsPageByPage { get; set; }
 
     /// <summary>Gets a value indicating whether the document is being presented: full screen, one page at a time, nothing else on screen.</summary>
-    [Reactive(nameof(ShowsChrome))]
+    [Reactive(nameof(ShowsToolBars))]
     public partial bool IsPresenting { get; private set; }
 
     /// <summary>
     /// Gets a value indicating whether read mode is on: the tool bars and sidebar are put away so the pages fill the
     /// window. A small bar offers the way back.
     /// </summary>
-    [Reactive(nameof(ShowsChrome))]
+    [Reactive(nameof(ShowsToolBars))]
     public partial bool IsReading { get; private set; }
 
     /// <summary>Gets a value indicating whether the tool bars are shown: not while presenting or reading.</summary>
-    public bool ShowsChrome => !IsPresenting && !IsReading;
+    public bool ShowsToolBars => !IsPresenting && !IsReading;
 
     /// <summary>Gets or sets the page rotation.</summary>
     [Reactive]
@@ -415,6 +420,31 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets or sets the paper and ink colours pages are drawn with.</summary>
     [Reactive]
     public partial PageTone PageTone { get; set; } = PageTone.None;
+
+    /// <summary>Gets the areas marked over the pages: every search match, the match in hand, and the sentence and word read aloud.</summary>
+    [Reactive]
+    public partial SheetMark[] PageMarks { get; private set; } = [];
+
+    /// <summary>Gets the text selected on the pages.</summary>
+    public TextSelection Selection { get; } = new();
+
+    /// <summary>Gets the area the page view zooms to fill itself with, which the Zoom to Area tool sets.</summary>
+    [Reactive]
+    public partial SheetArea ShownArea { get; private set; }
+
+    /// <summary>Gets the drawing on the pages that is not finished: a box being dragged, ink being traced or corners clicked.</summary>
+    public PageDrawingState Drawing { get; } = new();
+
+    /// <summary>Gets what a drag with the main button does on the pages for the page and annotation tools chosen.</summary>
+    [Reactive]
+    public partial SheetPointerMode PagePointerMode { get; private set; } = SheetPointerMode.Choose;
+
+    /// <summary>Gets the entries of the right-click menu for the last point on the pages it was asked for.</summary>
+    [Reactive]
+    public partial MenuEntry[] PageMenu { get; private set; } = [];
+
+    /// <summary>Gets the interaction that puts text on the clipboard.</summary>
+    public Interaction<string, RxVoid> CopyTextInteraction { get; } = new();
 
     /// <summary>Gets or sets a value indicating whether the sidebar is shown.</summary>
     [Reactive]
@@ -460,117 +490,11 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets or sets a value indicating whether the media panel is shown.</summary>
     public bool IsMediaMode { get => SidebarMode == SidebarMode.Media; set => SetSidebarMode(value, SidebarMode.Media); }
 
-    /// <summary>Gets the document's sound and video.</summary>
-    public DocumentMediaViewModel Media => _media ?? Loaded(Made(out _media, new(this)), static made => made.Refresh());
-
-    /// <summary>Gets the films and sounds once they have been used, or <see langword="null"/> before. Reading it does not make them.</summary>
-    public DocumentMediaViewModel? MediaIfMade => _media;
-
-    /// <summary>Gets the document's parts and article threads.</summary>
-    public DocumentPartsViewModel Parts => _parts ?? Loaded(Made(out _parts, Owned(new DocumentPartsViewModel(this))), static made => made.Refresh());
-
-    /// <summary>Gets the document's layers.</summary>
-    public LayersViewModel Layers => _layers ?? Loaded(Made(out _layers, Owned(new LayersViewModel(this))), static made => made.Refresh());
-
-    /// <summary>Gets the document's tags and the edits to them.</summary>
-    public TagsViewModel Tags => _tags ?? Made(out _tags, Owned(new TagsViewModel(this)));
-
-    /// <summary>Gets the Tags panel after its first use.</summary>
-    public TagsViewModel? TagsIfMade => _tags;
-
-    /// <summary>Gets the colour separation details of the current page, for a preseparated document.</summary>
-    public PageSeparationViewModel Separations => _separations ??= Owned(new PageSeparationViewModel(this));
-
-    /// <summary>Gets the files embedded in the document.</summary>
-    public AttachmentsViewModel Attachments => _attachments ??= new(this);
-
-    /// <summary>Gets what happens as each page appears while presenting; made when the page view first shows the tab.</summary>
-    public PagePresentationViewModel PagePresentation => _pagePresentation ??= Owned(new PagePresentationViewModel(this, _services));
-
-    /// <summary>Gets the bookmark editing state.</summary>
-    public OutlineEditViewModel OutlineEditing => _outlineEditing ?? Made(out _outlineEditing, Owned(new OutlineEditViewModel(this)));
-
-    /// <summary>Gets the annotation state.</summary>
-    public AnnotationsViewModel Annotations => AnnotationsInUse ?? Announced(AnnotationsInUse = Owned(new AnnotationsViewModel(this)));
-
-    /// <summary>Gets Edit mode: picking, moving, retyping and removing the objects a page is made of, on the page.</summary>
-    public PageContentEditViewModel ContentEdit => _contentEdit ?? Made(out _contentEdit, Owned(new PageContentEditViewModel(this)));
-
-    /// <summary>Gets the page content editing once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
-    public PageContentEditViewModel? ContentEditIfMade => _contentEdit;
-
-    /// <summary>Gets the tools that add watermarks, headers, footers, page numbers, a background and a crop to the pages.</summary>
-    public PageDecorationViewModel Decorations => _decorations ?? Made(out _decorations, Owned(new PageDecorationViewModel(this)));
-
-    /// <summary>Gets the preparation of the form: adding, removing and changing fields.</summary>
-    public FormDesignViewModel FormDesign => _formDesign ?? Made(out _formDesign, Owned(new FormDesignViewModel(this)));
-
-    /// <summary>Gets the form design tools after their first use.</summary>
-    public FormDesignViewModel? FormDesignIfMade => _formDesign;
-
-    /// <summary>Gets the selection and undoable actions for the document's pages.</summary>
-    public PageManagementViewModel Pages => PagesInUse ?? Announced(PagesInUse = Owned(new PageManagementViewModel(this)));
-
-    /// <summary>Gets the layout aids for this tab.</summary>
-    public PageGuidesViewModel Guides => _guides ?? Made(out _guides, new(this));
-
-    /// <summary>Gets the layout aids after the first use.</summary>
-    public PageGuidesViewModel? GuidesIfMade => _guides;
-
     /// <summary>Gets the name recorded as the author of new comments: the one chosen in Preferences, or empty for the user name.</summary>
     public string CommentAuthor => _services.Settings.CommentAuthor;
 
     /// <summary>Gets a value indicating whether fonts that cannot be saved in a PDF are offered for typing.</summary>
     public bool ShowPreviewOnlyFonts => _services.Settings.ShowPreviewOnlyFonts;
-
-    /// <summary>Gets the measuring tool.</summary>
-    public MeasureViewModel Measure => _measure ?? Made(out _measure, Owned(new MeasureViewModel(this)));
-
-    /// <summary>Gets the measuring tool once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
-    public MeasureViewModel? MeasureIfMade => _measure;
-
-    /// <summary>Gets the digital signature state.</summary>
-    public SignaturesViewModel Signatures => _signatures ?? Loaded(Made(out _signatures, new(this, _services)), static made => made.Refresh());
-
-    /// <summary>Gets the digital signature state once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
-    public SignaturesViewModel? SignaturesIfMade => _signatures;
-
-    /// <summary>Gets the number of digital signatures in the open document.</summary>
-    [Reactive]
-    public partial int SignatureCount { get; private set; }
-
-    /// <summary>Gets the bookmark editing state once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
-    public OutlineEditViewModel? OutlineEditingIfMade => _outlineEditing;
-
-    /// <summary>Gets the tab's text recognition, created on first use.</summary>
-    public TextRecognitionViewModel TextRecognition => TextRecognitionInUse ?? Announced(TextRecognitionInUse = Owned(new TextRecognitionViewModel(this, _services)));
-
-    /// <summary>Gets focus Mode, created when first used.</summary>
-    public FocusModeViewModel FocusMode => _focusMode ?? Made(out _focusMode, Owned(new FocusModeViewModel(this, _services)));
-
-    /// <summary>Gets Focus Mode once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
-    public FocusModeViewModel? FocusModeIfMade => _focusMode;
-
-    /// <summary>Gets the Read Aloud state, created when first used.</summary>
-    public ReadAloudViewModel ReadAloud => _readAloud ?? Made(out _readAloud, Owned(new ReadAloudViewModel(this, _services)));
-
-    /// <summary>Gets Read Aloud once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
-    public ReadAloudViewModel? ReadAloudIfMade => _readAloud;
-
-    /// <summary>Gets the form filling state.</summary>
-    public FormsViewModel Forms => _forms ??= Owned(new FormsViewModel(this));
-
-    /// <summary>Gets the Fill &amp; Sign state.</summary>
-    public FillAndSignViewModel FillAndSign => _fillAndSign ?? Made(out _fillAndSign, new(this, _services));
-
-    /// <summary>Gets Fill and Sign once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
-    public FillAndSignViewModel? FillAndSignIfMade => _fillAndSign;
-
-    /// <summary>Gets the commands that save a changed copy, such as an optimised, PDF/A, flattened or protected one.</summary>
-    public TabCopyActionSet Copies => _copies ?? Made(out _copies, Owned(NewCopies()));
-
-    /// <summary>Gets the links to other files: PDFs open in a tab, other files with the desktop's app after asking.</summary>
-    public TabFileLinks Links => _links ?? Made(out _links, Owned(new TabFileLinks(this)));
 
     /// <summary>
     /// Gets the parts of the tab that are made on first use and that a window waits for: those made already, then each as it is
@@ -608,20 +532,9 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets a value indicating whether the document has an outline.</summary>
     public bool HasOutline => Outline.Length > 0;
 
-    /// <summary>Gets the page thumbnails.</summary>
-    [Reactive]
-    public partial ThumbnailItemViewModel[] Thumbnails { get; private set; } = [];
-
-    /// <summary>Gets or sets the selected thumbnail; selecting one scrolls to its page.</summary>
-    [Reactive]
-    public partial ThumbnailItemViewModel? SelectedThumbnail { get; set; }
-
     /// <summary>Gets or sets the selected outline entry; selecting one navigates to it.</summary>
     [Reactive]
     public partial OutlineItemViewModel? SelectedOutlineItem { get; set; }
-
-    /// <summary>Gets printing: the print preview, the desktop's print dialog and saving the printed pages as a PDF.</summary>
-    public TabPrintingViewModel Printing => _printing ?? Made(out _printing, new(this));
 
     /// <summary>Gets or sets a message about the document that waits until dismissed, for example a failed save.</summary>
     public string? Notice
@@ -951,6 +864,9 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
             IsPageByPage = true;
             ZoomMode = ZoomMode.FitPage;
             IsPresenting = true;
+
+            // The presentation turns its own pages when the document asks for timed turning.
+            _ = PagePresentation;
             return;
         }
 
@@ -988,6 +904,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public void Dispose()
     {
         _subscriptions.Dispose();
+        _previewPictures?.Dispose();
         ReleaseKeptSignals();
         _media?.Dispose();
     }
@@ -1093,6 +1010,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     private RxVoid ShowLoaded(IDocument document)
     {
         CompleteLoad(document);
+        Sheets = new DocumentSheets(document, TileId);
         return RxVoid.Default;
     }
 
@@ -1289,6 +1207,18 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ZoomReset() => SetZoom(1);
+
+    /// <summary>Takes the page the reader scrolled to, so the page number and everything that follows it keep up.</summary>
+    /// <param name="pageIndex">The page in the middle of the view.</param>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ReportScrolledPage(int pageIndex) => CurrentPageIndex = Math.Clamp(pageIndex, 0, Math.Max(0, PageCount - 1));
+
+    /// <summary>Takes a zoom the reader made by hand, which lets go of fitting the width or the page.</summary>
+    /// <param name="zoom">The zoom.</param>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ReportUserZoom(double zoom) => SetZoom(zoom);
 
     /// <summary>Fits the page width to the window.</summary>
     [ReactiveCommand]
@@ -1627,14 +1557,42 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <typeparam name="TPart">The part's type.</typeparam>
     /// <param name="slot">The field that holds the part, set before anything is told so a reader that asks again gets this part.</param>
     /// <param name="part">The new part.</param>
+    /// <param name="madeName">The property that reads the part without making it, raised so a binding waiting on it moves to the part.</param>
     /// <returns>The same part.</returns>
-    private TPart Made<TPart>(out TPart? slot, TPart part)
+    private TPart Made<TPart>(out TPart? slot, TPart part, string madeName)
         where TPart : class
     {
         slot = part;
         (_partMakes ??= new()).OnNext(part);
+        this.RaisePropertyChanged(madeName);
         return part;
     }
+
+    /// <summary>Reads the pages again after each edit page management makes to the page order and geometry.</summary>
+    /// <returns>The subscription.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IDisposable FollowPageStructure() =>
+        this.WhenChanged(static vm => vm.PagesInUse).KeepNotNull()
+            .SwitchMap(static pages => pages.WhenChanged(static p => p.StructureVersion).Skip(1))
+            .SubscribeSafe(_ => RereadPageStructure(), ErrorTrace.Write);
+
+    /// <summary>
+    /// Makes the page marks again each time the search's highlights or the words read aloud change. Each part is followed from
+    /// when it is first used, so an unused tab makes neither.
+    /// </summary>
+    /// <returns>The subscription.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IDisposable FollowPageMarks() =>
+        Signal.Merge(
+            PartChanges<SearchViewModel>(static search => search.WhenChanged(static s => s.HighlightVersion).AsSignal()),
+            PartChanges<ReadAloudViewModel>(static aloud => Signal.Merge(
+                aloud.WhenChanged(static a => a.SpokenBounds).AsSignal(),
+                aloud.WhenChanged(static a => a.SpokenWordBounds).AsSignal())))
+        .SubscribeSafe(_ => RefreshPageMarks(), ErrorTrace.Write);
+
+    /// <summary>Makes the page marks again from the search, the words read aloud and the selected text.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void RefreshPageMarks() => PageMarks = PageMarkLists.Build(_search, _readAloud, Selection, TryGetDocument(), Drawing);
 
     /// <summary>Ends the shared signals kept for the tab. They are made again the next time the tab is shown.</summary>
     private void ReleaseKeptSignals()

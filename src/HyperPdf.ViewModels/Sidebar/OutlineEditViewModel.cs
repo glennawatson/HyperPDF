@@ -6,6 +6,8 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using HyperPdf.Core.Documents;
+using HyperPdf.ViewModels.Services;
+using HyperPdfLibrary.Document;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -22,7 +24,7 @@ namespace HyperPdf.ViewModels.Sidebar;
 public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, ILocalisationChildren
 {
     /// <summary>The index that appends.</summary>
-    private const int Append = -1;
+    private const int Append = OutlineBookmarkEdits.Append;
 
     /// <summary>The owning tab.</summary>
     private readonly DocumentTabViewModel _owner;
@@ -162,7 +164,7 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
                 LocalizedMessage.Get(UiText, "Add Bookmark"),
                 false),
             title => Run(
-                editor => editor.AddBookmark(_owner.SelectedOutlineItem?.Id ?? 0, Append, title, page),
+                (library, token) => OutlineBookmarkEdits.AddAsync(library, _owner.SelectedOutlineItem?.Id ?? 0, title, page, token),
                 UiText.Format("Added bookmark {0}.", title),
                 _owner.SelectedOutlineItem?.Id ?? 0));
     }
@@ -180,14 +182,17 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
                     item.Title,
                     LocalizedMessage.Get(UiText, "Rename"),
                     false),
-                title => Run(editor => editor.RenameBookmark(item.Id, title), UiText.Format("Renamed bookmark to {0}.", title), item.Id));
+                title => Run(
+                    (library, token) => OutlineBookmarkEdits.RenameAsync(library, item.Id, title, token),
+                    UiText.Format("Renamed bookmark to {0}.", title),
+                    item.Id));
 
     /// <summary>Removes the selected bookmark and the bookmarks below it. Undo puts them back.</summary>
     /// <returns>A signal that ends once the bookmark is removed or the edit failed.</returns>
     [ReactiveCommand(CanExecute = nameof(_canChange))]
     private IObservable<RxVoid> Remove() => _owner.SelectedOutlineItem is { } item
         ? Run(
-            editor => editor.RemoveBookmark(item.Id),
+            (library, token) => OutlineBookmarkEdits.RemoveAsync(library, item.Id, token),
             UiText.Format("Removed bookmark {0}. Undo puts it back.", item.Title),
             0)
         : Signal.Return(RxVoid.Default);
@@ -197,7 +202,7 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
     [ReactiveCommand(CanExecute = nameof(_canMoveUp))]
     private IObservable<RxVoid> MoveUp() => Place() is { } place && _owner.SelectedOutlineItem is { } item
         ? Run(
-            editor => editor.MoveBookmark(item.Id, place.ParentId, place.Index - 1),
+            (library, token) => OutlineBookmarkEdits.MoveAsync(library, item.Id, place.ParentId, place.Index - 1, token),
             UiText.Format("Moved {0} up.", item.Title),
             item.Id)
         : Signal.Return(RxVoid.Default);
@@ -207,7 +212,7 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
     [ReactiveCommand(CanExecute = nameof(_canMoveDown))]
     private IObservable<RxVoid> MoveDown() => Place() is { } place && _owner.SelectedOutlineItem is { } item
         ? Run(
-            editor => editor.MoveBookmark(item.Id, place.ParentId, place.Index + 1),
+            (library, token) => OutlineBookmarkEdits.MoveAsync(library, item.Id, place.ParentId, place.Index + 1, token),
             UiText.Format("Moved {0} down.", item.Title),
             item.Id)
         : Signal.Return(RxVoid.Default);
@@ -217,7 +222,7 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
     [ReactiveCommand(CanExecute = nameof(_canIndent))]
     private IObservable<RxVoid> Indent() => Place() is { } place && _owner.SelectedOutlineItem is { } item
         ? Run(
-            editor => editor.MoveBookmark(item.Id, place.PreviousId, Append),
+            (library, token) => OutlineBookmarkEdits.MoveAsync(library, item.Id, place.PreviousId, Append, token),
             UiText.Format("Moved {0} into the bookmark above.", item.Title),
             item.Id)
         : Signal.Return(RxVoid.Default);
@@ -227,7 +232,7 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
     [ReactiveCommand(CanExecute = nameof(_canOutdent))]
     private IObservable<RxVoid> Outdent() => Place() is { } place && _owner.SelectedOutlineItem is { } item
         ? Run(
-            editor => editor.MoveBookmark(item.Id, place.GrandParentId, place.ParentIndex + 1),
+            (library, token) => OutlineBookmarkEdits.MoveAsync(library, item.Id, place.GrandParentId, place.ParentIndex + 1, token),
             UiText.Format("Moved {0} out of its parent.", item.Title),
             item.Id)
         : Signal.Return(RxVoid.Default);
@@ -250,11 +255,10 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
     /// <param name="done">What to say when it worked.</param>
     /// <param name="selectId">The bookmark to select afterwards, or 0 for none.</param>
     /// <returns>A cold signal that ends once the edit is shown.</returns>
-    private IObservable<RxVoid> Run(Func<IOutlineEditor, IObservable<DocumentEditResult>> edit, string done, int selectId) =>
-        DocumentFeature<IOutlineEditor>.Get(_owner.TryGetDocument()) is not { } editor
+    private IObservable<RxVoid> Run(Func<PdfDocument, CancellationToken, ValueTask> edit, string done, int selectId) =>
+        _owner.TryGetDocument()?.Library is not { } library
             ? Signal.Return(RxVoid.Default)
-
-            : edit(editor)
+            : Signal.FromAsync(token => LibraryEdit.RunAsync(library, edit, token).AsTask(), _owner.LifetimeToken)
                 .TakeUntil(_lifetime)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Select(result => Edited(result, done, selectId))
@@ -298,7 +302,7 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
     /// <summary>Works out what the selected bookmark can do.</summary>
     private void RefreshState()
     {
-        var editable = _owner.IsLoaded && DocumentFeature<IOutlineEditor>.Get(_owner.TryGetDocument()) is not null;
+        var editable = _owner.IsLoaded && _owner.TryGetDocument()?.Library is not null;
         var place = editable ? Place() : null;
         CanAdd = editable;
         CanChange = place is not null && _owner.SelectedOutlineItem is { Id: > 0 };

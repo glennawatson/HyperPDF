@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
@@ -490,7 +491,8 @@ public sealed partial class AnnotationsViewModel
             return RxVoid.Default;
         }
 
-        _ = Replace(target!, new(new(content!.Bounds.Left, content.Bounds.Top), wrap), properties.Text, format);
+        var box = Required.Value(content);
+        _ = Replace(Required.Value(target), new(new(box.Bounds.Left, box.Bounds.Top), wrap), properties.Text, format);
         return RxVoid.Default;
     }
 
@@ -512,6 +514,11 @@ public sealed partial class AnnotationsViewModel
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void FinishText() => _ = CommitText();
+
+    /// <summary>Drops the text being typed without writing it.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void DropText() => CancelText();
 
     /// <summary>Turns bold on or off for the text being typed and the picked text box.</summary>
     [ReactiveCommand]

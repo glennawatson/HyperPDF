@@ -1,0 +1,24 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Controls.PageNavigator",
+  "control": {
+    "properties": { "entry": "string", "first": "command", "previous": "command", "go": "command", "next": "command", "last": "command" }
+  },
+  "icons": {
+    "Back": { "file": "../Icons/Back.svg" },
+    "Forward": { "file": "../Icons/Forward.svg" },
+    "PageDown": { "file": "../Icons/PageDown.svg" },
+    "PageUp": { "file": "../Icons/PageUp.svg" }
+  },
+  "root": {
+    "type": "Row",
+    "children": [
+      { "type": "Button", "name": "toFirst", "text": "First page", "iconName": "PageUp", "clicked": { "command": "First" } },
+      { "type": "Button", "name": "toPrevious", "text": "Previous page", "iconName": "Back", "clicked": { "command": "Previous" } },
+      { "type": "TextField", "name": "page", "columns": 5, "placeholder": "Page", "text": { "bind": "Entry", "mode": "twoWay" } },
+      { "type": "Button", "name": "toEntry", "text": "Go", "clicked": { "command": "Go" } },
+      { "type": "Button", "name": "toNext", "text": "Next page", "iconName": "Forward", "clicked": { "command": "Next" } },
+      { "type": "Button", "name": "toLast", "text": "Last page", "iconName": "PageDown", "clicked": { "command": "Last" } }
+    ]
+  }
+}

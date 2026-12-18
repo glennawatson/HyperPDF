@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/glennawatson/HyperPresentation/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.FieldEditView",
+  "viewModel": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel",
+  "root": {
+    "type": "Popover",
+    "name": "fieldEditor",
+    "width": 320,
+    "children": [
+      { "type": "TextField", "name": "lineText", "placeholder": "Type the value", "text": { "bind": "Forms.EditText", "mode": "twoWay" }, "isVisible": { "bind": "Forms.TypesOneLine" } },
+      { "type": "TextField", "name": "linesText", "placeholder": "Type the value", "kind": "multiLine", "rows": 5, "text": { "bind": "Forms.EditText", "mode": "twoWay" }, "isVisible": { "bind": "Forms.TypesLines" } },
+      { "type": "ListView", "name": "choices", "height": 200, "toolTip": "The choices of this field", "isVisible": { "bind": "Forms.ShowsChoices" }, "itemList": { "bind": "Forms.Choices", "text": "Text", "selected": "Forms.MarkedChoice", "activated": "Forms.TakeChoiceCommand" } },
+      {
+        "type": "WrapPanel",
+        "children": [
+          { "type": "Button", "name": "fieldDone", "text": "Done", "isDefault": true, "clicked": { "command": "Forms.FinishFieldCommand" } },
+          { "type": "Button", "name": "fieldNext", "text": "Next field", "clicked": { "command": "Forms.NextFieldCommand" } },
+          { "type": "Button", "name": "fieldCancel", "text": "Cancel", "clicked": { "command": "Forms.AbandonFieldCommand" } }
+        ]
+      }
+    ]
+  }
+}

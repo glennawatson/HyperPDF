@@ -12,7 +12,4 @@ public static class AppIdentity
 
     /// <summary>Gets the D-Bus object path the application is exported at.</summary>
     public static string ObjectPath => "/net/glennwatson/HyperPDF";
-
-    /// <summary>Gets the X11 window class, matched by <c>StartupWMClass</c> in the desktop file.</summary>
-    public static string WindowClass => "hyperpdf";
 }

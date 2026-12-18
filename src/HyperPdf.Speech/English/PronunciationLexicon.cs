@@ -3,8 +3,10 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using HyperPdf.Core;
 
 namespace HyperPdf.Speech.English;
 
@@ -55,7 +57,7 @@ internal sealed class PronunciationLexicon
     /// <param name="phonemes">The phonemes.</param>
     /// <returns><see langword="true"/> when found.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal bool TryGet(scoped ReadOnlySpan<char> word, out string phonemes) => _lookup.TryGetValue(word, out phonemes!);
+    internal bool TryGet(scoped ReadOnlySpan<char> word, [NotNullWhen(true)] out string? phonemes) => _lookup.TryGetValue(word, out phonemes);
 
     /// <summary>Reads one dictionary: an object of words to a pronunciation, or to pronunciations by part of speech.</summary>
     /// <param name="json">The UTF-8 JSON.</param>
@@ -70,7 +72,7 @@ internal sealed class PronunciationLexicon
 
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            var word = reader.GetString()!;
+            var word = Required.Value(reader.GetString());
             _ = reader.Read();
             var phonemes = reader.TokenType switch
             {

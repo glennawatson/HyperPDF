@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <!-- These tests run only on Windows (Directory.Build.targets). -->
+    <TestHostPlatform>Windows</TestHostPlatform>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\HyperPdf.Platform.Windows\HyperPdf.Platform.Windows.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\HyperPdf.Platform.SharedTests\SystemFontTestsBase.cs" Link="Shared\SystemFontTestsBase.cs" />
+    <Compile Include="..\HyperPdf.Core.Tests\TestThreadPool.cs" Link="Shared\TestThreadPool.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
+  </ItemGroup>
+</Project>

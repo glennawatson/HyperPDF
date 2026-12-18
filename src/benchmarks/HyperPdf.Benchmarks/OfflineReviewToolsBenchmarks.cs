@@ -8,6 +8,7 @@ using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.TestAssets;
+using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Finding;
 using HyperPdf.ViewModels.Markup;
 using HyperPdf.ViewModels.Output;
@@ -27,6 +28,9 @@ public class OfflineReviewToolsBenchmarks
 
     /// <summary>The match rectangle on each page.</summary>
     private static readonly PageRect RedactionBounds = new(10, 10, 20, 10);
+
+    /// <summary>A title that differs between two compared documents.</summary>
+    private static readonly DocumentMetadataDifference ChangedTitle = new("Title", "Quarterly report", "Quarterly report, revised");
 
     /// <summary>The settings and files created for the run.</summary>
     private TestServices _test = null!;
@@ -82,12 +86,7 @@ public class OfflineReviewToolsBenchmarks
             results.Add(new(page, 0, new(new(page, 0, MatchLength), [RedactionBounds]), "Word"));
         }
 
-        var review = new RedactionMatchesViewModel(results);
-        for (var index = 0; index < PageCount; index++)
-        {
-            review.SetSelected(index, true);
-        }
-
+        var review = new RedactionMatchesViewModel(results) { ChosenRows = ChoiceRows.All(PageCount) };
         return review.GetBounds().Count;
     }
 
@@ -105,6 +104,16 @@ public class OfflineReviewToolsBenchmarks
     /// <returns>Whether the PDF was written.</returns>
     [Benchmark]
     public Task<bool> WriteCommentSummaryPdf() => LocalReviewReports.WriteCommentsPdfAsync(Stream.Null, [.. _summary], CancellationToken.None);
+
+    /// <summary>Writes the line the review history shows for a reply that sets a status.</summary>
+    /// <returns>The line.</returns>
+    [Benchmark]
+    public string DescribeReviewReply() => ReviewHistoryText.Describe(_summary[0].Replies[0]);
+
+    /// <summary>Writes the line a comparison shows for a document property that differs.</summary>
+    /// <returns>The line.</returns>
+    [Benchmark]
+    public string DescribeMetadataDifference() => MetadataDifferenceText.Describe(ChangedTitle);
 
     /// <summary>Opens a generated local fixture.</summary>
     /// <param name="name">The new file name.</param>

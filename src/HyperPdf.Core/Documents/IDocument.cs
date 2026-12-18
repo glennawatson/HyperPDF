@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Geometry;
+using HyperPdfLibrary.Document;
+using HyperPresentation.Core.Rendering;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 
@@ -19,6 +21,9 @@ public interface IDocument : IDisposable
 
     /// <summary>Gets a value indicating whether the document has been disposed.</summary>
     bool IsDisposed { get; }
+
+    /// <summary>Gets the library document behind this one, which reads and edits go to directly, or <see langword="null"/> when there is none.</summary>
+    PdfDocument? Library => null;
 
     /// <summary>Gets an optional document feature when the engine supports it. <see cref="DocumentFeature{TFeature}"/> gives it its interface type.</summary>
     /// <param name="featureType">The feature interface type.</param>

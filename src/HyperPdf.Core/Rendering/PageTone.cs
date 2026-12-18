@@ -6,7 +6,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
-using HyperPdf.Core.Documents;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Core.Rendering;
 
@@ -113,7 +113,7 @@ public sealed record PageTone : IEquatable<PageTone>
         Paper = paper & ColorMask;
         Ink = ink & ColorMask;
         IsIdentity = Paper == ColorMask && Ink == 0;
-        Id = IsIdentity ? 0 : (int)(((Paper * IdPrime) ^ Ink) | 1U);
+        Id = IsIdentity ? 0 : (int)((((uint)((ulong)Paper * IdPrime)) ^ Ink) | 1U);
         _table = new byte[TableSize];
         Fill(0, Paper & ChannelMax, Ink & ChannelMax);
         Fill(GreenTable, (Paper >> GreenShift) & ChannelMax, (Ink >> GreenShift) & ChannelMax);

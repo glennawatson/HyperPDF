@@ -5,7 +5,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Forms;
-using HyperPdf.Core.Forms.Scripting;
+using HyperPdfLibrary.Forms.Scripting;
 
 namespace HyperPdf.ViewModels.FormFilling;
 
@@ -28,6 +28,14 @@ internal sealed class FormsScriptHost(
     HashSet<string> lockedNames,
     Action<string> tell) : IFormScriptHost
 {
+    /// <summary>Gets the words the scripts' checks use, in the reader's language.</summary>
+    public FormScriptMessages Messages { get; } = new(
+        UiText.Get("The value must be between {0} and {1}."),
+        UiText.Get("The value must be at least {0}."),
+        UiText.Get("The value must be at most {0}."),
+        UiText.Get("A script in this form was skipped. {0}"),
+        UiText.Get("The form does not accept that value."));
+
     /// <summary>Gets the pages whose fields a script changed.</summary>
     internal HashSet<int> ChangedPages { get; } = [];
 

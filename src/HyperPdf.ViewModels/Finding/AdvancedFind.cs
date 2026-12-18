@@ -8,6 +8,7 @@ using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Search;
+using HyperPresentation.Core.Reactive;
 
 namespace HyperPdf.ViewModels.Finding;
 

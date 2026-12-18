@@ -30,6 +30,31 @@ public sealed record DocumentSignature(int Index, string SignerName, string Issu
     /// <summary>Gets the time the certificate was checked at: the trusted timestamp's time, or <see langword="null"/> when it was checked as of now.</summary>
     public DateTimeOffset? CheckedAt { get; init; }
 
+    /// <summary>Gets the location recorded by the signer, or an empty string.</summary>
+    public string Location { get; init; } = string.Empty;
+
+    /// <summary>Gets the contact information recorded by the signer, or an empty string.</summary>
+    public string ContactInfo { get; init; } = string.Empty;
+
+    /// <summary>Gets a value indicating whether this signature is the document's certification signature (DocMDP).</summary>
+    public bool IsCertification { get; init; }
+
+    /// <summary>Gets a value indicating whether the signature's byte range covers the entire file.</summary>
+    public bool CoversWholeDocument { get; init; }
+
+    /// <summary>Gets the PAdES baseline signature level reached by the stored signature evidence.</summary>
+    public SignaturePadesLevel PadesLevel { get; init; }
+
+    /// <summary>Gets a short label for the signature's PAdES baseline level, or an empty string when none is reached.</summary>
+    public string PadesSummary => PadesLevel switch
+    {
+        SignaturePadesLevel.BaselineB => UiText.Get("PAdES B-B"),
+        SignaturePadesLevel.BaselineT => UiText.Get("PAdES B-T"),
+        SignaturePadesLevel.BaselineLt => UiText.Get("PAdES B-LT"),
+        SignaturePadesLevel.BaselineLta => UiText.Get("PAdES B-LTA"),
+        _ => string.Empty,
+    };
+
     /// <summary>Gets a line about the timestamp and long-term validation, or an empty string when there is neither.</summary>
     public string TimestampSummary
     {

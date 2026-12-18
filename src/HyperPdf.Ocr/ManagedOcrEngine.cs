@@ -210,19 +210,12 @@ public sealed class ManagedOcrEngine : IOcrEngine
         return true;
     }
 
-    /// <summary>Finds the language data shipped with the app: beside it, or in the bundle's resources on macOS.</summary>
+    /// <summary>Finds the language data shipped beside the app.</summary>
     /// <returns>The folder, or <see langword="null"/> when the app ships none.</returns>
     private static string? FindBundledDataDirectory()
     {
         var beside = Path.Combine(AppContext.BaseDirectory, DataFolder);
-        if (Directory.Exists(beside))
-        {
-            return beside;
-        }
-
-        // A macOS bundle keeps data in Contents/Resources, next to Contents/MacOS where the app runs.
-        var resources = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "Resources", DataFolder));
-        return OperatingSystem.IsMacOS() && Directory.Exists(resources) ? resources : null;
+        return Directory.Exists(beside) ? beside : null;
     }
 
     /// <summary>Loads the model of every language in a language string.</summary>

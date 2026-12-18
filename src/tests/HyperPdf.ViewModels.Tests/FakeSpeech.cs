@@ -4,6 +4,7 @@
 
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using HyperCodecs.Platform.Audio;
 using HyperPdf.Core.Speech;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
@@ -12,7 +13,7 @@ namespace HyperPdf.ViewModels.Tests;
 
 /// <summary>A speech engine and sound output that record what they are asked to do, so tests never make a sound.</summary>
 [DebuggerDisplay("FakeSpeech: Spoken={Spoken.Count}, Played={Played}")]
-internal sealed class FakeSpeech : ISpeechEngine, IAudioOutput
+internal sealed class FakeSpeech : ISpeechEngine, IStreamingAudioOutput
 {
     /// <summary>The sample rate of the fake audio.</summary>
     private const int Hertz = 24_000;
@@ -50,6 +51,9 @@ internal sealed class FakeSpeech : ISpeechEngine, IAudioOutput
     /// <inheritdoc/>
     public bool IsAvailable => true;
 
+    /// <inheritdoc/>
+    public TimeSpan Latency => TimeSpan.Zero;
+
     /// <summary>Gets the text of each sentence asked for, in order, with its voice and speed.</summary>
     internal ConcurrentQueue<(string Text, string Voice, float Speed)> Spoken { get; } = new();
 
@@ -68,19 +72,36 @@ internal sealed class FakeSpeech : ISpeechEngine, IAudioOutput
         });
 
     /// <inheritdoc/>
-    public IObservable<RxVoid> Play(SpeechAudio audio) =>
-        // A held clip waits for Release; unsubscribing stops the wait.
-        Signal.FromAsync(async token =>
-        {
-            if (_gate is not null)
-            {
-                await _gate.WaitAsync(token);
-            }
+    public bool Start(int sampleRate, int channels) => true;
 
-            token.ThrowIfCancellationRequested();
-            _ = Interlocked.Increment(ref _played);
-            return RxVoid.Default;
-        });
+    /// <inheritdoc/>
+    public bool Write(ReadOnlySpan<float> samples, CancellationToken cancellationToken)
+    {
+        // A held clip waits for Release; cancelling stops the wait and drops the clip.
+        try
+        {
+            _gate?.Wait(cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+
+        _ = Interlocked.Increment(ref _played);
+        return true;
+    }
+
+    /// <inheritdoc/>
+    public void Flush()
+    {
+        // Nothing is buffered.
+    }
+
+    /// <inheritdoc/>
+    public void Close()
+    {
+        // No stream is open.
+    }
 
     /// <inheritdoc/>
     public void Dispose()

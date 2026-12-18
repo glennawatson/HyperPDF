@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.Core.Ocr;
 

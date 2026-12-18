@@ -1,5 +1,16 @@
 <Project>
   <!--
+    A platform test project names the operating system its tests run on in TestHostPlatform. Every system builds it, but
+    dotnet test only runs it on that one, so each CI job runs the portable tests and its own.
+  -->
+  <PropertyGroup Condition="'$(TestHostPlatform)' != '' and !$([MSBuild]::IsOSPlatform('$(TestHostPlatform)'))">
+    <IsTestProject>false</IsTestProject>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <GenerateTestingPlatformEntryPoint>true</GenerateTestingPlatformEntryPoint>
+    <GenerateSelfRegisteredExtensions>true</GenerateSelfRegisteredExtensions>
+  </PropertyGroup>
+
+  <!--
     Text recognition ships with the app as managed code, and so does Tesseract's English data (the networks it reads
     with), so Recognise Text works the first time with no setup. Projects that run text recognition set
     UsesRecognitionData to true.

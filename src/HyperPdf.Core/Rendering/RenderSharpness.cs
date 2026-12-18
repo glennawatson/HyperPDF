@@ -9,9 +9,7 @@ namespace HyperPdf.Core.Rendering;
 /// <summary>
 /// How sharp pages draw: the edges of text, thin lines and scaled images. The defaults are a smooth render that draws small text
 /// from kept glyph masks, which is what makes pages of text quick; a reader can turn that off to place each letter exactly. The
-/// values are constructor parameters with defaults, so a saved file that leaves a choice out keeps that choice's default
-/// on every target framework; the generated reader for init-only properties would set an omitted one to its type's
-/// default on net10.0.
+/// values are constructor parameters with defaults so omitted properties keep their documented defaults.
 /// </summary>
 /// <param name="TextEdges">How the edges of text are drawn.</param>
 /// <param name="SmoothGraphics">Whether the edges of shapes and lines are smoothed.</param>

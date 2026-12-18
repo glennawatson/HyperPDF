@@ -2,9 +2,9 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Core.Documents;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Markup;
+using HyperPdfLibrary.Document;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.ViewModels.Tests;
@@ -41,11 +41,11 @@ public sealed class PageLabelsViewModelTests
     [Test]
     public async Task FrontMatterIsNumberedInRomanNumeralsAndTheRestCarriesOn()
     {
-        var ranges = PageLabelMerger.Apply([], Pages, 0, FrontMatterEnd, PageLabelStyle.LowerRoman, string.Empty, 1);
+        var ranges = PageLabelMerger.Apply([], Pages, 0, FrontMatterEnd, PdfPageLabelStyle.LowerRoman, string.Empty, 1);
 
         await Assert.That(ranges.Count).IsEqualTo(TwoRanges);
-        await Assert.That(ranges[0]).IsEqualTo(new(0, PageLabelStyle.LowerRoman, string.Empty, 1));
-        await Assert.That(ranges[1]).IsEqualTo(new(Third, PageLabelStyle.Decimal, string.Empty, ThirdNumber));
+        await Assert.That(ranges[0]).IsEqualTo(new(0, PdfPageLabelStyle.LowerRoman, string.Empty, 1));
+        await Assert.That(ranges[1]).IsEqualTo(new(Third, PdfPageLabelStyle.Decimal, string.Empty, ThirdNumber));
     }
 
     /// <summary>Numbering a run in the middle keeps the pages before it as they were and carries on after it.</summary>
@@ -53,12 +53,12 @@ public sealed class PageLabelsViewModelTests
     [Test]
     public async Task ARunInTheMiddleKeepsThePagesAroundIt()
     {
-        var ranges = PageLabelMerger.Apply([], Pages, Third, AppendixStart - 1, PageLabelStyle.UpperLetters, "App ", 1);
+        var ranges = PageLabelMerger.Apply([], Pages, Third, AppendixStart - 1, PdfPageLabelStyle.UpperLetters, "App ", 1);
 
         await Assert.That(ranges.Count).IsEqualTo(ThreeRanges);
-        await Assert.That(ranges[0]).IsEqualTo(new(0, PageLabelStyle.Decimal, string.Empty, 1));
-        await Assert.That(ranges[1]).IsEqualTo(new(Third, PageLabelStyle.UpperLetters, "App ", 1));
-        await Assert.That(ranges[Third]).IsEqualTo(new(AppendixStart, PageLabelStyle.Decimal, string.Empty, AppendixStart + 1));
+        await Assert.That(ranges[0]).IsEqualTo(new(0, PdfPageLabelStyle.Decimal, string.Empty, 1));
+        await Assert.That(ranges[1]).IsEqualTo(new(Third, PdfPageLabelStyle.UpperLetters, "App ", 1));
+        await Assert.That(ranges[Third]).IsEqualTo(new(AppendixStart, PdfPageLabelStyle.Decimal, string.Empty, AppendixStart + 1));
     }
 
     /// <summary>A range that is already there and starts inside the numbered run is replaced, and the one after it is kept.</summary>
@@ -66,17 +66,17 @@ public sealed class PageLabelsViewModelTests
     [Test]
     public async Task RangesInsideTheRunAreReplaced()
     {
-        PageLabelRun[] existing =
+        PdfPageLabelRange[] existing =
         [
-            new(0, PageLabelStyle.Decimal, string.Empty, 1),
-            new(1, PageLabelStyle.LowerRoman, string.Empty, 1),
-            new(AppendixStart, PageLabelStyle.Decimal, "B-", 1),
+            new(0, PdfPageLabelStyle.Decimal, string.Empty, 1),
+            new(1, PdfPageLabelStyle.LowerRoman, string.Empty, 1),
+            new(AppendixStart, PdfPageLabelStyle.Decimal, "B-", 1),
         ];
 
-        var ranges = PageLabelMerger.Apply(existing, Pages, 1, AppendixStart - 1, PageLabelStyle.UpperRoman, string.Empty, 1);
+        var ranges = PageLabelMerger.Apply(existing, Pages, 1, AppendixStart - 1, PdfPageLabelStyle.UpperRoman, string.Empty, 1);
 
         await Assert.That(ranges.Count).IsEqualTo(ThreeRanges);
-        await Assert.That(ranges[1]).IsEqualTo(new(1, PageLabelStyle.UpperRoman, string.Empty, 1));
+        await Assert.That(ranges[1]).IsEqualTo(new(1, PdfPageLabelStyle.UpperRoman, string.Empty, 1));
         await Assert.That(ranges[Third]).IsEqualTo(existing[Third]);
     }
 
@@ -93,15 +93,15 @@ public sealed class PageLabelsViewModelTests
         {
             context.Input.FromPage = "1";
             context.Input.ToPage = "2";
-            context.Input.StyleIndex = (int)PageLabelStyle.LowerRoman;
+            context.Input.StyleIndex = (int)PdfPageLabelStyle.LowerRoman;
             context.SetOutput(true);
         });
 
         _ = await tab.Pages.Labels.ShowCommand.Execute().ToTask();
-        var ranges = DocumentFeature<IPageLabeler>.Get(tab.TryGetDocument())!.GetRanges();
+        var ranges = PdfDocumentPageLabels.GetRanges(tab.TryGetDocument()!.Library!);
 
         await Assert.That(ranges.Length).IsEqualTo(TwoRanges);
-        await Assert.That(ranges[0].Style).IsEqualTo(PageLabelStyle.LowerRoman);
+        await Assert.That(ranges[0].Style).IsEqualTo(PdfPageLabelStyle.LowerRoman);
         await Assert.That(ranges[1].StartPage).IsEqualTo(Third);
     }
 
@@ -122,6 +122,6 @@ public sealed class PageLabelsViewModelTests
 
         _ = await tab.Pages.Labels.ShowCommand.Execute().ToTask();
 
-        await Assert.That(DocumentFeature<IPageLabeler>.Get(tab.TryGetDocument())!.GetRanges().Length).IsEqualTo(0);
+        await Assert.That(PdfDocumentPageLabels.GetRanges(tab.TryGetDocument()!.Library!).Length).IsEqualTo(0);
     }
 }

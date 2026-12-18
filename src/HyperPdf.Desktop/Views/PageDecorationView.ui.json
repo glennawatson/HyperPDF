@@ -1,0 +1,103 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.PageDecorationView",
+  "viewModel": "HyperPdf.ViewModels.Markup.PageDecorationViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": { "bind": "Title", "mode": "oneTime" },
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          {
+            "type": "Column",
+            "name": "textPart",
+            "isVisible": { "bind": "IsText", "mode": "oneTime" },
+            "children": [
+              { "type": "Label", "text": "Words, with {page}, {pages}, {number} and {date}" },
+              { "type": "TextField", "name": "words", "columns": 40, "text": { "bind": "Text", "mode": "twoWay" } },
+              { "type": "Label", "text": "Look of the letters" },
+              { "type": "ComboBox", "name": "family", "items": { "bind": "Families", "mode": "oneTime" }, "selectedIndex": { "bind": "FamilyIndex", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "bold", "text": "Bold", "isChecked": { "bind": "IsBold", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "italic", "text": "Italic", "isChecked": { "bind": "IsItalic", "mode": "twoWay" } },
+              { "type": "Label", "text": "Size in points" },
+              { "type": "NumberBox", "name": "size", "minimum": 1, "maximum": 400, "value": { "bind": "FontSize", "mode": "twoWay" } },
+              { "type": "Label", "text": "Colour" },
+              { "type": "ComboBox", "name": "colour", "items": { "bind": "ColorNames", "mode": "oneTime" }, "selectedIndex": { "bind": "ColorIndex", "mode": "twoWay" } },
+              { "type": "Label", "text": "How solid" },
+              { "type": "ComboBox", "name": "opacity", "items": { "bind": "OpacityNames", "mode": "oneTime" }, "selectedIndex": { "bind": "OpacityIndex", "mode": "twoWay" } },
+              { "type": "Label", "text": "Where on the page" },
+              { "type": "ComboBox", "name": "anchor", "items": { "bind": "AnchorNames", "mode": "oneTime" }, "selectedIndex": { "bind": "AnchorIndex", "mode": "twoWay" } },
+              { "type": "Label", "text": "Distance from the edge in points" },
+              { "type": "NumberBox", "name": "margin", "minimum": 0, "maximum": 1000, "value": { "bind": "Margin", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "behind", "text": "Draw it behind the page's own content", "isChecked": { "bind": "IsBehind", "mode": "twoWay" } }
+            ]
+          },
+          {
+            "type": "Column",
+            "name": "watermarkPart",
+            "isVisible": { "bind": "IsWatermark", "mode": "oneTime" },
+            "children": [
+              { "type": "Label", "text": "Turn anticlockwise by degrees" },
+              { "type": "NumberBox", "name": "rotation", "minimum": -360, "maximum": 360, "value": { "bind": "Rotation", "mode": "twoWay" } }
+            ]
+          },
+          {
+            "type": "Column",
+            "name": "batesPart",
+            "isVisible": { "bind": "IsBates", "mode": "oneTime" },
+            "children": [
+              { "type": "Label", "text": "Number the first page starts at" },
+              { "type": "NumberBox", "name": "firstNumber", "minimum": 0, "maximum": 999999999, "value": { "bind": "FirstNumber", "mode": "twoWay" } },
+              { "type": "Label", "text": "Digits in the number, with zeros in front" },
+              { "type": "NumberBox", "name": "digits", "minimum": 1, "maximum": 12, "value": { "bind": "Digits", "mode": "twoWay" } }
+            ]
+          },
+          {
+            "type": "Column",
+            "name": "backgroundPart",
+            "isVisible": { "bind": "IsBackground", "mode": "oneTime" },
+            "children": [
+              { "type": "Label", "text": "Background colour" },
+              { "type": "ComboBox", "name": "background", "items": { "bind": "BackgroundNames", "mode": "oneTime" }, "selectedIndex": { "bind": "BackgroundIndex", "mode": "twoWay" } }
+            ]
+          },
+          {
+            "type": "Column",
+            "name": "cropPart",
+            "isVisible": { "bind": "IsCrop", "mode": "oneTime" },
+            "children": [
+              { "type": "Label", "text": "Take this much off the left, in points" },
+              { "type": "NumberBox", "name": "cropLeft", "minimum": 0, "maximum": 10000, "value": { "bind": "CropLeft", "mode": "twoWay" } },
+              { "type": "Label", "text": "Take this much off the top, in points" },
+              { "type": "NumberBox", "name": "cropTop", "minimum": 0, "maximum": 10000, "value": { "bind": "CropTop", "mode": "twoWay" } },
+              { "type": "Label", "text": "Take this much off the right, in points" },
+              { "type": "NumberBox", "name": "cropRight", "minimum": 0, "maximum": 10000, "value": { "bind": "CropRight", "mode": "twoWay" } },
+              { "type": "Label", "text": "Take this much off the bottom, in points" },
+              { "type": "NumberBox", "name": "cropBottom", "minimum": 0, "maximum": 10000, "value": { "bind": "CropBottom", "mode": "twoWay" } },
+              { "type": "Label", "text": "Leave every margin at 0 to show the whole page again." }
+            ]
+          },
+          {
+            "type": "Column",
+            "name": "pagesPart",
+            "isVisible": { "bind": "AsksForPages", "mode": "oneTime" },
+            "children": [
+              { "type": "Label", "text": "Pages" },
+              { "type": "ComboBox", "name": "scope", "items": { "bind": "ScopeNames", "mode": "oneTime" }, "selectedIndex": { "bind": "ScopeIndex", "mode": "twoWay" } },
+              { "type": "Label", "text": "Page numbers, such as 1-3, 7" },
+              { "type": "TextField", "name": "range", "columns": 20, "text": { "bind": "RangeText", "mode": "twoWay" } }
+            ]
+          },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "accept", "text": "Add it", "isDefault": true, "dialogAction": "accept" },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

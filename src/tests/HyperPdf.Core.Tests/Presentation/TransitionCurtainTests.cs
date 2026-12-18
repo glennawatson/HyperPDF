@@ -3,8 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using HyperPdf.Core.Layout;
 using HyperPdf.Core.Presentation;
+using HyperPdfLibrary.Features;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Core.Tests.Presentation;
 
@@ -218,7 +219,7 @@ public sealed class TransitionCurtainTests
     /// <param name="inward">Whether the effect moves inwards.</param>
     /// <returns>The step.</returns>
     private static PresentationStep Step(TransitionEffect effect, int direction, bool vertical, bool inward) =>
-        new(1, TransitionStyle.Wipe, effect, 1, vertical, inward, direction, false, null);
+        new(1, PdfTransitionStyle.Wipe, effect, 1, vertical, inward, direction, false, null);
 
     /// <summary>The rectangles a curtain covers and how opaque they are.</summary>
     /// <param name="Rectangles">The covered rectangles.</param>

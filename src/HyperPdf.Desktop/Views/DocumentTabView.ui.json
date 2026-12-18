@@ -1,0 +1,463 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.DocumentTabView",
+  "viewModel": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel",
+  "icons": {
+    "Annotations": { "file": "../Icons/Annotations.svg" },
+    "Attachment": { "file": "../Icons/Attachment.svg" },
+    "Back": { "file": "../Icons/Back.svg" },
+    "FitPage": { "file": "../Icons/FitPage.svg" },
+    "FitWidth": { "file": "../Icons/FitWidth.svg" },
+    "Forward": { "file": "../Icons/Forward.svg" },
+    "Layers": { "file": "../Icons/Layers.svg" },
+    "Media": { "file": "../Icons/Media.svg" },
+    "Outline": { "file": "../Icons/Outline.svg" },
+    "PageDown": { "file": "../Icons/PageDown.svg" },
+    "PageUp": { "file": "../Icons/PageUp.svg" },
+    "Parts": { "file": "../Icons/Parts.svg" },
+    "Print": { "file": "../Icons/Print.svg" },
+    "Save": { "file": "../Icons/Save.svg" },
+    "Search": { "file": "../Icons/Search.svg" },
+    "Sidebar": { "file": "../Icons/Sidebar.svg" },
+    "Tags": { "file": "../Icons/Tags.svg" },
+    "Thumbnails": { "file": "../Icons/Thumbnails.svg" },
+    "ZoomIn": { "file": "../Icons/ZoomIn.svg" },
+    "ZoomOut": { "file": "../Icons/ZoomOut.svg" }
+  },
+  "interactions": [
+    { "bind": "SaveAsInteraction", "files": { "title": "Save the document as", "save": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } },
+    { "bind": "ExportInteraction", "files": { "title": "Export to", "save": true } },
+    { "bind": "ImportInteraction", "files": { "title": "Choose the file to import" } },
+    { "bind": "FormResponsesInteraction", "files": { "title": "Choose the filled forms", "multiple": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } },
+    { "bind": "EmbeddedImageFolderInteraction", "files": { "title": "Choose a folder for the pictures", "folders": true } },
+    { "bind": "DocumentInfoInteraction" },
+    { "bind": "FindReplaceInteraction" },
+    { "bind": "ScanCleanupInteraction" },
+    { "bind": "InkProofInteraction" },
+    { "bind": "EmbeddedImageMinimumInteraction", "viewModel": "HyperPdf.ViewModels.Dialogs.PromptViewModel" },
+    { "bind": "CertificateBrowseInteraction", "files": { "title": "Choose a certificate", "filters": [ { "name": "Certificates", "patterns": [ "*.pfx", "*.p12" ] } ] } },
+    { "bind": "OpenLinkInteraction", "method": "HyperPdf.Desktop.ShellLauncher.OpenLink" },
+    { "bind": "CopyTextInteraction", "clipboard": "copy" },
+    { "bind": "LinksIfMade.ConfirmOpenFileInteraction", "view": "HyperPdf.Desktop.Views.ConfirmView" },
+    { "bind": "LinksIfMade.LaunchFileInteraction", "method": "HyperPdf.Desktop.ShellLauncher.OpenFile" },
+    { "bind": "CopiesIfMade.Pdf20SaveInteraction", "view": "HyperPdf.Desktop.Views.ConfirmView" },
+    { "bind": "CopiesIfMade.SaveCopy.Interaction" },
+    { "bind": "CopiesIfMade.Optimize.Interaction" },
+    { "bind": "CopiesIfMade.Archive.Interaction" },
+    { "bind": "CopiesIfMade.Pdf20.Interaction" },
+    { "bind": "CopiesIfMade.Flatten.Interaction" },
+    { "bind": "CopiesIfMade.ExportPages.Interaction" },
+    { "bind": "CopiesIfMade.Protect.Interaction" },
+    { "bind": "CopiesIfMade.Unprotect.Interaction" },
+    { "bind": "CopiesIfMade.Redact.Interaction" },
+    { "bind": "CopiesIfMade.Validation.Interaction" },
+    { "bind": "CopiesIfMade.ExternalSign.Interaction" },
+    { "bind": "Attachments.SaveInteraction", "files": { "title": "Save the attachment as", "save": true } },
+    { "bind": "Attachments.AttachInteraction", "files": { "title": "Choose files to attach", "multiple": true } },
+    { "bind": "Attachments.RemoveInteraction", "view": "HyperPdf.Desktop.Views.ConfirmView" },
+    { "bind": "MediaIfMade.SaveInteraction", "files": { "title": "Save the media as", "save": true } },
+    { "bind": "MediaIfMade.ShowPlayerInteraction" },
+    { "bind": "PagesInUse.SplitFolderInteraction", "files": { "title": "Choose a folder for the split documents", "folders": true } },
+    { "bind": "PagesInUse.InsertInteraction", "files": { "title": "Choose documents to insert", "multiple": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } },
+    { "bind": "PagesInUse.MergeFilesInteraction", "files": { "title": "Choose documents to merge", "multiple": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } },
+    {
+      "bind": "PagesInUse.InsertImagesInteraction",
+      "files": { "title": "Choose pictures to insert", "multiple": true, "filters": [ { "name": "Pictures", "patterns": [ "*.png", "*.jpg", "*.jpeg", "*.tif", "*.tiff", "*.webp" ] } ] }
+    },
+    { "bind": "PagesInUse.ExtractInteraction", "files": { "title": "Save the pages as", "save": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } },
+    { "bind": "PagesInUse.SplitRuleInteraction", "viewModel": "HyperPdf.ViewModels.Dialogs.PromptViewModel" },
+    { "bind": "PagesInUse.LabelsIfMade.ShowInteraction" },
+    { "bind": "PagesInUse.SanitizeIfMade.ShowInteraction" },
+    { "bind": "DecorationsIfMade.ShowInteraction" },
+    { "bind": "GuidesIfMade.PositionInteraction", "viewModel": "HyperPdf.ViewModels.Dialogs.PromptViewModel" },
+    { "bind": "AnnotationsInUse.PromptInteraction", "viewModel": "HyperPdf.ViewModels.Dialogs.PromptViewModel" },
+    {
+      "bind": "AnnotationsInUse.ChoosePictureInteraction",
+      "files": { "title": "Choose a picture", "filters": [ { "name": "Pictures", "patterns": [ "*.png", "*.jpg", "*.jpeg", "*.tif", "*.tiff", "*.webp" ] } ] }
+    },
+    { "bind": "FillAndSignIfMade.MarkInteraction" },
+    { "bind": "AnnotationsInUse.TextPropertiesInteraction" },
+    { "bind": "SignaturesIfMade.ShowInteraction", "view": "HyperPdf.Desktop.Views.SignaturesView" },
+    { "bind": "SignaturesIfMade.CertificateSignInteraction" },
+    { "bind": "SearchIfMade.RedactionMatchesInteraction" },
+    { "bind": "FormDesignIfMade.ReviewDetectedFieldsInteraction" },
+    { "bind": "FormDesignIfMade.ReviewTabOrderInteraction" },
+    { "bind": "PrintingIfMade.PrintPreviewInteraction" },
+    { "bind": "AnnotationsInUse.CommentSummaryFormatInteraction" },
+    { "bind": "AnnotationsInUse.ShowReviewHistoryInteraction" },
+    { "bind": "AnnotationsInUse.ShowFilterInteraction" },
+    { "bind": "SearchIfMade.ShowOptionsInteraction" },
+    { "bind": "FocusModeIfMade.ShowSettingsInteraction", "view": "HyperPdf.Desktop.Views.FocusModeSettingsView" },
+    { "bind": "ReadAloudIfMade.ShowSettingsInteraction", "view": "HyperPdf.Desktop.Views.ReadAloudSettingsView" },
+    { "bind": "TextRecognitionInUse.ManageLanguagesInteraction" },
+    { "bind": "TextRecognitionInUse.CorrectWordsInteraction" },
+    { "bind": "TagsIfMade.EditInteraction" },
+    { "bind": "PagesInUse.CompareIfMade.ChooseFileInteraction", "files": { "title": "Choose the document to compare with", "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } },
+    { "bind": "PagesInUse.CompareIfMade.ShowInteraction" },
+    { "bind": "OutlineEditingIfMade.PromptInteraction", "viewModel": "HyperPdf.ViewModels.Dialogs.PromptViewModel" },
+    { "bind": "Forms.ConfirmImportInteraction", "view": "HyperPdf.Desktop.Views.ConfirmView" },
+    { "bind": "Forms.ChooseImportFileInteraction", "files": { "title": "Choose the file to load answers from" } },
+    { "bind": "ContentEditIfMade.LinkPromptInteraction", "viewModel": "HyperPdf.ViewModels.Dialogs.PromptViewModel" },
+    { "bind": "ContentEditIfMade.ExternalEditInteraction", "method": "HyperPdf.Desktop.ShellLauncher.OpenFile" },
+    { "bind": "PageTools.SaveImageInteraction", "files": { "title": "Save the picture as", "save": true, "filters": [ { "name": "PNG pictures", "patterns": [ "*.png" ] } ] } }
+  ],
+  "root": {
+    "type": "TabPage",
+    "header": { "bind": "Title" },
+    "isClosable": true,
+    "children": [
+      {
+        "type": "Column",
+        "grow": 1,
+        "children": [
+          {
+            "type": "ToolBar",
+            "name": "navigation",
+            "isVisible": { "bind": "ShowsToolBars" },
+            "wrap": true,
+            "children": [
+              { "type": "ToolButton", "name": "sidebar", "text": "Sidebar", "iconName": "Sidebar", "showText": true, "isToggle": true, "isChecked": { "bind": "SidebarVisible", "mode": "twoWay" } },
+              { "type": "Button", "name": "find", "text": "Find", "iconName": "Search", "clicked": { "command": "FindCommand" } },
+              { "type": "Button", "name": "back", "text": "Back", "iconName": "Back", "clicked": { "command": "GoBackCommand" } },
+              { "type": "Button", "name": "forward", "text": "Forward", "iconName": "Forward", "clicked": { "command": "GoForwardCommand" } },
+              { "type": "HyperPdf.Desktop.Controls.PageNavigator", "name": "navigator", "entry": { "bind": "PageEntry", "mode": "twoWay" }, "first": { "bind": "FirstPageCommand" }, "previous": { "bind": "PreviousPageCommand" }, "go": { "bind": "GoToPageEntryCommand" }, "next": { "bind": "NextPageCommand" }, "last": { "bind": "LastPageCommand" } },
+              { "type": "Button", "name": "zoomOut", "text": "Zoom out", "iconName": "ZoomOut", "clicked": { "command": "ZoomOutCommand" } },
+              { "type": "Label", "name": "zoomText", "text": { "bind": "ZoomText" } },
+              { "type": "Button", "name": "zoomIn", "text": "Zoom in", "iconName": "ZoomIn", "clicked": { "command": "ZoomInCommand" } },
+              { "type": "Button", "name": "fitWidth", "text": "Fit width", "iconName": "FitWidth", "clicked": { "command": "FitWidthCommand" } },
+              { "type": "Button", "name": "fitPage", "text": "Fit page", "iconName": "FitPage", "clicked": { "command": "FitPageCommand" } },
+              { "type": "Button", "name": "save", "text": "Save", "iconName": "Save", "clicked": { "command": "SaveCommand" } },
+              { "type": "Button", "name": "print", "text": "Print", "iconName": "Print", "clicked": { "command": "PrintCommand" } }
+            ]
+          },
+          {
+            "type": "HyperPdf.Desktop.Controls.UnlockBar",
+            "name": "password",
+            "isVisible": { "bind": "NeedsPassword" },
+            "prompt": "This document is locked. Enter its password to open it.",
+            "password": { "bind": "PasswordEntry", "mode": "twoWay" },
+            "openText": "Open",
+            "submitted": { "command": "SubmitPasswordCommand" }
+          },
+          { "type": "Label", "name": "error", "text": { "bind": "ErrorMessage" }, "isVisible": { "bind": "ErrorMessage", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          {
+            "type": "HyperPdf.Desktop.Controls.UnlockBar",
+            "name": "certificate",
+            "isVisible": { "bind": "NeedsCertificate" },
+            "prompt": "This document is locked to a certificate. Choose yours to open it.",
+            "filePlaceholder": "Certificate file",
+            "filePath": { "bind": "CertificatePathEntry", "mode": "twoWay" },
+            "browseText": "Browse…",
+            "browsed": { "command": "BrowseCertificateCommand" },
+            "passwordPlaceholder": "Certificate password",
+            "password": { "bind": "CertificatePasswordEntry", "mode": "twoWay" },
+            "openText": "Open",
+            "submitted": { "command": "SubmitCertificateCommand" },
+            "error": { "bind": "CertificateError" }
+          },
+          {
+            "type": "Row",
+            "name": "languageBar",
+            "isVisible": { "bind": "TextRecognitionInUse.IsLanguageBarOpen" },
+            "children": [
+              { "type": "Label", "name": "languageBarText", "text": { "bind": "TextRecognitionInUse.LanguageBarText" } },
+              { "type": "Button", "name": "confirmLanguage", "text": { "bind": "TextRecognitionInUse.LanguageActionText" }, "clicked": { "command": "TextRecognition.ConfirmLanguageCommand" } },
+              { "type": "Button", "name": "manageLanguages", "text": "Manage languages…", "clicked": { "command": "TextRecognition.ManageLanguagesCommand" } },
+              { "type": "Button", "name": "closeLanguageBar", "text": "Close", "clicked": { "command": "TextRecognition.CloseLanguageBarCommand" } }
+            ]
+          },
+          {
+            "type": "Column",
+            "name": "toolStates",
+            "spacing": 0,
+            "children": [
+              {
+                "type": "Column",
+                "isVisible": { "bind": "FillAndSignIfMade.IsActive" },
+                "children": [
+                  { "type": "Column", "contentView": "FillAndSignIfMade" },
+                  { "type": "Button", "name": "certificateSign", "text": "Sign with a certificate…", "clicked": { "command": "Signatures.SignWithCertificateCommand" } }
+                ]
+              },
+              { "type": "Column", "contentView": { "bind": "SignaturesIfMade", "view": "HyperPdf.Desktop.Views.SignatureBarView" } },
+              { "type": "Column", "contentView": { "bind": "ReadAloudIfMade", "view": "HyperPdf.Desktop.Views.ReadAloudBarView" } },
+              { "type": "Column", "contentView": "PageTools" },
+              { "type": "Column", "contentView": "MeasureIfMade" }
+            ]
+          },
+          {
+            "type": "HyperPdf.Desktop.Controls.NoticeBar",
+            "name": "documentNotice",
+            "message": { "bind": "Notice" },
+            "dismissed": { "command": "DismissNoticeCommand" }
+          },
+          {
+            "type": "WrapPanel",
+            "name": "reloadBar",
+            "isVisible": { "bind": "HasPendingReload" },
+            "children": [
+              { "type": "Label", "text": "This file has changed on disk." },
+              { "type": "Button", "name": "reload", "text": "Reload", "clicked": { "command": "ReloadCommand" } },
+              { "type": "Button", "name": "keepVersion", "text": "Keep this version", "clicked": { "command": "DismissReloadCommand" } }
+            ]
+          },
+          {
+            "type": "HyperPdf.Desktop.Controls.NoticeBar",
+            "name": "integrityNotice",
+            "kind": "warning",
+            "message": { "bind": "Notices.IntegrityNotice" },
+            "dismissed": { "command": "Notices.DismissIntegrityNoticeCommand" }
+          },
+          {
+            "type": "HyperPdf.Desktop.Controls.NoticeBar",
+            "name": "contentWarning",
+            "kind": "warning",
+            "message": { "bind": "Notices.ContentWarning" },
+            "dismissed": { "command": "Notices.DismissContentWarningCommand" }
+          },
+          {
+            "type": "HyperPdf.Desktop.Controls.NoticeBar",
+            "name": "requirementNotice",
+            "kind": "warning",
+            "message": { "bind": "Notices.RequirementNotice" },
+            "details": { "bind": "Notices.RequirementDetails" },
+            "toggleText": "Show or hide details",
+            "toggled": { "command": "Notices.ToggleRequirementDetailsCommand" },
+            "dismissed": { "command": "Notices.DismissRequirementNoticeCommand" }
+          },
+          {
+            "type": "HyperPdf.Desktop.Controls.NoticeBar",
+            "name": "repairNotice",
+            "message": { "bind": "Notices.RepairNotice" },
+            "details": { "bind": "Notices.RepairDetails" },
+            "toggleText": "Show or hide details",
+            "toggled": { "command": "Notices.ToggleRepairDetailsCommand" },
+            "dismissed": { "command": "Notices.DismissRepairNoticeCommand" }
+          },
+          {
+            "type": "Row",
+            "name": "separations",
+            "isVisible": { "bind": "Separations.HasSeparations" },
+            "children": [
+              { "type": "Label", "name": "separationText", "text": { "bind": "Separations.Description" } },
+              { "type": "ComboBox", "name": "colorant", "items": { "bind": "Separations.Colorants" }, "selectedIndex": { "bind": "Separations.SelectedIndex", "mode": "twoWay" } },
+              { "type": "Label", "name": "separationSummary", "text": { "bind": "Separations.Summary" } }
+            ]
+          },
+          {
+            "type": "Row",
+            "name": "body",
+            "grow": 1,
+            "children": [
+              {
+                "type": "Column",
+                "name": "sidebarPane",
+                "width": 320,
+                "isVisible": { "bind": "SidebarVisible" },
+                "children": [
+                  {
+                    "type": "WrapPanel",
+                    "name": "sidebarModes",
+                    "children": [
+                      { "type": "ToolButton", "text": "Pages", "iconName": "Thumbnails", "showText": true, "isToggle": true, "isChecked": { "bind": "IsThumbnailsMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Bookmarks", "iconName": "Outline", "showText": true, "isToggle": true, "isChecked": { "bind": "IsOutlineMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Search", "iconName": "Search", "showText": true, "isToggle": true, "isChecked": { "bind": "IsSearchMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Comments", "iconName": "Annotations", "showText": true, "isToggle": true, "isChecked": { "bind": "IsAnnotationsMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Attachments", "iconName": "Attachment", "showText": true, "isToggle": true, "isChecked": { "bind": "IsAttachmentsMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Layers", "iconName": "Layers", "showText": true, "isToggle": true, "isChecked": { "bind": "IsLayersMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Tags", "iconName": "Tags", "showText": true, "isToggle": true, "isChecked": { "bind": "IsTagsMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Parts", "iconName": "Parts", "showText": true, "isToggle": true, "isChecked": { "bind": "IsPartsMode", "mode": "twoWay" } },
+                      { "type": "ToolButton", "text": "Media", "iconName": "Media", "showText": true, "isToggle": true, "isChecked": { "bind": "IsMediaMode", "mode": "twoWay" } }
+                    ]
+                  },
+                  {
+                    "type": "TileView",
+                    "name": "pageList",
+                    "grow": 1,
+                    "tileSize": 160,
+                    "isVisible": { "bind": "IsThumbnailsMode" },
+                    "tiles": { "bind": "PageTiles" },
+                    "selectedIndex": { "bind": "SelectedPageTile", "mode": "twoWay" }
+                  },
+                  {
+                    "type": "Column",
+                    "name": "outlinePane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsOutlineMode" },
+                    "children": [
+                      { "type": "Label", "kind": "hint", "text": "This document has no bookmarks.", "isVisible": { "bind": "HasOutline", "invert": true } },
+                      { "type": "TreeView", "name": "outline", "grow": 1, "itemTree": { "bind": "Outline", "text": "Title", "children": "Children", "selected": "SelectedOutlineItem" } }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "searchPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsSearchMode" },
+                    "children": [
+                      { "type": "TextField", "name": "searchQuery", "kind": "search", "placeholder": "Find in this document", "text": { "bind": "Search.Query", "mode": "twoWay" } },
+                      { "type": "CheckBox", "text": "Match case", "isChecked": { "bind": "Search.MatchCase", "mode": "twoWay" } },
+                      { "type": "CheckBox", "text": "Whole words only", "isChecked": { "bind": "Search.WholeWord", "mode": "twoWay" } },
+                      { "type": "CheckBox", "text": "Ignore accents", "isChecked": { "bind": "Search.IgnoreDiacritics", "mode": "twoWay" } },
+                      { "type": "Label", "name": "searchStatus", "kind": "hint", "text": { "bind": "Search.Status" } },
+                      {
+                        "type": "WrapPanel",
+                        "name": "searchActions",
+                        "children": [
+                          { "type": "Button", "name": "stopSearch", "text": "Stop and keep results", "isVisible": { "bind": "Search.IsSearching" }, "clicked": { "command": "Search.StopSearchCommand" } },
+                          { "type": "Button", "name": "saveResults", "text": "Save results as CSV…", "clicked": { "command": "Search.SaveResultsCommand" } }
+                        ]
+                      },
+                      { "type": "ListView", "name": "searchResults", "grow": 1, "itemList": { "bind": "Search.Results", "text": "Caption", "selected": "Search.SelectedResult" } }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "commentsPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsAnnotationsMode" },
+                    "children": [
+                      { "type": "TextField", "name": "commentFilter", "kind": "search", "placeholder": "Filter comments", "text": { "bind": "Annotations.FilterText", "mode": "twoWay" } },
+                      { "type": "Label", "kind": "hint", "text": "No comments match.", "isVisible": { "bind": "Annotations.NoMatches" } },
+                      { "type": "ListView", "name": "comments", "grow": 1, "itemList": { "bind": "Annotations.VisibleItems", "text": "Summary", "activated": "Annotations.GoToCommand" } }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "attachmentsPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsAttachmentsMode" },
+                    "children": [
+                      { "type": "Label", "kind": "hint", "text": { "bind": "Attachments.PortfolioText" }, "isVisible": { "bind": "Attachments.ShowsPortfolio" } },
+                      { "type": "ListView", "name": "attachments", "grow": 1, "itemList": { "bind": "Attachments.Items", "text": "Name", "selected": "Attachments.Selected" } },
+                      {
+                        "type": "WrapPanel",
+                        "children": [
+                          { "type": "Button", "text": "Open", "clicked": { "command": "Attachments.OpenSelectedCommand" } },
+                          { "type": "Button", "text": "Save a copy", "clicked": { "command": "Attachments.SaveCommand" } },
+                          { "type": "Button", "text": "Attach files", "clicked": { "command": "Attachments.AttachFilesCommand" } },
+                          { "type": "Button", "text": "Take it out", "clicked": { "command": "Attachments.RemoveSelectedCommand" } }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "layersPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsLayersMode" },
+                    "children": [
+                      { "type": "ComboBox", "name": "layerConfiguration", "items": { "bind": "Layers.ConfigurationNames" }, "selectedIndex": { "bind": "Layers.SelectedConfigurationIndex", "mode": "twoWay" }, "isVisible": { "bind": "Layers.HasConfigurations" } },
+                      { "type": "TreeView", "name": "layers", "grow": 1, "itemTree": { "bind": "Layers.Items", "text": "SpokenName", "children": "Children", "selected": "Layers.SelectedLayer" } },
+                      {
+                        "type": "WrapPanel",
+                        "children": [
+                          { "type": "Button", "text": "Show or hide", "clicked": { "command": "Layers.ToggleLayerCommand", "parameter": { "bind": "Layers.SelectedLayer" } } },
+                          { "type": "Button", "text": "Show only this", "clicked": { "command": "Layers.ShowOnlyCommand", "parameter": { "bind": "Layers.SelectedLayer" } } },
+                          { "type": "Button", "text": "Reset", "clicked": { "command": "Layers.ResetCommand" } }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "tagsPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsTagsMode" },
+                    "children": [
+                      { "type": "ListView", "name": "tags", "grow": 1, "itemList": { "bind": "Tags.Items", "text": "Row", "selected": "Tags.SelectedItem" } }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "partsPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsPartsMode" },
+                    "children": [
+                      { "type": "TreeView", "name": "parts", "grow": 1, "itemTree": { "bind": "Parts.Parts", "text": "Name", "children": "Children", "selected": "Parts.SelectedPart" } },
+                      { "type": "ListView", "name": "threads", "isVisible": { "bind": "Parts.HasThreads" }, "itemList": { "bind": "Parts.Threads", "text": "Title", "selected": "Parts.SelectedThread" } },
+                      { "type": "Label", "name": "partPlace", "kind": "hint", "text": { "bind": "Parts.PlaceText" } },
+                      {
+                        "type": "Row",
+                        "children": [
+                          { "type": "Button", "text": "Previous", "clicked": { "command": "Parts.PreviousPlaceCommand" } },
+                          { "type": "Button", "text": "Next", "clicked": { "command": "Parts.NextPlaceCommand" } }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Column",
+                    "name": "mediaPane",
+                    "grow": 1,
+                    "isVisible": { "bind": "IsMediaMode" },
+                    "children": [
+                      { "type": "ListView", "name": "media", "grow": 1, "itemList": { "bind": "Media.Items", "text": "Name", "selected": "Media.Selected" } },
+                      {
+                        "type": "WrapPanel",
+                        "children": [
+                          { "type": "Button", "text": "Play here", "clicked": { "command": "Media.ShowPlayerCommand" } },
+                          { "type": "Button", "text": "Open with another app", "clicked": { "command": "Media.OpenSelectedCommand" } },
+                          { "type": "Button", "text": "Save a copy", "clicked": { "command": "Media.SaveCommand" } }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              { "type": "Column", "name": "focusColumn", "grow": 1, "isVisible": { "bind": "FocusModeIfMade.IsOn" }, "contentView": { "bind": "FocusModeIfMade", "view": "HyperPdf.Desktop.Views.FocusModeView" } },
+              {
+                "type": "SheetView",
+                "name": "pages",
+                "isVisible": { "bind": "FocusModeIfMade.IsOn", "invert": true },
+                "grow": 1,
+                "source": { "bind": "Sheets" },
+                "renderer": { "bind": "SheetRenderer", "mode": "oneTime" },
+                "zoom": { "bind": "Zoom" },
+                "zoomChanged": { "command": "ReportUserZoomCommand" },
+                "fit": { "bind": "ZoomMode" },
+                "tone": { "bind": "PageTone", "convert": "HyperPdf.Desktop.Views.PageToneValues.ToSheetTone" },
+                "currentSheet": { "bind": "CurrentPageIndex" },
+                "currentSheetChanged": { "command": "ReportScrolledPageCommand" },
+                "marks": { "bind": "PageMarks" },
+                "sheetClicked": { "command": "ClickPageCommand" },
+                "pointerMode": { "bind": "PagePointerMode" },
+                "spanChosen": { "command": "ChooseOnPagesCommand" },
+                "shownArea": { "bind": "ShownArea" },
+                "contextRequested": { "command": "PreparePageMenuCommand" },
+                "contextMenu": { "type": "Menu", "itemViews": "PageMenu" }
+              },
+              {
+                "type": "Column",
+                "name": "textPanel",
+                "width": 320,
+                "isVisible": { "bind": "AnnotationsInUse.IsEditingText" },
+                "children": [
+                  { "type": "Label", "kind": "heading", "text": "Text on the page" },
+                  { "type": "TextField", "name": "pageText", "kind": "multiLine", "rows": 6, "placeholder": "Type the text to write on the page", "text": { "bind": "AnnotationsInUse.EditingText", "mode": "twoWay" } },
+                  {
+                    "type": "WrapPanel",
+                    "children": [
+                      { "type": "Button", "text": "Bold", "clicked": { "command": "AnnotationsInUse.ToggleBoldCommand" } },
+                      { "type": "Button", "text": "Italic", "clicked": { "command": "AnnotationsInUse.ToggleItalicCommand" } },
+                      { "type": "Button", "text": "Larger", "clicked": { "command": "AnnotationsInUse.GrowTextCommand" } },
+                      { "type": "Button", "text": "Smaller", "clicked": { "command": "AnnotationsInUse.ShrinkTextCommand" } },
+                      { "type": "Button", "text": "More settings…", "clicked": { "command": "AnnotationsInUse.EditTextPropertiesCommand" } }
+                    ]
+                  },
+                  {
+                    "type": "WrapPanel",
+                    "children": [
+                      { "type": "Button", "text": "Done", "isDefault": true, "clicked": { "command": "AnnotationsInUse.FinishTextCommand" } },
+                      { "type": "Button", "text": "Cancel", "clicked": { "command": "AnnotationsInUse.DropTextCommand" } }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

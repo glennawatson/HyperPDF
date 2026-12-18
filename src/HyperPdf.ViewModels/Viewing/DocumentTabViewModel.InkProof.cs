@@ -21,7 +21,7 @@ public sealed partial class DocumentTabViewModel
     {
         var page = CurrentPageIndex;
         return TryGetDocument() is { } document && (uint)page < (uint)document.PageCount && DocumentFeature<IPageInkPreview>.Get(document) is { } preview
-            ? Signal.FromAsync(token => preview.ReadInksAsync(page, token)).SubscribeOn(TaskPoolSequencer.Default)
+            ? Signal.FromAsync(token => preview.ReadInksAsync(page, token), LifetimeToken).SubscribeOn(TaskPoolSequencer.Default)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .SwitchMap(inks => InkProofInteraction.Handle(new(preview.Open(page, inks), inks)).ToSignal())
                 .Select(static _ => RxVoid.Default)

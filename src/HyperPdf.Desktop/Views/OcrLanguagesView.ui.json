@@ -1,0 +1,36 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.OcrLanguagesView",
+  "viewModel": "HyperPdf.ViewModels.Preferences.OcrLanguagesViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Text recognition languages",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "note", "text": { "bind": "Note", "mode": "oneTime" } },
+          { "type": "Label", "text": "Tick the languages your documents are written in." },
+          {
+            "type": "ScrollView",
+            "name": "languagesScroll",
+            "height": 320,
+            "children": [
+              { "type": "Column", "name": "languages", "isEnabled": { "bind": "IsEngineInstalled", "mode": "oneTime" }, "itemViews": "Items" }
+            ]
+          },
+          { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsDownloading" }, "value": { "bind": "DownloadProgress" } },
+          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "accept" },
+              { "type": "Button", "name": "removeUnticked", "text": "Remove unticked downloads", "clicked": { "command": "RemoveUntickedCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop download", "isVisible": { "bind": "IsDownloading" }, "clicked": { "command": "StopDownloadCommand" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

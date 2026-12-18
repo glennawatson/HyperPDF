@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.ViewModels.Output;
 using HyperPdf.ViewModels.Sidebar;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI.Primitives;
 using ReactiveUI.SourceGenerators;
 

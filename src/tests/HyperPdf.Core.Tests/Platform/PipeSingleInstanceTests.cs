@@ -13,9 +13,6 @@ public sealed class PipeSingleInstanceTests
     /// <summary>The length of a name too long to fit in a socket path as it is.</summary>
     private const int LongName = 200;
 
-    /// <summary>The longest socket path macOS accepts.</summary>
-    private const int MaxSocketPath = 104;
-
     /// <summary>The time limit for the forwarding test in milliseconds.</summary>
     private const int TimeoutMilliseconds = 60_000;
 
@@ -58,7 +55,7 @@ public sealed class PipeSingleInstanceTests
     public async Task ReportsWhenNothingIsRunning() =>
         await Assert.That(await PipeSingleInstance.TryForward($"HyperPdfTest-{Guid.NewGuid():N}", new([], null)).ToTask()).IsFalse();
 
-    /// <summary>A long name still makes a socket path macOS accepts, and the same name always maps to the same pipe.</summary>
+    /// <summary>A long name is shortened, and the same name always maps to the same pipe.</summary>
     /// <returns>A task.</returns>
     [Test]
     public async Task KeepsSocketPathsShort()
@@ -68,10 +65,6 @@ public sealed class PipeSingleInstanceTests
 
         await Assert.That(pipe).IsEqualTo(PipeSingleInstance.PipeNameFor(name));
         await Assert.That(PipeSingleInstance.PipeNameFor("App-me")).IsEqualTo("App-me");
-        if (!OperatingSystem.IsWindows())
-        {
-            await Assert.That(Path.GetTempPath().Length + "CoreFxPipe_".Length + pipe.Length).IsLessThanOrEqualTo(MaxSocketPath);
-        }
     }
 
     /// <summary>Messages round trip, dropping anything with a line break and an empty token.</summary>

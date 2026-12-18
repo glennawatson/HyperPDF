@@ -22,18 +22,8 @@ public static unsafe class CupsPrinting
     /// <summary>The option holding a printer's description.</summary>
     private const string InfoOption = "printer-info";
 
-    /// <summary>The libcups file names, most specific first.</summary>
-    private static readonly string[] Candidates = OperatingSystem.IsMacOS() ? ["/usr/lib/libcups.2.dylib", "libcups.2.dylib"] : ["libcups.so.2", "libcups.so"];
-
     /// <summary>Gets a value indicating whether libcups can be loaded.</summary>
-    public static bool IsAvailable
-    {
-        get
-        {
-            NativeLibraries.Register(typeof(CupsPrinting).Assembly, NativeMethods.Library, Candidates);
-            return NativeLibraries.TryLoad(typeof(CupsPrinting).Assembly, NativeMethods.Library);
-        }
-    }
+    public static bool IsAvailable => NativeMethods.IsLoaded;
 
     /// <summary>Gets the printers, the default first.</summary>
     /// <returns>The printers; empty when CUPS is not installed or not running.</returns>

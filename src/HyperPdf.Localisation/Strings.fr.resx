@@ -75,23 +75,50 @@
   <data name="1 thing to look at." xml:space="preserve">
     <value>1 point à vérifier.</value>
   </data>
+  <data name="1. Load the signer's certificates" xml:space="preserve">
+    <value>1. Charger les certificats du signataire</value>
+  </data>
   <data name="1. The signer" xml:space="preserve">
     <value>1. Le signataire</value>
+  </data>
+  <data name="10 Points" xml:space="preserve">
+    <value>10 points</value>
   </data>
   <data name="10 pt" xml:space="preserve">
     <value>10 pt</value>
   </data>
+  <data name="100%" xml:space="preserve">
+    <value>100 %</value>
+  </data>
+  <data name="100% Solid" xml:space="preserve">
+    <value>Opacité 100 %</value>
+  </data>
   <data name="11 pt" xml:space="preserve">
     <value>11 pt</value>
+  </data>
+  <data name="12 Points" xml:space="preserve">
+    <value>12 points</value>
   </data>
   <data name="12 pt" xml:space="preserve">
     <value>12 pt</value>
   </data>
+  <data name="125%" xml:space="preserve">
+    <value>125 %</value>
+  </data>
+  <data name="14 Points" xml:space="preserve">
+    <value>14 points</value>
+  </data>
   <data name="14 pt" xml:space="preserve">
     <value>14 pt</value>
   </data>
+  <data name="150%" xml:space="preserve">
+    <value>150 %</value>
+  </data>
   <data name="16 pt" xml:space="preserve">
     <value>16 pt</value>
+  </data>
+  <data name="18 Points" xml:space="preserve">
+    <value>18 points</value>
   </data>
   <data name="2 pixels" xml:space="preserve">
     <value>2 pixels</value>
@@ -99,14 +126,32 @@
   <data name="2. Prepare and sign" xml:space="preserve">
     <value>2. Préparer et signer</value>
   </data>
+  <data name="2. Prepare the signature and save what the signer needs" xml:space="preserve">
+    <value>2. Préparer la signature et enregistrer ce dont le signataire a besoin</value>
+  </data>
+  <data name="200%" xml:space="preserve">
+    <value>200 %</value>
+  </data>
+  <data name="24 Points" xml:space="preserve">
+    <value>24 points</value>
+  </data>
   <data name="25% (standard)" xml:space="preserve">
     <value>25% (standard)</value>
+  </data>
+  <data name="25% Solid" xml:space="preserve">
+    <value>Opacité 25 %</value>
   </data>
   <data name="3 pixels" xml:space="preserve">
     <value>3 pixels</value>
   </data>
+  <data name="3. Choose what the signer gave back and finish" xml:space="preserve">
+    <value>3. Choisir ce que le signataire a renvoyé et terminer</value>
+  </data>
   <data name="3. Finish" xml:space="preserve">
     <value>3. Terminer</value>
+  </data>
+  <data name="36 Points" xml:space="preserve">
+    <value>36 points</value>
   </data>
   <data name="3D models are not shown." xml:space="preserve">
     <value>Les modèles 3D ne sont pas affichés.</value>
@@ -116,6 +161,24 @@
   </data>
   <data name="3D models in U3D format" xml:space="preserve">
     <value>Modèles 3D au format U3D</value>
+  </data>
+  <data name="400%" xml:space="preserve">
+    <value>400 %</value>
+  </data>
+  <data name="50%" xml:space="preserve">
+    <value>50 %</value>
+  </data>
+  <data name="50% Solid" xml:space="preserve">
+    <value>Opacité 50 %</value>
+  </data>
+  <data name="75%" xml:space="preserve">
+    <value>75 %</value>
+  </data>
+  <data name="75% Solid" xml:space="preserve">
+    <value>Opacité 75 %</value>
+  </data>
+  <data name="8 Points" xml:space="preserve">
+    <value>8 points</value>
   </data>
   <data name="9 pt" xml:space="preserve">
     <value>9 pt</value>
@@ -149,6 +212,9 @@
   </data>
   <data name="A good size with little visible change. Pictures are scaled to about 200 dots per inch. Best for most files." xml:space="preserve">
     <value>Une bonne taille avec peu de changements visibles. Les images sont réduites à environ 200 points par pouce. Recommandé pour la plupart des fichiers.</value>
+  </data>
+  <data name="A language tag such as en-AU, when this part differs from the document" xml:space="preserve">
+    <value>Un code de langue tel que en-AU, quand cette partie diffère du document</value>
   </data>
   <data name="A line or shape is removed only when a mark covers all of it." xml:space="preserve">
     <value>Une ligne ou forme n’est supprimée que si une marque la recouvre entièrement.</value>
@@ -339,6 +405,9 @@
   <data name="Add a _Header…" xml:space="preserve">
     <value>Ajouter un _en-tête…</value>
   </data>
+  <data name="Add a _Horizontal Guide…" xml:space="preserve">
+    <value>Ajouter un repère _horizontal…</value>
+  </data>
   <data name="Add a _Line" xml:space="preserve">
     <value>Ajouter une _ligne</value>
   </data>
@@ -347,6 +416,9 @@
   </data>
   <data name="Add a _Rectangle" xml:space="preserve">
     <value>Ajouter un _rectangle</value>
+  </data>
+  <data name="Add a _Vertical Guide…" xml:space="preserve">
+    <value>Ajouter un repère _vertical…</value>
   </data>
   <data name="Add a _Watermark…" xml:space="preserve">
     <value>Ajouter un _filigrane…</value>
@@ -384,6 +456,12 @@
   <data name="Add copies of the selected pages after the selection." xml:space="preserve">
     <value>Ajoutez des copies des pages sélectionnées après la sélection.</value>
   </data>
+  <data name="Add fields" xml:space="preserve">
+    <value>Ajouter les champs</value>
+  </data>
+  <data name="Add fillable fields" xml:space="preserve">
+    <value>Ajouter des champs à remplir</value>
+  </data>
   <data name="Add it" xml:space="preserve">
     <value>L'ajouter</value>
   </data>
@@ -397,6 +475,9 @@
     <value>Ajouter des images comme pages…</value>
   </data>
   <data name="Add tags worked out from the layout" xml:space="preserve">
+    <value>Ajouter des balises déduites de la mise en page</value>
+  </data>
+  <data name="Add tags worked out from the page layout" xml:space="preserve">
     <value>Ajouter des balises déduites de la mise en page</value>
   </data>
   <data name="Add text" xml:space="preserve">
@@ -555,6 +636,9 @@
   <data name="Any line or shape a mark touches is removed, which can include backgrounds." xml:space="preserve">
     <value>Toute ligne ou forme touchée par une marque est supprimée, y compris les arrière-plans éventuels.</value>
   </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Apparence</value>
+  </data>
   <data name="Application version" xml:space="preserve">
     <value>Version de l’application</value>
   </data>
@@ -570,6 +654,9 @@
   <data name="Apply _Redactions…" xml:space="preserve">
     <value>Appliquer les _caviardages…</value>
   </data>
+  <data name="Apply redactions" xml:space="preserve">
+    <value>Appliquer les caviardages</value>
+  </data>
   <data name="Apply redactions to {0}" xml:space="preserve">
     <value>Appliquer les caviardages à {0}</value>
   </data>
@@ -578,6 +665,12 @@
   </data>
   <data name="Approve: allow any later change" xml:space="preserve">
     <value>Approuver : autoriser toute modification ultérieure</value>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>Approuvé</value>
+  </data>
+  <data name="Archive level" xml:space="preserve">
+    <value>Niveau d'archivage</value>
   </data>
   <data name="Archive standard" xml:space="preserve">
     <value>Norme d'archivage</value>
@@ -642,6 +735,9 @@
   <data name="Attach a file" xml:space="preserve">
     <value>Joindre un fichier</value>
   </data>
+  <data name="Attach files" xml:space="preserve">
+    <value>Joindre des fichiers</value>
+  </data>
   <data name="Attached 1 file." xml:space="preserve">
     <value>1 fichier joint.</value>
   </data>
@@ -669,11 +765,17 @@
   <data name="Average pixels when shrinking big pictures" xml:space="preserve">
     <value>Moyenner les pixels lors de la réduction des grandes images</value>
   </data>
+  <data name="Average the pixels of shrunk pictures" xml:space="preserve">
+    <value>Faire la moyenne des pixels des images réduites</value>
+  </data>
   <data name="Azure AI Speech with your own key" xml:space="preserve">
     <value>Azure AI Speech avec votre propre clé</value>
   </data>
   <data name="Azure Speech key" xml:space="preserve">
     <value>Clé Azure Speech</value>
+  </data>
+  <data name="Azure key" xml:space="preserve">
+    <value>Clé Azure</value>
   </data>
   <data name="Azure region" xml:space="preserve">
     <value>Région Azure</value>
@@ -699,6 +801,9 @@
   <data name="Back 10 s" xml:space="preserve">
     <value>Reculer de 10 s</value>
   </data>
+  <data name="Back 10 seconds" xml:space="preserve">
+    <value>Reculer de 10 secondes</value>
+  </data>
   <data name="Back ten seconds" xml:space="preserve">
     <value>Reculer de dix secondes</value>
   </data>
@@ -714,8 +819,14 @@
   <data name="Balanced" xml:space="preserve">
     <value>Équilibré</value>
   </data>
+  <data name="Batch actions" xml:space="preserve">
+    <value>Actions par lots</value>
+  </data>
   <data name="Below 7 to 1, which can be hard to read." xml:space="preserve">
     <value>Inférieur à 7 pour 1, ce qui peut être difficile à lire.</value>
+  </data>
+  <data name="Bevelled Corners" xml:space="preserve">
+    <value>Coins biseautés</value>
   </data>
   <data name="Bibliography entry" xml:space="preserve">
     <value>Entrée bibliographique</value>
@@ -723,8 +834,14 @@
   <data name="Bigger" xml:space="preserve">
     <value>Plus grand</value>
   </data>
+  <data name="Black" xml:space="preserve">
+    <value>Noir</value>
+  </data>
   <data name="Black and white" xml:space="preserve">
     <value>Noir et blanc</value>
+  </data>
+  <data name="Black to White Gradient, Left to Right" xml:space="preserve">
+    <value>Dégradé du noir au blanc, de gauche à droite</value>
   </data>
   <data name="Blank the covered part" xml:space="preserve">
     <value>Effacer la partie recouverte</value>
@@ -747,6 +864,12 @@
   <data name="Blue" xml:space="preserve">
     <value>Bleu</value>
   </data>
+  <data name="Blue to White Gradient, Left to Right" xml:space="preserve">
+    <value>Dégradé du bleu au blanc, de gauche à droite</value>
+  </data>
+  <data name="Blue to White Gradient, Top to Bottom" xml:space="preserve">
+    <value>Dégradé du bleu au blanc, de haut en bas</value>
+  </data>
   <data name="Bol_d" xml:space="preserve">
     <value>_Gras</value>
   </data>
@@ -762,8 +885,17 @@
   <data name="Booklet (fold in half)" xml:space="preserve">
     <value>Livret (plié en deux)</value>
   </data>
+  <data name="Bookmarks" xml:space="preserve">
+    <value>Signets</value>
+  </data>
   <data name="Box" xml:space="preserve">
     <value>Rectangle</value>
+  </data>
+  <data name="Boxes for one letter each, 0 for none" xml:space="preserve">
+    <value>Cases d'une lettre chacune, 0 pour aucune</value>
+  </data>
+  <data name="Bring Forward One Step" xml:space="preserve">
+    <value>Avancer d'un niveau</value>
   </data>
   <data name="Bring back the tool bars and sidebar. Shortcut: Esc or Ctrl+H" xml:space="preserve">
     <value>Réaffichez les barres d’outils et le volet latéral. Raccourci : Échap ou Ctrl+H</value>
@@ -780,6 +912,9 @@
   <data name="Bring the result back and save the signed copy…" xml:space="preserve">
     <value>Rapporter le résultat et enregistrer la copie signée…</value>
   </data>
+  <data name="Bring to the Front" xml:space="preserve">
+    <value>Mettre au premier plan</value>
+  </data>
   <data name="Brought forward one step." xml:space="preserve">
     <value>Avancé d'un plan.</value>
   </data>
@@ -788,6 +923,9 @@
   </data>
   <data name="Browsing the parts of a document" xml:space="preserve">
     <value>Parcours des parties d’un document</value>
+  </data>
+  <data name="Build local index" xml:space="preserve">
+    <value>Créer l'index local</value>
   </data>
   <data name="Build the file with room for the signature and work out the bytes your signer must sign." xml:space="preserve">
     <value>Préparer le fichier avec un espace réservé à la signature et déterminer les octets à faire signer par votre signataire.</value>
@@ -876,6 +1014,9 @@
   <data name="Certificates (.p12, .pfx)" xml:space="preserve">
     <value>Certificats (.p12, .pfx)</value>
   </data>
+  <data name="Certificates you asked to remember" xml:space="preserve">
+    <value>Certificats que vous avez demandé de mémoriser</value>
+  </data>
   <data name="Certify: allow form filling and signing" xml:space="preserve">
     <value>Certifier : autoriser le remplissage et la signature</value>
   </data>
@@ -885,6 +1026,9 @@
   <data name="Certify: allow no later change" xml:space="preserve">
     <value>Certifier : interdire toute modification ultérieure</value>
   </data>
+  <data name="Change It in Another Program…" xml:space="preserve">
+    <value>La modifier dans un autre programme…</value>
+  </data>
   <data name="Change a tag" xml:space="preserve">
     <value>Modifier une balise</value>
   </data>
@@ -893,6 +1037,12 @@
   </data>
   <data name="Change how wide the column of text is." xml:space="preserve">
     <value>Modifiez la largeur de la colonne de texte.</value>
+  </data>
+  <data name="Change initials…" xml:space="preserve">
+    <value>Modifier les initiales…</value>
+  </data>
+  <data name="Change signature…" xml:space="preserve">
+    <value>Modifier la signature…</value>
   </data>
   <data name="Change the Document _Details…" xml:space="preserve">
     <value>Modifier les _détails du document…</value>
@@ -917,6 +1067,9 @@
   </data>
   <data name="Change the pages" xml:space="preserve">
     <value>Modifier les pages</value>
+  </data>
+  <data name="Change the pages and their content" xml:space="preserve">
+    <value>Modifier les pages et leur contenu</value>
   </data>
   <data name="Change the picture in the other program and save it there. It changes here when you do." xml:space="preserve">
     <value>Modifiez l'image dans l'autre programme et enregistrez-la là-bas. Elle change ici en même temps.</value>
@@ -1005,8 +1158,17 @@
   <data name="Check accessibility tags" xml:space="preserve">
     <value>Vérifier les balises d’accessibilité</value>
   </data>
+  <data name="Check again" xml:space="preserve">
+    <value>Vérifier de nouveau</value>
+  </data>
+  <data name="Check signatures" xml:space="preserve">
+    <value>Vérifier les signatures</value>
+  </data>
   <data name="Check spelling in form fields" xml:space="preserve">
     <value>Vérifier l’orthographe dans les champs de formulaire</value>
+  </data>
+  <data name="Check spelling in form fields and notes" xml:space="preserve">
+    <value>Vérifier l'orthographe dans les champs et les notes</value>
   </data>
   <data name="Check spelling in forms and notes" xml:space="preserve">
     <value>Vérifier l'orthographe dans les formulaires et les notes</value>
@@ -1016,6 +1178,9 @@
   </data>
   <data name="Check the choices, choose where to save, then make the protected copy. The open file is never replaced." xml:space="preserve">
     <value>Vérifiez les choix, choisissez l’emplacement, puis créez la copie protégée. Le fichier ouvert n’est jamais remplacé.</value>
+  </data>
+  <data name="Check the recognised words" xml:space="preserve">
+    <value>Vérifier les mots reconnus</value>
   </data>
   <data name="Check the signatures again" xml:space="preserve">
     <value>Vérifier de nouveau les signatures</value>
@@ -1068,6 +1233,9 @@
   <data name="Choose a Picture of Your Signature" xml:space="preserve">
     <value>Choisir une image de votre signature</value>
   </data>
+  <data name="Choose a certificate" xml:space="preserve">
+    <value>Choisir un certificat</value>
+  </data>
   <data name="Choose a certificate file first." xml:space="preserve">
     <value>Choisissez d’abord un fichier de certificat.</value>
   </data>
@@ -1092,8 +1260,23 @@
   <data name="Choose a folder and the words to find." xml:space="preserve">
     <value>Choisissez un dossier et les mots à rechercher.</value>
   </data>
+  <data name="Choose a folder for the pictures" xml:space="preserve">
+    <value>Choisir un dossier pour les images</value>
+  </data>
+  <data name="Choose a folder for the split documents" xml:space="preserve">
+    <value>Choisir un dossier pour les documents divisés</value>
+  </data>
+  <data name="Choose a folder of documents" xml:space="preserve">
+    <value>Choisir un dossier de documents</value>
+  </data>
+  <data name="Choose a folder…" xml:space="preserve">
+    <value>Choisir un dossier…</value>
+  </data>
   <data name="Choose a part to go to its first page, or an article to read it place by place. The outline and page numbers still work." xml:space="preserve">
     <value>Choisissez une partie pour aller à sa première page, ou un article pour le lire passage par passage. Le plan et les numéros de page restent disponibles.</value>
+  </data>
+  <data name="Choose a picture" xml:space="preserve">
+    <value>Choisir une image</value>
   </data>
   <data name="Choose a picture file to use as a stamp, then click on the page to place it." xml:space="preserve">
     <value>Choisissez une image comme tampon, puis cliquez sur la page pour la placer.</value>
@@ -1101,8 +1284,14 @@
   <data name="Choose a picture of it…" xml:space="preserve">
     <value>Choisir une image…</value>
   </data>
+  <data name="Choose a picture of your signature" xml:space="preserve">
+    <value>Choisir une image de votre signature</value>
+  </data>
   <data name="Choose a picture of your signature from a folder." xml:space="preserve">
     <value>Choisissez une image de votre signature dans un dossier.</value>
+  </data>
+  <data name="Choose a picture…" xml:space="preserve">
+    <value>Choisir une image…</value>
   </data>
   <data name="Choose a plain approval, or certify the document and say which later changes are allowed." xml:space="preserve">
     <value>Choisissez une simple approbation, ou certifiez le document en précisant les modifications ultérieures autorisées.</value>
@@ -1130,6 +1319,18 @@
   </data>
   <data name="Choose certificate file" xml:space="preserve">
     <value>Choisir un fichier de certificat</value>
+  </data>
+  <data name="Choose documents to insert" xml:space="preserve">
+    <value>Choisir les documents à insérer</value>
+  </data>
+  <data name="Choose documents to merge" xml:space="preserve">
+    <value>Choisir les documents à fusionner</value>
+  </data>
+  <data name="Choose documents…" xml:space="preserve">
+    <value>Choisir des documents…</value>
+  </data>
+  <data name="Choose files to attach" xml:space="preserve">
+    <value>Choisir les fichiers à joindre</value>
   </data>
   <data name="Choose folder" xml:space="preserve">
     <value>Choisir un dossier</value>
@@ -1188,6 +1389,12 @@
   <data name="Choose picture files. Each becomes a PDF page after the selected page." xml:space="preserve">
     <value>Choisissez des fichiers image. Chacun devient une page PDF après la page sélectionnée.</value>
   </data>
+  <data name="Choose pictures" xml:space="preserve">
+    <value>Choisir des images</value>
+  </data>
+  <data name="Choose pictures to insert" xml:space="preserve">
+    <value>Choisir les images à insérer</value>
+  </data>
   <data name="Choose signer certificate files" xml:space="preserve">
     <value>Choisir les fichiers de certificat du signataire</value>
   </data>
@@ -1227,14 +1434,35 @@
   <data name="Choose the colours of the app, such as Calm, Dark or High contrast." xml:space="preserve">
     <value>Choisissez les couleurs de l’application, comme Apaisant, Sombre ou Contraste élevé.</value>
   </data>
+  <data name="Choose the document to compare with" xml:space="preserve">
+    <value>Choisir le document à comparer</value>
+  </data>
   <data name="Choose the document to show." xml:space="preserve">
     <value>Choisissez le document à afficher.</value>
+  </data>
+  <data name="Choose the documents" xml:space="preserve">
+    <value>Choisir les documents</value>
+  </data>
+  <data name="Choose the file the signer gave back" xml:space="preserve">
+    <value>Choisir le fichier renvoyé par le signataire</value>
+  </data>
+  <data name="Choose the file to import" xml:space="preserve">
+    <value>Choisir le fichier à importer</value>
+  </data>
+  <data name="Choose the file to load answers from" xml:space="preserve">
+    <value>Choisir le fichier des réponses à charger</value>
   </data>
   <data name="Choose the file your signer gave back, then choose where to save the signed copy." xml:space="preserve">
     <value>Choisissez le fichier renvoyé par votre signataire, puis l’emplacement de la copie signée.</value>
   </data>
   <data name="Choose the files that hold the signer's certificate and the certificates that lead to a trusted root." xml:space="preserve">
     <value>Choisissez les fichiers contenant le certificat du signataire et la chaîne de certificats vers une racine de confiance.</value>
+  </data>
+  <data name="Choose the filled forms" xml:space="preserve">
+    <value>Choisir les formulaires remplis</value>
+  </data>
+  <data name="Choose the folder to search" xml:space="preserve">
+    <value>Choisir le dossier à parcourir</value>
   </data>
   <data name="Choose the folder to search." xml:space="preserve">
     <value>Choisir le dossier à parcourir.</value>
@@ -1274,6 +1502,9 @@
   </data>
   <data name="Choose the pages and settings, then print. Shortcut: Ctrl+P" xml:space="preserve">
     <value>Choisir les pages et paramètres, puis imprimer. Raccourci : Ctrl+P</value>
+  </data>
+  <data name="Choose the signer's certificates" xml:space="preserve">
+    <value>Choisir les certificats du signataire</value>
   </data>
   <data name="Choose the signer's certificate…" xml:space="preserve">
     <value>Choisir le certificat du signataire…</value>
@@ -1338,6 +1569,9 @@
   <data name="Choose where to save the redacted copy, then apply the redactions and write it. The open file is never replaced." xml:space="preserve">
     <value>Choisissez où enregistrer la copie caviardée, puis appliquez les caviardages et enregistrez-la. Le fichier ouvert n’est jamais remplacé.</value>
   </data>
+  <data name="Choose where to save the results" xml:space="preserve">
+    <value>Choisir où enregistrer les résultats</value>
+  </data>
   <data name="Choose where to save the signed copy, then sign it." xml:space="preserve">
     <value>Choisissez où enregistrer la copie signée, puis signez-la.</value>
   </data>
@@ -1383,6 +1617,15 @@
   <data name="Cl_oud" xml:space="preserve">
     <value>N_uage</value>
   </data>
+  <data name="Clean Up This Scanned Page…" xml:space="preserve">
+    <value>Nettoyer cette page numérisée…</value>
+  </data>
+  <data name="Clean the paper" xml:space="preserve">
+    <value>Nettoyer le papier</value>
+  </data>
+  <data name="Clean up a scanned page" xml:space="preserve">
+    <value>Nettoyer une page numérisée</value>
+  </data>
   <data name="Clean-up" xml:space="preserve">
     <value>Nettoyage</value>
   </data>
@@ -1392,11 +1635,23 @@
   <data name="Clear Drawing" xml:space="preserve">
     <value>Effacer le dessin</value>
   </data>
+  <data name="Clear Guides on This Page" xml:space="preserve">
+    <value>Effacer les repères de cette page</value>
+  </data>
   <data name="Clear Recent List" xml:space="preserve">
     <value>Vider la liste des documents récents</value>
   </data>
+  <data name="Clear all" xml:space="preserve">
+    <value>Tout effacer</value>
+  </data>
+  <data name="Clear filters" xml:space="preserve">
+    <value>Effacer les filtres</value>
+  </data>
   <data name="Clear list" xml:space="preserve">
     <value>Vider la liste</value>
+  </data>
+  <data name="Clear local index" xml:space="preserve">
+    <value>Effacer l'index local</value>
   </data>
   <data name="Clear measurement" xml:space="preserve">
     <value>Effacer la mesure</value>
@@ -1406,6 +1661,9 @@
   </data>
   <data name="Clear the Measurement" xml:space="preserve">
     <value>Effacer la mesure</value>
+  </data>
+  <data name="Clear the drawing" xml:space="preserve">
+    <value>Effacer le dessin</value>
   </data>
   <data name="Clear the measurement you are making. Shortcut: Esc" xml:space="preserve">
     <value>Effacer la mesure en cours. Raccourci : Échap</value>
@@ -1451,6 +1709,9 @@
   </data>
   <data name="Close Preferences. Your changes are already kept. Shortcut: Esc" xml:space="preserve">
     <value>Fermez les préférences. Vos modifications sont déjà conservées. Raccourci : Échap</value>
+  </data>
+  <data name="Close Read Aloud" xml:space="preserve">
+    <value>Fermer la lecture à voix haute</value>
   </data>
   <data name="Close Tabs" xml:space="preserve">
     <value>Fermer les onglets</value>
@@ -1518,6 +1779,12 @@
   <data name="Colour" xml:space="preserve">
     <value>Couleur</value>
   </data>
+  <data name="Colour Burn" xml:space="preserve">
+    <value>Densité couleur +</value>
+  </data>
+  <data name="Colour Dodge" xml:space="preserve">
+    <value>Densité couleur -</value>
+  </data>
   <data name="Colour scheme" xml:space="preserve">
     <value>Jeu de couleurs</value>
   </data>
@@ -1530,6 +1797,12 @@
   <data name="Colour: {0}" xml:space="preserve">
     <value>Couleur : {0}</value>
   </data>
+  <data name="Colours" xml:space="preserve">
+    <value>Couleurs</value>
+  </data>
+  <data name="Columns covered" xml:space="preserve">
+    <value>Colonnes couvertes</value>
+  </data>
   <data name="Columns the cell spans" xml:space="preserve">
     <value>Colonnes couvertes par la cellule</value>
   </data>
@@ -1539,8 +1812,17 @@
   <data name="Comb boxes (0 for none)" xml:space="preserve">
     <value>Cases de peigne (0 pour aucune)</value>
   </data>
+  <data name="Combine Form _Responses into CSV…" xml:space="preserve">
+    <value>Regrouper les _réponses aux formulaires en CSV…</value>
+  </data>
   <data name="Comes from" xml:space="preserve">
     <value>Provient de</value>
+  </data>
+  <data name="Comment Review _History…" xml:space="preserve">
+    <value>_Historique de relecture des commentaires…</value>
+  </data>
+  <data name="Comments" xml:space="preserve">
+    <value>Commentaires</value>
   </data>
   <data name="Comments and markup only" xml:space="preserve">
     <value>Commentaires et annotations uniquement</value>
@@ -1556,6 +1838,9 @@
   </data>
   <data name="Compression" xml:space="preserve">
     <value>Compression</value>
+  </data>
+  <data name="Confidential" xml:space="preserve">
+    <value>Confidentiel</value>
   </data>
   <data name="Connected lines" xml:space="preserve">
     <value>Lignes reliées</value>
@@ -1590,6 +1875,9 @@
   <data name="Copies" xml:space="preserve">
     <value>Copies</value>
   </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
   <data name="Copy text and pictures" xml:space="preserve">
     <value>Copier le texte et les images</value>
   </data>
@@ -1604,6 +1892,9 @@
   </data>
   <data name="Copyright" xml:space="preserve">
     <value>Droits d’auteur</value>
+  </data>
+  <data name="Correct spelling (leave empty to drop the word)" xml:space="preserve">
+    <value>Orthographe correcte (laisser vide pour supprimer le mot)</value>
   </data>
   <data name="Could not add a blank page." xml:space="preserve">
     <value>Impossible d’ajouter une page blanche.</value>
@@ -1743,6 +2034,9 @@
   <data name="Could not undo the page edit." xml:space="preserve">
     <value>Impossible d’annuler la modification de page.</value>
   </data>
+  <data name="Create PDF from Clipboard _Text…" xml:space="preserve">
+    <value>Créer un PDF à partir du _texte du presse-papiers…</value>
+  </data>
   <data name="Created" xml:space="preserve">
     <value>Créé</value>
   </data>
@@ -1754,6 +2048,27 @@
   </data>
   <data name="Crisp gives text, lines and pictures hard edges and fits lines to whole pixels. Custom shows that the choices under Advanced match none of them." xml:space="preserve">
     <value>Précis donne des contours francs au texte, lignes et images, et aligne les lignes sur des pixels entiers. Personnalisé indique que les choix avancés ne correspondent à aucun préréglage.</value>
+  </data>
+  <data name="Crop 10% off Every Side" xml:space="preserve">
+    <value>Rogner 10 % de chaque côté</value>
+  </data>
+  <data name="Crop 10% off the Bottom" xml:space="preserve">
+    <value>Rogner 10 % en bas</value>
+  </data>
+  <data name="Crop 10% off the Left" xml:space="preserve">
+    <value>Rogner 10 % à gauche</value>
+  </data>
+  <data name="Crop 10% off the Right" xml:space="preserve">
+    <value>Rogner 10 % à droite</value>
+  </data>
+  <data name="Crop 10% off the Top" xml:space="preserve">
+    <value>Rogner 10 % en haut</value>
+  </data>
+  <data name="Crop 25% off Every Side" xml:space="preserve">
+    <value>Rogner 25 % de chaque côté</value>
+  </data>
+  <data name="Crop 5% off Every Side" xml:space="preserve">
+    <value>Rogner 5 % de chaque côté</value>
   </data>
   <data name="Crop the pages" xml:space="preserve">
     <value>Rogner les pages</value>
@@ -1785,8 +2100,14 @@
   <data name="Custom colours" xml:space="preserve">
     <value>Couleurs personnalisées</value>
   </data>
+  <data name="Custom ink colour" xml:space="preserve">
+    <value>Couleur d'encre personnalisée</value>
+  </data>
   <data name="Custom ink colour, six hex digits" xml:space="preserve">
     <value>Couleur d’encre personnalisée, six chiffres hexadécimaux</value>
+  </data>
+  <data name="Custom paper colour" xml:space="preserve">
+    <value>Couleur de papier personnalisée</value>
   </data>
   <data name="Custom paper colour, six hex digits" xml:space="preserve">
     <value>Couleur de papier personnalisée, six chiffres hexadécimaux</value>
@@ -1815,11 +2136,23 @@
   <data name="Dark blue" xml:space="preserve">
     <value>Bleu foncé</value>
   </data>
+  <data name="Darken" xml:space="preserve">
+    <value>Obscurcir</value>
+  </data>
   <data name="Darker" xml:space="preserve">
     <value>Plus sombre</value>
   </data>
   <data name="Darkest" xml:space="preserve">
     <value>Le plus sombre</value>
+  </data>
+  <data name="Dash and Dot Line" xml:space="preserve">
+    <value>Trait mixte</value>
+  </data>
+  <data name="Dashed Line" xml:space="preserve">
+    <value>Trait en tirets</value>
+  </data>
+  <data name="De_lete the Selection" xml:space="preserve">
+    <value>_Supprimer la sélection</value>
   </data>
   <data name="Decrease" xml:space="preserve">
     <value>Diminuer</value>
@@ -1860,8 +2193,14 @@
   <data name="Describe pictures for screen readers" xml:space="preserve">
     <value>Décrire les images pour les lecteurs d’écran</value>
   </data>
+  <data name="Describe pictures that have no description" xml:space="preserve">
+    <value>Décrire les images sans description</value>
+  </data>
   <data name="Description for a screen reader" xml:space="preserve">
     <value>Description pour un lecteur d’écran</value>
+  </data>
+  <data name="Description of a picture" xml:space="preserve">
+    <value>Description d'une image</value>
   </data>
   <data name="Destination" xml:space="preserve">
     <value>Destination</value>
@@ -1872,6 +2211,18 @@
   <data name="Details of the chosen component" xml:space="preserve">
     <value>Détails du composant choisi</value>
   </data>
+  <data name="Details…" xml:space="preserve">
+    <value>Détails…</value>
+  </data>
+  <data name="Detect Fillable _Fields on This Page…" xml:space="preserve">
+    <value>Détecter les _champs à remplir sur cette page…</value>
+  </data>
+  <data name="Difference" xml:space="preserve">
+    <value>Différence</value>
+  </data>
+  <data name="Digital signatures" xml:space="preserve">
+    <value>Signatures numériques</value>
+  </data>
   <data name="Digits in the number, with zeros in front" xml:space="preserve">
     <value>Chiffres du numéro, avec des zéros devant</value>
   </data>
@@ -1880,6 +2231,9 @@
   </data>
   <data name="Dim text away from what is read aloud" xml:space="preserve">
     <value>Atténuer le texte en dehors du passage lu à voix haute</value>
+  </data>
+  <data name="Dim the page away from the sentence being read" xml:space="preserve">
+    <value>Estomper la page en dehors de la phrase lue</value>
   </data>
   <data name="Dim the page away from what is read" xml:space="preserve">
     <value>Assombrir la page autour de ce qui est lu</value>
@@ -1890,8 +2244,14 @@
   <data name="Dim the text away from the part being read aloud." xml:space="preserve">
     <value>Atténuer le texte hors du passage lu à haute voix.</value>
   </data>
+  <data name="Dim the text away from what is being read aloud" xml:space="preserve">
+    <value>Estomper le texte en dehors de ce qui est lu à voix haute</value>
+  </data>
   <data name="Dismiss" xml:space="preserve">
     <value>Fermer</value>
+  </data>
+  <data name="Display" xml:space="preserve">
+    <value>Affichage</value>
   </data>
   <data name="Distance" xml:space="preserve">
     <value>Distance</value>
@@ -1911,6 +2271,9 @@
   <data name="Document digest, if your signing service wants a hash: {0}" xml:space="preserve">
     <value>Empreinte du document, si votre service de signature la demande : {0}</value>
   </data>
+  <data name="Document information" xml:space="preserve">
+    <value>Informations du document</value>
+  </data>
   <data name="Document language" xml:space="preserve">
     <value>Langue du document</value>
   </data>
@@ -1929,11 +2292,17 @@
   <data name="Document properties" xml:space="preserve">
     <value>Propriétés du document</value>
   </data>
+  <data name="Document properties that differ" xml:space="preserve">
+    <value>Propriétés du document qui diffèrent</value>
+  </data>
   <data name="Document timestamp by {0}" xml:space="preserve">
     <value>Horodatage du document par {0}</value>
   </data>
   <data name="Document ▾" xml:space="preserve">
     <value>Document ▾</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>Documents</value>
   </data>
   <data name="Done" xml:space="preserve">
     <value>Terminé</value>
@@ -1956,11 +2325,17 @@
   <data name="Dots per inch" xml:space="preserve">
     <value>Points par pouce</value>
   </data>
+  <data name="Dotted Line" xml:space="preserve">
+    <value>Trait pointillé</value>
+  </data>
   <data name="Download" xml:space="preserve">
     <value>Télécharger</value>
   </data>
   <data name="Download Voice" xml:space="preserve">
     <value>Télécharger la voix</value>
+  </data>
+  <data name="Download a voice" xml:space="preserve">
+    <value>Télécharger une voix</value>
   </data>
   <data name="Download failed: {0}" xml:space="preserve">
     <value>Échec du téléchargement : {0}</value>
@@ -1991,6 +2366,9 @@
   </data>
   <data name="Downloading {0}…" xml:space="preserve">
     <value>Téléchargement de {0}…</value>
+  </data>
+  <data name="Draft" xml:space="preserve">
+    <value>Brouillon</value>
   </data>
   <data name="Drag a box around part of a page to copy a sharp image of it. Press Esc to stop." xml:space="preserve">
     <value>Tracer un rectangle autour d’une partie de page pour en copier une image nette. Appuyez sur Échap pour arrêter.</value>
@@ -2025,6 +2403,9 @@
   <data name="Draw" xml:space="preserve">
     <value>Dessiner</value>
   </data>
+  <data name="Draw Another Picture in Its Place…" xml:space="preserve">
+    <value>Mettre une autre image à sa place…</value>
+  </data>
   <data name="Draw Another Picture in Place of the Picked Picture…" xml:space="preserve">
     <value>Dessiner une autre image à la place de l'image choisie…</value>
   </data>
@@ -2040,8 +2421,14 @@
   <data name="Draw comments, form fields and other marks on the pages." xml:space="preserve">
     <value>Dessine les commentaires, les champs de formulaire et les autres annotations sur les pages.</value>
   </data>
+  <data name="Draw here with a mouse, pen or finger" xml:space="preserve">
+    <value>Dessinez ici avec la souris, un stylet ou le doigt</value>
+  </data>
   <data name="Draw here. Each line you draw is added until you clear it." xml:space="preserve">
     <value>Dessinez ici. Chaque trait est ajouté jusqu’à l’effacement.</value>
+  </data>
+  <data name="Draw it" xml:space="preserve">
+    <value>La dessiner</value>
   </data>
   <data name="Draw it behind the page's own content" xml:space="preserve">
     <value>Le dessiner derrière le contenu propre de la page</value>
@@ -2136,6 +2523,9 @@
   <data name="Edit" xml:space="preserve">
     <value>Modifier</value>
   </data>
+  <data name="Edit Field _Tab Order on This Page…" xml:space="preserve">
+    <value>Modifier l'_ordre de tabulation de cette page…</value>
+  </data>
   <data name="Edit Note" xml:space="preserve">
     <value>Modifier la note</value>
   </data>
@@ -2150,6 +2540,9 @@
   </data>
   <data name="Edit selected tag" xml:space="preserve">
     <value>Modifier la balise choisie</value>
+  </data>
+  <data name="Edit the accessibility tag" xml:space="preserve">
+    <value>Modifier la balise d'accessibilité</value>
   </data>
   <data name="Edit tools" xml:space="preserve">
     <value>Outils de modification</value>
@@ -2187,6 +2580,9 @@
   <data name="English is included. Other languages download from the Tesseract project on GitHub when you choose them, " xml:space="preserve">
     <value>L’anglais est inclus. Les autres langues se téléchargent depuis le projet Tesseract sur GitHub lorsque vous les choisissez, </value>
   </data>
+  <data name="Enter a scale such as 1:100 or 1 in = 10 ft." xml:space="preserve">
+    <value>Saisissez une échelle, par exemple 1:100 ou 1 in = 10 ft.</value>
+  </data>
   <data name="Enter your Azure Speech key and region in Preferences, or choose the voice on this computer." xml:space="preserve">
     <value>Saisissez votre clé Azure Speech et votre région dans les préférences, ou choisissez la voix de cet ordinateur.</value>
   </data>
@@ -2211,8 +2607,17 @@
   <data name="Everything, including link outlines" xml:space="preserve">
     <value>Tout, y compris les contours des liens</value>
   </data>
+  <data name="Exclusion" xml:space="preserve">
+    <value>Exclusion</value>
+  </data>
   <data name="Explains what happens to screen readers with the choices made." xml:space="preserve">
     <value>Explique l’effet des choix effectués sur les lecteurs d’écran.</value>
+  </data>
+  <data name="Export Editable Comments as _FDF…" xml:space="preserve">
+    <value>Exporter les commentaires modifiables en _FDF…</value>
+  </data>
+  <data name="Export Embedded _Images…" xml:space="preserve">
+    <value>Exporter les _images incorporées…</value>
   </data>
   <data name="Export Pages" xml:space="preserve">
     <value>Exporter les pages</value>
@@ -2220,14 +2625,26 @@
   <data name="Export Pages as Pictures or Drawings… (needs the HyperPDF engine)" xml:space="preserve">
     <value>Exporter les pages en images ou dessins… (nécessite le moteur HyperPDF)</value>
   </data>
+  <data name="Export pages" xml:space="preserve">
+    <value>Exporter les pages</value>
+  </data>
   <data name="Export pages of {0}" xml:space="preserve">
     <value>Exporter les pages de {0}</value>
+  </data>
+  <data name="Export the pages as" xml:space="preserve">
+    <value>Exporter les pages sous</value>
+  </data>
+  <data name="Export to" xml:space="preserve">
+    <value>Exporter vers</value>
   </data>
   <data name="Exporting pages" xml:space="preserve">
     <value>Exportation des pages</value>
   </data>
   <data name="Exporting. This can take a while for long files." xml:space="preserve">
     <value>Exportation en cours. Cela peut prendre un certain temps pour les fichiers volumineux.</value>
+  </data>
+  <data name="Export…" xml:space="preserve">
+    <value>Exporter…</value>
   </data>
   <data name="Extra large" xml:space="preserve">
     <value>Très grand</value>
@@ -2261,6 +2678,9 @@
   </data>
   <data name="F_orms" xml:space="preserve">
     <value>F_ormulaires</value>
+  </data>
+  <data name="F_ull Screen" xml:space="preserve">
+    <value>P_lein écran</value>
   </data>
   <data name="Faster" xml:space="preserve">
     <value>Plus vite</value>
@@ -2316,14 +2736,26 @@
   <data name="Filter and sort" xml:space="preserve">
     <value>Filtrer et trier</value>
   </data>
+  <data name="Filter and sort comments" xml:space="preserve">
+    <value>Filtrer et trier les commentaires</value>
+  </data>
   <data name="Filter and sort the notes" xml:space="preserve">
     <value>Filtrer et trier les notes</value>
   </data>
   <data name="Filter comments" xml:space="preserve">
     <value>Filtrer les commentaires</value>
   </data>
+  <data name="Final" xml:space="preserve">
+    <value>Final</value>
+  </data>
   <data name="Find" xml:space="preserve">
     <value>Rechercher</value>
+  </data>
+  <data name="Find Ne_xt" xml:space="preserve">
+    <value>Rechercher le _suivant</value>
+  </data>
+  <data name="Find Pre_vious" xml:space="preserve">
+    <value>Rechercher le _précédent</value>
   </data>
   <data name="Find a component" xml:space="preserve">
     <value>Rechercher un composant</value>
@@ -2343,6 +2775,9 @@
   <data name="Find in document" xml:space="preserve">
     <value>Rechercher dans le document</value>
   </data>
+  <data name="Find in this document" xml:space="preserve">
+    <value>Rechercher dans ce document</value>
+  </data>
   <data name="Find letters with or without accents, so resume also finds résumé." xml:space="preserve">
     <value>Rechercher les lettres avec ou sans accents : resume trouve aussi résumé.</value>
   </data>
@@ -2355,8 +2790,14 @@
   <data name="Find…" xml:space="preserve">
     <value>Rechercher…</value>
   </data>
+  <data name="Finish Marking" xml:space="preserve">
+    <value>Terminer le marquage</value>
+  </data>
   <data name="Finish Text" xml:space="preserve">
     <value>Terminer le texte</value>
+  </data>
+  <data name="Finish and save…" xml:space="preserve">
+    <value>Terminer et enregistrer…</value>
   </data>
   <data name="Finished" xml:space="preserve">
     <value>Terminé</value>
@@ -2369,6 +2810,9 @@
   </data>
   <data name="Finishing the signature." xml:space="preserve">
     <value>Finalisation de la signature.</value>
+  </data>
+  <data name="First page" xml:space="preserve">
+    <value>Première page</value>
   </data>
   <data name="Fit _Page" xml:space="preserve">
     <value>Ajuster à la _page</value>
@@ -2397,8 +2841,17 @@
   <data name="Fix accessibility problems" xml:space="preserve">
     <value>Corriger les problèmes d'accessibilité</value>
   </data>
+  <data name="Fix what screen readers need" xml:space="preserve">
+    <value>Corriger ce dont les lecteurs d'écran ont besoin</value>
+  </data>
+  <data name="Flat Line Ends" xml:space="preserve">
+    <value>Extrémités plates</value>
+  </data>
   <data name="Flattened" xml:space="preserve">
     <value>Aplati</value>
+  </data>
+  <data name="Flattened copy" xml:space="preserve">
+    <value>Copie aplatie</value>
   </data>
   <data name="Flattening draws form fields, comments and other marks into the page, so they look the same everywhere and can no longer be changed. The copy is a new file. Your open file is never changed. A signed file cannot be flattened, because that would break its signature." xml:space="preserve">
     <value>L’aplatissement intègre les champs de formulaire, commentaires et autres marques à la page pour qu’ils s’affichent partout de la même façon et ne puissent plus être modifiés. La copie est un nouveau fichier. Le fichier ouvert n’est jamais modifié. Un fichier signé ne peut pas être aplati, car cela invaliderait sa signature.</value>
@@ -2414,6 +2867,15 @@
   </data>
   <data name="Focus" xml:space="preserve">
     <value>Concentration</value>
+  </data>
+  <data name="Focus Mode Se_ttings…" xml:space="preserve">
+    <value>Réglages du mode concentration…</value>
+  </data>
+  <data name="Focus mode settings" xml:space="preserve">
+    <value>Réglages du mode concentration</value>
+  </data>
+  <data name="Focus mode text" xml:space="preserve">
+    <value>Texte du mode concentration</value>
   </data>
   <data name="Focus mode: one column of plain text." xml:space="preserve">
     <value>Mode concentration : une colonne de texte brut.</value>
@@ -2484,6 +2946,9 @@
   <data name="Forget the picked certificate. The certificate file itself is not changed." xml:space="preserve">
     <value>Oublier le certificat sélectionné. Le fichier de certificat reste inchangé.</value>
   </data>
+  <data name="Forget the remembered one" xml:space="preserve">
+    <value>Oublier celui mémorisé</value>
+  </data>
   <data name="Forget the remembered one now. Signatures already placed are not changed." xml:space="preserve">
     <value>Oubliez maintenant la signature mémorisée. Les signatures déjà placées restent intactes.</value>
   </data>
@@ -2501,6 +2966,9 @@
   </data>
   <data name="Form field colour strength" xml:space="preserve">
     <value>Intensité de couleur des champs de formulaire</value>
+  </data>
+  <data name="Form field highlight" xml:space="preserve">
+    <value>Surlignage des champs de formulaire</value>
   </data>
   <data name="Form field highlight colour" xml:space="preserve">
     <value>Couleur de surbrillance des champs de formulaire</value>
@@ -2535,6 +3003,9 @@
   <data name="Forward 10 s" xml:space="preserve">
     <value>Avancer de 10 s</value>
   </data>
+  <data name="Forward 10 seconds" xml:space="preserve">
+    <value>Avancer de 10 secondes</value>
+  </data>
   <data name="Forward ten seconds" xml:space="preserve">
     <value>Avancer de dix secondes</value>
   </data>
@@ -2549,6 +3020,9 @@
   </data>
   <data name="Full" xml:space="preserve">
     <value>Complet</value>
+  </data>
+  <data name="General" xml:space="preserve">
+    <value>Général</value>
   </data>
   <data name="Get a Better _Voice…" xml:space="preserve">
     <value>Obtenir une meilleure _voix…</value>
@@ -2567,6 +3041,9 @@
   </data>
   <data name="Getting the voice" xml:space="preserve">
     <value>Récupération de la voix</value>
+  </data>
+  <data name="Give each signature its own record" xml:space="preserve">
+    <value>Donner à chaque signature son propre enregistrement</value>
   </data>
   <data name="Give the Picked Object's Line {0} Corners" xml:space="preserve">
     <value>Donner à la ligne de l'objet choisi des coins {0}</value>
@@ -2625,14 +3102,26 @@
   <data name="Go to the previous result. Shortcut: Shift+F3" xml:space="preserve">
     <value>Allez au résultat précédent. Raccourci : Maj+F3</value>
   </data>
+  <data name="Go where the document asks when it opens" xml:space="preserve">
+    <value>Aller là où le document le demande à l'ouverture</value>
+  </data>
+  <data name="Gold to Red Gradient, Left to Right" xml:space="preserve">
+    <value>Dégradé de l'or au rouge, de gauche à droite</value>
+  </data>
   <data name="Gr_ey" xml:space="preserve">
     <value>Gr_is</value>
+  </data>
+  <data name="Graphics" xml:space="preserve">
+    <value>Graphismes</value>
   </data>
   <data name="Green" xml:space="preserve">
     <value>Vert</value>
   </data>
   <data name="Green on black" xml:space="preserve">
     <value>Vert sur noir</value>
+  </data>
+  <data name="Grey" xml:space="preserve">
+    <value>Gris</value>
   </data>
   <data name="Group" xml:space="preserve">
     <value>Groupe</value>
@@ -2646,11 +3135,17 @@
   <data name="H_ighlight" xml:space="preserve">
     <value>_Surligner</value>
   </data>
+  <data name="Hard Light" xml:space="preserve">
+    <value>Lumière crue</value>
+  </data>
   <data name="Heading" xml:space="preserve">
     <value>Titre</value>
   </data>
   <data name="Heading level {0}" xml:space="preserve">
     <value>Titre de niveau {0}</value>
+  </data>
+  <data name="Heading of" xml:space="preserve">
+    <value>Titre de</value>
   </data>
   <data name="Heading {0}" xml:space="preserve">
     <value>Titre {0}</value>
@@ -2666,6 +3161,9 @@
   </data>
   <data name="Hide details" xml:space="preserve">
     <value>Masquer les détails</value>
+  </data>
+  <data name="Hide the title and author too" xml:space="preserve">
+    <value>Masquer aussi le titre et l'auteur</value>
   </data>
   <data name="Hide this bar. Nothing on the pages has been changed, and any download in progress stops." xml:space="preserve">
     <value>Masquez cette barre. Les pages restent intactes et tout téléchargement en cours s’arrête.</value>
@@ -2721,6 +3219,9 @@
   <data name="How the edges of letters are drawn. Smooth blends them into the page. Sharp makes each pixel fully dark or fully clear." xml:space="preserve">
     <value>La façon de dessiner le bord des lettres. Lisse les fond dans la page. Net rend chaque pixel entièrement foncé ou entièrement clair.</value>
   </data>
+  <data name="How the marks look" xml:space="preserve">
+    <value>Apparence des marques</value>
+  </data>
   <data name="How the number is written" xml:space="preserve">
     <value>Écriture du numéro</value>
   </data>
@@ -2732,6 +3233,9 @@
   </data>
   <data name="How to make it" xml:space="preserve">
     <value>Comment le créer</value>
+  </data>
+  <data name="Hue" xml:space="preserve">
+    <value>Teinte</value>
   </data>
   <data name="Hyper PDF Viewer" xml:space="preserve">
     <value>Hyper PDF Viewer</value>
@@ -2751,6 +3255,9 @@
   <data name="I understand that removed content cannot be brought back after I save" xml:space="preserve">
     <value>Je comprends que le contenu supprimé ne pourra pas être récupéré après l’enregistrement</value>
   </data>
+  <data name="I understand the removed content cannot be brought back" xml:space="preserve">
+    <value>Je comprends que le contenu supprimé ne pourra pas être récupéré</value>
+  </data>
   <data name="I understand this cannot be undone in the copy" xml:space="preserve">
     <value>Je comprends que cela ne pourra pas être annulé dans la copie</value>
   </data>
@@ -2769,6 +3276,9 @@
   <data name="Ignore bookmark colours" xml:space="preserve">
     <value>Ignorer les couleurs des signets</value>
   </data>
+  <data name="Ignore colours in the outline" xml:space="preserve">
+    <value>Ignorer les couleurs du plan</value>
+  </data>
   <data name="Image" xml:space="preserve">
     <value>Image</value>
   </data>
@@ -2781,14 +3291,23 @@
   <data name="In the bookmark list: F2 renames, Delete removes, Ctrl+Shift+Up and Ctrl+Shift+Down move, Ctrl+Shift+Right nests and Ctrl+Shift+Left un-nests the chosen bookmark." xml:space="preserve">
     <value>Dans les signets : F2 renomme, Suppr supprime, Ctrl+Maj+Haut et Ctrl+Maj+Bas déplacent, Ctrl+Maj+Droite imbrique et Ctrl+Maj+Gauche désimbrique le signet sélectionné.</value>
   </data>
+  <data name="Inches" xml:space="preserve">
+    <value>Pouces</value>
+  </data>
   <data name="Include comments and form fields" xml:space="preserve">
     <value>Inclure les commentaires et les champs de formulaire</value>
+  </data>
+  <data name="Include comments, form fields and other marks" xml:space="preserve">
+    <value>Inclure les commentaires, champs de formulaire et autres marques</value>
   </data>
   <data name="Include notes and marks" xml:space="preserve">
     <value>Inclure les notes et les marques</value>
   </data>
   <data name="Include sub_folders" xml:space="preserve">
     <value>Inclure les sous-_dossiers</value>
+  </data>
+  <data name="Include subfolders" xml:space="preserve">
+    <value>Inclure les sous-dossiers</value>
   </data>
   <data name="Include the data of each signature" xml:space="preserve">
     <value>Inclure les données de chaque signature</value>
@@ -2810,6 +3329,9 @@
   </data>
   <data name="Ink" xml:space="preserve">
     <value>Encre</value>
+  </data>
+  <data name="Ink _Colour" xml:space="preserve">
+    <value>_Couleur d'encre</value>
   </data>
   <data name="Ink, as six hex digits such as FFFF00" xml:space="preserve">
     <value>Encre, en six chiffres hexadécimaux comme FFFF00</value>
@@ -2880,6 +3402,9 @@
   <data name="Keep as a mark" xml:space="preserve">
     <value>Conserver comme marque</value>
   </data>
+  <data name="Keep corrections" xml:space="preserve">
+    <value>Conserver les corrections</value>
+  </data>
   <data name="Keep it for next time" xml:space="preserve">
     <value>Le conserver pour la prochaine fois</value>
   </data>
@@ -2892,8 +3417,14 @@
   <data name="Keep quality" xml:space="preserve">
     <value>Conserver la qualité</value>
   </data>
+  <data name="Keep signatures checkable" xml:space="preserve">
+    <value>Garder les signatures vérifiables</value>
+  </data>
   <data name="Keep signatures checkable in a copy of {0}" xml:space="preserve">
     <value>Garder les signatures vérifiables dans une copie de {0}</value>
+  </data>
+  <data name="Keep text sharp" xml:space="preserve">
+    <value>Garder le texte net</value>
   </data>
   <data name="Keep the Measurement as a Mark" xml:space="preserve">
     <value>Conserver la mesure comme marque</value>
@@ -2915,6 +3446,9 @@
   </data>
   <data name="Keep these details" xml:space="preserve">
     <value>Conserver ces détails</value>
+  </data>
+  <data name="Keep thin lines even" xml:space="preserve">
+    <value>Garder les traits fins réguliers</value>
   </data>
   <data name="Keep this language and start using the app." xml:space="preserve">
     <value>Conserver cette langue et commencer à utiliser l’application.</value>
@@ -2943,11 +3477,23 @@
   <data name="Keywords" xml:space="preserve">
     <value>Mots-clés</value>
   </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Kind of content" xml:space="preserve">
+    <value>Type de contenu</value>
+  </data>
   <data name="Kind of copy" xml:space="preserve">
     <value>Type de copie</value>
   </data>
+  <data name="Kind of file" xml:space="preserve">
+    <value>Type de fichier</value>
+  </data>
   <data name="Kind of key" xml:space="preserve">
     <value>Type de clé</value>
+  </data>
+  <data name="Kind of signature" xml:space="preserve">
+    <value>Type de signature</value>
   </data>
   <data name="Kind of signing key" xml:space="preserve">
     <value>Type de clé de signature</value>
@@ -2958,6 +3504,9 @@
   <data name="LCD softens the red, green and blue parts of each pixel separately, which can make small text look sharper on a plain page." xml:space="preserve">
     <value>LCD adoucit séparément les composantes rouge, verte et bleue de chaque pixel, ce qui peut rendre les petits textes plus nets sur une page unie.</value>
   </data>
+  <data name="Label" xml:space="preserve">
+    <value>Libellé</value>
+  </data>
   <data name="Language" xml:space="preserve">
     <value>Langue</value>
   </data>
@@ -2966,6 +3515,9 @@
   </data>
   <data name="Language pack download progress" xml:space="preserve">
     <value>Progression du téléchargement du module linguistique</value>
+  </data>
+  <data name="Language to set when the document has none, such as en-AU" xml:space="preserve">
+    <value>Langue à définir si le document n'en a pas, par exemple en-AU</value>
   </data>
   <data name="Language, such as en-AU" xml:space="preserve">
     <value>Langue, par exemple en-AU</value>
@@ -2984,6 +3536,9 @@
   </data>
   <data name="Last Pa_ge" xml:space="preserve">
     <value>Dernière pa_ge</value>
+  </data>
+  <data name="Last page" xml:space="preserve">
+    <value>Dernière page</value>
   </data>
   <data name="Layer configuration" xml:space="preserve">
     <value>Configuration des calques</value>
@@ -3017,6 +3572,9 @@
   </data>
   <data name="Leave pictures alone" xml:space="preserve">
     <value>Conserver les images</value>
+  </data>
+  <data name="Leave the Full View" xml:space="preserve">
+    <value>Quitter la vue complète</value>
   </data>
   <data name="Left" xml:space="preserve">
     <value>Gauche</value>
@@ -3057,6 +3615,18 @@
   <data name="Letter" xml:space="preserve">
     <value>Letter</value>
   </data>
+  <data name="Letter Spacing: Normal" xml:space="preserve">
+    <value>Espacement des lettres : normal</value>
+  </data>
+  <data name="Letter Spacing: Tight" xml:space="preserve">
+    <value>Espacement des lettres : serré</value>
+  </data>
+  <data name="Letter Spacing: Wide" xml:space="preserve">
+    <value>Espacement des lettres : large</value>
+  </data>
+  <data name="Letter Spacing: Wider" xml:space="preserve">
+    <value>Espacement des lettres : très large</value>
+  </data>
   <data name="Letter spacing" xml:space="preserve">
     <value>Espacement des lettres</value>
   </data>
@@ -3081,11 +3651,47 @@
   <data name="Light" xml:space="preserve">
     <value>Clair</value>
   </data>
+  <data name="Lighten" xml:space="preserve">
+    <value>Éclaircir</value>
+  </data>
   <data name="Like PPM, with transparency." xml:space="preserve">
     <value>Comme le PPM, avec transparence.</value>
   </data>
   <data name="Line" xml:space="preserve">
     <value>Ligne</value>
+  </data>
+  <data name="Line Colou_r and Style" xml:space="preserve">
+    <value>_Couleur et style du trait</value>
+  </data>
+  <data name="Line Spacing: Double" xml:space="preserve">
+    <value>Interligne : double</value>
+  </data>
+  <data name="Line Spacing: Normal" xml:space="preserve">
+    <value>Interligne : normal</value>
+  </data>
+  <data name="Line Spacing: One and a half" xml:space="preserve">
+    <value>Interligne : un et demi</value>
+  </data>
+  <data name="Line Spacing: Single" xml:space="preserve">
+    <value>Interligne : simple</value>
+  </data>
+  <data name="Line Up on Their Middles, Across" xml:space="preserve">
+    <value>Aligner sur les milieux, horizontalement</value>
+  </data>
+  <data name="Line Up on Their Middles, Down" xml:space="preserve">
+    <value>Aligner sur les milieux, verticalement</value>
+  </data>
+  <data name="Line Up on the Bottom" xml:space="preserve">
+    <value>Aligner en bas</value>
+  </data>
+  <data name="Line Up on the Left" xml:space="preserve">
+    <value>Aligner à gauche</value>
+  </data>
+  <data name="Line Up on the Right" xml:space="preserve">
+    <value>Aligner à droite</value>
+  </data>
+  <data name="Line Up on the Top" xml:space="preserve">
+    <value>Aligner en haut</value>
   </data>
   <data name="Line Up the Picked Objects on Their Middles, Across" xml:space="preserve">
     <value>Aligner les objets choisis sur leurs milieux, horizontalement</value>
@@ -3105,8 +3711,20 @@
   <data name="Line Up the Picked Objects on the Top" xml:space="preserve">
     <value>Aligner les objets choisis en haut</value>
   </data>
+  <data name="Line _Width" xml:space="preserve">
+    <value>Épaisseur du trait</value>
+  </data>
+  <data name="Line height, times the size" xml:space="preserve">
+    <value>Hauteur de ligne, en multiple de la taille</value>
+  </data>
+  <data name="Line length in characters" xml:space="preserve">
+    <value>Longueur de ligne en caractères</value>
+  </data>
   <data name="Line spacing" xml:space="preserve">
     <value>Interligne</value>
+  </data>
+  <data name="Line up" xml:space="preserve">
+    <value>Aligner</value>
   </data>
   <data name="Line width" xml:space="preserve">
     <value>Épaisseur du trait</value>
@@ -3153,11 +3771,20 @@
   <data name="List label" xml:space="preserve">
     <value>Étiquette de liste</value>
   </data>
+  <data name="List numbering" xml:space="preserve">
+    <value>Numérotation de liste</value>
+  </data>
   <data name="Listing and saving attached files" xml:space="preserve">
     <value>Liste et enregistrement des pièces jointes</value>
   </data>
   <data name="Load Answers" xml:space="preserve">
     <value>Charger les réponses</value>
+  </data>
+  <data name="Load action…" xml:space="preserve">
+    <value>Charger une action…</value>
+  </data>
+  <data name="Load an action" xml:space="preserve">
+    <value>Charger une action</value>
   </data>
   <data name="Load data into this form?" xml:space="preserve">
     <value>Charger des données dans ce formulaire ?</value>
@@ -3167,6 +3794,9 @@
   </data>
   <data name="Load the file again from the disk. Shortcut: F5" xml:space="preserve">
     <value>Rechargez le fichier depuis le disque. Raccourci : F5</value>
+  </data>
+  <data name="Local _Batch Actions…" xml:space="preserve">
+    <value>Actions par _lots locales…</value>
   </data>
   <data name="Location" xml:space="preserve">
     <value>Emplacement</value>
@@ -3197,6 +3827,9 @@
   </data>
   <data name="Looking up the certificates and revocation answers. This can take a while." xml:space="preserve">
     <value>Recherche des certificats et des réponses de révocation. Cela peut prendre un moment.</value>
+  </data>
+  <data name="Luminosity" xml:space="preserve">
+    <value>Luminosité</value>
   </data>
   <data name="Make a screen reader read the chosen tag earlier. The page does not change." xml:space="preserve">
     <value>Faire lire la balise sélectionnée plus tôt par un lecteur d’écran. La page reste inchangée.</value>
@@ -3258,6 +3891,9 @@
   <data name="Make the edges of small letters darker so they are easier to read. Normal draws them as the font gives them. Each step above that makes them darker." xml:space="preserve">
     <value>Assombrissez les contours des petites lettres pour faciliter leur lecture. Normal respecte le rendu de la police. Chaque niveau supérieur les assombrit davantage.</value>
   </data>
+  <data name="Make the files smaller" xml:space="preserve">
+    <value>Réduire la taille des fichiers</value>
+  </data>
   <data name="Make the page fill the width of the window. Shortcut: Ctrl+2" xml:space="preserve">
     <value>Ajuster la page à la largeur de la fenêtre. Raccourci : Ctrl+2</value>
   </data>
@@ -3312,6 +3948,9 @@
   <data name="Making the copy" xml:space="preserve">
     <value>Création de la copie</value>
   </data>
+  <data name="Manage languages…" xml:space="preserve">
+    <value>Gérer les langues…</value>
+  </data>
   <data name="Manage the Recognition Languages…" xml:space="preserve">
     <value>Gérer les langues de reconnaissance…</value>
   </data>
@@ -3321,8 +3960,14 @@
   <data name="Map positions on pages" xml:space="preserve">
     <value>Positions cartographiques sur les pages</value>
   </data>
+  <data name="Mark" xml:space="preserve">
+    <value>Marquer</value>
+  </data>
   <data name="Mark Area to Re_dact" xml:space="preserve">
     <value>Marquer une zone à ca_viarder</value>
+  </data>
+  <data name="Mark Search Matches for _Redaction…" xml:space="preserve">
+    <value>Marquer les résultats à _caviarder…</value>
   </data>
   <data name="Mark _Text to Redact" xml:space="preserve">
     <value>Marquer du _texte à caviarder</value>
@@ -3333,14 +3978,23 @@
   <data name="Mark each word as it is read aloud." xml:space="preserve">
     <value>Surlignez chaque mot pendant sa lecture à voix haute.</value>
   </data>
+  <data name="Mark text for redaction" xml:space="preserve">
+    <value>Marquer du texte à caviarder</value>
+  </data>
   <data name="Mark the word being read" xml:space="preserve">
     <value>Marquer le mot en cours de lecture</value>
   </data>
   <data name="Mark the word being read aloud" xml:space="preserve">
     <value>Marquer le mot lu à voix haute</value>
   </data>
+  <data name="Mark the word being read aloud as well as the sentence" xml:space="preserve">
+    <value>Marquer le mot lu en plus de la phrase</value>
+  </data>
   <data name="Marks and comments you have not saved yet are included in the redacted copy." xml:space="preserve">
     <value>Les marques et commentaires non encore enregistrés sont inclus dans la copie caviardée.</value>
+  </data>
+  <data name="Match" xml:space="preserve">
+    <value>résultat</value>
   </data>
   <data name="Match _case" xml:space="preserve">
     <value>Respecter la _casse</value>
@@ -3353,6 +4007,9 @@
   </data>
   <data name="Match s_imilar characters" xml:space="preserve">
     <value>Rechercher les caractères s_imilaires</value>
+  </data>
+  <data name="Match similar characters" xml:space="preserve">
+    <value>Rechercher les caractères similaires</value>
   </data>
   <data name="Match the colour scheme" xml:space="preserve">
     <value>Suivre le jeu de couleurs</value>
@@ -3381,6 +4038,9 @@
   <data name="Media" xml:space="preserve">
     <value>Médias</value>
   </data>
+  <data name="Media player" xml:space="preserve">
+    <value>Lecteur multimédia</value>
+  </data>
   <data name="Medium" xml:space="preserve">
     <value>Moyen</value>
   </data>
@@ -3393,6 +4053,9 @@
   <data name="Merge PDFs at end…" xml:space="preserve">
     <value>Ajouter des PDF à la fin…</value>
   </data>
+  <data name="Millimetres" xml:space="preserve">
+    <value>Millimètres</value>
+  </data>
   <data name="Minimise" xml:space="preserve">
     <value>Réduire</value>
   </data>
@@ -3402,11 +4065,17 @@
   <data name="Modified" xml:space="preserve">
     <value>Modifié</value>
   </data>
+  <data name="More settings…" xml:space="preserve">
+    <value>Plus de réglages…</value>
+  </data>
   <data name="More…" xml:space="preserve">
     <value>Plus…</value>
   </data>
   <data name="Motion" xml:space="preserve">
     <value>Mouvement</value>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>Déplacer</value>
   </data>
   <data name="Move Down" xml:space="preserve">
     <value>Descendre</value>
@@ -3450,11 +4119,17 @@
   <data name="Move bookmark up" xml:space="preserve">
     <value>Monter le signet</value>
   </data>
+  <data name="Move down" xml:space="preserve">
+    <value>Descendre</value>
+  </data>
   <data name="Move earlier" xml:space="preserve">
     <value>Avancer</value>
   </data>
   <data name="Move earlier (Ctrl+Alt+Up)" xml:space="preserve">
     <value>Déplacer plus tôt (Ctrl+Alt+Haut)</value>
+  </data>
+  <data name="Move into" xml:space="preserve">
+    <value>Déplacer dans</value>
   </data>
   <data name="Move it there" xml:space="preserve">
     <value>Le déplacer là</value>
@@ -3482,6 +4157,18 @@
   </data>
   <data name="Move the Page _Earlier" xml:space="preserve">
     <value>Déplacer la page _plus tôt</value>
+  </data>
+  <data name="Move the Selection Down" xml:space="preserve">
+    <value>Descendre la sélection</value>
+  </data>
+  <data name="Move the Selection In" xml:space="preserve">
+    <value>Imbriquer la sélection</value>
+  </data>
+  <data name="Move the Selection Out" xml:space="preserve">
+    <value>Désimbriquer la sélection</value>
+  </data>
+  <data name="Move the Selection Up" xml:space="preserve">
+    <value>Monter la sélection</value>
   </data>
   <data name="Move the chosen bookmark above the one before it." xml:space="preserve">
     <value>Déplacer le signet sélectionné au-dessus du précédent.</value>
@@ -3512,6 +4199,9 @@
   </data>
   <data name="Move through the text with the arrow keys. Hold Shift to select text. Shortcut: F7" xml:space="preserve">
     <value>Parcourir le texte avec les flèches. Maintenez Maj pour sélectionner du texte. Raccourci : F7</value>
+  </data>
+  <data name="Move up" xml:space="preserve">
+    <value>Monter</value>
   </data>
   <data name="Moved the {0} tag inside {1}. Undo takes it back." xml:space="preserve">
     <value>Balise {0} déplacée dans {1}. Annuler rétablit sa position.</value>
@@ -3555,8 +4245,14 @@
   <data name="Moves while the redactions are applied and the copy is written." xml:space="preserve">
     <value>S’anime pendant l’application des caviardages et l’écriture de la copie.</value>
   </data>
+  <data name="Multiply" xml:space="preserve">
+    <value>Produit</value>
+  </data>
   <data name="N_ormal Letters" xml:space="preserve">
     <value>Lettres n_ormales</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nom</value>
   </data>
   <data name="Name a custom tag type this document uses and choose the standard tag it stands for, so screen readers know what it means." xml:space="preserve">
     <value>Nommez un type de balise personnalisé du document et choisissez son équivalent standard pour que les lecteurs d’écran le comprennent.</value>
@@ -3594,6 +4290,9 @@
   <data name="Next Place in the Article" xml:space="preserve">
     <value>Endroit suivant de l'article</value>
   </data>
+  <data name="Next field" xml:space="preserve">
+    <value>Champ suivant</value>
+  </data>
   <data name="Next match" xml:space="preserve">
     <value>Résultat suivant</value>
   </data>
@@ -3609,6 +4308,9 @@
   <data name="Next sentence" xml:space="preserve">
     <value>Phrase suivante</value>
   </data>
+  <data name="Next word" xml:space="preserve">
+    <value>Mot suivant</value>
+  </data>
   <data name="No" xml:space="preserve">
     <value>Non</value>
   </data>
@@ -3617,6 +4319,12 @@
   </data>
   <data name="No comments match the filter. Choose Show All Comments to see them all." xml:space="preserve">
     <value>Aucun commentaire ne correspond au filtre. Choisissez Afficher tous les commentaires pour tous les voir.</value>
+  </data>
+  <data name="No comments match these choices." xml:space="preserve">
+    <value>Aucun commentaire ne correspond à ces choix.</value>
+  </data>
+  <data name="No comments match." xml:space="preserve">
+    <value>Aucun commentaire ne correspond.</value>
   </data>
   <data name="No component matches your search." xml:space="preserve">
     <value>Aucun composant ne correspond à votre recherche.</value>
@@ -3683,6 +4391,9 @@
   </data>
   <data name="Not Now" xml:space="preserve">
     <value>Pas maintenant</value>
+  </data>
+  <data name="Not approved" xml:space="preserve">
+    <value>Non approuvé</value>
   </data>
   <data name="Not downloaded, {0}" xml:space="preserve">
     <value>Non téléchargé, {0}</value>
@@ -3882,6 +4593,9 @@
   <data name="Open this document with the certificate and private key you chose." xml:space="preserve">
     <value>Ouvrir ce document avec le certificat et la clé privée sélectionnés.</value>
   </data>
+  <data name="Open with another app" xml:space="preserve">
+    <value>Ouvrir avec une autre application</value>
+  </data>
   <data name="Open {0}" xml:space="preserve">
     <value>Ouvrir {0}</value>
   </data>
@@ -3915,6 +4629,9 @@
   <data name="Optimised" xml:space="preserve">
     <value>Optimisé</value>
   </data>
+  <data name="Optimised copy" xml:space="preserve">
+    <value>Copie optimisée</value>
+  </data>
   <data name="Optional" xml:space="preserve">
     <value>Facultatif</value>
   </data>
@@ -3936,6 +4653,9 @@
   <data name="Options" xml:space="preserve">
     <value>Options</value>
   </data>
+  <data name="Orange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
   <data name="Ordinary page, not a colour separation" xml:space="preserve">
     <value>Page ordinaire, sans séparation de couleurs</value>
   </data>
@@ -3954,11 +4674,23 @@
   <data name="Oval" xml:space="preserve">
     <value>Ovale</value>
   </data>
+  <data name="Overlay" xml:space="preserve">
+    <value>Incrustation</value>
+  </data>
+  <data name="Own name" xml:space="preserve">
+    <value>Nom propre au document</value>
+  </data>
+  <data name="Own tag names and the standard kinds they stand for" xml:space="preserve">
+    <value>Noms de balises propres et types standard correspondants</value>
+  </data>
   <data name="Owner password" xml:space="preserve">
     <value>Mot de passe propriétaire</value>
   </data>
   <data name="Owner password again" xml:space="preserve">
     <value>Confirmer le mot de passe propriétaire</value>
+  </data>
+  <data name="Owner password of the protection it has now" xml:space="preserve">
+    <value>Mot de passe propriétaire de la protection actuelle</value>
   </data>
   <data name="PAM picture" xml:space="preserve">
     <value>Image PAM</value>
@@ -3986,6 +4718,9 @@
   </data>
   <data name="PDF/A (long-term archive)" xml:space="preserve">
     <value>PDF/A (archivage à long terme)</value>
+  </data>
+  <data name="PDF/A copy" xml:space="preserve">
+    <value>Copie PDF/A</value>
   </data>
   <data name="PDF/A is a kind of PDF made for keeping for many years. Fonts and colours are stored inside the file, so it looks the same on any computer later." xml:space="preserve">
     <value>PDF/A est un format PDF conçu pour la conservation à long terme. Les polices et les couleurs sont intégrées au fichier pour préserver son apparence sur tout ordinateur, même plus tard.</value>
@@ -4050,6 +4785,9 @@
   <data name="Page thumbnails" xml:space="preserve">
     <value>Miniatures des pages</value>
   </data>
+  <data name="Page tone" xml:space="preserve">
+    <value>Teinte de la page</value>
+  </data>
   <data name="Page transition effects" xml:space="preserve">
     <value>Effets de transition entre les pages</value>
   </data>
@@ -4098,11 +4836,17 @@
   <data name="Pages per sheet" xml:space="preserve">
     <value>Pages par feuille</value>
   </data>
+  <data name="Pages that differ. Open one to go to it." xml:space="preserve">
+    <value>Pages différentes. Ouvrez-en une pour y aller.</value>
+  </data>
   <data name="Pages to export" xml:space="preserve">
     <value>Pages à exporter</value>
   </data>
   <data name="Pages to export, such as 1-3, 7" xml:space="preserve">
     <value>Pages à exporter, par exemple 1-3, 7</value>
+  </data>
+  <data name="Pages to print, like 1-3, 7" xml:space="preserve">
+    <value>Pages à imprimer, par exemple 1-3, 7</value>
   </data>
   <data name="Pages to print, such as 1-3, 7" xml:space="preserve">
     <value>Pages à imprimer, par exemple 1-3, 7</value>
@@ -4148,6 +4892,9 @@
   </data>
   <data name="Password to change the copy" xml:space="preserve">
     <value>Mot de passe pour modifier la copie</value>
+  </data>
+  <data name="Password to open" xml:space="preserve">
+    <value>Mot de passe d'ouverture</value>
   </data>
   <data name="Password to open the copy" xml:space="preserve">
     <value>Mot de passe pour ouvrir la copie</value>
@@ -4230,6 +4977,9 @@
   <data name="Pictures as P_ages…" xml:space="preserve">
     <value>Images comme p_ages…</value>
   </data>
+  <data name="Pictures to PDF" xml:space="preserve">
+    <value>Images en PDF</value>
+  </data>
   <data name="Pictures under a mark" xml:space="preserve">
     <value>Images sous une marque</value>
   </data>
@@ -4245,8 +4995,20 @@
   <data name="Place My _Signature…" xml:space="preserve">
     <value>Placer ma _signature…</value>
   </data>
+  <data name="Place a Horizontal Guide with a Click" xml:space="preserve">
+    <value>Placer un repère horizontal d'un clic</value>
+  </data>
+  <data name="Place a Vertical Guide with a Click" xml:space="preserve">
+    <value>Placer un repère vertical d'un clic</value>
+  </data>
+  <data name="Place in the tag tree" xml:space="preserve">
+    <value>Place dans l'arbre des balises</value>
+  </data>
   <data name="Place {0} of {1}, page {2}" xml:space="preserve">
     <value>Placement {0} sur {1}, page {2}</value>
+  </data>
+  <data name="Placement" xml:space="preserve">
+    <value>Disposition</value>
   </data>
   <data name="Play" xml:space="preserve">
     <value>Lire</value>
@@ -4254,8 +5016,17 @@
   <data name="Play Media" xml:space="preserve">
     <value>Lire le média</value>
   </data>
+  <data name="Play here" xml:space="preserve">
+    <value>Lire ici</value>
+  </data>
+  <data name="Play or Pa_use" xml:space="preserve">
+    <value>_Lecture ou pause</value>
+  </data>
   <data name="Play page transitions" xml:space="preserve">
     <value>Jouer les transitions de page</value>
+  </data>
+  <data name="Play page transitions in presentations" xml:space="preserve">
+    <value>Jouer les transitions de page en présentation</value>
   </data>
   <data name="Play the chosen sound or video here. It starts only when you press this." xml:space="preserve">
     <value>Lire ici le son ou la vidéo sélectionné. La lecture ne commence que lorsque vous appuyez ici.</value>
@@ -4268,6 +5039,9 @@
   </data>
   <data name="Playing sound and video" xml:space="preserve">
     <value>Lecture du son et de la vidéo</value>
+  </data>
+  <data name="Points" xml:space="preserve">
+    <value>Points</value>
   </data>
   <data name="Poly-_line" xml:space="preserve">
     <value>_Polyligne</value>
@@ -4296,6 +5070,9 @@
   <data name="Preferences" xml:space="preserve">
     <value>Préférences</value>
   </data>
+  <data name="Prepare" xml:space="preserve">
+    <value>Préparer</value>
+  </data>
   <data name="Prepared. Save the bytes to sign, have your signer sign them, then choose Finish." xml:space="preserve">
     <value>Préparé. Enregistrez les octets à signer, faites-les signer par votre signataire, puis choisissez Terminer.</value>
   </data>
@@ -4310,6 +5087,12 @@
   </data>
   <data name="Preview" xml:space="preserve">
     <value>Aperçu</value>
+  </data>
+  <data name="Preview Ink Coverage…" xml:space="preserve">
+    <value>Aperçu de la couverture d'encre…</value>
+  </data>
+  <data name="Preview page inks" xml:space="preserve">
+    <value>Aperçu des encres de la page</value>
   </data>
   <data name="Preview sheets" xml:space="preserve">
     <value>Aperçu des feuilles</value>
@@ -4338,8 +5121,17 @@
   <data name="Previous sentence" xml:space="preserve">
     <value>Phrase précédente</value>
   </data>
+  <data name="Previous word" xml:space="preserve">
+    <value>Mot précédent</value>
+  </data>
   <data name="Print" xml:space="preserve">
     <value>Imprimer</value>
+  </data>
+  <data name="Print in colour" xml:space="preserve">
+    <value>Imprimer en couleur</value>
+  </data>
+  <data name="Print notes, highlights and drawings" xml:space="preserve">
+    <value>Imprimer les notes, surlignages et dessins</value>
   </data>
   <data name="Print on both sides" xml:space="preserve">
     <value>Imprimer recto verso</value>
@@ -4352,6 +5144,9 @@
   </data>
   <data name="Print the highlights, notes and other annotations too." xml:space="preserve">
     <value>Imprimez aussi les surlignages, notes et autres annotations.</value>
+  </data>
+  <data name="Print to" xml:space="preserve">
+    <value>Imprimer sur</value>
   </data>
   <data name="Print using system dialog… (Ctrl+Shift+P)" xml:space="preserve">
     <value>Imprimer avec la boîte de dialogue système… (Ctrl+Maj+P)</value>
@@ -4413,11 +5208,17 @@
   <data name="Protect with _Password…" xml:space="preserve">
     <value>Protéger par _mot de passe…</value>
   </data>
+  <data name="Protect with a password" xml:space="preserve">
+    <value>Protéger par mot de passe</value>
+  </data>
   <data name="Protecting the copy. This can take a while for long files." xml:space="preserve">
     <value>Protection de la copie. Les fichiers longs peuvent prendre du temps.</value>
   </data>
   <data name="Protection" xml:space="preserve">
     <value>Protection</value>
+  </data>
+  <data name="Purple" xml:space="preserve">
+    <value>Violet</value>
   </data>
   <data name="Put every layer back to how the file sets it. The file does not change." xml:space="preserve">
     <value>Rétablissez chaque calque selon les réglages du fichier. Le fichier reste intact.</value>
@@ -4427,6 +5228,9 @@
   </data>
   <data name="Put inside tag above" xml:space="preserve">
     <value>Mettre dans la balise du dessus</value>
+  </data>
+  <data name="Put inside the one above" xml:space="preserve">
+    <value>Placer dans celui du dessus</value>
   </data>
   <data name="Put it down" xml:space="preserve">
     <value>Le poser</value>
@@ -4494,6 +5298,9 @@
   <data name="Re_move the Bookmark" xml:space="preserve">
     <value>_Supprimer le signet</value>
   </data>
+  <data name="Re_name the Bookmark" xml:space="preserve">
+    <value>_Renommer le signet</value>
+  </data>
   <data name="Re_place Pages with Pages from Files…" xml:space="preserve">
     <value>Rem_placer des pages par des pages de fichiers…</value>
   </data>
@@ -4511,6 +5318,9 @@
   </data>
   <data name="Read Aloud" xml:space="preserve">
     <value>Lire à voix haute</value>
+  </data>
+  <data name="Read Aloud Settin_gs…" xml:space="preserve">
+    <value>_Réglages de la lecture à voix haute…</value>
   </data>
   <data name="Read Aloud _Settings…" xml:space="preserve">
     <value>_Réglages de la lecture à voix haute…</value>
@@ -4541,6 +5351,12 @@
   </data>
   <data name="Read mode" xml:space="preserve">
     <value>Mode lecture</value>
+  </data>
+  <data name="Read out instead of a picture or figure" xml:space="preserve">
+    <value>Lu à la place d'une image ou d'une figure</value>
+  </data>
+  <data name="Read out instead of what is drawn, such as a word split over two lines" xml:space="preserve">
+    <value>Lu à la place de ce qui est dessiné, comme un mot coupé sur deux lignes</value>
   </data>
   <data name="Read tag earlier" xml:space="preserve">
     <value>Lire la balise plus tôt</value>
@@ -4656,6 +5472,9 @@
   <data name="Recognise in {0}" xml:space="preserve">
     <value>Reconnaître en {0}</value>
   </data>
+  <data name="Recognised as" xml:space="preserve">
+    <value>Reconnu comme</value>
+  </data>
   <data name="Recognising text" xml:space="preserve">
     <value>Reconnaissance du texte</value>
   </data>
@@ -4707,6 +5526,9 @@
   <data name="Reload automatically" xml:space="preserve">
     <value>Recharger automatiquement</value>
   </data>
+  <data name="Remember it on this computer" xml:space="preserve">
+    <value>La mémoriser sur cet ordinateur</value>
+  </data>
   <data name="Remember on this computer" xml:space="preserve">
     <value>Mémoriser sur cet ordinateur</value>
   </data>
@@ -4715,6 +5537,9 @@
   </data>
   <data name="Remember the shapes of small letters, so pages of text draw faster" xml:space="preserve">
     <value>Mémoriser la forme des petites lettres pour accélérer l’affichage des pages de texte</value>
+  </data>
+  <data name="Remember this certificate on this computer" xml:space="preserve">
+    <value>Mémoriser ce certificat sur cet ordinateur</value>
   </data>
   <data name="Remember this certificate on this computer. The password is never saved." xml:space="preserve">
     <value>Mémoriser ce certificat sur cet ordinateur. Le mot de passe n’est jamais enregistré.</value>
@@ -4764,6 +5589,9 @@
   <data name="Remove comments and marks, but keep links and form fields" xml:space="preserve">
     <value>Supprimer les commentaires et les marques, mais garder les liens et les champs de formulaire</value>
   </data>
+  <data name="Remove document information" xml:space="preserve">
+    <value>Supprimer les informations du document</value>
+  </data>
   <data name="Remove drawings that are fully covered" xml:space="preserve">
     <value>Supprimer les dessins entièrement recouverts</value>
   </data>
@@ -4776,8 +5604,14 @@
   <data name="Remove from recent documents" xml:space="preserve">
     <value>Retirer des documents récents</value>
   </data>
+  <data name="Remove from the list" xml:space="preserve">
+    <value>Retirer de la liste</value>
+  </data>
   <data name="Remove hidden text" xml:space="preserve">
     <value>Supprimer le texte masqué</value>
+  </data>
+  <data name="Remove hidden text under the marks" xml:space="preserve">
+    <value>Supprimer le texte caché sous les marques</value>
   </data>
   <data name="Remove hidden text, such as a scan's text layer" xml:space="preserve">
     <value>Supprimer le texte masqué, comme la couche de texte d’une numérisation</value>
@@ -4790,6 +5624,9 @@
   </data>
   <data name="Remove links and comments" xml:space="preserve">
     <value>Supprimer les liens et les commentaires</value>
+  </data>
+  <data name="Remove links and comments under the marks" xml:space="preserve">
+    <value>Supprimer les liens et commentaires sous les marques</value>
   </data>
   <data name="Remove links, comments and form fields" xml:space="preserve">
     <value>Supprimer les liens, commentaires et champs de formulaire</value>
@@ -4845,11 +5682,23 @@
   <data name="Remove the note" xml:space="preserve">
     <value>Supprimer la note</value>
   </data>
+  <data name="Remove the password" xml:space="preserve">
+    <value>Retirer le mot de passe</value>
+  </data>
   <data name="Remove the protection from a copy of {0}" xml:space="preserve">
     <value>Supprimer la protection d’une copie de {0}</value>
   </data>
   <data name="Remove the selected pages. Undo can restore them. Shortcut: Delete." xml:space="preserve">
     <value>Supprimez les pages sélectionnées. Annuler peut les restaurer. Raccourci : Suppr.</value>
+  </data>
+  <data name="Remove the tag" xml:space="preserve">
+    <value>Supprimer la balise</value>
+  </data>
+  <data name="Remove the title, author and other document details" xml:space="preserve">
+    <value>Supprimer le titre, l'auteur et les autres détails du document</value>
+  </data>
+  <data name="Remove the white paper" xml:space="preserve">
+    <value>Retirer le papier blanc</value>
   </data>
   <data name="Remove the whole picture" xml:space="preserve">
     <value>Supprimer l’image entière</value>
@@ -4862,6 +5711,9 @@
   </data>
   <data name="Remove thumbnails and hidden extras" xml:space="preserve">
     <value>Supprimer les miniatures et éléments masqués</value>
+  </data>
+  <data name="Remove unticked downloads" xml:space="preserve">
+    <value>Supprimer les téléchargements décochés</value>
   </data>
   <data name="Remove unused parts" xml:space="preserve">
     <value>Supprimer les parties inutilisées</value>
@@ -4914,6 +5766,9 @@
   <data name="Reopen at the last page read" xml:space="preserve">
     <value>Rouvrir à la dernière page lue</value>
   </data>
+  <data name="Reopen documents at the last page read" xml:space="preserve">
+    <value>Rouvrir les documents à la dernière page lue</value>
+  </data>
   <data name="Repeated content" xml:space="preserve">
     <value>Contenu répété</value>
   </data>
@@ -4935,6 +5790,9 @@
   <data name="Replace…" xml:space="preserve">
     <value>Remplacer…</value>
   </data>
+  <data name="Replies and status changes, oldest first" xml:space="preserve">
+    <value>Réponses et changements d'état, les plus anciens d'abord</value>
+  </data>
   <data name="Reply" xml:space="preserve">
     <value>Répondre</value>
   </data>
@@ -4952,6 +5810,9 @@
   </data>
   <data name="Reset layers" xml:space="preserve">
     <value>Réinitialiser les calques</value>
+  </data>
+  <data name="Resolution in dots to the inch" xml:space="preserve">
+    <value>Résolution en points par pouce</value>
   </data>
   <data name="Restart HyperPDF to apply the interface language." xml:space="preserve">
     <value>Redémarrez HyperPDF pour appliquer la langue de l’interface.</value>
@@ -4974,8 +5835,23 @@
   <data name="Retype text" xml:space="preserve">
     <value>Retaper le texte</value>
   </data>
+  <data name="Reuse the shapes of small letters" xml:space="preserve">
+    <value>Réutiliser les formes des petites lettres</value>
+  </data>
   <data name="Reverse" xml:space="preserve">
     <value>Inverser</value>
+  </data>
+  <data name="Review and Correct Recognised Text…" xml:space="preserve">
+    <value>Relire et corriger le texte reconnu…</value>
+  </data>
+  <data name="Review history" xml:space="preserve">
+    <value>Historique de relecture</value>
+  </data>
+  <data name="Review status" xml:space="preserve">
+    <value>État de relecture</value>
+  </data>
+  <data name="Reviewed" xml:space="preserve">
+    <value>Vérifié</value>
   </data>
   <data name="Rich media is not played." xml:space="preserve">
     <value>Les médias enrichis ne sont pas lus.</value>
@@ -5004,6 +5880,18 @@
   <data name="Rotate selected pages clockwise" xml:space="preserve">
     <value>Pivoter les pages sélectionnées dans le sens horaire</value>
   </data>
+  <data name="Round Corners" xml:space="preserve">
+    <value>Coins arrondis</value>
+  </data>
+  <data name="Round Line Ends" xml:space="preserve">
+    <value>Extrémités arrondies</value>
+  </data>
+  <data name="Row" xml:space="preserve">
+    <value>Ligne</value>
+  </data>
+  <data name="Rows covered" xml:space="preserve">
+    <value>Lignes couvertes</value>
+  </data>
   <data name="Rows the cell spans" xml:space="preserve">
     <value>Lignes couvertes par la cellule</value>
   </data>
@@ -5012,6 +5900,15 @@
   </data>
   <data name="Rub out the drawing and start again." xml:space="preserve">
     <value>Effacez le dessin et recommencez.</value>
+  </data>
+  <data name="Ruler _Units" xml:space="preserve">
+    <value>_Unités de la règle</value>
+  </data>
+  <data name="Rulers, Guides and _Grid" xml:space="preserve">
+    <value>Règles, repères et _grille</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Exécuter</value>
   </data>
   <data name="Running scripts" xml:space="preserve">
     <value>Exécution de scripts</value>
@@ -5027,6 +5924,9 @@
   </data>
   <data name="S_huffle In the Pages of a File…" xml:space="preserve">
     <value>_Intercaler les pages d’un fichier…</value>
+  </data>
+  <data name="S_maller Focus Text" xml:space="preserve">
+    <value>Texte de concentration plus petit</value>
   </data>
   <data name="S_plit the View" xml:space="preserve">
     <value>_Diviser la vue</value>
@@ -5048,6 +5948,9 @@
   </data>
   <data name="Sans serif" xml:space="preserve">
     <value>Sans empattement</value>
+  </data>
+  <data name="Saturation" xml:space="preserve">
+    <value>Saturation</value>
   </data>
   <data name="Save" xml:space="preserve">
     <value>Enregistrer</value>
@@ -5127,6 +6030,9 @@
   <data name="Save _Optimised Copy…" xml:space="preserve">
     <value>Enregistrer une copie _optimisée…</value>
   </data>
+  <data name="Save a Comment _Summary…" xml:space="preserve">
+    <value>Enregistrer un _résumé des commentaires…</value>
+  </data>
   <data name="Save a Cop_y" xml:space="preserve">
     <value>Enregistrer une _copie</value>
   </data>
@@ -5136,8 +6042,14 @@
   <data name="Save a Copy… (needs the HyperPDF engine)" xml:space="preserve">
     <value>Enregistrer une copie… (nécessite le moteur HyperPDF)</value>
   </data>
+  <data name="Save a PDF 2.0 copy" xml:space="preserve">
+    <value>Enregistrer une copie PDF 2.0</value>
+  </data>
   <data name="Save a PDF 2.0 copy of {0}" xml:space="preserve">
     <value>Enregistrer une copie PDF 2.0 de {0}</value>
+  </data>
+  <data name="Save a PDF/A copy" xml:space="preserve">
+    <value>Enregistrer une copie PDF/A</value>
   </data>
   <data name="Save a PDF/A copy of this document, made for keeping for many years. Your open file is never changed." xml:space="preserve">
     <value>Enregistrer une copie PDF/A de ce document, conçue pour une conservation de nombreuses années. Votre fichier ouvert reste inchangé.</value>
@@ -5147,6 +6059,9 @@
   </data>
   <data name="Save a _Copy…" xml:space="preserve">
     <value>Enregistrer une _copie…</value>
+  </data>
+  <data name="Save a copy" xml:space="preserve">
+    <value>Enregistrer une copie</value>
   </data>
   <data name="Save a copy as" xml:space="preserve">
     <value>Enregistrer une copie sous</value>
@@ -5175,6 +6090,9 @@
   <data name="Save a copy of {0}" xml:space="preserve">
     <value>Enregistrer une copie de {0}</value>
   </data>
+  <data name="Save a flattened copy" xml:space="preserve">
+    <value>Enregistrer une copie aplatie</value>
+  </data>
   <data name="Save a flattened copy of {0}" xml:space="preserve">
     <value>Enregistrer une copie aplatie de {0}</value>
   </data>
@@ -5184,11 +6102,20 @@
   <data name="Save a smaller or more accessible copy of this document. Your open file is never changed." xml:space="preserve">
     <value>Enregistrer une copie plus petite ou plus accessible de ce document. Votre fichier ouvert reste inchangé.</value>
   </data>
+  <data name="Save a summary of the comments" xml:space="preserve">
+    <value>Enregistrer un résumé des commentaires</value>
+  </data>
+  <data name="Save action…" xml:space="preserve">
+    <value>Enregistrer l'action…</value>
+  </data>
   <data name="Save an archive copy of {0}" xml:space="preserve">
     <value>Enregistrer une copie d'archive de {0}</value>
   </data>
   <data name="Save an edited copy as a PDF 2.0 file, the current PDF standard. Details in features PDF 2.0 retired are moved when they can be." xml:space="preserve">
     <value>Enregistre une copie modifiée au format PDF 2.0, la norme PDF actuelle. Les détails des fonctions retirées de PDF 2.0 sont déplacés lorsque c'est possible.</value>
+  </data>
+  <data name="Save an optimised copy" xml:space="preserve">
+    <value>Enregistrer une copie optimisée</value>
   </data>
   <data name="Save an optimised copy of {0}" xml:space="preserve">
     <value>Enregistrer une copie optimisée de {0}</value>
@@ -5211,8 +6138,20 @@
   <data name="Save as PDF 2.0?" xml:space="preserve">
     <value>Enregistrer en PDF 2.0 ?</value>
   </data>
+  <data name="Save as text" xml:space="preserve">
+    <value>Enregistrer en texte</value>
+  </data>
+  <data name="Save bytes to sign…" xml:space="preserve">
+    <value>Enregistrer les octets à signer…</value>
+  </data>
+  <data name="Save copy…" xml:space="preserve">
+    <value>Enregistrer une copie…</value>
+  </data>
   <data name="Save each…" xml:space="preserve">
     <value>Enregistrer chacune…</value>
+  </data>
+  <data name="Save order" xml:space="preserve">
+    <value>Enregistrer l'ordre</value>
   </data>
   <data name="Save pages as picture files or drawings. Your open file is never changed. A format that holds one page makes a numbered file for each page you choose." xml:space="preserve">
     <value>Enregistre les pages sous forme d’images ou de dessins. Le fichier ouvert n’est jamais modifié. Un format limité à une page crée un fichier numéroté pour chaque page choisie.</value>
@@ -5226,6 +6165,18 @@
   <data name="Save pages that are shown turned the right way up, with the turn built into the page. Links and bookmarks on turned pages may land in a different place." xml:space="preserve">
     <value>Enregistrer les pages à l’endroit en intégrant la rotation à leur contenu. Les liens et signets des pages pivotées peuvent aboutir ailleurs.</value>
   </data>
+  <data name="Save protected copy…" xml:space="preserve">
+    <value>Enregistrer une copie protégée…</value>
+  </data>
+  <data name="Save redacted copy…" xml:space="preserve">
+    <value>Enregistrer une copie caviardée…</value>
+  </data>
+  <data name="Save results as CSV…" xml:space="preserve">
+    <value>Enregistrer les résultats en CSV…</value>
+  </data>
+  <data name="Save results to…" xml:space="preserve">
+    <value>Enregistrer les résultats dans…</value>
+  </data>
   <data name="Save tag changes" xml:space="preserve">
     <value>Enregistrer les modifications des balises</value>
   </data>
@@ -5238,11 +6189,29 @@
   <data name="Save the Bytes to Sign" xml:space="preserve">
     <value>Enregistrer les octets à signer</value>
   </data>
+  <data name="Save the PDF 2.0 copy as" xml:space="preserve">
+    <value>Enregistrer la copie PDF 2.0 sous</value>
+  </data>
+  <data name="Save the PDF as" xml:space="preserve">
+    <value>Enregistrer le PDF sous</value>
+  </data>
+  <data name="Save the PDF/A copy as" xml:space="preserve">
+    <value>Enregistrer la copie PDF/A sous</value>
+  </data>
   <data name="Save the Parts Between _Bookmarks as Files…" xml:space="preserve">
     <value>Enregistrer les parties entre _signets en fichiers…</value>
   </data>
   <data name="Save the Picked Picture as a File…" xml:space="preserve">
     <value>Enregistrer l'image choisie dans un fichier…</value>
+  </data>
+  <data name="Save the action" xml:space="preserve">
+    <value>Enregistrer l'action</value>
+  </data>
+  <data name="Save the attachment as" xml:space="preserve">
+    <value>Enregistrer la pièce jointe sous</value>
+  </data>
+  <data name="Save the bytes to sign as" xml:space="preserve">
+    <value>Enregistrer les octets à signer sous</value>
   </data>
   <data name="Save the bytes your signer must sign to a file you can give to the signer." xml:space="preserve">
     <value>Enregistrez les octets à signer dans un fichier à transmettre au signataire.</value>
@@ -5256,11 +6225,41 @@
   <data name="Save the chosen sound or video as a file." xml:space="preserve">
     <value>Enregistrez le son ou la vidéo choisi dans un fichier.</value>
   </data>
+  <data name="Save the comments shown now as a PDF to read or print, or as plain text to paste somewhere else." xml:space="preserve">
+    <value>Enregistrez les commentaires affichés en PDF à lire ou imprimer, ou en texte brut à coller ailleurs.</value>
+  </data>
+  <data name="Save the copy as" xml:space="preserve">
+    <value>Enregistrer la copie sous</value>
+  </data>
   <data name="Save the copy…" xml:space="preserve">
     <value>Enregistrer la copie…</value>
   </data>
+  <data name="Save the document as" xml:space="preserve">
+    <value>Enregistrer le document sous</value>
+  </data>
+  <data name="Save the flattened copy as" xml:space="preserve">
+    <value>Enregistrer la copie aplatie sous</value>
+  </data>
+  <data name="Save the media as" xml:space="preserve">
+    <value>Enregistrer le média sous</value>
+  </data>
+  <data name="Save the optimised copy as" xml:space="preserve">
+    <value>Enregistrer la copie optimisée sous</value>
+  </data>
+  <data name="Save the pages as" xml:space="preserve">
+    <value>Enregistrer les pages sous</value>
+  </data>
   <data name="Save the pages…" xml:space="preserve">
     <value>Enregistrer les pages…</value>
+  </data>
+  <data name="Save the picture as" xml:space="preserve">
+    <value>Enregistrer l'image sous</value>
+  </data>
+  <data name="Save the protected copy as" xml:space="preserve">
+    <value>Enregistrer la copie protégée sous</value>
+  </data>
+  <data name="Save the redacted copy as" xml:space="preserve">
+    <value>Enregistrer la copie caviardée sous</value>
   </data>
   <data name="Save the redacted copy…" xml:space="preserve">
     <value>Enregistrer la copie caviardée…</value>
@@ -5268,11 +6267,20 @@
   <data name="Save the selected pages in a new PDF file." xml:space="preserve">
     <value>Enregistrer les pages sélectionnées dans un nouveau fichier PDF.</value>
   </data>
+  <data name="Save the signed copy as" xml:space="preserve">
+    <value>Enregistrer la copie signée sous</value>
+  </data>
   <data name="Save the type and text above to the chosen tag. Undo takes the change back." xml:space="preserve">
     <value>Appliquez le type et le texte ci-dessus à la balise choisie. Annuler rétablit l’état précédent.</value>
   </data>
+  <data name="Save the unprotected copy as" xml:space="preserve">
+    <value>Enregistrer la copie non protégée sous</value>
+  </data>
   <data name="Save turned pages upright" xml:space="preserve">
     <value>Enregistrer les pages tournées à l’endroit</value>
+  </data>
+  <data name="Save unprotected copy…" xml:space="preserve">
+    <value>Enregistrer une copie non protégée…</value>
   </data>
   <data name="Save what must be signed…" xml:space="preserve">
     <value>Enregistrer ce qui doit être signé…</value>
@@ -5343,6 +6351,9 @@
   <data name="Saves a copy of the document as it is now, keeping your annotations, form entries and page changes." xml:space="preserve">
     <value>Enregistre une copie du document actuel avec vos annotations, réponses aux formulaires et modifications des pages.</value>
   </data>
+  <data name="Saves a copy that opens without a password. The open document keeps its protection." xml:space="preserve">
+    <value>Enregistre une copie qui s'ouvre sans mot de passe. Le document ouvert reste protégé.</value>
+  </data>
   <data name="Saves a copy with no password and no limits on printing, copying or editing. The password is never saved, logged or shown." xml:space="preserve">
     <value>Enregistre une copie sans mot de passe ni restriction d’impression, de copie ou de modification. Le mot de passe n’est jamais enregistré, journalisé ni affiché.</value>
   </data>
@@ -5376,6 +6387,12 @@
   <data name="Scale percent" xml:space="preserve">
     <value>Pourcentage d’échelle</value>
   </data>
+  <data name="Scale, percent" xml:space="preserve">
+    <value>Échelle, en pourcentage</value>
+  </data>
+  <data name="Screen" xml:space="preserve">
+    <value>Superposition</value>
+  </data>
   <data name="Screen reader warning" xml:space="preserve">
     <value>Avertissement du lecteur d’écran</value>
   </data>
@@ -5406,14 +6423,29 @@
   <data name="Scrolling by itself at speed {0}." xml:space="preserve">
     <value>Défilement automatique à la vitesse {0}.</value>
   </data>
+  <data name="Scrolling by itself." xml:space="preserve">
+    <value>Défilement automatique.</value>
+  </data>
   <data name="Search" xml:space="preserve">
     <value>Rechercher</value>
+  </data>
+  <data name="Search _Options…" xml:space="preserve">
+    <value>_Options de recherche…</value>
   </data>
   <data name="Search a _Folder of Documents…" xml:space="preserve">
     <value>Rechercher dans un _dossier de documents…</value>
   </data>
+  <data name="Search a folder" xml:space="preserve">
+    <value>Rechercher dans un dossier</value>
+  </data>
   <data name="Search a folder of documents" xml:space="preserve">
     <value>Rechercher dans un dossier de documents</value>
+  </data>
+  <data name="Search bookmarks too" xml:space="preserve">
+    <value>Chercher aussi dans les signets</value>
+  </data>
+  <data name="Search comments too" xml:space="preserve">
+    <value>Chercher aussi dans les commentaires</value>
   </data>
   <data name="Search components" xml:space="preserve">
     <value>Rechercher des composants</value>
@@ -5429,6 +6461,12 @@
   </data>
   <data name="Search in Folder" xml:space="preserve">
     <value>Rechercher dans un dossier</value>
+  </data>
+  <data name="Search licences" xml:space="preserve">
+    <value>Rechercher dans les licences</value>
+  </data>
+  <data name="Search options" xml:space="preserve">
+    <value>Options de recherche</value>
   </data>
   <data name="Search results" xml:space="preserve">
     <value>Résultats de recherche</value>
@@ -5493,6 +6531,12 @@
   <data name="Selected: {0}, {1}, on page {2} ({3})" xml:space="preserve">
     <value>Sélection : {0}, {1}, page {2} ({3})</value>
   </data>
+  <data name="Send Back One Step" xml:space="preserve">
+    <value>Reculer d'un niveau</value>
+  </data>
+  <data name="Send reply" xml:space="preserve">
+    <value>Envoyer la réponse</value>
+  </data>
   <data name="Send the Picked Object Back One Step" xml:space="preserve">
     <value>Reculer l'objet choisi d'un plan</value>
   </data>
@@ -5504,6 +6548,9 @@
   </data>
   <data name="Send to" xml:space="preserve">
     <value>Envoyer à</value>
+  </data>
+  <data name="Send to the Back" xml:space="preserve">
+    <value>Mettre à l'arrière-plan</value>
   </data>
   <data name="Sent back one step." xml:space="preserve">
     <value>Reculé d'un plan.</value>
@@ -5529,6 +6576,9 @@
   <data name="Services" xml:space="preserve">
     <value>Services</value>
   </data>
+  <data name="Set Grid Spacing…" xml:space="preserve">
+    <value>Définir l'espacement de la grille…</value>
+  </data>
   <data name="Set every text setting with exact numbers, including comb boxes and the wrap width." xml:space="preserve">
     <value>Définissez précisément tous les réglages du texte, dont les champs à cases et la largeur de retour à la ligne.</value>
   </data>
@@ -5549,6 +6599,12 @@
   </data>
   <data name="Sharp" xml:space="preserve">
     <value>Net</value>
+  </data>
+  <data name="Sharp Corners" xml:space="preserve">
+    <value>Coins vifs</value>
+  </data>
+  <data name="Sharpness" xml:space="preserve">
+    <value>Netteté</value>
   </data>
   <data name="Sharpness of text and pictures" xml:space="preserve">
     <value>Netteté du texte et des images</value>
@@ -5574,8 +6630,14 @@
   <data name="Show Every _Layer as the Document Sets It" xml:space="preserve">
     <value>Afficher chaque _calque comme le définit le document</value>
   </data>
+  <data name="Show Reading _Order on the Page" xml:space="preserve">
+    <value>Afficher l'_ordre de lecture sur la page</value>
+  </data>
   <data name="Show _Only This Layer" xml:space="preserve">
     <value>Afficher _seulement ce calque</value>
+  </data>
+  <data name="Show _Rulers" xml:space="preserve">
+    <value>Afficher les _règles</value>
   </data>
   <data name="Show a document's own title when it asks" xml:space="preserve">
     <value>Afficher le titre du document lorsqu’il le demande</value>
@@ -5597,6 +6659,12 @@
   </data>
   <data name="Show every place your search found. Choose one to go to it." xml:space="preserve">
     <value>Affichez tous les résultats de recherche. Choisissez-en un pour y accéder.</value>
+  </data>
+  <data name="Show every word, not only the uncertain ones" xml:space="preserve">
+    <value>Afficher tous les mots, pas seulement les douteux</value>
+  </data>
+  <data name="Show fonts that can only preview" xml:space="preserve">
+    <value>Afficher les polices réservées à l'aperçu</value>
   </data>
   <data name="Show in _Folder" xml:space="preserve">
     <value>Afficher dans le _dossier</value>
@@ -5622,6 +6690,15 @@
   <data name="Show only the text, in one calm column, without the page layout. Shortcut: Ctrl+4" xml:space="preserve">
     <value>Afficher uniquement le texte dans une colonne sobre, sans la mise en page. Raccourci : Ctrl+4</value>
   </data>
+  <data name="Show only this" xml:space="preserve">
+    <value>N'afficher que ceci</value>
+  </data>
+  <data name="Show or hide" xml:space="preserve">
+    <value>Afficher ou masquer</value>
+  </data>
+  <data name="Show or hide details" xml:space="preserve">
+    <value>Afficher ou masquer les détails</value>
+  </data>
   <data name="Show or hide the choices that filter and sort the comment list." xml:space="preserve">
     <value>Affichez ou masquez les options de filtrage et de tri des commentaires.</value>
   </data>
@@ -5643,11 +6720,17 @@
   <data name="Show page transitions when presenting" xml:space="preserve">
     <value>Afficher les transitions de page en présentation</value>
   </data>
+  <data name="Show results in the sidebar" xml:space="preserve">
+    <value>Afficher les résultats dans le panneau latéral</value>
+  </data>
   <data name="Show separation" xml:space="preserve">
     <value>Afficher la séparation</value>
   </data>
   <data name="Show the Document in Its F_older" xml:space="preserve">
     <value>Afficher le document dans son _dossier</value>
+  </data>
+  <data name="Show the _Grid" xml:space="preserve">
+    <value>Afficher la _grille</value>
   </data>
   <data name="Show the document's headings. Choose one to go to it." xml:space="preserve">
     <value>Affichez les titres du document. Choisissez-en un pour y accéder.</value>
@@ -5672,6 +6755,12 @@
   </data>
   <data name="Show the next sheet" xml:space="preserve">
     <value>Afficher la feuille suivante</value>
+  </data>
+  <data name="Show the original" xml:space="preserve">
+    <value>Afficher l'original</value>
+  </data>
+  <data name="Show the pages" xml:space="preserve">
+    <value>Afficher les pages</value>
   </data>
   <data name="Show the pages a quarter bigger than their real size." xml:space="preserve">
     <value>Affichez les pages à 125 % de leur taille réelle.</value>
@@ -5699,6 +6788,9 @@
   </data>
   <data name="Show the panel a document asks for" xml:space="preserve">
     <value>Afficher le panneau demandé par le document</value>
+  </data>
+  <data name="Show the panels the document asks for" xml:space="preserve">
+    <value>Afficher les panneaux demandés par le document</value>
   </data>
   <data name="Show the picture" xml:space="preserve">
     <value>Afficher l'image</value>
@@ -5808,6 +6900,9 @@
   <data name="Sign with a certificate…" xml:space="preserve">
     <value>Signer avec un certificat…</value>
   </data>
+  <data name="Sign with a hardware key or a signing service" xml:space="preserve">
+    <value>Signer avec une clé matérielle ou un service de signature</value>
+  </data>
   <data name="Sign {0} with your own tool" xml:space="preserve">
     <value>Signer {0} avec votre propre outil</value>
   </data>
@@ -5819,6 +6914,9 @@
   </data>
   <data name="Signature kind" xml:space="preserve">
     <value>Type de signature</value>
+  </data>
+  <data name="Signature timestamp server" xml:space="preserve">
+    <value>Serveur d'horodatage des signatures</value>
   </data>
   <data name="Signature type: {0}, digest {1}." xml:space="preserve">
     <value>Type de signature : {0}, empreinte {1}.</value>
@@ -5895,6 +6993,9 @@
   <data name="Small text contrast" xml:space="preserve">
     <value>Contraste des petits caractères</value>
   </data>
+  <data name="Small text hinting" xml:space="preserve">
+    <value>Ajustement des petits caractères</value>
+  </data>
   <data name="Smaller" xml:space="preserve">
     <value>Plus petit</value>
   </data>
@@ -5916,11 +7017,23 @@
   <data name="Smooth pictures (turn off to show the nearest source pixel)" xml:space="preserve">
     <value>Lisser les images (désactiver pour afficher le pixel source le plus proche)</value>
   </data>
+  <data name="Smooth scaled pictures" xml:space="preserve">
+    <value>Lisser les images redimensionnées</value>
+  </data>
   <data name="Smooth the edges of lines and shapes" xml:space="preserve">
     <value>Lisser les contours des lignes et des formes</value>
   </data>
   <data name="Smooth the edges of lines and shapes. Turn this off for crisp, hard edges." xml:space="preserve">
     <value>Lisser les contours des lignes et des formes. Désactivez pour obtenir des contours francs et nets.</value>
+  </data>
+  <data name="Smooth the edges of shapes and lines" xml:space="preserve">
+    <value>Lisser les bords des formes et des traits</value>
+  </data>
+  <data name="Snap Dragged Objects to _Guides" xml:space="preserve">
+    <value>Aligner les objets déplacés sur les _repères</value>
+  </data>
+  <data name="Soft Light" xml:space="preserve">
+    <value>Lumière tamisée</value>
   </data>
   <data name="Soft blue" xml:space="preserve">
     <value>Bleu doux</value>
@@ -5942,6 +7055,9 @@
   </data>
   <data name="Soft yellow" xml:space="preserve">
     <value>Jaune doux</value>
+  </data>
+  <data name="Solid Line" xml:space="preserve">
+    <value>Trait plein</value>
   </data>
   <data name="Some fonts' licences forbid copying them into documents. When this is on, you can type in them on screen; the saved PDF uses the closest built in font, so the font is never copied." xml:space="preserve">
     <value>Les licences de certaines polices interdisent leur incorporation aux documents. Cette option permet de les utiliser à l’écran ; le PDF enregistré emploie la police intégrée la plus proche, sans copier la police.</value>
@@ -5970,8 +7086,14 @@
   <data name="Space between letters" xml:space="preserve">
     <value>Espace entre les lettres</value>
   </data>
+  <data name="Space between letters in points" xml:space="preserve">
+    <value>Espace entre les lettres en points</value>
+  </data>
   <data name="Space between lines" xml:space="preserve">
     <value>Espace entre les lignes</value>
+  </data>
+  <data name="Space between paragraphs" xml:space="preserve">
+    <value>Espace entre les paragraphes</value>
   </data>
   <data name="Spacing" xml:space="preserve">
     <value>Espacement</value>
@@ -5979,14 +7101,29 @@
   <data name="Spacing: {0}, {1}" xml:space="preserve">
     <value>Espacement : {0}, {1}</value>
   </data>
+  <data name="Speech" xml:space="preserve">
+    <value>Voix</value>
+  </data>
   <data name="Speed" xml:space="preserve">
     <value>Vitesse</value>
   </data>
   <data name="Split _View" xml:space="preserve">
     <value>Scinder la _vue</value>
   </data>
+  <data name="Split by File Si_ze…" xml:space="preserve">
+    <value>Diviser par _taille de fichier…</value>
+  </data>
+  <data name="Split by Page _Count…" xml:space="preserve">
+    <value>Diviser par _nombre de pages…</value>
+  </data>
   <data name="Split view divider" xml:space="preserve">
     <value>Séparateur de la vue scindée</value>
+  </data>
+  <data name="Spread Evenly Across" xml:space="preserve">
+    <value>Répartir horizontalement</value>
+  </data>
+  <data name="Spread Evenly Down" xml:space="preserve">
+    <value>Répartir verticalement</value>
   </data>
   <data name="Spread evenly." xml:space="preserve">
     <value>Réparti uniformément.</value>
@@ -5997,8 +7134,14 @@
   <data name="Spread the Picked Objects Evenly Down" xml:space="preserve">
     <value>Répartir uniformément les objets choisis verticalement</value>
   </data>
+  <data name="Square Line Ends" xml:space="preserve">
+    <value>Extrémités carrées</value>
+  </data>
   <data name="Squiggly underline" xml:space="preserve">
     <value>Soulignement ondulé</value>
+  </data>
+  <data name="Sta_mp With" xml:space="preserve">
+    <value>Tamponner _avec</value>
   </data>
   <data name="Stamp" xml:space="preserve">
     <value>Tampon</value>
@@ -6063,6 +7206,9 @@
   <data name="Stop Recognising" xml:space="preserve">
     <value>Arrêter la reconnaissance</value>
   </data>
+  <data name="Stop and keep results" xml:space="preserve">
+    <value>Arrêter et garder les résultats</value>
+  </data>
   <data name="Stop applying the redactions. No file is saved." xml:space="preserve">
     <value>Arrêtez l’application du caviardage. Aucun fichier n’est enregistré.</value>
   </data>
@@ -6080,6 +7226,9 @@
   </data>
   <data name="Stop making the copy. No file is saved." xml:space="preserve">
     <value>Arrêtez la création de la copie. Aucun fichier n’est enregistré.</value>
+  </data>
+  <data name="Stop placing" xml:space="preserve">
+    <value>Arrêter le placement</value>
   </data>
   <data name="Stop placing the signature. The document is not changed. Shortcut: Escape" xml:space="preserve">
     <value>Arrêter le placement de la signature. Le document reste inchangé. Raccourci : Échap</value>
@@ -6117,6 +7266,9 @@
   <data name="Stores the certificates and the revocation answers (OCSP and CRL) each signature needs, so it can still be checked after the certificates expire. This looks them up on the internet." xml:space="preserve">
     <value>Conserve les certificats et réponses de révocation (OCSP et CRL) nécessaires à chaque signature pour la vérifier après expiration des certificats. Ces données sont recherchées sur Internet.</value>
   </data>
+  <data name="Straighten by degrees" xml:space="preserve">
+    <value>Redresser en degrés</value>
+  </data>
   <data name="Stri_ke Out" xml:space="preserve">
     <value>Bar_rer</value>
   </data>
@@ -6144,6 +7296,9 @@
   <data name="Subject" xml:space="preserve">
     <value>Sujet</value>
   </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Résumé</value>
+  </data>
   <data name="Summary of the copy" xml:space="preserve">
     <value>Résumé de la copie</value>
   </data>
@@ -6170,6 +7325,9 @@
   </data>
   <data name="T_ools" xml:space="preserve">
     <value>_Outils</value>
+  </data>
+  <data name="Tab order" xml:space="preserve">
+    <value>Ordre de tabulation</value>
   </data>
   <data name="Table" xml:space="preserve">
     <value>Tableau</value>
@@ -6243,8 +7401,14 @@
   <data name="Take back the latest change to the document, including a tag change." xml:space="preserve">
     <value>Annuler la dernière modification du document, y compris celle d’une balise.</value>
   </data>
+  <data name="Take it out" xml:space="preserve">
+    <value>Le retirer</value>
+  </data>
   <data name="Take it out of its parent" xml:space="preserve">
     <value>Le sortir de son parent</value>
+  </data>
+  <data name="Take out of its parent" xml:space="preserve">
+    <value>Sortir de son parent</value>
   </data>
   <data name="Take out of parent" xml:space="preserve">
     <value>Sortir de la balise parente</value>
@@ -6276,8 +7440,26 @@
   <data name="Take {0} out of the document?" xml:space="preserve">
     <value>Retirer {0} du document ?</value>
   </data>
+  <data name="Te_xt and Fonts" xml:space="preserve">
+    <value>Te_xte et polices</value>
+  </data>
   <data name="Text" xml:space="preserve">
     <value>Texte</value>
+  </data>
+  <data name="Text Colour: Black" xml:space="preserve">
+    <value>Couleur du texte : noir</value>
+  </data>
+  <data name="Text Colour: Blue" xml:space="preserve">
+    <value>Couleur du texte : bleu</value>
+  </data>
+  <data name="Text Colour: Dark blue" xml:space="preserve">
+    <value>Couleur du texte : bleu foncé</value>
+  </data>
+  <data name="Text Colour: Green" xml:space="preserve">
+    <value>Couleur du texte : vert</value>
+  </data>
+  <data name="Text Colour: Red" xml:space="preserve">
+    <value>Couleur du texte : rouge</value>
   </data>
   <data name="Text Colour: {0}" xml:space="preserve">
     <value>Couleur du texte : {0}</value>
@@ -6305,6 +7487,9 @@
   </data>
   <data name="Text beside icons" xml:space="preserve">
     <value>Texte à côté des icônes</value>
+  </data>
+  <data name="Text box" xml:space="preserve">
+    <value>Zone de texte</value>
   </data>
   <data name="Text colour" xml:space="preserve">
     <value>Couleur du texte</value>
@@ -6339,6 +7524,12 @@
   <data name="Text on page" xml:space="preserve">
     <value>Texte de la page</value>
   </data>
+  <data name="Text on the page" xml:space="preserve">
+    <value>Texte sur la page</value>
+  </data>
+  <data name="Text read out" xml:space="preserve">
+    <value>Texte lu</value>
+  </data>
   <data name="Text recognition could not start on this computer, so the pages were left as they are. Please report this so it can be fixed." xml:space="preserve">
     <value>La reconnaissance du texte n’a pas pu démarrer sur cet ordinateur ; les pages sont restées inchangées. Veuillez signaler ce problème pour qu’il soit corrigé.</value>
   </data>
@@ -6356,6 +7547,9 @@
   </data>
   <data name="Text size" xml:space="preserve">
     <value>Taille du texte</value>
+  </data>
+  <data name="Text size in points" xml:space="preserve">
+    <value>Taille du texte en points</value>
   </data>
   <data name="Text that stands in for the content when it is read aloud or copied. Leave it empty when the page text reads well." xml:space="preserve">
     <value>Texte remplaçant le contenu lors de la lecture à voix haute ou de la copie. Laissez vide si le texte de la page se lit correctement.</value>
@@ -6408,6 +7602,9 @@
   <data name="The PDF 2.0 standard no longer lets a file block screen readers, so this choice has no effect on the strong formats and they can still read the file." xml:space="preserve">
     <value>La norme PDF 2.0 n’autorise plus le blocage des lecteurs d’écran. Ce choix n’a donc aucun effet sur les formats forts, qui restent accessibles.</value>
   </data>
+  <data name="The Tab key moves through the fields in this order. Choose a field, then move it earlier or later." xml:space="preserve">
+    <value>La touche Tab parcourt les champs dans cet ordre. Choisissez un champ, puis avancez-le ou reculez-le.</value>
+  </data>
   <data name="The _Odd Pages" xml:space="preserve">
     <value>Les pages _impaires</value>
   </data>
@@ -6428,6 +7625,9 @@
   </data>
   <data name="The check has not run yet." xml:space="preserve">
     <value>La vérification n’a pas encore été exécutée.</value>
+  </data>
+  <data name="The choices of this field" xml:space="preserve">
+    <value>Les choix de ce champ</value>
   </data>
   <data name="The choices under Advanced match none of the other three." xml:space="preserve">
     <value>Les choix avancés ne correspondent à aucun des trois autres réglages.</value>
@@ -6630,8 +7830,20 @@
   <data name="The owner password this document has now" xml:space="preserve">
     <value>Le mot de passe propriétaire actuel de ce document</value>
   </data>
+  <data name="The page after cleaning" xml:space="preserve">
+    <value>La page après nettoyage</value>
+  </data>
+  <data name="The page as scanned" xml:space="preserve">
+    <value>La page telle que numérisée</value>
+  </data>
   <data name="The page on screen" xml:space="preserve">
     <value>La page affichée à l’écran</value>
+  </data>
+  <data name="The page the document is on" xml:space="preserve">
+    <value>La page en cours du document</value>
+  </data>
+  <data name="The page with the chosen inks" xml:space="preserve">
+    <value>La page avec les encres choisies</value>
   </data>
   <data name="The pages will look the same in years to come. Allows see-through effects and layers. Best for most files." xml:space="preserve">
     <value>Les pages garderont le même aspect au fil des années. Autorise la transparence et les calques. Recommandé pour la plupart des fichiers.</value>
@@ -6659,6 +7871,9 @@
   </data>
   <data name="The same password again" xml:space="preserve">
     <value>Le même mot de passe de nouveau</value>
+  </data>
+  <data name="The sheets that will print" xml:space="preserve">
+    <value>Les feuilles qui seront imprimées</value>
   </data>
   <data name="The signature does not match: the signed content was altered or the signature is damaged." xml:space="preserve">
     <value>La signature ne correspond pas : le contenu signé a été modifié ou la signature est endommagée.</value>
@@ -6741,6 +7956,9 @@
   <data name="The value must be between {0} and {1}." xml:space="preserve">
     <value>La valeur doit être comprise entre {0} et {1}.</value>
   </data>
+  <data name="The video playing" xml:space="preserve">
+    <value>La vidéo en cours</value>
+  </data>
   <data name="The voice could not be downloaded: {0}" xml:space="preserve">
     <value>Impossible de télécharger la voix : {0}</value>
   </data>
@@ -6756,6 +7974,9 @@
   <data name="The width lines wrap at, in points. 0 lets the box grow as you type." xml:space="preserve">
     <value>Largeur du retour à la ligne, en points. 0 laisse la zone s’agrandir pendant la saisie.</value>
   </data>
+  <data name="The word as it looks on the scanned page" xml:space="preserve">
+    <value>Le mot tel qu'il apparaît sur la page numérisée</value>
+  </data>
   <data name="The words and the look of the two documents are the same." xml:space="preserve">
     <value>Les mots et l'apparence des deux documents sont identiques.</value>
   </data>
@@ -6764,6 +7985,9 @@
   </data>
   <data name="There was extra data before the start of the file, which was skipped." xml:space="preserve">
     <value>Des données supplémentaires précédaient le début du fichier ; elles ont été ignorées.</value>
+  </data>
+  <data name="These blank areas on the page look like places to write. Tick the ones to turn into fillable fields." xml:space="preserve">
+    <value>Ces zones vides semblent être des endroits où écrire. Cochez celles à transformer en champs à remplir.</value>
   </data>
   <data name="These steps keep a signed document checkable for many years. Each one saves a new copy; your open file is not changed." xml:space="preserve">
     <value>Ces étapes permettent de vérifier un document signé pendant de nombreuses années. Chacune enregistre une nouvelle copie ; le fichier ouvert n’est pas modifié.</value>
@@ -6804,6 +8028,9 @@
   <data name="This document has no bookmarks to split it at." xml:space="preserve">
     <value>Ce document n’a pas de signets où le découper.</value>
   </data>
+  <data name="This document has no bookmarks." xml:space="preserve">
+    <value>Ce document n'a aucun signet.</value>
+  </data>
   <data name="This document has no outline." xml:space="preserve">
     <value>Ce document n’a pas de plan.</value>
   </data>
@@ -6821,6 +8048,12 @@
   </data>
   <data name="This document is locked for the holders of a certificate. Choose your certificate file and type its password." xml:space="preserve">
     <value>Ce document est verrouillé pour les titulaires d'un certificat. Choisissez votre fichier de certificat et saisissez son mot de passe.</value>
+  </data>
+  <data name="This document is locked to a certificate. Choose yours to open it." xml:space="preserve">
+    <value>Ce document est verrouillé par un certificat. Choisissez le vôtre pour l’ouvrir.</value>
+  </data>
+  <data name="This document is locked. Enter its password to open it." xml:space="preserve">
+    <value>Ce document est verrouillé. Saisissez son mot de passe pour l'ouvrir.</value>
   </data>
   <data name="This document is password protected" xml:space="preserve">
     <value>Ce document est protégé par mot de passe</value>
@@ -7020,6 +8253,15 @@
   <data name="Tick a layer to show it. Layers marked Locked cannot be changed. Only the view changes, not the file." xml:space="preserve">
     <value>Cochez un calque pour l’afficher. Les calques marqués Verrouillé ne peuvent pas être modifiés. Seul l’affichage change, pas le fichier.</value>
   </data>
+  <data name="Tick all" xml:space="preserve">
+    <value>Tout cocher</value>
+  </data>
+  <data name="Tick the languages your documents are written in." xml:space="preserve">
+    <value>Cochez les langues dans lesquelles vos documents sont rédigés.</value>
+  </data>
+  <data name="Tick the matches to mark. Nothing is removed until you apply the redactions." xml:space="preserve">
+    <value>Cochez les résultats à marquer. Rien n'est supprimé tant que vous n'appliquez pas le caviardage.</value>
+  </data>
   <data name="Tick this to show you understand that removed content cannot be brought back after the redacted copy is saved." xml:space="preserve">
     <value>Cochez cette case pour confirmer que vous comprenez que le contenu supprimé ne pourra plus être restauré après l’enregistrement de la copie caviardée.</value>
   </data>
@@ -7062,14 +8304,26 @@
   <data name="Tool bar" xml:space="preserve">
     <value>Barre d’outils</value>
   </data>
+  <data name="Toolbar" xml:space="preserve">
+    <value>Barre d'outils</value>
+  </data>
   <data name="Tools" xml:space="preserve">
     <value>Outils</value>
   </data>
   <data name="Tools ▾" xml:space="preserve">
     <value>Outils ▾</value>
   </data>
+  <data name="Total ink limit" xml:space="preserve">
+    <value>Limite totale d'encre</value>
+  </data>
   <data name="Treat accented letters as plain" xml:space="preserve">
     <value>Traiter les lettres accentuées comme des lettres simples</value>
+  </data>
+  <data name="Treat letters with accents as plain letters" xml:space="preserve">
+    <value>Traiter les lettres accentuées comme des lettres simples</value>
+  </data>
+  <data name="Treat ligatures and full-width letters as plain letters" xml:space="preserve">
+    <value>Traiter les ligatures et lettres pleine chasse comme des lettres simples</value>
   </data>
   <data name="Treat look-alike characters as the same" xml:space="preserve">
     <value>Traiter les caractères d'aspect similaire comme identiques</value>
@@ -7134,6 +8388,9 @@
   <data name="Two Pages with _Cover" xml:space="preserve">
     <value>Deux pages avec _couverture</value>
   </data>
+  <data name="Two-sided turn" xml:space="preserve">
+    <value>Retournement recto verso</value>
+  </data>
   <data name="Type" xml:space="preserve">
     <value>Type</value>
   </data>
@@ -7166,6 +8423,12 @@
   </data>
   <data name="Type into this form field. Press Tab for the next field or Esc to cancel." xml:space="preserve">
     <value>Saisissez dans ce champ de formulaire. Appuyez sur Tab pour le champ suivant ou Échap pour annuler.</value>
+  </data>
+  <data name="Type it" xml:space="preserve">
+    <value>La saisir</value>
+  </data>
+  <data name="Type it again" xml:space="preserve">
+    <value>Saisissez-le à nouveau</value>
   </data>
   <data name="Type it as you want it to appear." xml:space="preserve">
     <value>Saisissez le texte tel qu’il doit apparaître.</value>
@@ -7224,6 +8487,12 @@
   <data name="Type the region of your Azure Speech resource, such as uksouth." xml:space="preserve">
     <value>Saisissez la région de votre ressource Azure Speech, par exemple uksouth.</value>
   </data>
+  <data name="Type the text to write on the page" xml:space="preserve">
+    <value>Saisissez le texte à écrire sur la page</value>
+  </data>
+  <data name="Type the value" xml:space="preserve">
+    <value>Saisissez la valeur</value>
+  </data>
   <data name="Type the words to find, then press Enter." xml:space="preserve">
     <value>Saisissez les mots à rechercher, puis appuyez sur Entrée.</value>
   </data>
@@ -7253,6 +8522,9 @@
   </data>
   <data name="Type, draw or choose a picture of your signature, then place it on the page." xml:space="preserve">
     <value>Saisissez, dessinez ou choisissez une image de votre signature, puis placez-la sur la page.</value>
+  </data>
+  <data name="Typed Te_xt" xml:space="preserve">
+    <value>Te_xte saisi</value>
   </data>
   <data name="Typeface" xml:space="preserve">
     <value>Police de caractères</value>
@@ -7317,6 +8589,9 @@
   <data name="Up one folder" xml:space="preserve">
     <value>Dossier parent</value>
   </data>
+  <data name="Update preview" xml:space="preserve">
+    <value>Actualiser l'aperçu</value>
+  </data>
   <data name="Updating pages…" xml:space="preserve">
     <value>Mise à jour des pages…</value>
   </data>
@@ -7331,6 +8606,9 @@
   </data>
   <data name="Use Stamp" xml:space="preserve">
     <value>Utiliser le tampon</value>
+  </data>
+  <data name="Use a picture" xml:space="preserve">
+    <value>Utiliser une image</value>
   </data>
   <data name="Use blue for new annotations and the one you picked." xml:space="preserve">
     <value>Utiliser le bleu pour les nouvelles annotations et celle sélectionnée.</value>
@@ -7389,11 +8667,20 @@
   <data name="Use the Reviewed stamp. Click on the page to place it." xml:space="preserve">
     <value>Utilisez le tampon Vérifié. Cliquez sur la page pour le placer.</value>
   </data>
+  <data name="Use the document's print settings" xml:space="preserve">
+    <value>Utiliser les réglages d'impression du document</value>
+  </data>
   <data name="Use the page layout and direction a document asks for" xml:space="preserve">
     <value>Utiliser la disposition et le sens des pages demandés par le document</value>
   </data>
+  <data name="Use the page layout the document asks for" xml:space="preserve">
+    <value>Utiliser la mise en page demandée par le document</value>
+  </data>
   <data name="Use the print choices a document asks for" xml:space="preserve">
     <value>Utiliser les options d’impression demandées par le document</value>
+  </data>
+  <data name="Use the system print dialog" xml:space="preserve">
+    <value>Utiliser la boîte d'impression du système</value>
   </data>
   <data name="Use these" xml:space="preserve">
     <value>Utiliser ceux-ci</value>
@@ -7503,8 +8790,14 @@
   <data name="What to add to the copy" xml:space="preserve">
     <value>Éléments à ajouter à la copie</value>
   </data>
+  <data name="What to draw into the pages" xml:space="preserve">
+    <value>Ce qu'il faut dessiner dans les pages</value>
+  </data>
   <data name="What to flatten" xml:space="preserve">
     <value>Éléments à aplatir</value>
+  </data>
+  <data name="What to make better" xml:space="preserve">
+    <value>Ce qu'il faut améliorer</value>
   </data>
   <data name="What was prepared" xml:space="preserve">
     <value>Éléments préparés</value>
@@ -7526,6 +8819,9 @@
   </data>
   <data name="When a big picture is shown much smaller, average the pixels it covers instead of picking some of them. This applies to pictures inside the page content as well as stored ones." xml:space="preserve">
     <value>Lorsqu’une grande image est affichée en beaucoup plus petit, calculer la moyenne des pixels couverts au lieu d’en choisir certains. Cela s’applique aux images du contenu de page comme aux images stockées.</value>
+  </data>
+  <data name="When a document changes on disk" xml:space="preserve">
+    <value>Quand un document change sur le disque</value>
   </data>
   <data name="When a file changes on disk" xml:space="preserve">
     <value>Lorsqu’un fichier est modifié sur le disque</value>
@@ -7581,6 +8877,9 @@
   <data name="Where the signed copy is saved and everything you should know about how it was made." xml:space="preserve">
     <value>L’emplacement de la copie signée et tout ce qu’il faut savoir sur sa création.</value>
   </data>
+  <data name="Where you are signing (optional)" xml:space="preserve">
+    <value>Lieu de signature (facultatif)</value>
+  </data>
   <data name="Whether the text cursor blinks or stays steady." xml:space="preserve">
     <value>Indique si le curseur de texte clignote ou reste fixe.</value>
   </data>
@@ -7611,11 +8910,17 @@
   <data name="White on black" xml:space="preserve">
     <value>Blanc sur noir</value>
   </data>
+  <data name="White to Blue Gradient from the Middle" xml:space="preserve">
+    <value>Dégradé du blanc au bleu depuis le centre</value>
+  </data>
   <data name="Whole words" xml:space="preserve">
     <value>Mots entiers</value>
   </data>
   <data name="Whole words only" xml:space="preserve">
     <value>Mots entiers uniquement</value>
+  </data>
+  <data name="Why you are signing (optional)" xml:space="preserve">
+    <value>Motif de la signature (facultatif)</value>
   </data>
   <data name="Wi_der" xml:space="preserve">
     <value>Plus _large</value>
@@ -7632,6 +8937,9 @@
   <data name="Words before the number, such as A-" xml:space="preserve">
     <value>Mots avant le numéro, par exemple A-</value>
   </data>
+  <data name="Words in the comment" xml:space="preserve">
+    <value>Mots du commentaire</value>
+  </data>
   <data name="Words on the stamp" xml:space="preserve">
     <value>Texte du tampon</value>
   </data>
@@ -7641,6 +8949,9 @@
   <data name="Words, with {page}, {pages}, {number} and {date}" xml:space="preserve">
     <value>Mots, avec {page}, {pages}, {number} et {date}</value>
   </data>
+  <data name="Wrap lines at, in points, 0 to grow" xml:space="preserve">
+    <value>Retour à la ligne à (points), 0 pour s'étendre</value>
+  </data>
   <data name="Wrap width (0 grows)" xml:space="preserve">
     <value>Largeur de retour à la ligne (0 : automatique)</value>
   </data>
@@ -7649,6 +8960,9 @@
   </data>
   <data name="Write a note…" xml:space="preserve">
     <value>Écrire une note…</value>
+  </data>
+  <data name="Write a reply" xml:space="preserve">
+    <value>Écrire une réponse</value>
   </data>
   <data name="Write a reply to this comment." xml:space="preserve">
     <value>Rédigez une réponse à ce commentaire.</value>
@@ -7668,6 +8982,12 @@
   <data name="Write the Tag Changes to the Document" xml:space="preserve">
     <value>Écrire les modifications de balises dans le document</value>
   </data>
+  <data name="Write the changes to the document" xml:space="preserve">
+    <value>Écrire les changements dans le document</value>
+  </data>
+  <data name="Write the note" xml:space="preserve">
+    <value>Écrivez la note</value>
+  </data>
   <data name="Writes a copy anyone can open and change. The document shown is not changed." xml:space="preserve">
     <value>Écrit une copie que tout le monde peut ouvrir et modifier. Le document affiché n'est pas modifié.</value>
   </data>
@@ -7682,6 +9002,9 @@
   </data>
   <data name="XMP {0}" xml:space="preserve">
     <value>XMP {0}</value>
+  </data>
+  <data name="Yellow" xml:space="preserve">
+    <value>Jaune</value>
   </data>
   <data name="Yellow on black" xml:space="preserve">
     <value>Jaune sur noir</value>
@@ -7700,6 +9023,9 @@
   </data>
   <data name="Your initials" xml:space="preserve">
     <value>Vos initiales</value>
+  </data>
+  <data name="Your name on comments" xml:space="preserve">
+    <value>Votre nom sur les commentaires</value>
   </data>
   <data name="Your name or initials, as you sign" xml:space="preserve">
     <value>Votre nom ou vos initiales, comme vous signez</value>
@@ -7728,6 +9054,9 @@
   <data name="Zoom to {0}%" xml:space="preserve">
     <value>Zoom à {0} %</value>
   </data>
+  <data name="Zoom when a document opens" xml:space="preserve">
+    <value>Zoom à l'ouverture d'un document</value>
+  </data>
   <data name="_Accepted" xml:space="preserve">
     <value>_Accepté</value>
   </data>
@@ -7748,6 +9077,9 @@
   </data>
   <data name="_Approved" xml:space="preserve">
     <value>_Approuvé</value>
+  </data>
+  <data name="_Arrange" xml:space="preserve">
+    <value>_Organiser</value>
   </data>
   <data name="_Arrow" xml:space="preserve">
     <value>_Flèche</value>
@@ -7887,6 +9219,9 @@
   <data name="_Files Joined on at the End…" xml:space="preserve">
     <value>_Fichiers ajoutés à la fin…</value>
   </data>
+  <data name="_Fill Colour" xml:space="preserve">
+    <value>Couleur de _remplissage</value>
+  </data>
   <data name="_Fill and Sign" xml:space="preserve">
     <value>_Remplir et signer</value>
   </data>
@@ -7935,6 +9270,9 @@
   <data name="_Highlight" xml:space="preserve">
     <value>_Surligner</value>
   </data>
+  <data name="_Import Editable Comments…" xml:space="preserve">
+    <value>_Importer des commentaires modifiables…</value>
+  </data>
   <data name="_Insert Pages from Files…" xml:space="preserve">
     <value>_Insérer des pages depuis des fichiers…</value>
   </data>
@@ -7943,6 +9281,9 @@
   </data>
   <data name="_Keep This Spelling" xml:space="preserve">
     <value>_Conserver cette orthographe</value>
+  </data>
+  <data name="_Larger Focus Text" xml:space="preserve">
+    <value>Texte de concentration plus grand</value>
   </data>
   <data name="_Last Page" xml:space="preserve">
     <value>_Dernière page</value>
@@ -8021,6 +9362,9 @@
   </data>
   <data name="_Pages from Files…" xml:space="preserve">
     <value>_Pages de fichiers…</value>
+  </data>
+  <data name="_Pictures and Links" xml:space="preserve">
+    <value>_Images et liens</value>
   </data>
   <data name="_Picture…" xml:space="preserve">
     <value>_Image…</value>
@@ -8139,8 +9483,14 @@
   <data name="_Single Page" xml:space="preserve">
     <value>_Une page</value>
   </data>
+  <data name="_Snap Dragged Objects to Grid" xml:space="preserve">
+    <value>Aligner les objets déplacés sur la _grille</value>
+  </data>
   <data name="_Snapshot" xml:space="preserve">
     <value>_Capture</value>
+  </data>
+  <data name="_Solidity and Mixing" xml:space="preserve">
+    <value>_Opacité et fusion</value>
   </data>
   <data name="_Stamp" xml:space="preserve">
     <value>_Tampon</value>
@@ -8181,6 +9531,9 @@
   <data name="_Underlined" xml:space="preserve">
     <value>_Souligné</value>
   </data>
+  <data name="_Undo" xml:space="preserve">
+    <value>_Annuler</value>
+  </data>
   <data name="_View" xml:space="preserve">
     <value>_Affichage</value>
   </data>
@@ -8204,6 +9557,9 @@
   </data>
   <data name="_Your Own Words…" xml:space="preserve">
     <value>_Votre propre texte…</value>
+  </data>
+  <data name="_Zoom To" xml:space="preserve">
+    <value>_Zoomer à</value>
   </data>
   <data name="_Zoom to Area" xml:space="preserve">
     <value>_Zoom sur une zone</value>

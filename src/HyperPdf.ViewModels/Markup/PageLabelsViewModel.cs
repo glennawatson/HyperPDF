@@ -5,8 +5,9 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Documents;
+using HyperPdf.ViewModels.Services;
 using HyperPdf.ViewModels.Viewing;
+using HyperPdfLibrary.Document;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
@@ -30,7 +31,7 @@ public sealed partial class PageLabelsViewModel : ReactiveObject
         Answered = Signal.Merge(AcceptCommand, CancelCommand);
     }
 
-    /// <summary>Gets the ways a number can be written, in <see cref="PageLabelStyle"/> order.</summary>
+    /// <summary>Gets the ways a number can be written, in <see cref="PdfPageLabelStyle"/> order.</summary>
     public static IReadOnlyList<string> StyleNames { get; } = UiText.CreateChoices(["No number, only the words before it", "1, 2, 3", "I, II, III", "i, ii, iii", "A, B, C", "a, b, c"]);
 
     /// <summary>Gets the window's title.</summary>
@@ -69,7 +70,7 @@ public sealed partial class PageLabelsViewModel : ReactiveObject
     {
         FromPage = (Math.Max(0, _owner.CurrentPageIndex) + 1).ToString(CultureInfo.InvariantCulture);
         ToPage = string.Empty;
-        StyleIndex = (int)PageLabelStyle.Decimal;
+        StyleIndex = (int)PdfPageLabelStyle.Decimal;
         Prefix = string.Empty;
         FirstNumber = "1";
         return ShowInteraction.Handle(this).ToSignal().Do(ApplyIfAccepted).Select(static _ => RxVoid.Default);
@@ -100,13 +101,13 @@ public sealed partial class PageLabelsViewModel : ReactiveObject
     /// <summary>Numbers every page 1, 2, 3 again.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Reset() => Write([new(0, PageLabelStyle.Decimal, string.Empty, 1)], UiText.Get("Every page is numbered 1, 2, 3 again."));
+    private void Reset() => Write([new(0, PdfPageLabelStyle.Decimal, string.Empty, 1)], UiText.Get("Every page is numbered 1, 2, 3 again."));
 
     /// <summary>Numbers the pages the settings name, and keeps every other page's label.</summary>
     private void Apply()
     {
         var count = _owner.PageCount;
-        if (DocumentFeature<IPageLabeler>.Get(_owner.TryGetDocument()) is not { } labeler)
+        if (_owner.TryGetDocument()?.Library is not { } library)
         {
             _owner.SetNotice(LocalizedMessage.Literal(UiText.Get("This document cannot be changed in this way.")));
             return;
@@ -120,8 +121,8 @@ public sealed partial class PageLabelsViewModel : ReactiveObject
             return;
         }
 
-        var style = (PageLabelStyle)Math.Clamp(StyleIndex, 0, StyleNames.Count - 1);
-        Write(PageLabelMerger.Apply(labeler.GetRanges(), count, from - 1, to - 1, style, Prefix, first), UiText.Get("Changed the page numbers. Undo is in the Pages menu."));
+        var style = (PdfPageLabelStyle)Math.Clamp(StyleIndex, 0, StyleNames.Count - 1);
+        Write(PageLabelMerger.Apply(PdfDocumentPageLabels.GetRanges(library), count, from - 1, to - 1, style, Prefix, first), UiText.Get("Changed the page numbers. Undo is in the Pages menu."));
     }
 
     /// <summary>Reads a page number the user typed.</summary>
@@ -134,23 +135,22 @@ public sealed partial class PageLabelsViewModel : ReactiveObject
     /// <summary>Writes the ranges and says so.</summary>
     /// <param name="ranges">The ranges.</param>
     /// <param name="done">What to say once it is made.</param>
-    private void Write(List<PageLabelRun> ranges, string done)
+    private void Write(List<PdfPageLabelRange> ranges, string done)
     {
-        if (DocumentFeature<IPageLabeler>.Get(_owner.TryGetDocument()) is not { } labeler)
+        if (_owner.TryGetDocument()?.Library is not { } library)
         {
             _owner.SetNotice(LocalizedMessage.Literal(UiText.Get("This document cannot be changed in this way.")));
             return;
         }
 
-        try
+        var result = LibraryEdit.Run(library, document => PdfDocumentPageLabels.SetRanges(document, [..ranges]));
+        if (!result.Succeeded)
         {
-            labeler.SetRanges([..ranges]);
-            _owner.Pages.NotifyStructureChanged();
-            _owner.SetNotice(LocalizedMessage.Literal(done));
+            _owner.SetNotice(LocalizedMessage.Literal($"{UiText.Get("Could not change the page numbers.")} {result.Problem}"));
+            return;
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotSupportedException)
-        {
-            _owner.SetNotice(LocalizedMessage.Literal($"{UiText.Get("Could not change the page numbers.")} {ex.Message}"));
-        }
+
+        _owner.Pages.NotifyStructureChanged();
+        _owner.SetNotice(LocalizedMessage.Literal(done));
     }
 }

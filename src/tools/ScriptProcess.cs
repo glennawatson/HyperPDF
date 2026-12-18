@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.CompilerServices;
 
 namespace HyperPdf.Scripts;
@@ -40,6 +41,27 @@ internal static class ScriptProcess
         }
 
         throw new DirectoryNotFoundException("Cannot locate the checkout containing HyperPdf.slnx from the source path, GITHUB_WORKSPACE or working directory.");
+    }
+
+    /// <summary>Finds a file by listing its folder, so the path that is started is one the file system reported.</summary>
+    /// <param name="requested">The path the person gave.</param>
+    /// <returns>The listed path of the file.</returns>
+    /// <exception cref="ArgumentException">The path is not a file that exists.</exception>
+    internal static string ListedFile(string requested)
+    {
+        var full = Path.GetFullPath(requested);
+        if (Path.GetDirectoryName(full) is { } folder && Directory.Exists(folder))
+        {
+            foreach (var listed in Directory.EnumerateFiles(folder))
+            {
+                if (string.Equals(listed, full, StringComparison.Ordinal))
+                {
+                    return listed;
+                }
+            }
+        }
+
+        throw new ArgumentException($"'{full}' is not an application file.", nameof(requested));
     }
 
     /// <summary>Starts a child with explicit arguments and environment overrides.</summary>

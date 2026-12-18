@@ -34,9 +34,6 @@ internal sealed class PrintingPlatform(IPrintService printer, IRecentDocumentSto
     public string? GetLaunchActivationToken() => null;
 
     /// <inheritdoc/>
-    public HyperPdf.Core.Speech.IAudioOutput CreateAudioOutput() => new HyperPdf.Core.Speech.NullAudioOutput();
-
-    /// <inheritdoc/>
     public IObservable<bool> TryForward(OpenRequest request) => Signal.Return(false);
 
     /// <inheritdoc/>

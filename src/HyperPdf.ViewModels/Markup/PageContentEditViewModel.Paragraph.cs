@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using ReactiveUI.SourceGenerators;
 
@@ -64,7 +65,7 @@ public sealed partial class PageContentEditViewModel
     {
         if (text != _paragraphWords)
         {
-            Track(Edit(edit, _ => Editor!.ReflowParagraph(edit.Page, lines, text), edit.Object.Bounds, UiText.Get("Changed the paragraph.")));
+            Track(Edit(edit, _ => Required.Value(Editor).ReflowParagraph(edit.Page, lines, text), edit.Object.Bounds, UiText.Get("Changed the paragraph.")));
         }
     }
 }

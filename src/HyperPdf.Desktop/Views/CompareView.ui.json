@@ -1,0 +1,38 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.CompareView",
+  "viewModel": "HyperPdf.ViewModels.Markup.CompareViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": { "bind": "Title", "mode": "oneTime" },
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "result", "kind": "heading", "text": { "bind": "Result" } },
+          { "type": "Label", "text": "Pages that differ. Open one to go to it." },
+          {
+            "type": "ListView",
+            "name": "pages",
+            "visibleRows": 10,
+            "itemList": { "bind": "Differences", "text": "HyperPdf.ViewModels.Markup.CompareViewModel.Describe", "activated": "GoTo" }
+          },
+          { "type": "Label", "text": "Document properties that differ", "isVisible": { "bind": "MetadataDifferences", "convert": "HyperPdf.Desktop.Views.CompareValues.HasProperties" } },
+          {
+            "type": "ListView",
+            "name": "properties",
+            "visibleRows": 4,
+            "isVisible": { "bind": "MetadataDifferences", "convert": "HyperPdf.Desktop.Views.CompareValues.HasProperties" },
+            "itemList": { "bind": "MetadataDifferences", "text": "HyperPdf.ViewModels.Markup.MetadataDifferenceText.Describe" }
+          },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

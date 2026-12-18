@@ -3,9 +3,11 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
+using HyperPdf.Core;
 using HyperPdf.Core.Diagnostics;
 using HyperPdf.Core.Platform;
 
@@ -129,7 +131,7 @@ public sealed class XbelRecentDocumentStore : IRecentDocumentStore
         var uri = new Uri(Path.GetFullPath(filePath)).AbsoluteUri;
         var now = _timeProvider.GetUtcNow().ToString(TimestampFormat, CultureInfo.InvariantCulture);
         var document = Load() ?? CreateDocument();
-        var root = document.Root!;
+        var root = Required.Value(document.Root);
 
         var bookmark = FindBookmark(root, uri);
         if (bookmark is null)
@@ -174,7 +176,7 @@ public sealed class XbelRecentDocumentStore : IRecentDocumentStore
         }
 
         bookmark.Remove();
-        Save(document!);
+        Save(Required.Value(document));
     }
 
     /// <inheritdoc/>
@@ -205,16 +207,16 @@ public sealed class XbelRecentDocumentStore : IRecentDocumentStore
             return;
         }
 
-        Save(document!);
+        Save(Required.Value(document));
     }
 
     /// <summary>Creates a recent document entry from a bookmark when it is an existing local PDF.</summary>
     /// <param name="bookmark">The bookmark.</param>
     /// <param name="recent">The entry.</param>
     /// <returns><see langword="true"/> when the bookmark describes an existing local PDF.</returns>
-    private static bool TryCreateRecent(XElement bookmark, out RecentDocument recent)
+    private static bool TryCreateRecent(XElement bookmark, [NotNullWhen(true)] out RecentDocument? recent)
     {
-        recent = null!;
+        recent = null;
         if (!IsPdf(bookmark) || !TryGetLocalPath(bookmark, out var path) || !File.Exists(path))
         {
             return false;

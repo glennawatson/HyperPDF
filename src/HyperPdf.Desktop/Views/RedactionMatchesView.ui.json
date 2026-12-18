@@ -1,0 +1,40 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.RedactionMatchesView",
+  "viewModel": "HyperPdf.ViewModels.Finding.RedactionMatchesViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Mark text for redaction",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "text": "Tick the matches to mark. Nothing is removed until you apply the redactions." },
+          {
+            "type": "ListView",
+            "name": "matches",
+            "grow": 1,
+            "visibleRows": 12,
+            "isMultiSelect": true,
+            "itemList": { "bind": "Matches", "text": "Caption" },
+            "checkedIndices": { "bind": "ChosenRows", "mode": "twoWay" }
+          },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "Button", "name": "chooseAll", "text": "Tick all", "clicked": { "command": "ChooseAllCommand" } },
+              { "type": "Button", "name": "chooseNone", "text": "Clear all", "clicked": { "command": "ChooseNoneCommand" } }
+            ]
+          },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "mark", "text": "Mark", "isDefault": true, "dialogAction": "accept" },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

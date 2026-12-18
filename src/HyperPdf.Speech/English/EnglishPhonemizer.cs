@@ -5,6 +5,7 @@
 using System.Buffers;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 
 namespace HyperPdf.Speech.English;
 
@@ -348,7 +349,7 @@ internal sealed class EnglishPhonemizer
         {
             if (tokens[i].IsPause)
             {
-                AppendPause(tokens[i].Text![0]);
+                AppendPause(Required.Value(tokens[i].Text)[0]);
                 continue;
             }
 

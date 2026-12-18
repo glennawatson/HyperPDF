@@ -1,0 +1,40 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.DetectedFormFieldsView",
+  "viewModel": "HyperPdf.ViewModels.FormFilling.DetectedFormFieldsViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Add fillable fields",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "text": "These blank areas on the page look like places to write. Tick the ones to turn into fillable fields." },
+          {
+            "type": "ListView",
+            "name": "fields",
+            "grow": 1,
+            "visibleRows": 12,
+            "isMultiSelect": true,
+            "itemList": { "bind": "Rows" },
+            "checkedIndices": { "bind": "ChosenRows", "mode": "twoWay" }
+          },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "Button", "name": "chooseAll", "text": "Tick all", "clicked": { "command": "ChooseAllCommand" } },
+              { "type": "Button", "name": "chooseNone", "text": "Clear all", "clicked": { "command": "ChooseNoneCommand" } }
+            ]
+          },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "add", "text": "Add fields", "isDefault": true, "dialogAction": "accept" },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

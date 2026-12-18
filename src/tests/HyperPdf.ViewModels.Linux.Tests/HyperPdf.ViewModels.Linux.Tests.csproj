@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- These tests run only on Linux (Directory.Build.targets). -->
+    <TestHostPlatform>Linux</TestHostPlatform>
+    <UsesRecognitionData>true</UsesRecognitionData>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\HyperPdf.ViewModels\HyperPdf.ViewModels.csproj" />
+    <ProjectReference Include="..\HyperPdf.TestAssets\HyperPdf.TestAssets.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\HyperPdf.ViewModels.Tests\RecognitionSamples.cs" Link="ViewModelSupport\%(Filename)%(Extension)" />
+    <Compile Include="..\HyperPdf.ViewModels.Tests\TestServices.cs" Link="ViewModelSupport\%(Filename)%(Extension)" />
+    <Compile Include="..\HyperPdf.ViewModels.Tests\TestHeads.cs" Link="ViewModelSupport\%(Filename)%(Extension)" />
+    <Compile Include="..\HyperPdf.ViewModels.Tests\TestWait.cs" Link="ViewModelSupport\%(Filename)%(Extension)" />
+    <Compile Include="..\HyperPdf.ViewModels.Tests\Fake*.cs" Link="ViewModelSupport\%(Filename)%(Extension)" />
+    <Compile Include="..\HyperPdf.Core.Tests\Fakes\FakeDocument.cs" Link="Fakes\FakeDocument.cs" />
+    <Compile Include="..\HyperPdf.Core.Tests\Fakes\FakeSurface.cs" Link="Fakes\FakeSurface.cs" />
+  </ItemGroup>
+
+  <ItemGroup Label="View model namespaces">
+    <Using Include="HyperPdf.ViewModels.Dialogs" />
+    <Using Include="HyperPdf.ViewModels.Finding" />
+    <Using Include="HyperPdf.ViewModels.FormFilling" />
+    <Using Include="HyperPdf.ViewModels.Help" />
+    <Using Include="HyperPdf.ViewModels.Markup" />
+    <Using Include="HyperPdf.ViewModels.Output" />
+    <Using Include="HyperPdf.ViewModels.Preferences" />
+    <Using Include="HyperPdf.ViewModels.Reading" />
+    <Using Include="HyperPdf.ViewModels.Rendering" />
+    <Using Include="HyperPdf.ViewModels.Security" />
+    <Using Include="HyperPdf.ViewModels.Services" />
+    <Using Include="HyperPdf.ViewModels.Sidebar" />
+    <Using Include="HyperPdf.ViewModels.Signing" />
+    <Using Include="HyperPdf.ViewModels.Viewing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
+  </ItemGroup>
+</Project>

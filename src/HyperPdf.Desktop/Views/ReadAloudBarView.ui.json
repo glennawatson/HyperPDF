@@ -1,0 +1,28 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.ReadAloudBarView",
+  "viewModel": "HyperPdf.ViewModels.Reading.ReadAloudViewModel",
+  "icons": {
+    "Close": { "file": "../Icons/Close.svg" },
+    "NextSentence": { "file": "../Icons/NextSentence.svg" },
+    "Pause": { "file": "../Icons/Pause.svg" },
+    "Play": { "file": "../Icons/Play.svg" },
+    "PreviousSentence": { "file": "../Icons/PreviousSentence.svg" },
+    "Speaker": { "file": "../Icons/Speaker.svg" }
+  },
+  "root": {
+    "type": "WrapPanel",
+    "isVisible": { "bind": "IsOpen" },
+    "children": [
+      { "type": "Button", "name": "previous", "text": "Previous sentence", "iconName": "PreviousSentence", "clicked": { "command": "PreviousCommand" } },
+      { "type": "Button", "name": "playPause", "text": { "bind": "PlayPauseText" }, "iconName": { "bind": "IsPlaying", "convert": "HyperPdf.Desktop.Views.TextValues.PlayIcon" }, "clicked": { "command": "PlayPauseCommand" } },
+      { "type": "Button", "name": "next", "text": "Next sentence", "iconName": "NextSentence", "clicked": { "command": "NextCommand" } },
+      { "type": "ComboBox", "name": "speed", "toolTip": "Speed", "items": { "bind": "SpeedNames", "mode": "oneTime" }, "selectedIndex": { "bind": "SpeedIndex", "mode": "twoWay" } },
+      { "type": "Button", "name": "downloadVoice", "text": "Download a voice", "isVisible": { "bind": "CanDownloadVoice" }, "clicked": { "command": "DownloadVoiceCommand" } },
+      { "type": "ProgressBar", "name": "progress", "width": 160, "isVisible": { "bind": "IsDownloading" }, "value": { "bind": "DownloadProgress" } },
+      { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+      { "type": "Button", "name": "settings", "text": "Settings", "iconName": "Speaker", "clicked": { "command": "ShowSettingsCommand" } },
+      { "type": "Button", "name": "close", "text": "Close", "iconName": "Close", "clicked": { "command": "CloseCommand" } }
+    ]
+  }
+}

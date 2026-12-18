@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using HyperPdf.Core;
 using HyperPdf.Core.Settings;
 using HyperPdf.Core.Signatures.Signing;
 using ReactiveUI;
@@ -335,7 +336,7 @@ public sealed partial class CertificateSignViewModel : ReactiveObject, IDisposab
     private IObservable<RxVoid> Browse() =>
         BrowseInteraction.Handle(RxVoid.Default).ToSignal()
             .Where(static path => path is { Length: > 0 })
-            .Select(path => Chosen(path!));
+            .Select(path => Chosen(Required.Value(path)));
 
     /// <summary>Uses the chosen certificate file.</summary>
     /// <param name="path">The file.</param>
@@ -354,7 +355,7 @@ public sealed partial class CertificateSignViewModel : ReactiveObject, IDisposab
     private IObservable<RxVoid> ChooseDestination() =>
         SaveDestinationInteraction.Handle(DestinationPath.Length > 0 ? DestinationPath : "signed.pdf").ToSignal()
             .Where(static path => path is { Length: > 0 })
-            .Select(path => ChosenDestination(path!));
+            .Select(path => ChosenDestination(Required.Value(path)));
 
     /// <summary>Uses the chosen destination path for the signed copy.</summary>
     /// <param name="path">The destination path.</param>
