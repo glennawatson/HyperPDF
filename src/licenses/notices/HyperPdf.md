@@ -34,7 +34,7 @@ SOFTWARE.
 ````
 
 ### HyperCodecs
-- Version: 3.6.0
+- Version: 5.1.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -64,7 +64,7 @@ SOFTWARE.
 ````
 
 ### HyperCodecs.Imaging
-- Version: 3.2.0
+- Version: 5.0.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -93,8 +93,38 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-### HyperCodecs.Platform
-- Version: 3.6.0
+### HyperCodecs.Managed
+- Version: 5.1.0
+- Origin: NuGet package
+- Copyright: Copyright (c) Glenn Watson and Contributors
+- Link: https://github.com/glennawatson/HyperCodecs
+
+````text
+MIT License
+
+Copyright (c) <year> <copyright holders>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+### HyperCodecs.Platform.Apple
+- Version: 5.1.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -124,7 +154,97 @@ SOFTWARE.
 ````
 
 ### HyperCodecs.Platform.Linux
-- Version: 3.6.0
+- Version: 5.1.0
+- Origin: NuGet package
+- Copyright: Copyright (c) Glenn Watson and Contributors
+- Link: https://github.com/glennawatson/HyperCodecs
+
+````text
+MIT License
+
+Copyright (c) <year> <copyright holders>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+### HyperCodecs.Platform.Mac
+- Version: 5.1.0
+- Origin: NuGet package
+- Copyright: Copyright (c) Glenn Watson and Contributors
+- Link: https://github.com/glennawatson/HyperCodecs
+
+````text
+MIT License
+
+Copyright (c) <year> <copyright holders>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+### HyperCodecs.Platform.Windows
+- Version: 5.1.0
+- Origin: NuGet package
+- Copyright: Copyright (c) Glenn Watson and Contributors
+- Link: https://github.com/glennawatson/HyperCodecs
+
+````text
+MIT License
+
+Copyright (c) <year> <copyright holders>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+### HyperCodecs.Playback
+- Version: 5.1.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -154,7 +274,7 @@ SOFTWARE.
 ````
 
 ### HyperPdfLibrary
-- Version: 5.1.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPDFLibrary
@@ -184,7 +304,7 @@ SOFTWARE.
 ````
 
 ### HyperPdfLibrary.Render.Managed
-- Version: 5.1.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPDFLibrary
@@ -213,8 +333,38 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
+### HyperPresentation.App
+- Version: 6.2.0
+- Origin: NuGet package
+- Copyright: Copyright (c) Glenn Watson and Contributors
+- Link: https://github.com/glennawatson/HyperPresentation
+
+````text
+MIT License
+
+Copyright (c) Glenn Watson and Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
 ### HyperPresentation.Controls
-- Version: 5.0.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -244,7 +394,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Core
-- Version: 5.0.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -274,7 +424,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Platform.Linux
-- Version: 5.0.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -304,7 +454,37 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Platform.MacOS
-- Version: 5.0.0
+- Version: 6.2.0
+- Origin: NuGet package
+- Copyright: Copyright (c) Glenn Watson and Contributors
+- Link: https://github.com/glennawatson/HyperPresentation
+
+````text
+MIT License
+
+Copyright (c) Glenn Watson and Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+### HyperPresentation.Platform.Media
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -334,7 +514,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Platform.Windows
-- Version: 5.0.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -364,7 +544,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Cpu
-- Version: 5.0.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -394,7 +574,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Direct3D
-- Version: 5.0.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -424,7 +604,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Direct3D12
-- Version: 5.0.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -454,7 +634,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Metal
-- Version: 5.0.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -484,7 +664,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Vulkan
-- Version: 5.0.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -514,7 +694,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Text
-- Version: 5.0.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -544,7 +724,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Windowing
-- Version: 5.0.0
+- Version: 6.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
