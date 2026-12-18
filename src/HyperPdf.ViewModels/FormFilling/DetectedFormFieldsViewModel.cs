@@ -3,9 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Globalization;
-using System.Runtime.CompilerServices;
 using HyperPdf.Core.Forms.Detection;
+using HyperPdf.ViewModels.Dialogs;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.FormFilling;
@@ -14,12 +13,6 @@ namespace HyperPdf.ViewModels.FormFilling;
 [DebuggerDisplay("DetectedFormFieldsViewModel: page {PageIndex}, {SelectedCount} selected")]
 public sealed partial class DetectedFormFieldsViewModel : ReactiveObject
 {
-    /// <summary>Which field suggestions were selected.</summary>
-    private readonly bool[] _selected;
-
-    /// <summary>The labels drawn over detected fields.</summary>
-    private readonly string[] _numbers;
-
     /// <summary>Initializes a new instance of the <see cref="DetectedFormFieldsViewModel"/> class.</summary>
     /// <param name="pageIndex">The current page.</param>
     /// <param name="regions">The area suggestions.</param>
@@ -27,12 +20,13 @@ public sealed partial class DetectedFormFieldsViewModel : ReactiveObject
     {
         PageIndex = pageIndex;
         Regions = regions;
-        _selected = new bool[regions.Count];
-        _numbers = new string[regions.Count];
-        for (var i = 0; i < _numbers.Length; i++)
+        var rows = new string[regions.Count];
+        for (var i = 0; i < rows.Length; i++)
         {
-            _numbers[i] = (i + 1).ToString(CultureInfo.CurrentCulture);
+            rows[i] = Describe(i + 1, regions[i]);
         }
+
+        Rows = rows;
     }
 
     /// <summary>Gets the location of all suggested fields.</summary>
@@ -41,41 +35,32 @@ public sealed partial class DetectedFormFieldsViewModel : ReactiveObject
     /// <summary>Gets the candidates in detector order.</summary>
     public IReadOnlyList<FormRegion> Regions { get; }
 
+    /// <summary>Gets each candidate's row in the list: its number and what kind of area it is.</summary>
+    public IReadOnlyList<string> Rows { get; }
+
+    /// <summary>Gets or sets the positions of the ticked candidates, in order.</summary>
+    [Reactive(nameof(SelectedCount))]
+    public partial IReadOnlyList<int> ChosenRows { get; set; } = [];
+
     /// <summary>Gets the number of candidates selected.</summary>
-    [Reactive]
-    public partial int SelectedCount { get; private set; }
+    public int SelectedCount => ChosenRows.Count;
 
-    /// <summary>Gets whether a candidate is selected.</summary>
-    /// <param name="index">The candidate index.</param>
-    /// <returns>Whether the candidate is selected.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool IsSelected(int index) => _selected[index];
-
-    /// <summary>Gets a field's number as shown on the page.</summary>
-    /// <param name="index">The suggested field's index.</param>
-    /// <returns>The field number.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public string Number(int index) => _numbers[index];
-
-    /// <summary>Ticks or unticks a candidate.</summary>
-    /// <param name="index">The candidate index.</param>
-    /// <param name="selected">Whether it is selected.</param>
-    public void SetSelected(int index, bool selected)
+    /// <summary>Describes a candidate for its row.</summary>
+    /// <param name="number">The candidate's number, from 1.</param>
+    /// <param name="region">The candidate.</param>
+    /// <returns>The row's text.</returns>
+    private static string Describe(int number, FormRegion region) => region.Kind switch
     {
-        if ((uint)index >= (uint)_selected.Length || _selected[index] == selected)
-        {
-            return;
-        }
+        FormRegionKind.Box => UiText.Format("{0}. A box to write in", number),
+        FormRegionKind.Comb => UiText.Format("{0}. A row of {1} boxes, one character each", number, region.Cells),
+        _ => UiText.Format("{0}. A line to write on", number),
+    };
 
-        _selected[index] = selected;
-        SelectedCount += selected ? 1 : -1;
-    }
+    /// <summary>Ticks every candidate.</summary>
+    [ReactiveCommand]
+    private void ChooseAll() => ChosenRows = ChoiceRows.All(Regions.Count);
 
-    /// <summary>Changes the selection of all items together.</summary>
-    /// <param name="selected">Whether to tick each item.</param>
-    public void SetAll(bool selected)
-    {
-        Array.Fill(_selected, selected);
-        SelectedCount = selected ? _selected.Length : 0;
-    }
+    /// <summary>Clears every tick.</summary>
+    [ReactiveCommand]
+    private void ChooseNone() => ChosenRows = [];
 }

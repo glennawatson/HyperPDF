@@ -4,17 +4,17 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Media;
+using HyperCodecs;
+using HyperCodecs.Platform.Audio;
+using HyperCodecs.Platform.Video;
 using HyperPdf.Core.Platform;
-using HyperPdf.Core.Speech;
-using HyperPdf.Platform.MacOS.Audio;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Platform.MacOS;
 
 /// <summary>
 /// The macOS desktop: the light or dark appearance and accent colour, the Finder, the Dock's recent items, one window per
-/// user through a Unix domain socket, printing through CUPS and Preview's print dialog, and sound through CoreAudio.
+/// user through a Unix domain socket, and printing through CUPS and Preview's print dialog.
 /// Documents opened from the Finder arrive through the Cocoa window's open-file events.
 /// </summary>
 [DebuggerDisplay("MacPlatform: {Name}")]
@@ -50,11 +50,11 @@ public sealed class MacPlatform : IDesktopPlatform
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IAudioOutput CreateAudioOutput() => new AudioQueueOutput();
+    public IStreamingAudioOutput CreateStreamingAudioOutput() => PlatformAudioOutputs.Create() ?? NullStreamingAudioOutput.Instance;
 
-    /// <inheritdoc/>
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IStreamingAudioOutput CreateStreamingAudioOutput() => new AudioQueueStreamingOutput();
+    public VideoDecoder? CreateVideoDecoder(MediaTrack track) => PlatformVideoDecoders.Create(track);
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

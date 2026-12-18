@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Starts the HyperPDF viewer in a HyperPresentation window: the desktop services each head shares, and its windows and dialogs as HyperPresentation layouts bound to the view models.</Description>
+    <RootNamespace>HyperPdf.Desktop</RootNamespace>
+    <HyperPresentationTranslate>HyperPdf.Desktop.Views.LayoutText.Watch</HyperPresentationTranslate>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HyperPdf.Core\HyperPdf.Core.csproj" />
+    <ProjectReference Include="..\HyperPdf.Ocr\HyperPdf.Ocr.csproj" />
+    <ProjectReference Include="..\HyperPdf.ViewModels\HyperPdf.ViewModels.csproj" />
+    <PackageReference Include="HyperPresentation.Controls" />
+    <!-- Bakes the layouts' icons for every end point that shares them. -->
+    <PackageReference Include="HyperPresentation.Icons.Baking" />
+    <PackageReference Include="HyperPresentation.Windowing" />
+    <PackageReference Include="ReactiveUI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The heads compile the start-up, and the app class the build writes from app.ui.json belongs to them alone. -->
+    <Compile Remove="Start\*.cs" />
+    <AdditionalFiles Remove="app.ui.json;$(MSBuildProjectDirectory)/app.ui.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HyperPdf.Desktop.Tests" />
+  </ItemGroup>
+
+  <ItemGroup Label="Reactive namespaces">
+    <Using Include="ReactiveUI" />
+    <Using Include="ReactiveUI.Primitives" />
+    <Using Include="ReactiveUI.Primitives.Concurrency" />
+    <Using Include="ReactiveUI.Primitives.Disposables" />
+    <Using Include="ReactiveUI.Primitives.Signals" />
+  </ItemGroup>
+</Project>

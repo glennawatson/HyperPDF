@@ -6,4 +6,4 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-[assembly: SupportedOSPlatform("macos")]
+[assembly: SupportedOSPlatform("macos26.0")]

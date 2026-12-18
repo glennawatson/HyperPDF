@@ -5,6 +5,7 @@
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Protection;
 using HyperPdf.Engine;
+using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Output;
 using ReactiveUI.Primitives;
@@ -17,14 +18,14 @@ public sealed class Pdf20SavePlanTests
     /// <summary>The pages of the test document.</summary>
     private const int Pages = 2;
 
-    /// <summary>The password that opens the protected test file.</summary>
-    private const string UserPassword = "user-pass";
-
-    /// <summary>The password of the protected test file's owner.</summary>
-    private const string OwnerPassword = "owner-pass";
-
     /// <summary>The length of the file header checked, such as <c>%PDF-2.0</c>.</summary>
     private const int HeaderLength = 8;
+
+    /// <summary>The password that opens the protected test file.</summary>
+    private static readonly string UserPassword = TestPassphrase.Create();
+
+    /// <summary>The password of the protected test file's owner.</summary>
+    private static readonly string OwnerPassword = TestPassphrase.Create();
 
     /// <summary>A plain file with changes is upgraded without asking anything.</summary>
     /// <returns>A task.</returns>

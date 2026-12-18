@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Search;
 using HyperPdf.Engine;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.Finding;
@@ -94,11 +95,12 @@ public sealed partial class FolderSearchViewModel
     /// <param name="path">The file to search.</param>
     /// <param name="query">The words to find.</param>
     /// <param name="options">The matching rules.</param>
+    /// <param name="cancellationToken">Cancels the search.</param>
     /// <returns>The file's matches.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<FolderSearchFile> SearchOne(string? index, string path, string query, SearchOptions options) => index is null
+    private IObservable<FolderSearchFile> SearchOne(string? index, string path, string query, SearchOptions options, CancellationToken cancellationToken) => index is null
         ? FolderSearch.Search(_services.Engine, path, query, options, MaxMatchesPerFile)
-        : Signal.FromAsync(token => SearchIndexedAsync(index, path, query, options, token))
+        : Signal.FromAsync(token => SearchIndexedAsync(index, path, query, options, token), cancellationToken)
             .SubscribeOn(TaskPoolSequencer.Default)
             .SwitchMap(found => found is not null
                 ? Signal.Return(found)
@@ -131,7 +133,7 @@ public sealed partial class FolderSearchViewModel
     {
         foreach (var path in files)
         {
-            yield return Signal.FromAsync(_ => FolderTextIndex.BuildAsync(_services.Engine, index, path, token)).SubscribeOn(TaskPoolSequencer.Default);
+            yield return Signal.FromAsync(linked => FolderTextIndex.BuildAsync(_services.Engine, index, path, linked), token).SubscribeOn(TaskPoolSequencer.Default);
         }
     }
 

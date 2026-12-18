@@ -12,6 +12,7 @@ using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Settings;
 using HyperPdf.Core.Tabs;
 using HyperPdf.Http.Remote;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -100,6 +101,17 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
                     : tab
                 .WhenChanged(static t => t.WindowName)).SubscribeSafe(_ => RaiseWindowTitle(), ErrorTrace.Write));
         _subscriptions.Add(this.WhenChanged(static x => x.PageToneEnabled).Skip(1).SubscribeSafe(ApplyPageTone, ErrorTrace.Write));
+        _showsToolBarsHelper = this.WhenChanged(static x => x.SelectedTab)
+            .SwitchMap(static tab => tab is null ? Signal.Return(true) : tab.WhenChanged(static t => t.ShowsToolBars))
+            .ToProperty(this, static x => x.ShowsToolBars);
+        _subscriptions.Add(_showsToolBarsHelper);
+        _isPresentingHelper = this.WhenChanged(static x => x.SelectedTab)
+            .SwitchMap(static tab => tab is null ? Signal.Return(false) : tab.WhenChanged(static t => t.IsPresenting))
+            .ToProperty(this, static x => x.IsPresenting);
+        _subscriptions.Add(_isPresentingHelper);
+        _subscriptions.Add(
+            this.WhenChanged(static x => x.IsPresenting, static x => x.IsKeptFullScreen, static (presenting, kept) => presenting || kept)
+                .SubscribeSafe(covers => IsFullScreen = covers, ErrorTrace.Write));
         _subscriptions.Add(Scope.Create(ReleaseTabs));
 
         // One timer for the whole window, and not one for each tab, lets tabs that have gone unshown give memory back.
@@ -117,6 +129,9 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Gets the interaction asking where to save the PDF made from pictures.</summary>
     public Interaction<string, string?> ConvertDestinationInteraction { get; } = new();
+
+    /// <summary>Gets the interaction asking the view to ask for the language of the viewer.</summary>
+    public Interaction<LanguageChoiceViewModel, RxVoid> LanguageChoiceInteraction { get; } = new();
 
     /// <summary>Gets the interaction asking the view to show the preferences.</summary>
     public Interaction<PreferencesViewModel, RxVoid> ShowPreferencesInteraction { get; } = new();
@@ -143,6 +158,22 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Gets or sets the selected tab.</summary>
     [Reactive(nameof(WindowTitle))]
     public partial DocumentTabViewModel? SelectedTab { get; set; }
+
+    /// <summary>Gets a value indicating whether the window's bars are shown; they are hidden while the selected document is read or presented.</summary>
+    [ObservableAsProperty]
+    public partial bool ShowsToolBars { get; }
+
+    /// <summary>Gets a value indicating whether the selected document is being presented.</summary>
+    [ObservableAsProperty]
+    public partial bool IsPresenting { get; }
+
+    /// <summary>Gets a value indicating whether the window covers its screen.</summary>
+    [Reactive]
+    public partial bool IsFullScreen { get; private set; }
+
+    /// <summary>Gets or sets a value indicating whether the person asked for the window to cover its screen.</summary>
+    [Reactive]
+    public partial bool IsKeptFullScreen { get; set; }
 
     /// <summary>Gets a value indicating whether any tab is open.</summary>
     [Reactive]
@@ -191,8 +222,8 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     [Reactive]
     public partial DocumentTabViewModel? SplitTab { get; private set; }
 
-    /// <summary>Gets the interaction that shows another window, given its view model.</summary>
-    public Interaction<MainViewModel, RxVoid> NewWindowInteraction { get; } = new();
+    /// <summary>Gets the interaction that starts another window on the documents it names.</summary>
+    public Interaction<NewWindowRequest, RxVoid> NewWindowInteraction { get; } = new();
 
     /// <summary>Gets a value indicating whether this is a window opened from another, which leaves the session to the first window.</summary>
     public bool IsSecondaryWindow { get; init; }
@@ -218,6 +249,11 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Gets the folder search, kept so its results stay while the window is closed and opened again.</summary>
     public FolderSearchViewModel FolderSearch => _folderSearch ??= new(_services, OpenAt);
+
+    /// <summary>Clears the status message.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void DismissStatus() => StatusMessage = null;
 
     /// <summary>Opens files, file URIs or web addresses, selecting the last one. Already open files are selected instead.</summary>
     /// <param name="items">Paths or URIs.</param>
@@ -845,6 +881,21 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
             ? ShowPropertiesInteraction.Handle(tab).ToSignal().Select(static _ => RxVoid.Default)
             : Signal.Return(RxVoid.Default);
 
+    /// <summary>Asks for the language of the viewer when it has never been chosen, and keeps the choice for the next start.</summary>
+    /// <returns>A signal that ends when the question is answered or was not needed.</returns>
+    /// <remarks>A window closed without an answer keeps what it showed, so the question is not asked at every start.</remarks>
+    [ReactiveCommand]
+    private IObservable<RxVoid> AskForLanguage()
+    {
+        if (!LanguageChoiceViewModel.IsNeeded(_services))
+        {
+            return Signal.Return(RxVoid.Default);
+        }
+
+        var choice = new LanguageChoiceViewModel(_services);
+        return LanguageChoiceInteraction.Handle(choice).ToSignal().Do(_ => choice.Keep()).Select(static _ => RxVoid.Default);
+    }
+
     /// <summary>Asks the view to show the preferences; they stop following the settings when the window closes.</summary>
     /// <returns>A signal that ends when the window is put away.</returns>
     [ReactiveCommand]
@@ -1019,11 +1070,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         IsTabFinderOpen = true;
     }
 
-    /// <summary>Clears the status message.</summary>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void DismissStatus() => StatusMessage = null;
-
     /// <summary>Publishes a status while retaining its resource identity for culture changes.</summary>
     /// <param name="message">The resource message or literal exception text.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1035,17 +1081,19 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     private void TogglePageTone() => PageToneEnabled = !PageToneEnabled;
 
     /// <summary>Opens another window, showing the selected document at the same page.</summary>
-    /// <returns>A signal that ends when the window is put away.</returns>
+    /// <returns>A signal that ends once the window was asked for.</returns>
     [ReactiveCommand]
     private IObservable<RxVoid> NewWindow()
     {
-        var window = new MainViewModel(_services) { IsSecondaryWindow = true, PageToneEnabled = PageToneEnabled };
-        if (SelectedTab is { } current && current.FilePath.Length > 0)
+        if (SelectedTab is not { FilePath.Length: > 0 } current)
         {
-            window.OpenAt(current.FilePath, Math.Max(0, current.CurrentPageIndex), string.Empty);
+            return NewWindowInteraction.Handle(new([])).ToSignal();
         }
 
-        return NewWindowInteraction.Handle(window).ToSignal().Select(static _ => RxVoid.Default);
+        // The new window reads the saved settings, so saving where this tab is makes it open at the same page.
+        RememberPage(current);
+        _services.SaveSettings();
+        return NewWindowInteraction.Handle(new([current.FilePath])).ToSignal();
     }
 
     /// <summary>Opens a recent document.</summary>

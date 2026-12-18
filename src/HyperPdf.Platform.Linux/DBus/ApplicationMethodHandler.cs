@@ -86,7 +86,7 @@ internal sealed class ApplicationMethodHandler : IPathMethodHandler
 
         if (!context.NoReplyExpected)
         {
-            using var writer = context.CreateReplyWriter(null!);
+            using var writer = context.CreateReplyWriter(null);
             context.Reply(writer.CreateMessage());
         }
 

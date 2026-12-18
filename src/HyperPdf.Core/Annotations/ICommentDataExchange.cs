@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Documents;
+using HyperPdf.Core.Forms;
 
 namespace HyperPdf.Core.Annotations;
 
@@ -13,6 +14,12 @@ public interface ICommentDataExchange : IDocumentFeature
     /// <param name="cancellationToken">Cancels the export.</param>
     /// <returns>The FDF bytes.</returns>
     byte[] Export(CancellationToken cancellationToken);
+
+    /// <summary>Writes the document's comments as FDF or XFDF.</summary>
+    /// <param name="format">The interchange file format.</param>
+    /// <param name="cancellationToken">Cancels the export.</param>
+    /// <returns>The FDF or XFDF bytes.</returns>
+    byte[] Export(FormDataFormat format, CancellationToken cancellationToken);
 
     /// <summary>Imports comments and replies as one undoable edit.</summary>
     /// <param name="data">The FDF or XFDF bytes.</param>

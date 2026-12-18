@@ -8,6 +8,7 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Platform;
 using HyperPdf.Core.Printing;
+using HyperPdf.ViewModels.Rendering;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -138,6 +139,28 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
     /// <summary>Gets the layout choices: pages in order, a booklet, or posters of 2, 3 or 4 sheets across.</summary>
     public static IReadOnlyList<string> LayoutChoices { get; } =
     UiText.CreateChoices(["Pages in order", "Booklet (fold in half)", "Poster, 2 × 2 sheets a page", "Poster, 3 × 3 sheets a page", "Poster, 4 × 4 sheets a page"]);
+
+    /// <summary>Gets the page choices, in the order of <see cref="PrintPageChoice"/>.</summary>
+    public static IReadOnlyList<string> PageChoices { get; } = UiText.CreateChoices(["All pages", "Current page", "Pages I type"]);
+
+    /// <summary>Gets the paper sizes, in the order of <see cref="PaperSize"/>.</summary>
+    public static IReadOnlyList<string> PaperChoices { get; } = UiText.CreateChoices(["A4", "Letter", "A3", "A5", "Legal", "Tabloid"]);
+
+    /// <summary>Gets the ways to size a page on the paper, in the order of <see cref="PrintScaling"/>.</summary>
+    public static IReadOnlyList<string> ScalingChoices { get; } = UiText.CreateChoices(["Fit to the paper", "Actual size", "Shrink only pages too big", "My own scale"]);
+
+    /// <summary>Gets the edges to turn two-sided sheets on, in the order of <see cref="DuplexBinding"/>.</summary>
+    public static IReadOnlyList<string> BindingChoices { get; } = UiText.CreateChoices(["Turn on the long edge", "Turn on the short edge"]);
+
+    /// <summary>Gets the pages per sheet as text, in the order of <see cref="PagesPerSheetChoices"/>.</summary>
+    public static IReadOnlyList<string> PagesPerSheetLabels { get; } = Array.ConvertAll(SheetGrid.Choices, static pages => UiText.Format("{0} per sheet", pages));
+
+    /// <summary>Gets the sheets that will print, as a sheet view shows them, or <see langword="null"/> before one is built.</summary>
+    [Reactive]
+    public partial HyperPresentation.Controls.Sheets.ISheetSource? SheetSource { get; private set; }
+
+    /// <summary>Gets the renderer that draws the sheets.</summary>
+    public HyperPresentation.Controls.Sheets.SheetRenderer SheetRenderer => _services.RenderHub.Sheets;
 
     /// <summary>Gets the document's file name, for the window title.</summary>
     public string FileName => _tab.FileName;
@@ -516,6 +539,9 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
 
         var preview = new PrintPreviewFile(_services.Engine.Open(path, null), path);
         Preview = preview;
+
+        // Each build is a new file, so its sheets take a new identity and never reuse the tiles drawn for the one before.
+        SheetSource = new DocumentSheets(preview.Document, DocumentSource.NewTileId());
         var sizes = preview.Document.GetPageSizes();
         for (var i = 0; i < sizes.Length; i++)
         {
@@ -532,6 +558,12 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
     /// <summary>Takes the sheets away and lets the preview go, which closes its document and deletes its file unless it was handed over.</summary>
     private void ClosePreview()
     {
+        if (SheetSource is { } shown)
+        {
+            SheetSource = null;
+            _services.RenderHub.RemoveDocumentTiles(shown.Id);
+        }
+
         Sheets.Clear();
         Preview = null;
     }

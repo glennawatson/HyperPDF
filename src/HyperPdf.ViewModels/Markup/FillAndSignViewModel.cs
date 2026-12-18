@@ -64,8 +64,11 @@ public sealed partial class FillAndSignViewModel : ReactiveObject, ILocalisation
     public partial bool IsActive { get; set; }
 
     /// <summary>Gets the mark being placed, or <see langword="null"/> when none is.</summary>
-    [Reactive(nameof(Hint))]
+    [Reactive(nameof(Hint), nameof(IsPlacing))]
     public partial SignaturePlacement? Placement { get; private set; }
+
+    /// <summary>Gets a value indicating whether a mark is being placed.</summary>
+    public bool IsPlacing => Placement is not null;
 
     /// <summary>Gets a value indicating whether the last placed mark can be adjusted or removed.</summary>
     [Reactive]

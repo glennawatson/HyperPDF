@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Presentation;
+using HyperPdfLibrary.Features;
 
 namespace HyperPdf.Core.Tests.Presentation;
 
@@ -32,7 +33,7 @@ public sealed class PresentationPlannerTests
     [Test]
     public async Task FollowsBothWhenAllowed()
     {
-        var step = PresentationPlanner.Plan(Sequence, Page(TransitionStyle.Wipe), Everything);
+        var step = PresentationPlanner.Plan(Sequence, Page(PdfTransitionStyle.Wipe), Everything);
 
         await Assert.That(step.Effect).IsEqualTo(TransitionEffect.Wipe);
         await Assert.That(step.DurationSeconds).IsEqualTo(EffectSeconds);
@@ -46,7 +47,7 @@ public sealed class PresentationPlannerTests
     [Test]
     public async Task FollowsNothingByDefault()
     {
-        var step = PresentationPlanner.Plan(Sequence, Page(TransitionStyle.Wipe), Nothing);
+        var step = PresentationPlanner.Plan(Sequence, Page(PdfTransitionStyle.Wipe), Nothing);
 
         await Assert.That(step.Effect).IsEqualTo(TransitionEffect.None);
         await Assert.That(step.AdvanceAfterSeconds).IsNull();
@@ -57,7 +58,7 @@ public sealed class PresentationPlannerTests
     [Test]
     public async Task ReducedMotionStopsBoth()
     {
-        var step = PresentationPlanner.Plan(Sequence, Page(TransitionStyle.Fade), Reduced);
+        var step = PresentationPlanner.Plan(Sequence, Page(PdfTransitionStyle.Fade), Reduced);
 
         await Assert.That(step.Effect).IsEqualTo(TransitionEffect.None);
         await Assert.That(step.AdvanceAfterSeconds).IsNull();
@@ -68,8 +69,8 @@ public sealed class PresentationPlannerTests
     [Test]
     public async Task AllowsEachOnItsOwn()
     {
-        var onlyEffect = PresentationPlanner.Plan(Sequence, Page(TransitionStyle.Box), new(true, false, false));
-        var onlyTiming = PresentationPlanner.Plan(Sequence, Page(TransitionStyle.Box), new(false, true, false));
+        var onlyEffect = PresentationPlanner.Plan(Sequence, Page(PdfTransitionStyle.Box), new(true, false, false));
+        var onlyTiming = PresentationPlanner.Plan(Sequence, Page(PdfTransitionStyle.Box), new(false, true, false));
 
         await Assert.That(onlyEffect.Effect).IsEqualTo(TransitionEffect.Box);
         await Assert.That(onlyEffect.AdvanceAfterSeconds).IsNull();
@@ -92,18 +93,18 @@ public sealed class PresentationPlannerTests
     /// <param name="style">The style.</param>
     /// <returns>A task.</returns>
     [Test]
-    [Arguments(TransitionStyle.Wipe)]
-    [Arguments(TransitionStyle.Split)]
-    [Arguments(TransitionStyle.Box)]
-    [Arguments(TransitionStyle.Fade)]
-    [Arguments(TransitionStyle.Push)]
-    [Arguments(TransitionStyle.Cover)]
-    [Arguments(TransitionStyle.Blinds)]
-    [Arguments(TransitionStyle.Dissolve)]
-    [Arguments(TransitionStyle.Glitter)]
-    [Arguments(TransitionStyle.Fly)]
-    [Arguments(TransitionStyle.Uncover)]
-    public async Task DrawsEveryStyleAsAsked(TransitionStyle style)
+    [Arguments(PdfTransitionStyle.Wipe)]
+    [Arguments(PdfTransitionStyle.Split)]
+    [Arguments(PdfTransitionStyle.Box)]
+    [Arguments(PdfTransitionStyle.Fade)]
+    [Arguments(PdfTransitionStyle.Push)]
+    [Arguments(PdfTransitionStyle.Cover)]
+    [Arguments(PdfTransitionStyle.Blinds)]
+    [Arguments(PdfTransitionStyle.Dissolve)]
+    [Arguments(PdfTransitionStyle.Glitter)]
+    [Arguments(PdfTransitionStyle.Fly)]
+    [Arguments(PdfTransitionStyle.Uncover)]
+    public async Task DrawsEveryStyleAsAsked(PdfTransitionStyle style)
     {
         var step = PresentationPlanner.Plan(Sequence, Page(style), Everything);
 
@@ -116,8 +117,8 @@ public sealed class PresentationPlannerTests
     [Test]
     public async Task FlyInCoversAndFlyOutUncovers()
     {
-        var flyIn = PresentationPlanner.Plan(Sequence, Page(TransitionStyle.Fly) with { Inward = true }, Everything);
-        var flyOut = PresentationPlanner.Plan(Sequence, Page(TransitionStyle.Fly) with { Inward = false }, Everything);
+        var flyIn = PresentationPlanner.Plan(Sequence, Page(PdfTransitionStyle.Fly) with { Motion = "I" }, Everything);
+        var flyOut = PresentationPlanner.Plan(Sequence, Page(PdfTransitionStyle.Fly) with { Motion = "O" }, Everything);
 
         await Assert.That(flyIn.Effect).IsEqualTo(TransitionEffect.Cover);
         await Assert.That(flyOut.Effect).IsEqualTo(TransitionEffect.Uncover);
@@ -128,9 +129,9 @@ public sealed class PresentationPlannerTests
     [Test]
     public async Task PushCoverAndUncoverAreDrawnAsThemselves()
     {
-        await Assert.That(PresentationPlanner.EffectOf(TransitionStyle.Push)).IsEqualTo(TransitionEffect.Push);
-        await Assert.That(PresentationPlanner.EffectOf(TransitionStyle.Cover)).IsEqualTo(TransitionEffect.Cover);
-        await Assert.That(PresentationPlanner.EffectOf(TransitionStyle.Uncover)).IsEqualTo(TransitionEffect.Uncover);
+        await Assert.That(PresentationPlanner.EffectOf(PdfTransitionStyle.Push)).IsEqualTo(TransitionEffect.Push);
+        await Assert.That(PresentationPlanner.EffectOf(PdfTransitionStyle.Cover)).IsEqualTo(TransitionEffect.Cover);
+        await Assert.That(PresentationPlanner.EffectOf(PdfTransitionStyle.Uncover)).IsEqualTo(TransitionEffect.Uncover);
     }
 
     /// <summary>A fly keeps the start scale its page asks for, within sensible limits, and no other style has one.</summary>
@@ -139,13 +140,13 @@ public sealed class PresentationPlannerTests
     /// <param name="expected">The scale the step has.</param>
     /// <returns>A task.</returns>
     [Test]
-    [Arguments(TransitionStyle.Fly, 0.5, 0.5)]
-    [Arguments(TransitionStyle.Fly, 1.0, 1.0)]
-    [Arguments(TransitionStyle.Fly, 0.0, 0.1)]
-    [Arguments(TransitionStyle.Fly, 100.0, 4.0)]
-    [Arguments(TransitionStyle.Fly, double.NaN, 1.0)]
-    [Arguments(TransitionStyle.Cover, 0.5, 1.0)]
-    public async Task FlyKeepsItsStartScale(TransitionStyle style, double asked, double expected)
+    [Arguments(PdfTransitionStyle.Fly, 0.5, 0.5)]
+    [Arguments(PdfTransitionStyle.Fly, 1.0, 1.0)]
+    [Arguments(PdfTransitionStyle.Fly, 0.0, 0.1)]
+    [Arguments(PdfTransitionStyle.Fly, 100.0, 4.0)]
+    [Arguments(PdfTransitionStyle.Fly, double.NaN, 1.0)]
+    [Arguments(PdfTransitionStyle.Cover, 0.5, 1.0)]
+    public async Task FlyKeepsItsStartScale(PdfTransitionStyle style, double asked, double expected)
     {
         var step = PresentationPlanner.Plan(Sequence, Page(style) with { Scale = asked }, Everything);
 
@@ -157,7 +158,7 @@ public sealed class PresentationPlannerTests
     [Test]
     public async Task ReplaceDrawsNothing()
     {
-        var step = PresentationPlanner.Plan(Sequence, Page(TransitionStyle.Replace), Everything);
+        var step = PresentationPlanner.Plan(Sequence, Page(PdfTransitionStyle.Replace), Everything);
 
         await Assert.That(step.Effect).IsEqualTo(TransitionEffect.None);
         await Assert.That(step.IsApproximate).IsFalse();
@@ -176,7 +177,7 @@ public sealed class PresentationPlannerTests
     [Arguments(1_000_000D, 86_400D)]
     public async Task KeepsAdvanceTimesSensible(double requested, double? expected)
     {
-        var step = PresentationPlanner.Plan(Sequence, Page(TransitionStyle.Fade) with { AdvanceAfterSeconds = requested }, Everything);
+        var step = PresentationPlanner.Plan(Sequence, Page(PdfTransitionStyle.Fade) with { AdvanceAfter = requested }, Everything);
 
         await Assert.That(step.AdvanceAfterSeconds).IsEqualTo(expected);
     }
@@ -186,7 +187,7 @@ public sealed class PresentationPlannerTests
     [Test]
     public async Task AnEffectOfNoLengthDrawsNothing()
     {
-        var step = PresentationPlanner.Plan(Sequence, Page(TransitionStyle.Fade) with { DurationSeconds = 0 }, Everything);
+        var step = PresentationPlanner.Plan(Sequence, Page(PdfTransitionStyle.Fade) with { Duration = 0 }, Everything);
 
         await Assert.That(step.Effect).IsEqualTo(TransitionEffect.None);
     }
@@ -194,5 +195,5 @@ public sealed class PresentationPlannerTests
     /// <summary>Makes a page that asks for a style, lasting a while and staying a while.</summary>
     /// <param name="style">The style.</param>
     /// <returns>The transition.</returns>
-    private static PageTransition Page(TransitionStyle style) => new(style, EffectSeconds, false, true, 0, StaySeconds);
+    private static PdfPageTransition Page(PdfTransitionStyle style) => new(style == PdfTransitionStyle.Replace ? "R" : style.ToString(), EffectSeconds, "H", "I", 0, 1, false, StaySeconds);
 }

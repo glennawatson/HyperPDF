@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Refit" />
-    <PackageReference Include="HyperPdfLibrary.Render.Skia" />
-    <ProjectReference Include="..\..\HyperPdf.Engine\HyperPdf.Engine.csproj" />
-    <ProjectReference Include="..\HyperPdf.TestAssets\HyperPdf.TestAssets.csproj" />
-  </ItemGroup>
-</Project>

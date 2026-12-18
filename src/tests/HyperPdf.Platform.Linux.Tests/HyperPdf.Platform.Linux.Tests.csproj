@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- These tests run only on Linux (Directory.Build.targets). -->
+    <TestHostPlatform>Linux</TestHostPlatform>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\HyperPdf.Platform.Linux\HyperPdf.Platform.Linux.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\HyperPdf.Platform.SharedTests\CupsPrintingTests.cs" Link="Shared\CupsPrintingTests.cs" />
+    <Compile Include="..\HyperPdf.Platform.SharedTests\SystemFontTestsBase.cs" Link="Shared\SystemFontTestsBase.cs" />
+    <Compile Include="..\HyperPdf.Core.Tests\TestThreadPool.cs" Link="Shared\TestThreadPool.cs" />
+    <Compile Include="..\HyperPdf.Core.Tests\DedicatedThread.cs" Link="Shared\DedicatedThread.cs" />
+    <!-- The clip the real sound server test plays. -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
+  </ItemGroup>
+</Project>

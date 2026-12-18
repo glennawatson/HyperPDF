@@ -10,7 +10,6 @@ using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Extensions;
-using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.Rendering;
@@ -25,27 +24,14 @@ public sealed partial class RenderHub : ReactiveObject, IDisposable
     /// <summary>The fewest milliseconds between two readings of the system memory load, which changes slowly.</summary>
     private const long LoadReadInterval = 500;
 
-    /// <summary>
-    /// Passes a software recovery request from a render thread, which asks for one when the GPU is lost, to the signal
-    /// the constructor's chain moves onto the UI thread. It is a signal because the requests come from any thread; the
-    /// hub owns the signal through <see cref="_subscriptions"/>.
-    /// </summary>
-    private readonly Action<RxVoid> _requestRecovery;
-
     /// <summary>Owns the signal, the drain and the cache, and releases them in the order they were added.</summary>
     private readonly MultipleDisposable _subscriptions = [];
-
-    /// <summary>The tile factory and its graphics availability.</summary>
-    private readonly IOwnedSurfaceFactory _surfaceFactory;
 
     /// <summary>The UI toolkit's side of rendering.</summary>
     private readonly IRenderHead _head;
 
     /// <summary>1 once disposed.</summary>
     private int _disposed;
-
-    /// <summary>One while a software recovery callback is queued.</summary>
-    private int _recoveryQueued;
 
     /// <summary>The time the system memory load was last read, in milliseconds since the machine started.</summary>
     private long _loadReadAt;
@@ -61,31 +47,26 @@ public sealed partial class RenderHub : ReactiveObject, IDisposable
         ArgumentNullException.ThrowIfNull(head);
         _head = head;
         Cache = new(cacheBytes);
-        _surfaceFactory = head.CreateSurfaceFactory(RequestSoftwareRecovery);
-        Scheduler = new(_surfaceFactory, RenderScheduler.DefaultWorkers);
+        var surfaces = head.Surfaces;
+        Scheduler = new(surfaces, RenderScheduler.DefaultWorkers);
+        Sheets = new(surfaces, cacheBytes, RenderScheduler.DefaultWorkers);
         Preparer = new(HasVisibleWork, UnderPressure, NeighbourPagePreparer.DefaultDebounce, TaskPoolSequencer.Default);
         TilesArrived = this.WhenChanged(static hub => hub.TileVersion).Skip(1).AsSignal();
         PreviewsArrived = this.WhenChanged(static hub => hub.PreviewVersion).Skip(1).AsSignal();
 
         // Closing is first, so work that finishes while the rest is released finds the hub closed.
-        var recoveryRequests = new Signal<RxVoid>();
-        _requestRecovery = recoveryRequests.OnNext;
         _subscriptions.Add(Scope.Create(MarkClosed));
         _subscriptions.Add(
             Scheduler.Completed
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SubscribeSafe(_ => Drain(), ErrorTrace.Write));
-        _subscriptions.Add(
-            recoveryRequests
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .SubscribeSafe(_ => RecoverSoftware(), ErrorTrace.Write));
-        _subscriptions.Add(recoveryRequests);
 
         // Something on screen needs drawing, so background preparation of neighbouring pages stands aside.
         _subscriptions.Add(Scheduler.VisibleWorkRequested.SubscribeSafe(_ => Preparer.Preempt(), ErrorTrace.Write));
         _subscriptions.Add(Preparer);
         _subscriptions.Add(Scheduler);
         _subscriptions.Add(Cache);
+        _subscriptions.Add(Sheets);
     }
 
     /// <summary>Gets notifications, on the UI thread, that new tiles were added to the cache.</summary>
@@ -114,24 +95,12 @@ public sealed partial class RenderHub : ReactiveObject, IDisposable
     /// <summary>Gets the worker that prepares the pages next to the one being read.</summary>
     public NeighbourPagePreparer Preparer { get; }
 
+    /// <summary>Gets the renderer whose threads and tile cache the page views draw from.</summary>
+    public HyperPresentation.Controls.Sheets.SheetRenderer Sheets { get; }
+
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Dispose()
-    {
-        _subscriptions.Dispose();
-        _surfaceFactory.Dispose();
-    }
-
-    /// <summary>Schedules a repaint so cached GPU tiles can present software pixels after device loss.</summary>
-    internal void RequestSoftwareRecovery()
-    {
-        if (Volatile.Read(ref _disposed) != 0 || Interlocked.Exchange(ref _recoveryQueued, 1) != 0)
-        {
-            return;
-        }
-
-        _requestRecovery(RxVoid.Default);
-    }
+    public void Dispose() => _subscriptions.Dispose();
 
     /// <summary>Releases a document's tiles and starts a frame so its GPU images retire on the owning context.</summary>
     /// <param name="documentId">The document being closed or changed.</param>
@@ -207,19 +176,5 @@ public sealed partial class RenderHub : ReactiveObject, IDisposable
         {
             PreviewVersion++;
         }
-    }
-
-    /// <summary>Repaints visible tiles after GPU loss while retaining cached tiles for software presentation.</summary>
-    private void RecoverSoftware()
-    {
-        Volatile.Write(ref _recoveryQueued, 0);
-        if (Volatile.Read(ref _disposed) != 0)
-        {
-            return;
-        }
-
-        TileVersion++;
-        PreviewVersion++;
-        InvalidateWindows();
     }
 }

@@ -2,7 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Core.Documents;
+using HyperPdfLibrary.Document;
 
 namespace HyperPdf.ViewModels.Markup;
 
@@ -21,9 +21,9 @@ internal static class PageLabelMerger
     /// <param name="prefix">Text written before the number.</param>
     /// <param name="firstNumber">The number of the first page.</param>
     /// <returns>The ranges to set, in page order, starting on the first page.</returns>
-    internal static List<PageLabelRun> Apply(ReadOnlySpan<PageLabelRun> existing, int pageCount, int from, int to, PageLabelStyle style, string prefix, int firstNumber)
+    internal static List<PdfPageLabelRange> Apply(ReadOnlySpan<PdfPageLabelRange> existing, int pageCount, int from, int to, PdfPageLabelStyle style, string prefix, int firstNumber)
     {
-        var result = new List<PageLabelRun>(existing.Length + MostAdded);
+        var result = new List<PdfPageLabelRange>(existing.Length + MostAdded);
         foreach (var run in existing)
         {
             if (run.StartPage < from)
@@ -34,7 +34,7 @@ internal static class PageLabelMerger
 
         if (from > 0 && result.Count == 0)
         {
-            result.Add(new(0, PageLabelStyle.Decimal, string.Empty, 1));
+            result.Add(new(0, PdfPageLabelStyle.Decimal, string.Empty, 1));
         }
 
         result.Add(new(from, style, prefix, firstNumber));
@@ -59,7 +59,7 @@ internal static class PageLabelMerger
     /// <param name="ranges">The ranges.</param>
     /// <param name="page">The zero based page.</param>
     /// <returns><see langword="true"/> when one starts there.</returns>
-    private static bool StartsAt(ReadOnlySpan<PageLabelRun> ranges, int page)
+    private static bool StartsAt(ReadOnlySpan<PdfPageLabelRange> ranges, int page)
     {
         foreach (var run in ranges)
         {
@@ -76,9 +76,9 @@ internal static class PageLabelMerger
     /// <param name="ranges">The ranges the document has.</param>
     /// <param name="page">The zero based page.</param>
     /// <returns>The range.</returns>
-    private static PageLabelRun Continue(ReadOnlySpan<PageLabelRun> ranges, int page)
+    private static PdfPageLabelRange Continue(ReadOnlySpan<PdfPageLabelRange> ranges, int page)
     {
-        PageLabelRun? found = null;
+        PdfPageLabelRange? found = null;
         foreach (var run in ranges)
         {
             if (run.StartPage <= page)
@@ -89,6 +89,6 @@ internal static class PageLabelMerger
 
         return found is { } current
             ? new(page, current.Style, current.Prefix, current.FirstNumber + (page - current.StartPage))
-            : new(page, PageLabelStyle.Decimal, string.Empty, page + 1);
+            : new(page, PdfPageLabelStyle.Decimal, string.Empty, page + 1);
     }
 }

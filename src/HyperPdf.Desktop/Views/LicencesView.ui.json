@@ -1,0 +1,51 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.LicencesView",
+  "viewModel": "HyperPdf.ViewModels.Preferences.LicencesViewModel",
+  "interactions": [
+    { "bind": "CopyInteraction", "clipboard": "copy" }
+  ],
+  "root": {
+    "type": "Dialog",
+    "title": "Licences",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "version", "text": { "bind": "VersionHeading" } },
+          { "type": "TextField", "name": "search", "kind": "search", "placeholder": "Search licences", "text": { "bind": "Search", "mode": "twoWay" } },
+          { "type": "Label", "name": "summary", "text": { "bind": "Summary" } },
+          {
+            "type": "Row",
+            "grow": 1,
+            "children": [
+              {
+                "type": "TreeView",
+                "name": "notices",
+                "visibleRows": 16,
+                "itemTree": { "bind": "Nodes", "text": "Title", "children": "Children", "selected": "SelectedNode" }
+              },
+              {
+                "type": "Column",
+                "grow": 1,
+                "children": [
+                  { "type": "Label", "name": "detailTitle", "text": { "bind": "DetailTitle" } },
+                  { "type": "Label", "name": "details", "text": { "bind": "Details" } },
+                  { "type": "TextField", "name": "licenceText", "kind": "multiLine", "rows": 14, "isReadOnly": true, "text": { "bind": "LicenceText" } }
+                ]
+              }
+            ]
+          },
+          { "type": "Label", "name": "status", "text": { "bind": "Status" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "copy", "text": "Copy", "clicked": { "command": "CopyCommand" } },
+              { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "accept" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

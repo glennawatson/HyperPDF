@@ -1,0 +1,21 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Controls.NoticeBar",
+  "control": {
+    "properties": {
+      "kind": "HyperPresentation.Controls.Elements.InfoKind",
+      "message": { "type": "string?", "localizable": true },
+      "details": { "type": "string?", "localizable": true },
+      "toggleText": { "type": "string?", "localizable": true }
+    },
+    "signals": { "dismissed": {}, "toggled": {} }
+  },
+  "root": {
+    "type": "Column",
+    "children": [
+      { "type": "InfoBar", "name": "bar", "kind": { "bind": "Kind" }, "message": { "bind": "Message" }, "isVisible": { "bind": "Message", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" }, "closed": "Close" },
+      { "type": "Button", "name": "toggle", "text": { "bind": "ToggleText" }, "isVisible": { "bind": "ToggleText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" }, "clicked": "RaiseToggled" },
+      { "type": "Label", "name": "more", "text": { "bind": "Details" }, "isVisible": { "bind": "Details", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } }
+    ]
+  }
+}

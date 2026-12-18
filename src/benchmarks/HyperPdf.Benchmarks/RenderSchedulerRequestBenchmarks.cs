@@ -6,6 +6,7 @@ using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Rendering;
+using HyperPresentation.Core.Rendering;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.Benchmarks;

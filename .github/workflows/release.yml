@@ -210,8 +210,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rid: [osx-arm64, osx-x64]
-    runs-on: macos-latest
+        rid: [osx-arm64]
+    runs-on: macos-26
     env:
       RID: ${{ matrix.rid }}
       VERSION: ${{ needs.version.outputs.version }}
@@ -224,29 +224,16 @@ jobs:
     - name: Setup .NET Environment
       uses: glennawatson/actions-common/.github/actions/dotnet-environment@3a04520511385d0788bf26ae71b4dc27c71ca95d # main
       with:
-        src-folder: '.'
+        src-folder: src
+        solution-file: HyperPdf.slnx
         stamp-version: 'false'
         dotnet-versions: 11.0.x
     - name: Publish Native AOT
       run: dotnet run --file src/tools/Publish.cs -- "${{ matrix.rid }}" "-p:Version=${{ needs.version.outputs.version }}" "-p:MinVerVersionOverride=${{ needs.version.outputs.version }}"
-    - name: Lay out the app bundle
-      uses: glennawatson/actions-common/.github/actions/macos-app-bundle@3a04520511385d0788bf26ae71b4dc27c71ca95d # main
-      with:
-        source: artifacts/${{ matrix.rid }}
-        output: artifacts/macos-${{ matrix.rid }}.noindex/Hyper PDF Viewer.app
-        name: Hyper PDF Viewer
-        bundle-identifier: net.glennwatson.HyperPDF
-        version: ${{ needs.version.outputs.version }}
-        executable: hyperpdf
-        icon: packaging/macos/HyperPdf.icns
-        minimum-system-version: '12.0'
-        document-types: 'com.adobe.pdf: Viewer: PDF Document'
-        category: public.app-category.productivity
-        copyright: Copyright (c) 2026 Glenn Watson. MIT licensed.
-    - name: Move the text recognition data to Resources
-      run: mv "$APP/Contents/MacOS/tessdata" "$APP/Contents/Resources/tessdata"
-    - name: Move the third-party notices to Resources
-      run: mv "$APP/Contents/MacOS/THIRD-PARTY-NOTICES.md" "$APP/Contents/Resources/THIRD-PARTY-NOTICES.md"
+    - name: Stage the app bundle
+      run: |
+        mkdir -p "artifacts/macos-$RID.noindex"
+        mv "artifacts/$RID/Hyper PDF Viewer.app" "$APP"
     - name: Sign the app bundle (ad hoc)
       run: codesign --force --deep --sign - "$APP"
     - name: Build the DMG
@@ -412,7 +399,7 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: glennawatson/actions-common
-        ref: 804f9721db60cf942baca54589e93202bcf2ab1c # main
+        ref: 3a04520511385d0788bf26ae71b4dc27c71ca95d # main
         path: .actions-common
         persist-credentials: false
     - name: Write the AUR PKGBUILD and .SRCINFO
@@ -562,7 +549,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rid: [osx-arm64, osx-x64]
+        rid: [osx-arm64]
     runs-on: macos-latest
     steps:
     - name: Download the release files

@@ -1,6 +1,7 @@
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using HyperPdfLibrary.Features;
 
 namespace HyperPdf.Core.Presentation;
 
@@ -30,26 +31,26 @@ public static class PresentationPlanner
     /// <param name="transition">What the page asks for, or <see langword="null"/> when it asks for nothing.</param>
     /// <param name="options">What the reader allows.</param>
     /// <returns>The step.</returns>
-    public static PresentationStep Plan(int sequence, PageTransition? transition, PresentationOptions options)
+    public static PresentationStep Plan(int sequence, PdfPageTransition? transition, PresentationOptions options)
     {
         if (transition is null)
         {
-            return new(sequence, TransitionStyle.Replace, TransitionEffect.None, 0, false, false, 0, false, null);
+            return new(sequence, PdfTransitionStyle.Replace, TransitionEffect.None, 0, false, false, 0, false, null);
         }
 
-        var advance = options.FollowTimings && !options.ReduceMotion ? ClampAdvance(transition.AdvanceAfterSeconds) : null;
-        var effect = options.FollowTransitions && !options.ReduceMotion && transition.DurationSeconds > 0 ? EffectOf(transition) : TransitionEffect.None;
+        var advance = options.FollowTimings && !options.ReduceMotion ? ClampAdvance(transition.AdvanceAfter) : null;
+        var effect = options.FollowTransitions && !options.ReduceMotion && transition.Duration > 0 ? EffectOf(transition) : TransitionEffect.None;
         return new(
             sequence,
-            transition.Style,
+            transition.StyleKind,
             effect,
-            Math.Min(transition.DurationSeconds, MaxDurationSeconds),
-            transition.Vertical,
-            transition.Inward,
+            Math.Min(transition.Duration, MaxDurationSeconds),
+            transition.IsVertical,
+            transition.IsInward,
             Math.Max(transition.Direction, 0),
             false,
             advance)
-        { Scale = transition.Style == TransitionStyle.Fly && double.IsFinite(transition.Scale) ? Math.Clamp(transition.Scale, MinFlyScale, MaxFlyScale) : 1 };
+        { Scale = transition.StyleKind == PdfTransitionStyle.Fly && double.IsFinite(transition.Scale) ? Math.Clamp(transition.Scale, MinFlyScale, MaxFlyScale) : 1 };
     }
 
     /// <summary>
@@ -58,31 +59,31 @@ public static class PresentationPlanner
     /// </summary>
     /// <param name="transition">What the page asks for.</param>
     /// <returns>The effect.</returns>
-    public static TransitionEffect EffectOf(PageTransition transition)
+    public static TransitionEffect EffectOf(PdfPageTransition transition)
     {
-        if (transition.Style != TransitionStyle.Fly)
+        if (transition.StyleKind != PdfTransitionStyle.Fly)
         {
-            return EffectOf(transition.Style);
+            return EffectOf(transition.StyleKind);
         }
 
-        return transition.Inward ? TransitionEffect.Cover : TransitionEffect.Uncover;
+        return transition.IsInward ? TransitionEffect.Cover : TransitionEffect.Uncover;
     }
 
     /// <summary>Gets how a style is drawn.</summary>
     /// <param name="style">The style.</param>
     /// <returns>The effect.</returns>
-    public static TransitionEffect EffectOf(TransitionStyle style) => style switch
+    public static TransitionEffect EffectOf(PdfTransitionStyle style) => style switch
     {
-        TransitionStyle.Fade => TransitionEffect.Fade,
-        TransitionStyle.Dissolve => TransitionEffect.Dissolve,
-        TransitionStyle.Glitter => TransitionEffect.Glitter,
-        TransitionStyle.Blinds => TransitionEffect.Blinds,
-        TransitionStyle.Wipe => TransitionEffect.Wipe,
-        TransitionStyle.Split => TransitionEffect.Split,
-        TransitionStyle.Box => TransitionEffect.Box,
-        TransitionStyle.Push => TransitionEffect.Push,
-        TransitionStyle.Cover => TransitionEffect.Cover,
-        TransitionStyle.Uncover => TransitionEffect.Uncover,
+        PdfTransitionStyle.Fade => TransitionEffect.Fade,
+        PdfTransitionStyle.Dissolve => TransitionEffect.Dissolve,
+        PdfTransitionStyle.Glitter => TransitionEffect.Glitter,
+        PdfTransitionStyle.Blinds => TransitionEffect.Blinds,
+        PdfTransitionStyle.Wipe => TransitionEffect.Wipe,
+        PdfTransitionStyle.Split => TransitionEffect.Split,
+        PdfTransitionStyle.Box => TransitionEffect.Box,
+        PdfTransitionStyle.Push => TransitionEffect.Push,
+        PdfTransitionStyle.Cover => TransitionEffect.Cover,
+        PdfTransitionStyle.Uncover => TransitionEffect.Uncover,
         _ => TransitionEffect.None,
     };
 

@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
+using HyperPdf.Core;
 
 namespace HyperPdf.Http;
 
@@ -69,7 +70,7 @@ internal sealed class DownloadFile
     {
         Target = target;
         HashTarget = target + HashSuffix;
-        Folder = Path.GetDirectoryName(target)!;
+        Folder = Required.Value(Path.GetDirectoryName(target));
         _info = new(target);
         _hashInfo = new(HashTarget);
     }

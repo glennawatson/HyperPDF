@@ -4,6 +4,7 @@
 
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.ViewModels.Markup;
 

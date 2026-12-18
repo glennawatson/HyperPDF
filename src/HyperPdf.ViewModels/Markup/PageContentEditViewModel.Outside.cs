@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using ReactiveUI.Primitives;
 using ReactiveUI.SourceGenerators;
@@ -152,7 +153,7 @@ public sealed partial class PageContentEditViewModel
     /// <returns>A cold signal that ends when the page has changed; a picture that cannot be read is told to the reader and ends it too.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> ReplaceOutside(PageObjectPick picked, byte[] bytes) =>
-        Edit(picked, _ => Editor!.ReplacePicture(picked.Page, picked.Object.Index, bytes), picked.Object.Bounds, UiText.Get("Changed the picture from the other program."))
+        Edit(picked, _ => Required.Value(Editor).ReplacePicture(picked.Page, picked.Object.Index, bytes), picked.Object.Bounds, UiText.Get("Changed the picture from the other program."))
             .Catch<RxVoid, InvalidDataException>(UnreadableOutside);
 
     /// <summary>Says the picture the other program saved could not be read.</summary>

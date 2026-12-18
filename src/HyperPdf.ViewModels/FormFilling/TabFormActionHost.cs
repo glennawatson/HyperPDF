@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
+using HyperPdf.ViewModels.Dialogs;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.ViewModels.FormFilling;
@@ -67,7 +68,11 @@ internal sealed class TabFormActionHost(DocumentTabViewModel owner, bool allowNa
         }
 
         var name = FormDataFiles.DisplayName(file);
-        return owner.Forms.ConfirmImportInteraction.Handle(name).ToSignal()
+        var question = new ConfirmRequest(
+            LocalizedMessage.Get(UiText, "Load data into this form?"),
+            LocalizedMessage.Format(UiText, "This form asks to load answers from {0}. You choose the file next, and Undo takes the change back. Only load files you trust.", name),
+            LocalizedMessage.Get(UiText, "Load Answers"));
+        return owner.Forms.ConfirmImportInteraction.Handle(question).ToSignal()
             .SwitchMap(confirmed => confirmed
 
                 // The reader picks the file. The path in the document is only shown, so a form cannot read a file of its choosing.

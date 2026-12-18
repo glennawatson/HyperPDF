@@ -13,7 +13,7 @@ Download a package from [GitHub releases](https://github.com/glennawatson/HyperP
 | System | Packages |
 |---|---|
 | Windows (x64 and ARM64) | MSI installer, MSIX package, portable zip, and the bare `.exe`. The MSIX needs Windows 10 version 2004 or later. |
-| macOS 12 or later (Apple silicon and Intel) | Disk image (`.dmg`) and app zip. |
+| macOS 26 or later (Apple silicon) | Disk image (`.dmg`) and app zip. |
 | Linux (x64 and ARM64) | AppImage, `.deb`, `.rpm` and `.tar.gz`. |
 
 1. Choose **Open**, or drop a PDF onto the window.
@@ -185,10 +185,9 @@ See the [contributor guide](CONTRIBUTING.md) to run tests and submit a change to
 
 The viewer uses [HyperPDFLibrary](https://github.com/glennawatson/HyperPDFLibrary) to read, render and edit PDFs, and [HyperCodecs](https://github.com/glennawatson/HyperCodecs) to decode audio and video. Both projects publish NuGet packages.
 
-Before building the viewer from source, initialise its pinned HyperPDFLibrary checkout.
+Build the viewer from source with the .NET 11 SDK. The build restores its dependencies from NuGet.
 
 ```sh
-git submodule update --init
 dotnet build src/HyperPdf.slnx -c Release
 ```
 

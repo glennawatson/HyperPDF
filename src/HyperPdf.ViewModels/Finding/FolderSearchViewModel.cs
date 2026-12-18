@@ -6,8 +6,10 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Search;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
@@ -192,7 +194,7 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
     {
         progress.Total = files.Count;
         var token = run.Token;
-        return LazySequence.Concat(FileSearches(files, query, options, index))
+        return LazySequence.Concat(FileSearches(files, query, options, index, token))
             .TakeUntil(token)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
 
@@ -208,12 +210,13 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
     /// <param name="query">The words.</param>
     /// <param name="options">The options.</param>
     /// <param name="index">The folder's local index directory, or null.</param>
+    /// <param name="token">Cancels the search.</param>
     /// <returns>A cold signal per file.</returns>
-    private IEnumerable<IObservable<FolderSearchFile>> FileSearches(List<string> files, string query, SearchOptions options, string? index)
+    private IEnumerable<IObservable<FolderSearchFile>> FileSearches(List<string> files, string query, SearchOptions options, string? index, CancellationToken token)
     {
         foreach (var path in files)
         {
-            yield return SearchOne(index, path, query, options);
+            yield return SearchOne(index, path, query, options, token);
         }
     }
 
@@ -315,7 +318,7 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
             .Where(static folder => !string.IsNullOrEmpty(folder))
             .Select(folder =>
             {
-                Folder = folder!;
+                Folder = Required.Value(folder);
                 return RxVoid.Default;
             });
 

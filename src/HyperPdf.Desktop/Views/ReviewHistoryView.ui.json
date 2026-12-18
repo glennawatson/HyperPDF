@@ -1,0 +1,27 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.ReviewHistoryView",
+  "viewModel": "HyperPdf.ViewModels.Markup.AnnotationItemViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Review history",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "heading", "kind": "heading", "text": { "bind": "Heading", "mode": "oneTime" } },
+          { "type": "Label", "name": "summary", "text": { "bind": "Summary", "mode": "oneTime" } },
+          { "type": "Label", "name": "details", "text": { "bind": "Details", "mode": "oneTime" } },
+          { "type": "Label", "text": "Replies and status changes, oldest first" },
+          { "type": "ListView", "name": "replies", "visibleRows": 8, "itemList": { "bind": "Replies", "text": "HyperPdf.ViewModels.Markup.ReviewHistoryText.Describe" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

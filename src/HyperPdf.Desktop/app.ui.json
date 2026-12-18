@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/glennawatson/HyperPresentation/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-app.schema.json",
+  "name": "Hyper PDF Viewer",
+  "id": "net.glennwatson.HyperPDF",
+  "publisher": "Glenn Watson and Contributors",
+  "description": "Fast, tabbed PDF viewer",
+  "icon": "../../icons/HyperPDFViewerIcon.svg",
+  "copyright": "Copyright (c) Glenn Watson and Contributors",
+  "languages": ["en", "ar", "de", "es", "fr", "pt", "zh-Hans"],
+  "fileTypes": [
+    { "name": "PDF document", "extensions": [".pdf"], "mediaType": "application/pdf", "role": "viewer" }
+  ],
+  "singleInstance": true,  "class": "HyperPdf.Desktop.HyperPdfApp",
+  "linux": { "categories": ["Office", "Viewer", "Graphics"], "keywords": ["pdf", "document", "viewer", "reader", "tabs"] },
+  "macos": { "category": "public.app-category.productivity", "minimumSystemVersion": "26.0" }
+}

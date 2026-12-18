@@ -4,7 +4,7 @@
 
 using System.Globalization;
 using BenchmarkDotNet.Attributes;
-using HyperPdf.Platform.Linux.Spelling;
+using HyperPdf.Core.Spelling;
 
 namespace HyperPdf.Benchmarks;
 

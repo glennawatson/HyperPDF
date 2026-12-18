@@ -1,0 +1,14 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.OcrLanguageItemView",
+  "viewModel": "HyperPdf.ViewModels.Preferences.OcrLanguageItemViewModel",
+  "root": {
+    "type": "Row",
+    "children": [
+      { "type": "CheckBox", "name": "use", "grow": 1, "text": { "bind": "Name" }, "isChecked": { "bind": "IsSelected", "mode": "twoWay" } },
+      { "type": "Label", "name": "status", "text": { "bind": "StatusText" } },
+      { "type": "Button", "name": "download", "text": "Download", "isVisible": { "bind": "CanDownload" }, "clicked": { "command": "DownloadCommand" } },
+      { "type": "Button", "name": "remove", "text": "Remove", "isVisible": { "bind": "CanRemove" }, "clicked": { "command": "RemoveCommand" } }
+    ]
+  }
+}

@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using BenchmarkDotNet.Attributes;
-using HyperPdf.Core.Attachments;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Text;
@@ -15,8 +14,7 @@ using ReactiveUI.Primitives;
 namespace HyperPdf.Benchmarks;
 
 /// <summary>
-/// Measures the editing tools through the engine, each on an open document: setting the document's details, attaching a file,
-/// replacing the text of a line, saving the form's answers and writing the text. Each edit is
+/// Measures the editing tools through the engine, each on an open document: replacing the text of a line, saving the form's answers and writing the text. Each edit is
 /// undone after it, and each iteration opens the text document again, because an edit kept for redo grows the document.
 /// </summary>
 [InvocationCount(InvocationsPerIteration)]
@@ -30,15 +28,6 @@ public class HyperPdfEditingToolBenchmarks
 
     /// <summary>The lines of text on each page.</summary>
     private const int Lines = 30;
-
-    /// <summary>The bytes of the attached file.</summary>
-    private const int AttachedBytes = 4096;
-
-    /// <summary>The details set.</summary>
-    private static readonly DocumentInfoEdit Details = new("A title", "An author", "A subject", "one, two");
-
-    /// <summary>The attached file's bytes.</summary>
-    private static readonly byte[] Attached = new byte[AttachedBytes];
 
     /// <summary>The text document's bytes.</summary>
     private readonly byte[] _textPdf = TestPdf.CreateTextFilled(Pages, Lines);
@@ -59,8 +48,6 @@ public class HyperPdfEditingToolBenchmarks
     {
         _form = new(PdfDocumentReader.Open(TestPdf.CreateForm(), null), "form.pdf");
         OpenText();
-        _ = await SetDetails().ConfigureAwait(false);
-        _ = await AttachFile().ConfigureAwait(false);
         _ = await ReplaceLineText().ConfigureAwait(false);
         _ = ExportFormAnswersFdf();
         _ = ExportFormAnswersXfdf();
@@ -84,29 +71,9 @@ public class HyperPdfEditingToolBenchmarks
         _form.Dispose();
     }
 
-    /// <summary>Sets the title, author, subject and keywords, then undoes it.</summary>
-    /// <returns>Whether the edit was made.</returns>
-    [Benchmark(Baseline = true)]
-    public async ValueTask<bool> SetDetails()
-    {
-        var result = await DocumentFeature<IDocumentInfoEditor>.Cast(_text)!.SetInfo(Details).ToTask().ConfigureAwait(false);
-        await Undo().ConfigureAwait(false);
-        return result.Succeeded;
-    }
-
-    /// <summary>Attaches a file, then undoes it.</summary>
-    /// <returns>Whether the file was attached.</returns>
-    [Benchmark]
-    public async ValueTask<bool> AttachFile()
-    {
-        var result = await DocumentFeature<IAttachmentEditor>.Cast(_text)!.AddAttachment("notes.bin", Attached).ToTask().ConfigureAwait(false);
-        await Undo().ConfigureAwait(false);
-        return result.Succeeded;
-    }
-
     /// <summary>Reads the first page's objects and replaces the text of its first line, as find and replace does, then undoes it.</summary>
     /// <returns>The objects on the page.</returns>
-    [Benchmark]
+    [Benchmark(Baseline = true)]
     public async ValueTask<int> ReplaceLineText()
     {
         var editor = DocumentFeature<IPageContentEditor>.Cast(_text)!;

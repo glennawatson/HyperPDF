@@ -75,23 +75,50 @@
   <data name="1 thing to look at." xml:space="preserve">
     <value>1 项需要检查。</value>
   </data>
+  <data name="1. Load the signer's certificates" xml:space="preserve">
+    <value>1. 加载签名者的证书</value>
+  </data>
   <data name="1. The signer" xml:space="preserve">
     <value>1. 签名者</value>
+  </data>
+  <data name="10 Points" xml:space="preserve">
+    <value>10 磅</value>
   </data>
   <data name="10 pt" xml:space="preserve">
     <value>10 磅</value>
   </data>
+  <data name="100%" xml:space="preserve">
+    <value>100%</value>
+  </data>
+  <data name="100% Solid" xml:space="preserve">
+    <value>不透明度 100%</value>
+  </data>
   <data name="11 pt" xml:space="preserve">
     <value>11 磅</value>
+  </data>
+  <data name="12 Points" xml:space="preserve">
+    <value>12 磅</value>
   </data>
   <data name="12 pt" xml:space="preserve">
     <value>12 磅</value>
   </data>
+  <data name="125%" xml:space="preserve">
+    <value>125%</value>
+  </data>
+  <data name="14 Points" xml:space="preserve">
+    <value>14 磅</value>
+  </data>
   <data name="14 pt" xml:space="preserve">
     <value>14 磅</value>
   </data>
+  <data name="150%" xml:space="preserve">
+    <value>150%</value>
+  </data>
   <data name="16 pt" xml:space="preserve">
     <value>16 磅</value>
+  </data>
+  <data name="18 Points" xml:space="preserve">
+    <value>18 磅</value>
   </data>
   <data name="2 pixels" xml:space="preserve">
     <value>2 像素</value>
@@ -99,14 +126,32 @@
   <data name="2. Prepare and sign" xml:space="preserve">
     <value>2. 准备并签名</value>
   </data>
+  <data name="2. Prepare the signature and save what the signer needs" xml:space="preserve">
+    <value>2. 准备签名并保存签名者需要的内容</value>
+  </data>
+  <data name="200%" xml:space="preserve">
+    <value>200%</value>
+  </data>
+  <data name="24 Points" xml:space="preserve">
+    <value>24 磅</value>
+  </data>
   <data name="25% (standard)" xml:space="preserve">
     <value>25%（标准）</value>
+  </data>
+  <data name="25% Solid" xml:space="preserve">
+    <value>不透明度 25%</value>
   </data>
   <data name="3 pixels" xml:space="preserve">
     <value>3 像素</value>
   </data>
+  <data name="3. Choose what the signer gave back and finish" xml:space="preserve">
+    <value>3. 选择签名者返回的内容并完成</value>
+  </data>
   <data name="3. Finish" xml:space="preserve">
     <value>3. 完成</value>
+  </data>
+  <data name="36 Points" xml:space="preserve">
+    <value>36 磅</value>
   </data>
   <data name="3D models are not shown." xml:space="preserve">
     <value>不显示三维模型。</value>
@@ -116,6 +161,24 @@
   </data>
   <data name="3D models in U3D format" xml:space="preserve">
     <value>U3D 格式的三维模型</value>
+  </data>
+  <data name="400%" xml:space="preserve">
+    <value>400%</value>
+  </data>
+  <data name="50%" xml:space="preserve">
+    <value>50%</value>
+  </data>
+  <data name="50% Solid" xml:space="preserve">
+    <value>不透明度 50%</value>
+  </data>
+  <data name="75%" xml:space="preserve">
+    <value>75%</value>
+  </data>
+  <data name="75% Solid" xml:space="preserve">
+    <value>不透明度 75%</value>
+  </data>
+  <data name="8 Points" xml:space="preserve">
+    <value>8 磅</value>
   </data>
   <data name="9 pt" xml:space="preserve">
     <value>9 磅</value>
@@ -149,6 +212,9 @@
   </data>
   <data name="A good size with little visible change. Pictures are scaled to about 200 dots per inch. Best for most files." xml:space="preserve">
     <value>文件大小适中，视觉变化很小。图片缩放至约 200 dpi。适合大多数文件。</value>
+  </data>
+  <data name="A language tag such as en-AU, when this part differs from the document" xml:space="preserve">
+    <value>语言标记，例如 en-AU，当此部分与文档不同时</value>
   </data>
   <data name="A line or shape is removed only when a mark covers all of it." xml:space="preserve">
     <value>只有标记完全覆盖线条或形状时，才将其删除。</value>
@@ -339,6 +405,9 @@
   <data name="Add a _Header…" xml:space="preserve">
     <value>添加页眉(_H)…</value>
   </data>
+  <data name="Add a _Horizontal Guide…" xml:space="preserve">
+    <value>添加水平参考线(_H)…</value>
+  </data>
   <data name="Add a _Line" xml:space="preserve">
     <value>添加直线(_L)</value>
   </data>
@@ -347,6 +416,9 @@
   </data>
   <data name="Add a _Rectangle" xml:space="preserve">
     <value>添加矩形(_R)</value>
+  </data>
+  <data name="Add a _Vertical Guide…" xml:space="preserve">
+    <value>添加垂直参考线(_V)…</value>
   </data>
   <data name="Add a _Watermark…" xml:space="preserve">
     <value>添加水印(_W)…</value>
@@ -384,6 +456,12 @@
   <data name="Add copies of the selected pages after the selection." xml:space="preserve">
     <value>在所选页面之后添加这些页面的副本。</value>
   </data>
+  <data name="Add fields" xml:space="preserve">
+    <value>添加字段</value>
+  </data>
+  <data name="Add fillable fields" xml:space="preserve">
+    <value>添加可填写字段</value>
+  </data>
   <data name="Add it" xml:space="preserve">
     <value>添加</value>
   </data>
@@ -398,6 +476,9 @@
   </data>
   <data name="Add tags worked out from the layout" xml:space="preserve">
     <value>添加根据版面推断出的标签</value>
+  </data>
+  <data name="Add tags worked out from the page layout" xml:space="preserve">
+    <value>根据页面布局添加标签</value>
   </data>
   <data name="Add text" xml:space="preserve">
     <value>添加文字</value>
@@ -555,6 +636,9 @@
   <data name="Any line or shape a mark touches is removed, which can include backgrounds." xml:space="preserve">
     <value>凡与标记接触的线条或形状都会删除，可能包括背景。</value>
   </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>外观</value>
+  </data>
   <data name="Application version" xml:space="preserve">
     <value>应用版本</value>
   </data>
@@ -570,6 +654,9 @@
   <data name="Apply _Redactions…" xml:space="preserve">
     <value>应用密文处理(_R)…</value>
   </data>
+  <data name="Apply redactions" xml:space="preserve">
+    <value>应用密文处理</value>
+  </data>
   <data name="Apply redactions to {0}" xml:space="preserve">
     <value>对 {0} 应用密文处理</value>
   </data>
@@ -578,6 +665,12 @@
   </data>
   <data name="Approve: allow any later change" xml:space="preserve">
     <value>批准：允许后续任何更改</value>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>已批准</value>
+  </data>
+  <data name="Archive level" xml:space="preserve">
+    <value>归档级别</value>
   </data>
   <data name="Archive standard" xml:space="preserve">
     <value>存档标准</value>
@@ -642,6 +735,9 @@
   <data name="Attach a file" xml:space="preserve">
     <value>附加文件</value>
   </data>
+  <data name="Attach files" xml:space="preserve">
+    <value>添加附件</value>
+  </data>
   <data name="Attached 1 file." xml:space="preserve">
     <value>已附加 1 个文件。</value>
   </data>
@@ -669,11 +765,17 @@
   <data name="Average pixels when shrinking big pictures" xml:space="preserve">
     <value>缩小大图时对像素取平均值</value>
   </data>
+  <data name="Average the pixels of shrunk pictures" xml:space="preserve">
+    <value>对缩小的图片像素取平均</value>
+  </data>
   <data name="Azure AI Speech with your own key" xml:space="preserve">
     <value>使用自己的密钥访问 Azure AI 语音</value>
   </data>
   <data name="Azure Speech key" xml:space="preserve">
     <value>Azure Speech 密钥</value>
+  </data>
+  <data name="Azure key" xml:space="preserve">
+    <value>Azure 密钥</value>
   </data>
   <data name="Azure region" xml:space="preserve">
     <value>Azure 区域</value>
@@ -699,6 +801,9 @@
   <data name="Back 10 s" xml:space="preserve">
     <value>后退 10 秒</value>
   </data>
+  <data name="Back 10 seconds" xml:space="preserve">
+    <value>后退 10 秒</value>
+  </data>
   <data name="Back ten seconds" xml:space="preserve">
     <value>后退十秒</value>
   </data>
@@ -714,8 +819,14 @@
   <data name="Balanced" xml:space="preserve">
     <value>均衡</value>
   </data>
+  <data name="Batch actions" xml:space="preserve">
+    <value>批量操作</value>
+  </data>
   <data name="Below 7 to 1, which can be hard to read." xml:space="preserve">
     <value>低于 7:1，可能难以阅读。</value>
+  </data>
+  <data name="Bevelled Corners" xml:space="preserve">
+    <value>斜角</value>
   </data>
   <data name="Bibliography entry" xml:space="preserve">
     <value>参考文献条目</value>
@@ -723,8 +834,14 @@
   <data name="Bigger" xml:space="preserve">
     <value>更大</value>
   </data>
+  <data name="Black" xml:space="preserve">
+    <value>黑色</value>
+  </data>
   <data name="Black and white" xml:space="preserve">
     <value>黑白</value>
+  </data>
+  <data name="Black to White Gradient, Left to Right" xml:space="preserve">
+    <value>黑到白渐变，从左到右</value>
   </data>
   <data name="Blank the covered part" xml:space="preserve">
     <value>清空覆盖区域</value>
@@ -747,6 +864,12 @@
   <data name="Blue" xml:space="preserve">
     <value>蓝色</value>
   </data>
+  <data name="Blue to White Gradient, Left to Right" xml:space="preserve">
+    <value>蓝到白渐变，从左到右</value>
+  </data>
+  <data name="Blue to White Gradient, Top to Bottom" xml:space="preserve">
+    <value>蓝到白渐变，从上到下</value>
+  </data>
   <data name="Bol_d" xml:space="preserve">
     <value>粗体(_D)</value>
   </data>
@@ -762,8 +885,17 @@
   <data name="Booklet (fold in half)" xml:space="preserve">
     <value>小册子（对折）</value>
   </data>
+  <data name="Bookmarks" xml:space="preserve">
+    <value>书签</value>
+  </data>
   <data name="Box" xml:space="preserve">
     <value>矩形</value>
+  </data>
+  <data name="Boxes for one letter each, 0 for none" xml:space="preserve">
+    <value>每格一个字母的方框数，0 表示无</value>
+  </data>
+  <data name="Bring Forward One Step" xml:space="preserve">
+    <value>上移一层</value>
   </data>
   <data name="Bring back the tool bars and sidebar. Shortcut: Esc or Ctrl+H" xml:space="preserve">
     <value>恢复工具栏和侧边栏。快捷键：Esc 或 Ctrl+H</value>
@@ -780,6 +912,9 @@
   <data name="Bring the result back and save the signed copy…" xml:space="preserve">
     <value>取回结果并保存已签名的副本…</value>
   </data>
+  <data name="Bring to the Front" xml:space="preserve">
+    <value>置于顶层</value>
+  </data>
   <data name="Brought forward one step." xml:space="preserve">
     <value>已上移一层。</value>
   </data>
@@ -788,6 +923,9 @@
   </data>
   <data name="Browsing the parts of a document" xml:space="preserve">
     <value>浏览文档的各部分</value>
+  </data>
+  <data name="Build local index" xml:space="preserve">
+    <value>建立本地索引</value>
   </data>
   <data name="Build the file with room for the signature and work out the bytes your signer must sign." xml:space="preserve">
     <value>构建文件，为签名预留空间，并计算签名方需要签署的字节。</value>
@@ -876,6 +1014,9 @@
   <data name="Certificates (.p12, .pfx)" xml:space="preserve">
     <value>证书（.p12、.pfx）</value>
   </data>
+  <data name="Certificates you asked to remember" xml:space="preserve">
+    <value>您要求记住的证书</value>
+  </data>
   <data name="Certify: allow form filling and signing" xml:space="preserve">
     <value>认证：允许填写表单和签名</value>
   </data>
@@ -885,6 +1026,9 @@
   <data name="Certify: allow no later change" xml:space="preserve">
     <value>认证：不允许后续更改</value>
   </data>
+  <data name="Change It in Another Program…" xml:space="preserve">
+    <value>在其他程序中修改…</value>
+  </data>
   <data name="Change a tag" xml:space="preserve">
     <value>更改标签</value>
   </data>
@@ -893,6 +1037,12 @@
   </data>
   <data name="Change how wide the column of text is." xml:space="preserve">
     <value>调整文本栏宽度。</value>
+  </data>
+  <data name="Change initials…" xml:space="preserve">
+    <value>更改姓名首字母…</value>
+  </data>
+  <data name="Change signature…" xml:space="preserve">
+    <value>更改签名…</value>
   </data>
   <data name="Change the Document _Details…" xml:space="preserve">
     <value>更改文档详细信息(_D)…</value>
@@ -917,6 +1067,9 @@
   </data>
   <data name="Change the pages" xml:space="preserve">
     <value>更改页面</value>
+  </data>
+  <data name="Change the pages and their content" xml:space="preserve">
+    <value>修改页面及其内容</value>
   </data>
   <data name="Change the picture in the other program and save it there. It changes here when you do." xml:space="preserve">
     <value>请在其他程序中修改图片并在那里保存，保存后此处会随之更新。</value>
@@ -1005,8 +1158,17 @@
   <data name="Check accessibility tags" xml:space="preserve">
     <value>检查辅助功能标签</value>
   </data>
+  <data name="Check again" xml:space="preserve">
+    <value>再次检查</value>
+  </data>
+  <data name="Check signatures" xml:space="preserve">
+    <value>检查签名</value>
+  </data>
   <data name="Check spelling in form fields" xml:space="preserve">
     <value>检查表单字段中的拼写</value>
+  </data>
+  <data name="Check spelling in form fields and notes" xml:space="preserve">
+    <value>检查表单字段和备注中的拼写</value>
   </data>
   <data name="Check spelling in forms and notes" xml:space="preserve">
     <value>检查表单和注释中的拼写</value>
@@ -1016,6 +1178,9 @@
   </data>
   <data name="Check the choices, choose where to save, then make the protected copy. The open file is never replaced." xml:space="preserve">
     <value>检查选项，选择保存位置，然后创建受保护的副本。不会替换当前打开的文件。</value>
+  </data>
+  <data name="Check the recognised words" xml:space="preserve">
+    <value>检查识别出的文字</value>
   </data>
   <data name="Check the signatures again" xml:space="preserve">
     <value>再次检查签名</value>
@@ -1068,6 +1233,9 @@
   <data name="Choose a Picture of Your Signature" xml:space="preserve">
     <value>选择签名图片</value>
   </data>
+  <data name="Choose a certificate" xml:space="preserve">
+    <value>选择证书</value>
+  </data>
   <data name="Choose a certificate file first." xml:space="preserve">
     <value>请先选择证书文件。</value>
   </data>
@@ -1092,8 +1260,23 @@
   <data name="Choose a folder and the words to find." xml:space="preserve">
     <value>选择文件夹并输入要查找的词语。</value>
   </data>
+  <data name="Choose a folder for the pictures" xml:space="preserve">
+    <value>选择图片文件夹</value>
+  </data>
+  <data name="Choose a folder for the split documents" xml:space="preserve">
+    <value>选择拆分文档的文件夹</value>
+  </data>
+  <data name="Choose a folder of documents" xml:space="preserve">
+    <value>选择文档文件夹</value>
+  </data>
+  <data name="Choose a folder…" xml:space="preserve">
+    <value>选择文件夹…</value>
+  </data>
   <data name="Choose a part to go to its first page, or an article to read it place by place. The outline and page numbers still work." xml:space="preserve">
     <value>选择部分可跳转到其首页，选择文章可按区域阅读。大纲和页码仍可使用。</value>
+  </data>
+  <data name="Choose a picture" xml:space="preserve">
+    <value>选择图片</value>
   </data>
   <data name="Choose a picture file to use as a stamp, then click on the page to place it." xml:space="preserve">
     <value>选择用作图章的图片文件，然后单击页面放置。</value>
@@ -1101,8 +1284,14 @@
   <data name="Choose a picture of it…" xml:space="preserve">
     <value>选择它的图片…</value>
   </data>
+  <data name="Choose a picture of your signature" xml:space="preserve">
+    <value>选择签名图片</value>
+  </data>
   <data name="Choose a picture of your signature from a folder." xml:space="preserve">
     <value>从文件夹中选择签名图片。</value>
+  </data>
+  <data name="Choose a picture…" xml:space="preserve">
+    <value>选择图片…</value>
   </data>
   <data name="Choose a plain approval, or certify the document and say which later changes are allowed." xml:space="preserve">
     <value>选择普通批准签名，或认证文档并指定允许的后续更改。</value>
@@ -1130,6 +1319,18 @@
   </data>
   <data name="Choose certificate file" xml:space="preserve">
     <value>选择证书文件</value>
+  </data>
+  <data name="Choose documents to insert" xml:space="preserve">
+    <value>选择要插入的文档</value>
+  </data>
+  <data name="Choose documents to merge" xml:space="preserve">
+    <value>选择要合并的文档</value>
+  </data>
+  <data name="Choose documents…" xml:space="preserve">
+    <value>选择文档…</value>
+  </data>
+  <data name="Choose files to attach" xml:space="preserve">
+    <value>选择要附加的文件</value>
   </data>
   <data name="Choose folder" xml:space="preserve">
     <value>选择文件夹</value>
@@ -1188,6 +1389,12 @@
   <data name="Choose picture files. Each becomes a PDF page after the selected page." xml:space="preserve">
     <value>选择图片文件。每张图片会成为所选页面之后的一页 PDF。</value>
   </data>
+  <data name="Choose pictures" xml:space="preserve">
+    <value>选择图片</value>
+  </data>
+  <data name="Choose pictures to insert" xml:space="preserve">
+    <value>选择要插入的图片</value>
+  </data>
   <data name="Choose signer certificate files" xml:space="preserve">
     <value>选择签名者证书文件</value>
   </data>
@@ -1227,14 +1434,35 @@
   <data name="Choose the colours of the app, such as Calm, Dark or High contrast." xml:space="preserve">
     <value>选择应用配色，如柔和、深色或高对比度。</value>
   </data>
+  <data name="Choose the document to compare with" xml:space="preserve">
+    <value>选择要比较的文档</value>
+  </data>
   <data name="Choose the document to show." xml:space="preserve">
     <value>请选择要显示的文档。</value>
+  </data>
+  <data name="Choose the documents" xml:space="preserve">
+    <value>选择文档</value>
+  </data>
+  <data name="Choose the file the signer gave back" xml:space="preserve">
+    <value>选择签名者返回的文件</value>
+  </data>
+  <data name="Choose the file to import" xml:space="preserve">
+    <value>选择要导入的文件</value>
+  </data>
+  <data name="Choose the file to load answers from" xml:space="preserve">
+    <value>选择要载入答案的文件</value>
   </data>
   <data name="Choose the file your signer gave back, then choose where to save the signed copy." xml:space="preserve">
     <value>选择签名方返回的文件，然后选择签名副本的保存位置。</value>
   </data>
   <data name="Choose the files that hold the signer's certificate and the certificates that lead to a trusted root." xml:space="preserve">
     <value>选择包含签名者证书及通向可信根证书的证书链的文件。</value>
+  </data>
+  <data name="Choose the filled forms" xml:space="preserve">
+    <value>选择已填写的表单</value>
+  </data>
+  <data name="Choose the folder to search" xml:space="preserve">
+    <value>选择要搜索的文件夹</value>
   </data>
   <data name="Choose the folder to search." xml:space="preserve">
     <value>选择要搜索的文件夹。</value>
@@ -1274,6 +1502,9 @@
   </data>
   <data name="Choose the pages and settings, then print. Shortcut: Ctrl+P" xml:space="preserve">
     <value>选择页面和设置，然后打印。快捷键：Ctrl+P</value>
+  </data>
+  <data name="Choose the signer's certificates" xml:space="preserve">
+    <value>选择签名者证书</value>
   </data>
   <data name="Choose the signer's certificate…" xml:space="preserve">
     <value>选择签名者的证书…</value>
@@ -1338,6 +1569,9 @@
   <data name="Choose where to save the redacted copy, then apply the redactions and write it. The open file is never replaced." xml:space="preserve">
     <value>选择密文遮盖副本的保存位置，然后应用遮盖并保存。不会替换已打开的文件。</value>
   </data>
+  <data name="Choose where to save the results" xml:space="preserve">
+    <value>选择结果保存位置</value>
+  </data>
   <data name="Choose where to save the signed copy, then sign it." xml:space="preserve">
     <value>选择已签名副本的保存位置，然后签名。</value>
   </data>
@@ -1383,6 +1617,15 @@
   <data name="Cl_oud" xml:space="preserve">
     <value>云形(_O)</value>
   </data>
+  <data name="Clean Up This Scanned Page…" xml:space="preserve">
+    <value>清理此扫描页…</value>
+  </data>
+  <data name="Clean the paper" xml:space="preserve">
+    <value>清理纸张底色</value>
+  </data>
+  <data name="Clean up a scanned page" xml:space="preserve">
+    <value>清理扫描页</value>
+  </data>
   <data name="Clean-up" xml:space="preserve">
     <value>清理</value>
   </data>
@@ -1392,11 +1635,23 @@
   <data name="Clear Drawing" xml:space="preserve">
     <value>清除绘图</value>
   </data>
+  <data name="Clear Guides on This Page" xml:space="preserve">
+    <value>清除此页参考线</value>
+  </data>
   <data name="Clear Recent List" xml:space="preserve">
     <value>清除最近列表</value>
   </data>
+  <data name="Clear all" xml:space="preserve">
+    <value>全部清除</value>
+  </data>
+  <data name="Clear filters" xml:space="preserve">
+    <value>清除筛选</value>
+  </data>
   <data name="Clear list" xml:space="preserve">
     <value>清除列表</value>
+  </data>
+  <data name="Clear local index" xml:space="preserve">
+    <value>清除本地索引</value>
   </data>
   <data name="Clear measurement" xml:space="preserve">
     <value>清除测量</value>
@@ -1406,6 +1661,9 @@
   </data>
   <data name="Clear the Measurement" xml:space="preserve">
     <value>清除测量</value>
+  </data>
+  <data name="Clear the drawing" xml:space="preserve">
+    <value>清除绘图</value>
   </data>
   <data name="Clear the measurement you are making. Shortcut: Esc" xml:space="preserve">
     <value>清除当前测量。快捷键：Esc</value>
@@ -1451,6 +1709,9 @@
   </data>
   <data name="Close Preferences. Your changes are already kept. Shortcut: Esc" xml:space="preserve">
     <value>关闭首选项。更改已保存。快捷键：Esc</value>
+  </data>
+  <data name="Close Read Aloud" xml:space="preserve">
+    <value>关闭朗读</value>
   </data>
   <data name="Close Tabs" xml:space="preserve">
     <value>关闭标签页</value>
@@ -1518,6 +1779,12 @@
   <data name="Colour" xml:space="preserve">
     <value>颜色</value>
   </data>
+  <data name="Colour Burn" xml:space="preserve">
+    <value>颜色加深</value>
+  </data>
+  <data name="Colour Dodge" xml:space="preserve">
+    <value>颜色减淡</value>
+  </data>
   <data name="Colour scheme" xml:space="preserve">
     <value>配色方案</value>
   </data>
@@ -1530,6 +1797,12 @@
   <data name="Colour: {0}" xml:space="preserve">
     <value>颜色：{0}</value>
   </data>
+  <data name="Colours" xml:space="preserve">
+    <value>颜色</value>
+  </data>
+  <data name="Columns covered" xml:space="preserve">
+    <value>跨越的列数</value>
+  </data>
   <data name="Columns the cell spans" xml:space="preserve">
     <value>单元格跨越的列数</value>
   </data>
@@ -1539,8 +1812,17 @@
   <data name="Comb boxes (0 for none)" xml:space="preserve">
     <value>分隔框数（0 表示无）</value>
   </data>
+  <data name="Combine Form _Responses into CSV…" xml:space="preserve">
+    <value>将表单回复合并为 CSV(_R)…</value>
+  </data>
   <data name="Comes from" xml:space="preserve">
     <value>来源</value>
+  </data>
+  <data name="Comment Review _History…" xml:space="preserve">
+    <value>批注审阅历史(_H)…</value>
+  </data>
+  <data name="Comments" xml:space="preserve">
+    <value>批注</value>
   </data>
   <data name="Comments and markup only" xml:space="preserve">
     <value>仅批注和标记</value>
@@ -1556,6 +1838,9 @@
   </data>
   <data name="Compression" xml:space="preserve">
     <value>压缩</value>
+  </data>
+  <data name="Confidential" xml:space="preserve">
+    <value>机密</value>
   </data>
   <data name="Connected lines" xml:space="preserve">
     <value>折线</value>
@@ -1590,6 +1875,9 @@
   <data name="Copies" xml:space="preserve">
     <value>份数</value>
   </data>
+  <data name="Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
   <data name="Copy text and pictures" xml:space="preserve">
     <value>复制文本和图片</value>
   </data>
@@ -1604,6 +1892,9 @@
   </data>
   <data name="Copyright" xml:space="preserve">
     <value>版权</value>
+  </data>
+  <data name="Correct spelling (leave empty to drop the word)" xml:space="preserve">
+    <value>正确拼写（留空则删除该词）</value>
   </data>
   <data name="Could not add a blank page." xml:space="preserve">
     <value>无法添加空白页。</value>
@@ -1743,6 +2034,9 @@
   <data name="Could not undo the page edit." xml:space="preserve">
     <value>无法撤销页面编辑。</value>
   </data>
+  <data name="Create PDF from Clipboard _Text…" xml:space="preserve">
+    <value>从剪贴板文本创建 PDF(_T)…</value>
+  </data>
   <data name="Created" xml:space="preserve">
     <value>创建时间</value>
   </data>
@@ -1754,6 +2048,27 @@
   </data>
   <data name="Crisp gives text, lines and pictures hard edges and fits lines to whole pixels. Custom shows that the choices under Advanced match none of them." xml:space="preserve">
     <value>“清晰”使文本、线条和图片边缘清晰，并将线条对齐到整像素。“自定义”表示“高级”中的设置不匹配任何预设。</value>
+  </data>
+  <data name="Crop 10% off Every Side" xml:space="preserve">
+    <value>每边裁掉 10%</value>
+  </data>
+  <data name="Crop 10% off the Bottom" xml:space="preserve">
+    <value>底部裁掉 10%</value>
+  </data>
+  <data name="Crop 10% off the Left" xml:space="preserve">
+    <value>左侧裁掉 10%</value>
+  </data>
+  <data name="Crop 10% off the Right" xml:space="preserve">
+    <value>右侧裁掉 10%</value>
+  </data>
+  <data name="Crop 10% off the Top" xml:space="preserve">
+    <value>顶部裁掉 10%</value>
+  </data>
+  <data name="Crop 25% off Every Side" xml:space="preserve">
+    <value>每边裁掉 25%</value>
+  </data>
+  <data name="Crop 5% off Every Side" xml:space="preserve">
+    <value>每边裁掉 5%</value>
   </data>
   <data name="Crop the pages" xml:space="preserve">
     <value>裁剪页面</value>
@@ -1785,8 +2100,14 @@
   <data name="Custom colours" xml:space="preserve">
     <value>自定义颜色</value>
   </data>
+  <data name="Custom ink colour" xml:space="preserve">
+    <value>自定义墨色</value>
+  </data>
   <data name="Custom ink colour, six hex digits" xml:space="preserve">
     <value>自定义墨水颜色，六位十六进制数</value>
+  </data>
+  <data name="Custom paper colour" xml:space="preserve">
+    <value>自定义纸张颜色</value>
   </data>
   <data name="Custom paper colour, six hex digits" xml:space="preserve">
     <value>自定义纸张颜色，六位十六进制数</value>
@@ -1815,11 +2136,23 @@
   <data name="Dark blue" xml:space="preserve">
     <value>深蓝色</value>
   </data>
+  <data name="Darken" xml:space="preserve">
+    <value>变暗</value>
+  </data>
   <data name="Darker" xml:space="preserve">
     <value>更深</value>
   </data>
   <data name="Darkest" xml:space="preserve">
     <value>最深</value>
+  </data>
+  <data name="Dash and Dot Line" xml:space="preserve">
+    <value>点划线</value>
+  </data>
+  <data name="Dashed Line" xml:space="preserve">
+    <value>虚线</value>
+  </data>
+  <data name="De_lete the Selection" xml:space="preserve">
+    <value>删除所选内容(_L)</value>
   </data>
   <data name="Decrease" xml:space="preserve">
     <value>减少</value>
@@ -1860,8 +2193,14 @@
   <data name="Describe pictures for screen readers" xml:space="preserve">
     <value>为屏幕阅读器描述图像</value>
   </data>
+  <data name="Describe pictures that have no description" xml:space="preserve">
+    <value>为没有说明的图片添加说明</value>
+  </data>
   <data name="Description for a screen reader" xml:space="preserve">
     <value>屏幕阅读器说明</value>
+  </data>
+  <data name="Description of a picture" xml:space="preserve">
+    <value>图片说明</value>
   </data>
   <data name="Destination" xml:space="preserve">
     <value>目标</value>
@@ -1872,6 +2211,18 @@
   <data name="Details of the chosen component" xml:space="preserve">
     <value>所选组件的详细信息</value>
   </data>
+  <data name="Details…" xml:space="preserve">
+    <value>详细信息…</value>
+  </data>
+  <data name="Detect Fillable _Fields on This Page…" xml:space="preserve">
+    <value>检测此页的可填写字段(_F)…</value>
+  </data>
+  <data name="Difference" xml:space="preserve">
+    <value>差值</value>
+  </data>
+  <data name="Digital signatures" xml:space="preserve">
+    <value>数字签名</value>
+  </data>
   <data name="Digits in the number, with zeros in front" xml:space="preserve">
     <value>编号的位数，前面补零</value>
   </data>
@@ -1880,6 +2231,9 @@
   </data>
   <data name="Dim text away from what is read aloud" xml:space="preserve">
     <value>淡化当前朗读内容之外的文本</value>
+  </data>
+  <data name="Dim the page away from the sentence being read" xml:space="preserve">
+    <value>淡化朗读句子以外的页面</value>
   </data>
   <data name="Dim the page away from what is read" xml:space="preserve">
     <value>将朗读内容以外的页面调暗</value>
@@ -1890,8 +2244,14 @@
   <data name="Dim the text away from the part being read aloud." xml:space="preserve">
     <value>调暗正在朗读部分以外的文本。</value>
   </data>
+  <data name="Dim the text away from what is being read aloud" xml:space="preserve">
+    <value>淡化未朗读的文字</value>
+  </data>
   <data name="Dismiss" xml:space="preserve">
     <value>关闭</value>
+  </data>
+  <data name="Display" xml:space="preserve">
+    <value>显示</value>
   </data>
   <data name="Distance" xml:space="preserve">
     <value>距离</value>
@@ -1911,6 +2271,9 @@
   <data name="Document digest, if your signing service wants a hash: {0}" xml:space="preserve">
     <value>文档摘要（若签名服务需要哈希值）：{0}</value>
   </data>
+  <data name="Document information" xml:space="preserve">
+    <value>文档信息</value>
+  </data>
   <data name="Document language" xml:space="preserve">
     <value>文档语言</value>
   </data>
@@ -1929,11 +2292,17 @@
   <data name="Document properties" xml:space="preserve">
     <value>文档属性</value>
   </data>
+  <data name="Document properties that differ" xml:space="preserve">
+    <value>不同的文档属性</value>
+  </data>
   <data name="Document timestamp by {0}" xml:space="preserve">
     <value>文档时间戳提供者：{0}</value>
   </data>
   <data name="Document ▾" xml:space="preserve">
     <value>文档 ▾</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>文档</value>
   </data>
   <data name="Done" xml:space="preserve">
     <value>完成</value>
@@ -1956,10 +2325,16 @@
   <data name="Dots per inch" xml:space="preserve">
     <value>每英寸点数</value>
   </data>
+  <data name="Dotted Line" xml:space="preserve">
+    <value>点线</value>
+  </data>
   <data name="Download" xml:space="preserve">
     <value>下载</value>
   </data>
   <data name="Download Voice" xml:space="preserve">
+    <value>下载语音</value>
+  </data>
+  <data name="Download a voice" xml:space="preserve">
     <value>下载语音</value>
   </data>
   <data name="Download failed: {0}" xml:space="preserve">
@@ -1991,6 +2366,9 @@
   </data>
   <data name="Downloading {0}…" xml:space="preserve">
     <value>正在下载 {0}…</value>
+  </data>
+  <data name="Draft" xml:space="preserve">
+    <value>草稿</value>
   </data>
   <data name="Drag a box around part of a page to copy a sharp image of it. Press Esc to stop." xml:space="preserve">
     <value>在页面局部拖出矩形，复制其高清图像。按 Esc 停止。</value>
@@ -2025,6 +2403,9 @@
   <data name="Draw" xml:space="preserve">
     <value>绘制</value>
   </data>
+  <data name="Draw Another Picture in Its Place…" xml:space="preserve">
+    <value>用另一张图片替换…</value>
+  </data>
   <data name="Draw Another Picture in Place of the Picked Picture…" xml:space="preserve">
     <value>用另一张图片替换所选图片…</value>
   </data>
@@ -2040,8 +2421,14 @@
   <data name="Draw comments, form fields and other marks on the pages." xml:space="preserve">
     <value>在页面上绘制批注、表单字段和其他标记。</value>
   </data>
+  <data name="Draw here with a mouse, pen or finger" xml:space="preserve">
+    <value>用鼠标、笔或手指在此绘制</value>
+  </data>
   <data name="Draw here. Each line you draw is added until you clear it." xml:space="preserve">
     <value>在此绘制。清除前，每笔都会保留。</value>
+  </data>
+  <data name="Draw it" xml:space="preserve">
+    <value>绘制</value>
   </data>
   <data name="Draw it behind the page's own content" xml:space="preserve">
     <value>绘制在页面自身内容之后</value>
@@ -2136,6 +2523,9 @@
   <data name="Edit" xml:space="preserve">
     <value>编辑</value>
   </data>
+  <data name="Edit Field _Tab Order on This Page…" xml:space="preserve">
+    <value>编辑此页字段的 Tab 顺序(_T)…</value>
+  </data>
   <data name="Edit Note" xml:space="preserve">
     <value>编辑批注</value>
   </data>
@@ -2150,6 +2540,9 @@
   </data>
   <data name="Edit selected tag" xml:space="preserve">
     <value>编辑所选标签</value>
+  </data>
+  <data name="Edit the accessibility tag" xml:space="preserve">
+    <value>编辑辅助功能标签</value>
   </data>
   <data name="Edit tools" xml:space="preserve">
     <value>编辑工具</value>
@@ -2187,6 +2580,9 @@
   <data name="English is included. Other languages download from the Tesseract project on GitHub when you choose them, " xml:space="preserve">
     <value>已包含英语。选择其他语言时，将从 GitHub 上的 Tesseract 项目下载， </value>
   </data>
+  <data name="Enter a scale such as 1:100 or 1 in = 10 ft." xml:space="preserve">
+    <value>请输入比例，例如 1:100 或 1 in = 10 ft。</value>
+  </data>
   <data name="Enter your Azure Speech key and region in Preferences, or choose the voice on this computer." xml:space="preserve">
     <value>在首选项中输入 Azure Speech 密钥和区域，或选择此计算机上的语音。</value>
   </data>
@@ -2211,8 +2607,17 @@
   <data name="Everything, including link outlines" xml:space="preserve">
     <value>所有内容，包括链接轮廓</value>
   </data>
+  <data name="Exclusion" xml:space="preserve">
+    <value>排除</value>
+  </data>
   <data name="Explains what happens to screen readers with the choices made." xml:space="preserve">
     <value>说明当前选项对屏幕阅读器的影响。</value>
+  </data>
+  <data name="Export Editable Comments as _FDF…" xml:space="preserve">
+    <value>将可编辑批注导出为 FDF(_F)…</value>
+  </data>
+  <data name="Export Embedded _Images…" xml:space="preserve">
+    <value>导出嵌入图片(_I)…</value>
   </data>
   <data name="Export Pages" xml:space="preserve">
     <value>导出页面</value>
@@ -2220,14 +2625,26 @@
   <data name="Export Pages as Pictures or Drawings… (needs the HyperPDF engine)" xml:space="preserve">
     <value>将页面导出为图像或绘图…（需要 HyperPDF 引擎）</value>
   </data>
+  <data name="Export pages" xml:space="preserve">
+    <value>导出页面</value>
+  </data>
   <data name="Export pages of {0}" xml:space="preserve">
     <value>导出 {0} 的页面</value>
+  </data>
+  <data name="Export the pages as" xml:space="preserve">
+    <value>将页面导出为</value>
+  </data>
+  <data name="Export to" xml:space="preserve">
+    <value>导出到</value>
   </data>
   <data name="Exporting pages" xml:space="preserve">
     <value>正在导出页面</value>
   </data>
   <data name="Exporting. This can take a while for long files." xml:space="preserve">
     <value>正在导出。文件较长时可能需要一些时间。</value>
+  </data>
+  <data name="Export…" xml:space="preserve">
+    <value>导出…</value>
   </data>
   <data name="Extra large" xml:space="preserve">
     <value>特大</value>
@@ -2261,6 +2678,9 @@
   </data>
   <data name="F_orms" xml:space="preserve">
     <value>表单(_O)</value>
+  </data>
+  <data name="F_ull Screen" xml:space="preserve">
+    <value>全屏(_U)</value>
   </data>
   <data name="Faster" xml:space="preserve">
     <value>更快</value>
@@ -2316,14 +2736,26 @@
   <data name="Filter and sort" xml:space="preserve">
     <value>筛选与排序</value>
   </data>
+  <data name="Filter and sort comments" xml:space="preserve">
+    <value>筛选和排序批注</value>
+  </data>
   <data name="Filter and sort the notes" xml:space="preserve">
     <value>筛选和排序备注</value>
   </data>
   <data name="Filter comments" xml:space="preserve">
     <value>筛选批注</value>
   </data>
+  <data name="Final" xml:space="preserve">
+    <value>最终版</value>
+  </data>
   <data name="Find" xml:space="preserve">
     <value>查找</value>
+  </data>
+  <data name="Find Ne_xt" xml:space="preserve">
+    <value>查找下一个(_X)</value>
+  </data>
+  <data name="Find Pre_vious" xml:space="preserve">
+    <value>查找上一个(_V)</value>
   </data>
   <data name="Find a component" xml:space="preserve">
     <value>查找组件</value>
@@ -2343,6 +2775,9 @@
   <data name="Find in document" xml:space="preserve">
     <value>在文档中查找</value>
   </data>
+  <data name="Find in this document" xml:space="preserve">
+    <value>在此文档中查找</value>
+  </data>
   <data name="Find letters with or without accents, so resume also finds résumé." xml:space="preserve">
     <value>忽略字母重音符号，因此搜索 resume 也能找到 résumé。</value>
   </data>
@@ -2355,8 +2790,14 @@
   <data name="Find…" xml:space="preserve">
     <value>查找…</value>
   </data>
+  <data name="Finish Marking" xml:space="preserve">
+    <value>结束标记</value>
+  </data>
   <data name="Finish Text" xml:space="preserve">
     <value>完成文本</value>
+  </data>
+  <data name="Finish and save…" xml:space="preserve">
+    <value>完成并保存…</value>
   </data>
   <data name="Finished" xml:space="preserve">
     <value>已完成</value>
@@ -2369,6 +2810,9 @@
   </data>
   <data name="Finishing the signature." xml:space="preserve">
     <value>正在完成签名。</value>
+  </data>
+  <data name="First page" xml:space="preserve">
+    <value>首页</value>
   </data>
   <data name="Fit _Page" xml:space="preserve">
     <value>适合页面(_P)</value>
@@ -2397,8 +2841,17 @@
   <data name="Fix accessibility problems" xml:space="preserve">
     <value>修复无障碍问题</value>
   </data>
+  <data name="Fix what screen readers need" xml:space="preserve">
+    <value>修复屏幕阅读器所需内容</value>
+  </data>
+  <data name="Flat Line Ends" xml:space="preserve">
+    <value>平头线端</value>
+  </data>
   <data name="Flattened" xml:space="preserve">
     <value>已扁平化</value>
+  </data>
+  <data name="Flattened copy" xml:space="preserve">
+    <value>扁平化副本</value>
   </data>
   <data name="Flattening draws form fields, comments and other marks into the page, so they look the same everywhere and can no longer be changed. The copy is a new file. Your open file is never changed. A signed file cannot be flattened, because that would break its signature." xml:space="preserve">
     <value>扁平化会将表单字段、批注和其他标记绘制到页面中，使其在各处显示一致且无法再修改。副本将保存为新文件，当前打开的文件不会更改。已签名文件无法扁平化，因为这会破坏签名。</value>
@@ -2414,6 +2867,15 @@
   </data>
   <data name="Focus" xml:space="preserve">
     <value>焦点</value>
+  </data>
+  <data name="Focus Mode Se_ttings…" xml:space="preserve">
+    <value>专注模式设置…</value>
+  </data>
+  <data name="Focus mode settings" xml:space="preserve">
+    <value>专注模式设置</value>
+  </data>
+  <data name="Focus mode text" xml:space="preserve">
+    <value>专注模式文本</value>
   </data>
   <data name="Focus mode: one column of plain text." xml:space="preserve">
     <value>专注模式：单列纯文本。</value>
@@ -2484,6 +2946,9 @@
   <data name="Forget the picked certificate. The certificate file itself is not changed." xml:space="preserve">
     <value>忘记所选证书。证书文件本身不会更改。</value>
   </data>
+  <data name="Forget the remembered one" xml:space="preserve">
+    <value>忘记已记住的证书</value>
+  </data>
   <data name="Forget the remembered one now. Signatures already placed are not changed." xml:space="preserve">
     <value>立即忘记已记住的签名。已放置的签名不受影响。</value>
   </data>
@@ -2501,6 +2966,9 @@
   </data>
   <data name="Form field colour strength" xml:space="preserve">
     <value>表单字段颜色强度</value>
+  </data>
+  <data name="Form field highlight" xml:space="preserve">
+    <value>表单字段高亮</value>
   </data>
   <data name="Form field highlight colour" xml:space="preserve">
     <value>表单字段高亮颜色</value>
@@ -2535,6 +3003,9 @@
   <data name="Forward 10 s" xml:space="preserve">
     <value>前进 10 秒</value>
   </data>
+  <data name="Forward 10 seconds" xml:space="preserve">
+    <value>前进 10 秒</value>
+  </data>
   <data name="Forward ten seconds" xml:space="preserve">
     <value>快进十秒</value>
   </data>
@@ -2549,6 +3020,9 @@
   </data>
   <data name="Full" xml:space="preserve">
     <value>完整</value>
+  </data>
+  <data name="General" xml:space="preserve">
+    <value>常规</value>
   </data>
   <data name="Get a Better _Voice…" xml:space="preserve">
     <value>获取更好的语音(_V)…</value>
@@ -2567,6 +3041,9 @@
   </data>
   <data name="Getting the voice" xml:space="preserve">
     <value>正在获取语音</value>
+  </data>
+  <data name="Give each signature its own record" xml:space="preserve">
+    <value>为每个签名单独记录</value>
   </data>
   <data name="Give the Picked Object's Line {0} Corners" xml:space="preserve">
     <value>将所选对象的线条转角设为{0}</value>
@@ -2625,14 +3102,26 @@
   <data name="Go to the previous result. Shortcut: Shift+F3" xml:space="preserve">
     <value>转到上一个结果。快捷键：Shift+F3</value>
   </data>
+  <data name="Go where the document asks when it opens" xml:space="preserve">
+    <value>打开时转到文档指定的位置</value>
+  </data>
+  <data name="Gold to Red Gradient, Left to Right" xml:space="preserve">
+    <value>金到红渐变，从左到右</value>
+  </data>
   <data name="Gr_ey" xml:space="preserve">
     <value>灰色(_E)</value>
+  </data>
+  <data name="Graphics" xml:space="preserve">
+    <value>图形</value>
   </data>
   <data name="Green" xml:space="preserve">
     <value>绿色</value>
   </data>
   <data name="Green on black" xml:space="preserve">
     <value>黑底绿字</value>
+  </data>
+  <data name="Grey" xml:space="preserve">
+    <value>灰色</value>
   </data>
   <data name="Group" xml:space="preserve">
     <value>组</value>
@@ -2646,11 +3135,17 @@
   <data name="H_ighlight" xml:space="preserve">
     <value>高亮(_I)</value>
   </data>
+  <data name="Hard Light" xml:space="preserve">
+    <value>强光</value>
+  </data>
   <data name="Heading" xml:space="preserve">
     <value>标题</value>
   </data>
   <data name="Heading level {0}" xml:space="preserve">
     <value>{0} 级标题</value>
+  </data>
+  <data name="Heading of" xml:space="preserve">
+    <value>所属标题</value>
   </data>
   <data name="Heading {0}" xml:space="preserve">
     <value>标题 {0}</value>
@@ -2666,6 +3161,9 @@
   </data>
   <data name="Hide details" xml:space="preserve">
     <value>隐藏详细信息</value>
+  </data>
+  <data name="Hide the title and author too" xml:space="preserve">
+    <value>同时隐藏标题和作者</value>
   </data>
   <data name="Hide this bar. Nothing on the pages has been changed, and any download in progress stops." xml:space="preserve">
     <value>隐藏此栏。页面内容未更改，正在进行的下载会停止。</value>
@@ -2721,6 +3219,9 @@
   <data name="How the edges of letters are drawn. Smooth blends them into the page. Sharp makes each pixel fully dark or fully clear." xml:space="preserve">
     <value>字母边缘的绘制方式。“平滑”使其与页面融合。“锐利”使每个像素要么全黑要么全透明。</value>
   </data>
+  <data name="How the marks look" xml:space="preserve">
+    <value>标记外观</value>
+  </data>
   <data name="How the number is written" xml:space="preserve">
     <value>编号的写法</value>
   </data>
@@ -2732,6 +3233,9 @@
   </data>
   <data name="How to make it" xml:space="preserve">
     <value>制作方式</value>
+  </data>
+  <data name="Hue" xml:space="preserve">
+    <value>色相</value>
   </data>
   <data name="Hyper PDF Viewer" xml:space="preserve">
     <value>Hyper PDF Viewer</value>
@@ -2751,6 +3255,9 @@
   <data name="I understand that removed content cannot be brought back after I save" xml:space="preserve">
     <value>我理解，保存后无法恢复已移除的内容</value>
   </data>
+  <data name="I understand the removed content cannot be brought back" xml:space="preserve">
+    <value>我明白删除的内容无法恢复</value>
+  </data>
   <data name="I understand this cannot be undone in the copy" xml:space="preserve">
     <value>我了解此操作在副本中无法撤销</value>
   </data>
@@ -2769,6 +3276,9 @@
   <data name="Ignore bookmark colours" xml:space="preserve">
     <value>忽略书签颜色</value>
   </data>
+  <data name="Ignore colours in the outline" xml:space="preserve">
+    <value>忽略大纲中的颜色</value>
+  </data>
   <data name="Image" xml:space="preserve">
     <value>图片</value>
   </data>
@@ -2781,14 +3291,23 @@
   <data name="In the bookmark list: F2 renames, Delete removes, Ctrl+Shift+Up and Ctrl+Shift+Down move, Ctrl+Shift+Right nests and Ctrl+Shift+Left un-nests the chosen bookmark." xml:space="preserve">
     <value>在书签列表中：F2 重命名，Delete 删除，Ctrl+Shift+Up 和 Ctrl+Shift+Down 移动，Ctrl+Shift+Right 嵌套，Ctrl+Shift+Left 取消嵌套所选书签。</value>
   </data>
+  <data name="Inches" xml:space="preserve">
+    <value>英寸</value>
+  </data>
   <data name="Include comments and form fields" xml:space="preserve">
     <value>包含批注和表单字段</value>
+  </data>
+  <data name="Include comments, form fields and other marks" xml:space="preserve">
+    <value>包含批注、表单字段和其他标记</value>
   </data>
   <data name="Include notes and marks" xml:space="preserve">
     <value>包含注释和标记</value>
   </data>
   <data name="Include sub_folders" xml:space="preserve">
     <value>包含子文件夹(_F)</value>
+  </data>
+  <data name="Include subfolders" xml:space="preserve">
+    <value>包含子文件夹</value>
   </data>
   <data name="Include the data of each signature" xml:space="preserve">
     <value>包含每个签名的数据</value>
@@ -2810,6 +3329,9 @@
   </data>
   <data name="Ink" xml:space="preserve">
     <value>墨迹</value>
+  </data>
+  <data name="Ink _Colour" xml:space="preserve">
+    <value>墨色(_C)</value>
   </data>
   <data name="Ink, as six hex digits such as FFFF00" xml:space="preserve">
     <value>墨水颜色，六位十六进制，如 FFFF00</value>
@@ -2880,6 +3402,9 @@
   <data name="Keep as a mark" xml:space="preserve">
     <value>保留为标记</value>
   </data>
+  <data name="Keep corrections" xml:space="preserve">
+    <value>保留更正</value>
+  </data>
   <data name="Keep it for next time" xml:space="preserve">
     <value>保留供下次使用</value>
   </data>
@@ -2892,8 +3417,14 @@
   <data name="Keep quality" xml:space="preserve">
     <value>保持质量</value>
   </data>
+  <data name="Keep signatures checkable" xml:space="preserve">
+    <value>保持签名可验证</value>
+  </data>
   <data name="Keep signatures checkable in a copy of {0}" xml:space="preserve">
     <value>在 {0} 的副本中保持签名可验证</value>
+  </data>
+  <data name="Keep text sharp" xml:space="preserve">
+    <value>保持文字清晰</value>
   </data>
   <data name="Keep the Measurement as a Mark" xml:space="preserve">
     <value>将测量保留为标记</value>
@@ -2915,6 +3446,9 @@
   </data>
   <data name="Keep these details" xml:space="preserve">
     <value>保留这些详细信息</value>
+  </data>
+  <data name="Keep thin lines even" xml:space="preserve">
+    <value>保持细线均匀</value>
   </data>
   <data name="Keep this language and start using the app." xml:space="preserve">
     <value>保留此语言并开始使用应用。</value>
@@ -2943,11 +3477,23 @@
   <data name="Keywords" xml:space="preserve">
     <value>关键词</value>
   </data>
+  <data name="Kind" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Kind of content" xml:space="preserve">
+    <value>内容类型</value>
+  </data>
   <data name="Kind of copy" xml:space="preserve">
     <value>副本类型</value>
   </data>
+  <data name="Kind of file" xml:space="preserve">
+    <value>文件类型</value>
+  </data>
   <data name="Kind of key" xml:space="preserve">
     <value>密钥类型</value>
+  </data>
+  <data name="Kind of signature" xml:space="preserve">
+    <value>签名类型</value>
   </data>
   <data name="Kind of signing key" xml:space="preserve">
     <value>签名密钥类型</value>
@@ -2958,6 +3504,9 @@
   <data name="LCD softens the red, green and blue parts of each pixel separately, which can make small text look sharper on a plain page." xml:space="preserve">
     <value>LCD 分别平滑各像素的红、绿、蓝部分，可让纯色页面上的小字更清晰。</value>
   </data>
+  <data name="Label" xml:space="preserve">
+    <value>标签</value>
+  </data>
   <data name="Language" xml:space="preserve">
     <value>语言</value>
   </data>
@@ -2966,6 +3515,9 @@
   </data>
   <data name="Language pack download progress" xml:space="preserve">
     <value>语言包下载进度</value>
+  </data>
+  <data name="Language to set when the document has none, such as en-AU" xml:space="preserve">
+    <value>文档未设置语言时使用的语言，例如 en-AU</value>
   </data>
   <data name="Language, such as en-AU" xml:space="preserve">
     <value>语言，例如 en-AU</value>
@@ -2984,6 +3536,9 @@
   </data>
   <data name="Last Pa_ge" xml:space="preserve">
     <value>末页(_G)</value>
+  </data>
+  <data name="Last page" xml:space="preserve">
+    <value>末页</value>
   </data>
   <data name="Layer configuration" xml:space="preserve">
     <value>图层配置</value>
@@ -3017,6 +3572,9 @@
   </data>
   <data name="Leave pictures alone" xml:space="preserve">
     <value>不更改图片</value>
+  </data>
+  <data name="Leave the Full View" xml:space="preserve">
+    <value>退出全视图</value>
   </data>
   <data name="Left" xml:space="preserve">
     <value>左</value>
@@ -3057,6 +3615,18 @@
   <data name="Letter" xml:space="preserve">
     <value>Letter 纸张</value>
   </data>
+  <data name="Letter Spacing: Normal" xml:space="preserve">
+    <value>字间距：正常</value>
+  </data>
+  <data name="Letter Spacing: Tight" xml:space="preserve">
+    <value>字间距：紧密</value>
+  </data>
+  <data name="Letter Spacing: Wide" xml:space="preserve">
+    <value>字间距：宽</value>
+  </data>
+  <data name="Letter Spacing: Wider" xml:space="preserve">
+    <value>字间距：更宽</value>
+  </data>
   <data name="Letter spacing" xml:space="preserve">
     <value>字间距</value>
   </data>
@@ -3081,11 +3651,47 @@
   <data name="Light" xml:space="preserve">
     <value>浅色</value>
   </data>
+  <data name="Lighten" xml:space="preserve">
+    <value>变亮</value>
+  </data>
   <data name="Like PPM, with transparency." xml:space="preserve">
     <value>类似 PPM，但支持透明度。</value>
   </data>
   <data name="Line" xml:space="preserve">
     <value>线条</value>
+  </data>
+  <data name="Line Colou_r and Style" xml:space="preserve">
+    <value>线条颜色和样式(_R)</value>
+  </data>
+  <data name="Line Spacing: Double" xml:space="preserve">
+    <value>行距：两倍</value>
+  </data>
+  <data name="Line Spacing: Normal" xml:space="preserve">
+    <value>行距：正常</value>
+  </data>
+  <data name="Line Spacing: One and a half" xml:space="preserve">
+    <value>行距：1.5 倍</value>
+  </data>
+  <data name="Line Spacing: Single" xml:space="preserve">
+    <value>行距：单倍</value>
+  </data>
+  <data name="Line Up on Their Middles, Across" xml:space="preserve">
+    <value>水平居中对齐</value>
+  </data>
+  <data name="Line Up on Their Middles, Down" xml:space="preserve">
+    <value>垂直居中对齐</value>
+  </data>
+  <data name="Line Up on the Bottom" xml:space="preserve">
+    <value>底端对齐</value>
+  </data>
+  <data name="Line Up on the Left" xml:space="preserve">
+    <value>左对齐</value>
+  </data>
+  <data name="Line Up on the Right" xml:space="preserve">
+    <value>右对齐</value>
+  </data>
+  <data name="Line Up on the Top" xml:space="preserve">
+    <value>顶端对齐</value>
   </data>
   <data name="Line Up the Picked Objects on Their Middles, Across" xml:space="preserve">
     <value>将所选对象按水平中线对齐</value>
@@ -3105,8 +3711,20 @@
   <data name="Line Up the Picked Objects on the Top" xml:space="preserve">
     <value>将所选对象顶端对齐</value>
   </data>
+  <data name="Line _Width" xml:space="preserve">
+    <value>线宽</value>
+  </data>
+  <data name="Line height, times the size" xml:space="preserve">
+    <value>行高（字号的倍数）</value>
+  </data>
+  <data name="Line length in characters" xml:space="preserve">
+    <value>每行字符数</value>
+  </data>
   <data name="Line spacing" xml:space="preserve">
     <value>行间距</value>
+  </data>
+  <data name="Line up" xml:space="preserve">
+    <value>对齐</value>
   </data>
   <data name="Line width" xml:space="preserve">
     <value>线宽</value>
@@ -3153,11 +3771,20 @@
   <data name="List label" xml:space="preserve">
     <value>列表标签</value>
   </data>
+  <data name="List numbering" xml:space="preserve">
+    <value>列表编号</value>
+  </data>
   <data name="Listing and saving attached files" xml:space="preserve">
     <value>列出和保存附件</value>
   </data>
   <data name="Load Answers" xml:space="preserve">
     <value>加载表单内容</value>
+  </data>
+  <data name="Load action…" xml:space="preserve">
+    <value>载入操作…</value>
+  </data>
+  <data name="Load an action" xml:space="preserve">
+    <value>载入一个操作</value>
   </data>
   <data name="Load data into this form?" xml:space="preserve">
     <value>要将数据载入此表单吗？</value>
@@ -3167,6 +3794,9 @@
   </data>
   <data name="Load the file again from the disk. Shortcut: F5" xml:space="preserve">
     <value>从磁盘重新加载文件。快捷键：F5</value>
+  </data>
+  <data name="Local _Batch Actions…" xml:space="preserve">
+    <value>本地批量操作(_B)…</value>
   </data>
   <data name="Location" xml:space="preserve">
     <value>位置</value>
@@ -3197,6 +3827,9 @@
   </data>
   <data name="Looking up the certificates and revocation answers. This can take a while." xml:space="preserve">
     <value>正在查询证书和吊销状态，可能需要一些时间。</value>
+  </data>
+  <data name="Luminosity" xml:space="preserve">
+    <value>明度</value>
   </data>
   <data name="Make a screen reader read the chosen tag earlier. The page does not change." xml:space="preserve">
     <value>让屏幕阅读器更早读取所选标签。页面不会更改。</value>
@@ -3258,6 +3891,9 @@
   <data name="Make the edges of small letters darker so they are easier to read. Normal draws them as the font gives them. Each step above that makes them darker." xml:space="preserve">
     <value>加深小文字的边缘，使其更易阅读。正常按字体原样绘制，更高一级会更深。</value>
   </data>
+  <data name="Make the files smaller" xml:space="preserve">
+    <value>缩小文件</value>
+  </data>
   <data name="Make the page fill the width of the window. Shortcut: Ctrl+2" xml:space="preserve">
     <value>使页面适合窗口宽度。快捷键：Ctrl+2</value>
   </data>
@@ -3312,6 +3948,9 @@
   <data name="Making the copy" xml:space="preserve">
     <value>正在创建副本</value>
   </data>
+  <data name="Manage languages…" xml:space="preserve">
+    <value>管理语言…</value>
+  </data>
   <data name="Manage the Recognition Languages…" xml:space="preserve">
     <value>管理识别语言…</value>
   </data>
@@ -3321,8 +3960,14 @@
   <data name="Map positions on pages" xml:space="preserve">
     <value>页面上的地图位置</value>
   </data>
+  <data name="Mark" xml:space="preserve">
+    <value>标记</value>
+  </data>
   <data name="Mark Area to Re_dact" xml:space="preserve">
     <value>标记密文处理区域(_D)</value>
+  </data>
+  <data name="Mark Search Matches for _Redaction…" xml:space="preserve">
+    <value>标记搜索结果以便涂黑(_R)…</value>
   </data>
   <data name="Mark _Text to Redact" xml:space="preserve">
     <value>标记密文处理文本(_T)</value>
@@ -3333,14 +3978,23 @@
   <data name="Mark each word as it is read aloud." xml:space="preserve">
     <value>朗读时标记当前词语。</value>
   </data>
+  <data name="Mark text for redaction" xml:space="preserve">
+    <value>标记要涂黑的文字</value>
+  </data>
   <data name="Mark the word being read" xml:space="preserve">
     <value>标记正在阅读的词语</value>
   </data>
   <data name="Mark the word being read aloud" xml:space="preserve">
     <value>标记正在朗读的词语</value>
   </data>
+  <data name="Mark the word being read aloud as well as the sentence" xml:space="preserve">
+    <value>除句子外同时标记正在朗读的词</value>
+  </data>
   <data name="Marks and comments you have not saved yet are included in the redacted copy." xml:space="preserve">
     <value>尚未保存的标记和批注会包含在密文遮盖副本中。</value>
+  </data>
+  <data name="Match" xml:space="preserve">
+    <value>匹配项</value>
   </data>
   <data name="Match _case" xml:space="preserve">
     <value>区分大小写(_C)</value>
@@ -3353,6 +4007,9 @@
   </data>
   <data name="Match s_imilar characters" xml:space="preserve">
     <value>匹配相似字符(_I)</value>
+  </data>
+  <data name="Match similar characters" xml:space="preserve">
+    <value>匹配相似字符</value>
   </data>
   <data name="Match the colour scheme" xml:space="preserve">
     <value>匹配配色方案</value>
@@ -3381,6 +4038,9 @@
   <data name="Media" xml:space="preserve">
     <value>媒体</value>
   </data>
+  <data name="Media player" xml:space="preserve">
+    <value>媒体播放器</value>
+  </data>
   <data name="Medium" xml:space="preserve">
     <value>中等</value>
   </data>
@@ -3393,6 +4053,9 @@
   <data name="Merge PDFs at end…" xml:space="preserve">
     <value>在末尾合并 PDF…</value>
   </data>
+  <data name="Millimetres" xml:space="preserve">
+    <value>毫米</value>
+  </data>
   <data name="Minimise" xml:space="preserve">
     <value>最小化</value>
   </data>
@@ -3402,11 +4065,17 @@
   <data name="Modified" xml:space="preserve">
     <value>修改时间</value>
   </data>
+  <data name="More settings…" xml:space="preserve">
+    <value>更多设置…</value>
+  </data>
   <data name="More…" xml:space="preserve">
     <value>更多…</value>
   </data>
   <data name="Motion" xml:space="preserve">
     <value>动态效果</value>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>移动</value>
   </data>
   <data name="Move Down" xml:space="preserve">
     <value>下移</value>
@@ -3450,11 +4119,17 @@
   <data name="Move bookmark up" xml:space="preserve">
     <value>上移书签</value>
   </data>
+  <data name="Move down" xml:space="preserve">
+    <value>下移</value>
+  </data>
   <data name="Move earlier" xml:space="preserve">
     <value>前移</value>
   </data>
   <data name="Move earlier (Ctrl+Alt+Up)" xml:space="preserve">
     <value>提前（Ctrl+Alt+Up）</value>
+  </data>
+  <data name="Move into" xml:space="preserve">
+    <value>移入</value>
   </data>
   <data name="Move it there" xml:space="preserve">
     <value>移到那里</value>
@@ -3482,6 +4157,18 @@
   </data>
   <data name="Move the Page _Earlier" xml:space="preserve">
     <value>将页面前移(_E)</value>
+  </data>
+  <data name="Move the Selection Down" xml:space="preserve">
+    <value>下移所选项</value>
+  </data>
+  <data name="Move the Selection In" xml:space="preserve">
+    <value>所选项缩进</value>
+  </data>
+  <data name="Move the Selection Out" xml:space="preserve">
+    <value>所选项减少缩进</value>
+  </data>
+  <data name="Move the Selection Up" xml:space="preserve">
+    <value>上移所选项</value>
   </data>
   <data name="Move the chosen bookmark above the one before it." xml:space="preserve">
     <value>将所选书签移到前一个书签上方。</value>
@@ -3512,6 +4199,9 @@
   </data>
   <data name="Move through the text with the arrow keys. Hold Shift to select text. Shortcut: F7" xml:space="preserve">
     <value>使用方向键在文本中移动。按住 Shift 可选择文本。快捷键：F7</value>
+  </data>
+  <data name="Move up" xml:space="preserve">
+    <value>上移</value>
   </data>
   <data name="Moved the {0} tag inside {1}. Undo takes it back." xml:space="preserve">
     <value>已将 {0} 标签移入 {1}。撤销可恢复。</value>
@@ -3555,8 +4245,14 @@
   <data name="Moves while the redactions are applied and the copy is written." xml:space="preserve">
     <value>应用密文遮盖并写入副本时显示动态进度。</value>
   </data>
+  <data name="Multiply" xml:space="preserve">
+    <value>正片叠底</value>
+  </data>
   <data name="N_ormal Letters" xml:space="preserve">
     <value>正常字符(_O)</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>名称</value>
   </data>
   <data name="Name a custom tag type this document uses and choose the standard tag it stands for, so screen readers know what it means." xml:space="preserve">
     <value>为文档使用的自定义标签类型命名，并选择其对应的标准标签，以便屏幕阅读器理解其含义。</value>
@@ -3594,6 +4290,9 @@
   <data name="Next Place in the Article" xml:space="preserve">
     <value>文章中的下一处</value>
   </data>
+  <data name="Next field" xml:space="preserve">
+    <value>下一个字段</value>
+  </data>
   <data name="Next match" xml:space="preserve">
     <value>下一个匹配项</value>
   </data>
@@ -3609,6 +4308,9 @@
   <data name="Next sentence" xml:space="preserve">
     <value>下一句</value>
   </data>
+  <data name="Next word" xml:space="preserve">
+    <value>下一个词</value>
+  </data>
   <data name="No" xml:space="preserve">
     <value>否</value>
   </data>
@@ -3617,6 +4319,12 @@
   </data>
   <data name="No comments match the filter. Choose Show All Comments to see them all." xml:space="preserve">
     <value>没有符合筛选条件的批注。选择“显示所有批注”以查看全部。</value>
+  </data>
+  <data name="No comments match these choices." xml:space="preserve">
+    <value>没有符合这些条件的批注。</value>
+  </data>
+  <data name="No comments match." xml:space="preserve">
+    <value>没有匹配的批注。</value>
   </data>
   <data name="No component matches your search." xml:space="preserve">
     <value>没有符合搜索条件的组件。</value>
@@ -3683,6 +4391,9 @@
   </data>
   <data name="Not Now" xml:space="preserve">
     <value>暂不</value>
+  </data>
+  <data name="Not approved" xml:space="preserve">
+    <value>未批准</value>
   </data>
   <data name="Not downloaded, {0}" xml:space="preserve">
     <value>未下载，{0}</value>
@@ -3882,6 +4593,9 @@
   <data name="Open this document with the certificate and private key you chose." xml:space="preserve">
     <value>使用所选证书和私钥打开此文档。</value>
   </data>
+  <data name="Open with another app" xml:space="preserve">
+    <value>用其他应用打开</value>
+  </data>
   <data name="Open {0}" xml:space="preserve">
     <value>打开 {0}</value>
   </data>
@@ -3915,6 +4629,9 @@
   <data name="Optimised" xml:space="preserve">
     <value>已优化</value>
   </data>
+  <data name="Optimised copy" xml:space="preserve">
+    <value>优化副本</value>
+  </data>
   <data name="Optional" xml:space="preserve">
     <value>可选</value>
   </data>
@@ -3936,6 +4653,9 @@
   <data name="Options" xml:space="preserve">
     <value>选项</value>
   </data>
+  <data name="Orange" xml:space="preserve">
+    <value>橙色</value>
+  </data>
   <data name="Ordinary page, not a colour separation" xml:space="preserve">
     <value>普通页面，非分色页</value>
   </data>
@@ -3954,11 +4674,23 @@
   <data name="Oval" xml:space="preserve">
     <value>椭圆</value>
   </data>
+  <data name="Overlay" xml:space="preserve">
+    <value>叠加</value>
+  </data>
+  <data name="Own name" xml:space="preserve">
+    <value>自定义名称</value>
+  </data>
+  <data name="Own tag names and the standard kinds they stand for" xml:space="preserve">
+    <value>自定义标签名及其对应的标准类型</value>
+  </data>
   <data name="Owner password" xml:space="preserve">
     <value>所有者密码</value>
   </data>
   <data name="Owner password again" xml:space="preserve">
     <value>再次输入所有者密码</value>
+  </data>
+  <data name="Owner password of the protection it has now" xml:space="preserve">
+    <value>当前保护的所有者密码</value>
   </data>
   <data name="PAM picture" xml:space="preserve">
     <value>PAM 图像</value>
@@ -3986,6 +4718,9 @@
   </data>
   <data name="PDF/A (long-term archive)" xml:space="preserve">
     <value>PDF/A（长期存档）</value>
+  </data>
+  <data name="PDF/A copy" xml:space="preserve">
+    <value>PDF/A 副本</value>
   </data>
   <data name="PDF/A is a kind of PDF made for keeping for many years. Fonts and colours are stored inside the file, so it looks the same on any computer later." xml:space="preserve">
     <value>PDF/A 是用于长期保存的 PDF 格式。字体和颜色存储在文件内部，确保日后在任何计算机上都能保持相同外观。</value>
@@ -4050,6 +4785,9 @@
   <data name="Page thumbnails" xml:space="preserve">
     <value>页面缩略图</value>
   </data>
+  <data name="Page tone" xml:space="preserve">
+    <value>页面色调</value>
+  </data>
   <data name="Page transition effects" xml:space="preserve">
     <value>页面过渡效果</value>
   </data>
@@ -4098,11 +4836,17 @@
   <data name="Pages per sheet" xml:space="preserve">
     <value>每张纸的页数</value>
   </data>
+  <data name="Pages that differ. Open one to go to it." xml:space="preserve">
+    <value>存在差异的页面。打开即可跳转。</value>
+  </data>
   <data name="Pages to export" xml:space="preserve">
     <value>要导出的页面</value>
   </data>
   <data name="Pages to export, such as 1-3, 7" xml:space="preserve">
     <value>要导出的页面，例如 1-3、7</value>
+  </data>
+  <data name="Pages to print, like 1-3, 7" xml:space="preserve">
+    <value>要打印的页面，例如 1-3, 7</value>
   </data>
   <data name="Pages to print, such as 1-3, 7" xml:space="preserve">
     <value>要打印的页面，例如 1-3、7</value>
@@ -4148,6 +4892,9 @@
   </data>
   <data name="Password to change the copy" xml:space="preserve">
     <value>修改副本的密码</value>
+  </data>
+  <data name="Password to open" xml:space="preserve">
+    <value>打开密码</value>
   </data>
   <data name="Password to open the copy" xml:space="preserve">
     <value>打开副本的密码</value>
@@ -4230,6 +4977,9 @@
   <data name="Pictures as P_ages…" xml:space="preserve">
     <value>图片作为页面(_A)…</value>
   </data>
+  <data name="Pictures to PDF" xml:space="preserve">
+    <value>图片转 PDF</value>
+  </data>
   <data name="Pictures under a mark" xml:space="preserve">
     <value>标记下的图片</value>
   </data>
@@ -4245,8 +4995,20 @@
   <data name="Place My _Signature…" xml:space="preserve">
     <value>放置我的签名(_S)…</value>
   </data>
+  <data name="Place a Horizontal Guide with a Click" xml:space="preserve">
+    <value>单击放置水平参考线</value>
+  </data>
+  <data name="Place a Vertical Guide with a Click" xml:space="preserve">
+    <value>单击放置垂直参考线</value>
+  </data>
+  <data name="Place in the tag tree" xml:space="preserve">
+    <value>在标签树中的位置</value>
+  </data>
   <data name="Place {0} of {1}, page {2}" xml:space="preserve">
     <value>第 {2} 页，第 {0} 处，共 {1} 处</value>
+  </data>
+  <data name="Placement" xml:space="preserve">
+    <value>放置方式</value>
   </data>
   <data name="Play" xml:space="preserve">
     <value>播放</value>
@@ -4254,8 +5016,17 @@
   <data name="Play Media" xml:space="preserve">
     <value>播放媒体</value>
   </data>
+  <data name="Play here" xml:space="preserve">
+    <value>在此播放</value>
+  </data>
+  <data name="Play or Pa_use" xml:space="preserve">
+    <value>播放或暂停(_P)</value>
+  </data>
   <data name="Play page transitions" xml:space="preserve">
     <value>播放页面切换效果</value>
+  </data>
+  <data name="Play page transitions in presentations" xml:space="preserve">
+    <value>演示时播放页面过渡</value>
   </data>
   <data name="Play the chosen sound or video here. It starts only when you press this." xml:space="preserve">
     <value>在此播放所选音频或视频。仅按下此按钮后开始播放。</value>
@@ -4268,6 +5039,9 @@
   </data>
   <data name="Playing sound and video" xml:space="preserve">
     <value>播放音频和视频</value>
+  </data>
+  <data name="Points" xml:space="preserve">
+    <value>磅</value>
   </data>
   <data name="Poly-_line" xml:space="preserve">
     <value>折线(_L)</value>
@@ -4296,6 +5070,9 @@
   <data name="Preferences" xml:space="preserve">
     <value>首选项</value>
   </data>
+  <data name="Prepare" xml:space="preserve">
+    <value>准备</value>
+  </data>
   <data name="Prepared. Save the bytes to sign, have your signer sign them, then choose Finish." xml:space="preserve">
     <value>准备完成。保存待签名的字节，交给签名方签署，然后选择“完成”。</value>
   </data>
@@ -4310,6 +5087,12 @@
   </data>
   <data name="Preview" xml:space="preserve">
     <value>预览</value>
+  </data>
+  <data name="Preview Ink Coverage…" xml:space="preserve">
+    <value>预览油墨覆盖率…</value>
+  </data>
+  <data name="Preview page inks" xml:space="preserve">
+    <value>预览页面油墨</value>
   </data>
   <data name="Preview sheets" xml:space="preserve">
     <value>预览纸张</value>
@@ -4338,8 +5121,17 @@
   <data name="Previous sentence" xml:space="preserve">
     <value>上一句</value>
   </data>
+  <data name="Previous word" xml:space="preserve">
+    <value>上一个词</value>
+  </data>
   <data name="Print" xml:space="preserve">
     <value>打印</value>
+  </data>
+  <data name="Print in colour" xml:space="preserve">
+    <value>彩色打印</value>
+  </data>
+  <data name="Print notes, highlights and drawings" xml:space="preserve">
+    <value>打印备注、高亮和绘图</value>
   </data>
   <data name="Print on both sides" xml:space="preserve">
     <value>双面打印</value>
@@ -4352,6 +5144,9 @@
   </data>
   <data name="Print the highlights, notes and other annotations too." xml:space="preserve">
     <value>同时打印高亮、便笺和其他注释。</value>
+  </data>
+  <data name="Print to" xml:space="preserve">
+    <value>打印到</value>
   </data>
   <data name="Print using system dialog… (Ctrl+Shift+P)" xml:space="preserve">
     <value>使用系统对话框打印…（Ctrl+Shift+P）</value>
@@ -4413,11 +5208,17 @@
   <data name="Protect with _Password…" xml:space="preserve">
     <value>使用密码保护(_P)…</value>
   </data>
+  <data name="Protect with a password" xml:space="preserve">
+    <value>用密码保护</value>
+  </data>
   <data name="Protecting the copy. This can take a while for long files." xml:space="preserve">
     <value>正在保护副本。长文件可能需要一些时间。</value>
   </data>
   <data name="Protection" xml:space="preserve">
     <value>保护</value>
+  </data>
+  <data name="Purple" xml:space="preserve">
+    <value>紫色</value>
   </data>
   <data name="Put every layer back to how the file sets it. The file does not change." xml:space="preserve">
     <value>将所有图层恢复为文件设定的状态。不会更改文件。</value>
@@ -4427,6 +5228,9 @@
   </data>
   <data name="Put inside tag above" xml:space="preserve">
     <value>放入上方的标签</value>
+  </data>
+  <data name="Put inside the one above" xml:space="preserve">
+    <value>放入上一项内</value>
   </data>
   <data name="Put it down" xml:space="preserve">
     <value>放下</value>
@@ -4494,6 +5298,9 @@
   <data name="Re_move the Bookmark" xml:space="preserve">
     <value>删除书签(_M)</value>
   </data>
+  <data name="Re_name the Bookmark" xml:space="preserve">
+    <value>重命名书签(_R)</value>
+  </data>
   <data name="Re_place Pages with Pages from Files…" xml:space="preserve">
     <value>用文件中的页面替换页面(_P)…</value>
   </data>
@@ -4511,6 +5318,9 @@
   </data>
   <data name="Read Aloud" xml:space="preserve">
     <value>朗读</value>
+  </data>
+  <data name="Read Aloud Settin_gs…" xml:space="preserve">
+    <value>朗读设置(_S)…</value>
   </data>
   <data name="Read Aloud _Settings…" xml:space="preserve">
     <value>朗读设置(_S)…</value>
@@ -4541,6 +5351,12 @@
   </data>
   <data name="Read mode" xml:space="preserve">
     <value>阅读模式</value>
+  </data>
+  <data name="Read out instead of a picture or figure" xml:space="preserve">
+    <value>代替图片或图形朗读</value>
+  </data>
+  <data name="Read out instead of what is drawn, such as a word split over two lines" xml:space="preserve">
+    <value>代替绘制内容朗读，例如跨两行的单词</value>
   </data>
   <data name="Read tag earlier" xml:space="preserve">
     <value>提前朗读此标签</value>
@@ -4656,6 +5472,9 @@
   <data name="Recognise in {0}" xml:space="preserve">
     <value>识别语言：{0}</value>
   </data>
+  <data name="Recognised as" xml:space="preserve">
+    <value>识别为</value>
+  </data>
   <data name="Recognising text" xml:space="preserve">
     <value>正在识别文字</value>
   </data>
@@ -4707,6 +5526,9 @@
   <data name="Reload automatically" xml:space="preserve">
     <value>自动重新加载</value>
   </data>
+  <data name="Remember it on this computer" xml:space="preserve">
+    <value>在此电脑上记住</value>
+  </data>
   <data name="Remember on this computer" xml:space="preserve">
     <value>在此计算机上记住</value>
   </data>
@@ -4715,6 +5537,9 @@
   </data>
   <data name="Remember the shapes of small letters, so pages of text draw faster" xml:space="preserve">
     <value>缓存小字符的形状，加快文本页面的绘制</value>
+  </data>
+  <data name="Remember this certificate on this computer" xml:space="preserve">
+    <value>在此电脑上记住此证书</value>
   </data>
   <data name="Remember this certificate on this computer. The password is never saved." xml:space="preserve">
     <value>在此计算机上记住此证书。绝不保存密码。</value>
@@ -4764,6 +5589,9 @@
   <data name="Remove comments and marks, but keep links and form fields" xml:space="preserve">
     <value>删除批注和标记，但保留链接和表单字段</value>
   </data>
+  <data name="Remove document information" xml:space="preserve">
+    <value>删除文档信息</value>
+  </data>
   <data name="Remove drawings that are fully covered" xml:space="preserve">
     <value>删除完全覆盖的绘图</value>
   </data>
@@ -4776,8 +5604,14 @@
   <data name="Remove from recent documents" xml:space="preserve">
     <value>从最近文档中移除</value>
   </data>
+  <data name="Remove from the list" xml:space="preserve">
+    <value>从列表中移除</value>
+  </data>
   <data name="Remove hidden text" xml:space="preserve">
     <value>删除隐藏文字</value>
+  </data>
+  <data name="Remove hidden text under the marks" xml:space="preserve">
+    <value>删除标记下的隐藏文字</value>
   </data>
   <data name="Remove hidden text, such as a scan's text layer" xml:space="preserve">
     <value>移除隐藏文本，例如扫描件的文本层</value>
@@ -4790,6 +5624,9 @@
   </data>
   <data name="Remove links and comments" xml:space="preserve">
     <value>删除链接和批注</value>
+  </data>
+  <data name="Remove links and comments under the marks" xml:space="preserve">
+    <value>删除标记下的链接和批注</value>
   </data>
   <data name="Remove links, comments and form fields" xml:space="preserve">
     <value>移除链接、批注和表单字段</value>
@@ -4845,11 +5682,23 @@
   <data name="Remove the note" xml:space="preserve">
     <value>删除注释</value>
   </data>
+  <data name="Remove the password" xml:space="preserve">
+    <value>移除密码</value>
+  </data>
   <data name="Remove the protection from a copy of {0}" xml:space="preserve">
     <value>移除 {0} 副本的保护</value>
   </data>
   <data name="Remove the selected pages. Undo can restore them. Shortcut: Delete." xml:space="preserve">
     <value>删除所选页面。撤销可恢复。快捷键：Delete。</value>
+  </data>
+  <data name="Remove the tag" xml:space="preserve">
+    <value>删除标签</value>
+  </data>
+  <data name="Remove the title, author and other document details" xml:space="preserve">
+    <value>删除标题、作者和其他文档详情</value>
+  </data>
+  <data name="Remove the white paper" xml:space="preserve">
+    <value>去除白色纸底</value>
   </data>
   <data name="Remove the whole picture" xml:space="preserve">
     <value>删除整张图片</value>
@@ -4862,6 +5711,9 @@
   </data>
   <data name="Remove thumbnails and hidden extras" xml:space="preserve">
     <value>移除缩略图和隐藏的附加内容</value>
+  </data>
+  <data name="Remove unticked downloads" xml:space="preserve">
+    <value>删除未勾选的下载项</value>
   </data>
   <data name="Remove unused parts" xml:space="preserve">
     <value>删除未使用的部分</value>
@@ -4914,6 +5766,9 @@
   <data name="Reopen at the last page read" xml:space="preserve">
     <value>在上次阅读的页面重新打开</value>
   </data>
+  <data name="Reopen documents at the last page read" xml:space="preserve">
+    <value>重新打开时回到上次阅读页</value>
+  </data>
   <data name="Repeated content" xml:space="preserve">
     <value>重复内容</value>
   </data>
@@ -4935,6 +5790,9 @@
   <data name="Replace…" xml:space="preserve">
     <value>替换…</value>
   </data>
+  <data name="Replies and status changes, oldest first" xml:space="preserve">
+    <value>回复和状态更改，从最早开始</value>
+  </data>
   <data name="Reply" xml:space="preserve">
     <value>回复</value>
   </data>
@@ -4952,6 +5810,9 @@
   </data>
   <data name="Reset layers" xml:space="preserve">
     <value>重置图层</value>
+  </data>
+  <data name="Resolution in dots to the inch" xml:space="preserve">
+    <value>分辨率（每英寸点数）</value>
   </data>
   <data name="Restart HyperPDF to apply the interface language." xml:space="preserve">
     <value>重新启动 HyperPDF 以应用界面语言。</value>
@@ -4974,8 +5835,23 @@
   <data name="Retype text" xml:space="preserve">
     <value>重新输入文字</value>
   </data>
+  <data name="Reuse the shapes of small letters" xml:space="preserve">
+    <value>复用小字的字形</value>
+  </data>
   <data name="Reverse" xml:space="preserve">
     <value>反转</value>
+  </data>
+  <data name="Review and Correct Recognised Text…" xml:space="preserve">
+    <value>校对并更正识别文本…</value>
+  </data>
+  <data name="Review history" xml:space="preserve">
+    <value>审阅历史</value>
+  </data>
+  <data name="Review status" xml:space="preserve">
+    <value>审阅状态</value>
+  </data>
+  <data name="Reviewed" xml:space="preserve">
+    <value>已审阅</value>
   </data>
   <data name="Rich media is not played." xml:space="preserve">
     <value>不播放富媒体。</value>
@@ -5004,6 +5880,18 @@
   <data name="Rotate selected pages clockwise" xml:space="preserve">
     <value>顺时针旋转所选页面</value>
   </data>
+  <data name="Round Corners" xml:space="preserve">
+    <value>圆角</value>
+  </data>
+  <data name="Round Line Ends" xml:space="preserve">
+    <value>圆头线端</value>
+  </data>
+  <data name="Row" xml:space="preserve">
+    <value>行</value>
+  </data>
+  <data name="Rows covered" xml:space="preserve">
+    <value>跨越的行数</value>
+  </data>
   <data name="Rows the cell spans" xml:space="preserve">
     <value>单元格跨越的行数</value>
   </data>
@@ -5012,6 +5900,15 @@
   </data>
   <data name="Rub out the drawing and start again." xml:space="preserve">
     <value>擦除绘图并重新开始。</value>
+  </data>
+  <data name="Ruler _Units" xml:space="preserve">
+    <value>标尺单位(_U)</value>
+  </data>
+  <data name="Rulers, Guides and _Grid" xml:space="preserve">
+    <value>标尺、参考线和网格(_G)</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>运行</value>
   </data>
   <data name="Running scripts" xml:space="preserve">
     <value>运行脚本</value>
@@ -5027,6 +5924,9 @@
   </data>
   <data name="S_huffle In the Pages of a File…" xml:space="preserve">
     <value>交错插入文件的页面(_H)…</value>
+  </data>
+  <data name="S_maller Focus Text" xml:space="preserve">
+    <value>缩小专注文字</value>
   </data>
   <data name="S_plit the View" xml:space="preserve">
     <value>拆分视图(_P)</value>
@@ -5048,6 +5948,9 @@
   </data>
   <data name="Sans serif" xml:space="preserve">
     <value>无衬线</value>
+  </data>
+  <data name="Saturation" xml:space="preserve">
+    <value>饱和度</value>
   </data>
   <data name="Save" xml:space="preserve">
     <value>保存</value>
@@ -5127,6 +6030,9 @@
   <data name="Save _Optimised Copy…" xml:space="preserve">
     <value>保存_优化副本…</value>
   </data>
+  <data name="Save a Comment _Summary…" xml:space="preserve">
+    <value>保存批注摘要(_S)…</value>
+  </data>
   <data name="Save a Cop_y" xml:space="preserve">
     <value>保存副本(_Y)</value>
   </data>
@@ -5136,8 +6042,14 @@
   <data name="Save a Copy… (needs the HyperPDF engine)" xml:space="preserve">
     <value>保存副本…（需要 HyperPDF 引擎）</value>
   </data>
+  <data name="Save a PDF 2.0 copy" xml:space="preserve">
+    <value>保存 PDF 2.0 副本</value>
+  </data>
   <data name="Save a PDF 2.0 copy of {0}" xml:space="preserve">
     <value>保存 {0} 的 PDF 2.0 副本</value>
+  </data>
+  <data name="Save a PDF/A copy" xml:space="preserve">
+    <value>保存 PDF/A 副本</value>
   </data>
   <data name="Save a PDF/A copy of this document, made for keeping for many years. Your open file is never changed." xml:space="preserve">
     <value>保存适合长期保留的 PDF/A 文档副本。不会更改已打开的文件。</value>
@@ -5147,6 +6059,9 @@
   </data>
   <data name="Save a _Copy…" xml:space="preserve">
     <value>保存副本(_C)…</value>
+  </data>
+  <data name="Save a copy" xml:space="preserve">
+    <value>保存副本</value>
   </data>
   <data name="Save a copy as" xml:space="preserve">
     <value>将副本另存为</value>
@@ -5175,6 +6090,9 @@
   <data name="Save a copy of {0}" xml:space="preserve">
     <value>保存 {0} 的副本</value>
   </data>
+  <data name="Save a flattened copy" xml:space="preserve">
+    <value>保存扁平化副本</value>
+  </data>
   <data name="Save a flattened copy of {0}" xml:space="preserve">
     <value>保存 {0} 的扁平化副本</value>
   </data>
@@ -5184,11 +6102,20 @@
   <data name="Save a smaller or more accessible copy of this document. Your open file is never changed." xml:space="preserve">
     <value>保存更小或无障碍支持更好的文档副本。不会更改已打开的文件。</value>
   </data>
+  <data name="Save a summary of the comments" xml:space="preserve">
+    <value>保存批注摘要</value>
+  </data>
+  <data name="Save action…" xml:space="preserve">
+    <value>保存操作…</value>
+  </data>
   <data name="Save an archive copy of {0}" xml:space="preserve">
     <value>保存 {0} 的存档副本</value>
   </data>
   <data name="Save an edited copy as a PDF 2.0 file, the current PDF standard. Details in features PDF 2.0 retired are moved when they can be." xml:space="preserve">
     <value>将编辑后的副本保存为 PDF 2.0 文件（当前的 PDF 标准）。PDF 2.0 已淘汰功能中的细节会在可能时移走。</value>
+  </data>
+  <data name="Save an optimised copy" xml:space="preserve">
+    <value>保存优化副本</value>
   </data>
   <data name="Save an optimised copy of {0}" xml:space="preserve">
     <value>保存 {0} 的优化副本</value>
@@ -5211,8 +6138,20 @@
   <data name="Save as PDF 2.0?" xml:space="preserve">
     <value>要保存为 PDF 2.0 吗？</value>
   </data>
+  <data name="Save as text" xml:space="preserve">
+    <value>另存为文本</value>
+  </data>
+  <data name="Save bytes to sign…" xml:space="preserve">
+    <value>保存待签名字节…</value>
+  </data>
+  <data name="Save copy…" xml:space="preserve">
+    <value>保存副本…</value>
+  </data>
   <data name="Save each…" xml:space="preserve">
     <value>逐页保存…</value>
+  </data>
+  <data name="Save order" xml:space="preserve">
+    <value>保存顺序</value>
   </data>
   <data name="Save pages as picture files or drawings. Your open file is never changed. A format that holds one page makes a numbered file for each page you choose." xml:space="preserve">
     <value>将页面保存为图像文件或绘图。不会更改当前打开的文件。每个文件仅容纳一页的格式会为所选的每页生成一个带编号的文件。</value>
@@ -5226,6 +6165,18 @@
   <data name="Save pages that are shown turned the right way up, with the turn built into the page. Links and bookmarks on turned pages may land in a different place." xml:space="preserve">
     <value>保存已转正的页面，将旋转直接应用到页面内容。旋转页面上的链接和书签可能跳到不同位置。</value>
   </data>
+  <data name="Save protected copy…" xml:space="preserve">
+    <value>保存受保护副本…</value>
+  </data>
+  <data name="Save redacted copy…" xml:space="preserve">
+    <value>保存密文处理副本…</value>
+  </data>
+  <data name="Save results as CSV…" xml:space="preserve">
+    <value>将结果另存为 CSV…</value>
+  </data>
+  <data name="Save results to…" xml:space="preserve">
+    <value>结果保存到…</value>
+  </data>
   <data name="Save tag changes" xml:space="preserve">
     <value>保存标签更改</value>
   </data>
@@ -5238,11 +6189,29 @@
   <data name="Save the Bytes to Sign" xml:space="preserve">
     <value>保存待签名字节</value>
   </data>
+  <data name="Save the PDF 2.0 copy as" xml:space="preserve">
+    <value>将 PDF 2.0 副本另存为</value>
+  </data>
+  <data name="Save the PDF as" xml:space="preserve">
+    <value>将 PDF 另存为</value>
+  </data>
+  <data name="Save the PDF/A copy as" xml:space="preserve">
+    <value>将 PDF/A 副本另存为</value>
+  </data>
   <data name="Save the Parts Between _Bookmarks as Files…" xml:space="preserve">
     <value>将书签之间的部分保存为文件(_B)…</value>
   </data>
   <data name="Save the Picked Picture as a File…" xml:space="preserve">
     <value>将所选图片保存为文件…</value>
+  </data>
+  <data name="Save the action" xml:space="preserve">
+    <value>保存操作</value>
+  </data>
+  <data name="Save the attachment as" xml:space="preserve">
+    <value>将附件另存为</value>
+  </data>
+  <data name="Save the bytes to sign as" xml:space="preserve">
+    <value>将待签字节另存为</value>
   </data>
   <data name="Save the bytes your signer must sign to a file you can give to the signer." xml:space="preserve">
     <value>将签名工具必须签署的字节保存到文件，以便交给签名工具。</value>
@@ -5256,11 +6225,41 @@
   <data name="Save the chosen sound or video as a file." xml:space="preserve">
     <value>将所选声音或视频保存为文件。</value>
   </data>
+  <data name="Save the comments shown now as a PDF to read or print, or as plain text to paste somewhere else." xml:space="preserve">
+    <value>将当前显示的批注保存为可阅读或打印的 PDF，或可粘贴的纯文本。</value>
+  </data>
+  <data name="Save the copy as" xml:space="preserve">
+    <value>将副本另存为</value>
+  </data>
   <data name="Save the copy…" xml:space="preserve">
     <value>保存副本…</value>
   </data>
+  <data name="Save the document as" xml:space="preserve">
+    <value>将文档另存为</value>
+  </data>
+  <data name="Save the flattened copy as" xml:space="preserve">
+    <value>将扁平化副本另存为</value>
+  </data>
+  <data name="Save the media as" xml:space="preserve">
+    <value>将媒体另存为</value>
+  </data>
+  <data name="Save the optimised copy as" xml:space="preserve">
+    <value>将优化副本另存为</value>
+  </data>
+  <data name="Save the pages as" xml:space="preserve">
+    <value>将页面另存为</value>
+  </data>
   <data name="Save the pages…" xml:space="preserve">
     <value>保存页面…</value>
+  </data>
+  <data name="Save the picture as" xml:space="preserve">
+    <value>将图片另存为</value>
+  </data>
+  <data name="Save the protected copy as" xml:space="preserve">
+    <value>将受保护副本另存为</value>
+  </data>
+  <data name="Save the redacted copy as" xml:space="preserve">
+    <value>将涂黑副本另存为</value>
   </data>
   <data name="Save the redacted copy…" xml:space="preserve">
     <value>保存涂黑后的副本…</value>
@@ -5268,11 +6267,20 @@
   <data name="Save the selected pages in a new PDF file." xml:space="preserve">
     <value>将所选页面保存到新 PDF 文件。</value>
   </data>
+  <data name="Save the signed copy as" xml:space="preserve">
+    <value>将签名副本另存为</value>
+  </data>
   <data name="Save the type and text above to the chosen tag. Undo takes the change back." xml:space="preserve">
     <value>将上方的类型和文本保存到所选标签。撤销可恢复更改。</value>
   </data>
+  <data name="Save the unprotected copy as" xml:space="preserve">
+    <value>将无保护副本另存为</value>
+  </data>
   <data name="Save turned pages upright" xml:space="preserve">
     <value>将旋转的页面保存为正向</value>
+  </data>
+  <data name="Save unprotected copy…" xml:space="preserve">
+    <value>保存无保护副本…</value>
   </data>
   <data name="Save what must be signed…" xml:space="preserve">
     <value>保存需要签名的内容…</value>
@@ -5343,6 +6351,9 @@
   <data name="Saves a copy of the document as it is now, keeping your annotations, form entries and page changes." xml:space="preserve">
     <value>保存文档当前状态的副本，保留注释、表单输入和页面更改。</value>
   </data>
+  <data name="Saves a copy that opens without a password. The open document keeps its protection." xml:space="preserve">
+    <value>保存一个无需密码即可打开的副本。当前文档仍受保护。</value>
+  </data>
   <data name="Saves a copy with no password and no limits on printing, copying or editing. The password is never saved, logged or shown." xml:space="preserve">
     <value>保存不含密码且不限制打印、复制或编辑的副本。密码绝不会被保存、记录或显示。</value>
   </data>
@@ -5376,6 +6387,12 @@
   <data name="Scale percent" xml:space="preserve">
     <value>缩放百分比</value>
   </data>
+  <data name="Scale, percent" xml:space="preserve">
+    <value>缩放百分比</value>
+  </data>
+  <data name="Screen" xml:space="preserve">
+    <value>滤色</value>
+  </data>
   <data name="Screen reader warning" xml:space="preserve">
     <value>屏幕阅读器警告</value>
   </data>
@@ -5406,14 +6423,29 @@
   <data name="Scrolling by itself at speed {0}." xml:space="preserve">
     <value>正在以速度 {0} 自动滚动。</value>
   </data>
+  <data name="Scrolling by itself." xml:space="preserve">
+    <value>正在自动滚动。</value>
+  </data>
   <data name="Search" xml:space="preserve">
     <value>搜索</value>
+  </data>
+  <data name="Search _Options…" xml:space="preserve">
+    <value>搜索选项(_O)…</value>
   </data>
   <data name="Search a _Folder of Documents…" xml:space="preserve">
     <value>搜索文档文件夹(_F)…</value>
   </data>
+  <data name="Search a folder" xml:space="preserve">
+    <value>搜索文件夹</value>
+  </data>
   <data name="Search a folder of documents" xml:space="preserve">
     <value>搜索文档文件夹</value>
+  </data>
+  <data name="Search bookmarks too" xml:space="preserve">
+    <value>同时搜索书签</value>
+  </data>
+  <data name="Search comments too" xml:space="preserve">
+    <value>同时搜索批注</value>
   </data>
   <data name="Search components" xml:space="preserve">
     <value>搜索组件</value>
@@ -5429,6 +6461,12 @@
   </data>
   <data name="Search in Folder" xml:space="preserve">
     <value>在文件夹中搜索</value>
+  </data>
+  <data name="Search licences" xml:space="preserve">
+    <value>搜索许可证</value>
+  </data>
+  <data name="Search options" xml:space="preserve">
+    <value>搜索选项</value>
   </data>
   <data name="Search results" xml:space="preserve">
     <value>搜索结果</value>
@@ -5493,6 +6531,12 @@
   <data name="Selected: {0}, {1}, on page {2} ({3})" xml:space="preserve">
     <value>已选择：{0}，{1}，位于第 {2} 页（{3}）</value>
   </data>
+  <data name="Send Back One Step" xml:space="preserve">
+    <value>下移一层</value>
+  </data>
+  <data name="Send reply" xml:space="preserve">
+    <value>发送回复</value>
+  </data>
   <data name="Send the Picked Object Back One Step" xml:space="preserve">
     <value>将所选对象下移一层</value>
   </data>
@@ -5504,6 +6548,9 @@
   </data>
   <data name="Send to" xml:space="preserve">
     <value>发送到</value>
+  </data>
+  <data name="Send to the Back" xml:space="preserve">
+    <value>置于底层</value>
   </data>
   <data name="Sent back one step." xml:space="preserve">
     <value>已下移一层。</value>
@@ -5529,6 +6576,9 @@
   <data name="Services" xml:space="preserve">
     <value>服务</value>
   </data>
+  <data name="Set Grid Spacing…" xml:space="preserve">
+    <value>设置网格间距…</value>
+  </data>
   <data name="Set every text setting with exact numbers, including comb boxes and the wrap width." xml:space="preserve">
     <value>通过精确数值设置所有文本选项，包括分格文本框和换行宽度。</value>
   </data>
@@ -5549,6 +6599,12 @@
   </data>
   <data name="Sharp" xml:space="preserve">
     <value>锐利</value>
+  </data>
+  <data name="Sharp Corners" xml:space="preserve">
+    <value>尖角</value>
+  </data>
+  <data name="Sharpness" xml:space="preserve">
+    <value>锐度</value>
   </data>
   <data name="Sharpness of text and pictures" xml:space="preserve">
     <value>文字和图片的清晰度</value>
@@ -5574,8 +6630,14 @@
   <data name="Show Every _Layer as the Document Sets It" xml:space="preserve">
     <value>按文档设置显示每个图层(_L)</value>
   </data>
+  <data name="Show Reading _Order on the Page" xml:space="preserve">
+    <value>在页面上显示阅读顺序(_O)</value>
+  </data>
   <data name="Show _Only This Layer" xml:space="preserve">
     <value>仅显示此图层(_O)</value>
+  </data>
+  <data name="Show _Rulers" xml:space="preserve">
+    <value>显示标尺(_R)</value>
   </data>
   <data name="Show a document's own title when it asks" xml:space="preserve">
     <value>根据文档要求显示其自身标题</value>
@@ -5597,6 +6659,12 @@
   </data>
   <data name="Show every place your search found. Choose one to go to it." xml:space="preserve">
     <value>显示所有搜索结果位置。选择一项即可跳转。</value>
+  </data>
+  <data name="Show every word, not only the uncertain ones" xml:space="preserve">
+    <value>显示所有词，而非仅不确定的词</value>
+  </data>
+  <data name="Show fonts that can only preview" xml:space="preserve">
+    <value>显示仅可预览的字体</value>
   </data>
   <data name="Show in _Folder" xml:space="preserve">
     <value>在文件夹中显示(_F)</value>
@@ -5622,6 +6690,15 @@
   <data name="Show only the text, in one calm column, without the page layout. Shortcut: Ctrl+4" xml:space="preserve">
     <value>仅以简洁的单栏显示文本，不保留页面布局。快捷键：Ctrl+4</value>
   </data>
+  <data name="Show only this" xml:space="preserve">
+    <value>仅显示此项</value>
+  </data>
+  <data name="Show or hide" xml:space="preserve">
+    <value>显示或隐藏</value>
+  </data>
+  <data name="Show or hide details" xml:space="preserve">
+    <value>显示或隐藏详细信息</value>
+  </data>
   <data name="Show or hide the choices that filter and sort the comment list." xml:space="preserve">
     <value>显示或隐藏批注列表的筛选和排序选项。</value>
   </data>
@@ -5643,11 +6720,17 @@
   <data name="Show page transitions when presenting" xml:space="preserve">
     <value>演示时显示页面过渡效果</value>
   </data>
+  <data name="Show results in the sidebar" xml:space="preserve">
+    <value>在侧边栏显示结果</value>
+  </data>
   <data name="Show separation" xml:space="preserve">
     <value>显示分色</value>
   </data>
   <data name="Show the Document in Its F_older" xml:space="preserve">
     <value>在所在文件夹中显示文档(_O)</value>
+  </data>
+  <data name="Show the _Grid" xml:space="preserve">
+    <value>显示网格(_G)</value>
   </data>
   <data name="Show the document's headings. Choose one to go to it." xml:space="preserve">
     <value>显示文档标题。选择一项即可跳转。</value>
@@ -5672,6 +6755,12 @@
   </data>
   <data name="Show the next sheet" xml:space="preserve">
     <value>显示下一页张</value>
+  </data>
+  <data name="Show the original" xml:space="preserve">
+    <value>显示原件</value>
+  </data>
+  <data name="Show the pages" xml:space="preserve">
+    <value>显示页面</value>
   </data>
   <data name="Show the pages a quarter bigger than their real size." xml:space="preserve">
     <value>以实际大小的 125% 显示页面。</value>
@@ -5699,6 +6788,9 @@
   </data>
   <data name="Show the panel a document asks for" xml:space="preserve">
     <value>显示文档指定的面板</value>
+  </data>
+  <data name="Show the panels the document asks for" xml:space="preserve">
+    <value>显示文档要求的面板</value>
   </data>
   <data name="Show the picture" xml:space="preserve">
     <value>显示图片</value>
@@ -5808,6 +6900,9 @@
   <data name="Sign with a certificate…" xml:space="preserve">
     <value>使用证书签名…</value>
   </data>
+  <data name="Sign with a hardware key or a signing service" xml:space="preserve">
+    <value>使用硬件密钥或签名服务签名</value>
+  </data>
   <data name="Sign {0} with your own tool" xml:space="preserve">
     <value>使用您自己的工具为 {0} 签名</value>
   </data>
@@ -5819,6 +6914,9 @@
   </data>
   <data name="Signature kind" xml:space="preserve">
     <value>签名类型</value>
+  </data>
+  <data name="Signature timestamp server" xml:space="preserve">
+    <value>签名时间戳服务器</value>
   </data>
   <data name="Signature type: {0}, digest {1}." xml:space="preserve">
     <value>签名类型：{0}，摘要 {1}。</value>
@@ -5895,6 +6993,9 @@
   <data name="Small text contrast" xml:space="preserve">
     <value>小号文本对比度</value>
   </data>
+  <data name="Small text hinting" xml:space="preserve">
+    <value>小字微调</value>
+  </data>
   <data name="Smaller" xml:space="preserve">
     <value>更小</value>
   </data>
@@ -5916,11 +7017,23 @@
   <data name="Smooth pictures (turn off to show the nearest source pixel)" xml:space="preserve">
     <value>平滑图片（关闭后显示最近的源像素）</value>
   </data>
+  <data name="Smooth scaled pictures" xml:space="preserve">
+    <value>平滑缩放的图片</value>
+  </data>
   <data name="Smooth the edges of lines and shapes" xml:space="preserve">
     <value>平滑线条和形状的边缘</value>
   </data>
   <data name="Smooth the edges of lines and shapes. Turn this off for crisp, hard edges." xml:space="preserve">
     <value>平滑线条和形状的边缘。关闭后边缘更清晰锐利。</value>
+  </data>
+  <data name="Smooth the edges of shapes and lines" xml:space="preserve">
+    <value>平滑图形和线条边缘</value>
+  </data>
+  <data name="Snap Dragged Objects to _Guides" xml:space="preserve">
+    <value>拖动对象吸附到参考线(_G)</value>
+  </data>
+  <data name="Soft Light" xml:space="preserve">
+    <value>柔光</value>
   </data>
   <data name="Soft blue" xml:space="preserve">
     <value>柔和蓝色</value>
@@ -5942,6 +7055,9 @@
   </data>
   <data name="Soft yellow" xml:space="preserve">
     <value>柔和黄色</value>
+  </data>
+  <data name="Solid Line" xml:space="preserve">
+    <value>实线</value>
   </data>
   <data name="Some fonts' licences forbid copying them into documents. When this is on, you can type in them on screen; the saved PDF uses the closest built in font, so the font is never copied." xml:space="preserve">
     <value>某些字体的许可证禁止将其复制到文档中。启用后，可在屏幕上使用这些字体输入；保存的 PDF 使用最接近的内置字体，因此不会复制该字体。</value>
@@ -5970,8 +7086,14 @@
   <data name="Space between letters" xml:space="preserve">
     <value>字母间距</value>
   </data>
+  <data name="Space between letters in points" xml:space="preserve">
+    <value>字母间距（磅）</value>
+  </data>
   <data name="Space between lines" xml:space="preserve">
     <value>行间距</value>
+  </data>
+  <data name="Space between paragraphs" xml:space="preserve">
+    <value>段落间距</value>
   </data>
   <data name="Spacing" xml:space="preserve">
     <value>间距</value>
@@ -5979,14 +7101,29 @@
   <data name="Spacing: {0}, {1}" xml:space="preserve">
     <value>间距：{0}，{1}</value>
   </data>
+  <data name="Speech" xml:space="preserve">
+    <value>语音</value>
+  </data>
   <data name="Speed" xml:space="preserve">
     <value>速度</value>
   </data>
   <data name="Split _View" xml:space="preserve">
     <value>拆分视图(_V)</value>
   </data>
+  <data name="Split by File Si_ze…" xml:space="preserve">
+    <value>按文件大小拆分(_Z)…</value>
+  </data>
+  <data name="Split by Page _Count…" xml:space="preserve">
+    <value>按页数拆分(_C)…</value>
+  </data>
   <data name="Split view divider" xml:space="preserve">
     <value>拆分视图分隔线</value>
+  </data>
+  <data name="Spread Evenly Across" xml:space="preserve">
+    <value>水平均匀分布</value>
+  </data>
+  <data name="Spread Evenly Down" xml:space="preserve">
+    <value>垂直均匀分布</value>
   </data>
   <data name="Spread evenly." xml:space="preserve">
     <value>已均匀分布。</value>
@@ -5997,8 +7134,14 @@
   <data name="Spread the Picked Objects Evenly Down" xml:space="preserve">
     <value>将所选对象垂直均匀分布</value>
   </data>
+  <data name="Square Line Ends" xml:space="preserve">
+    <value>方头线端</value>
+  </data>
   <data name="Squiggly underline" xml:space="preserve">
     <value>波浪下划线</value>
+  </data>
+  <data name="Sta_mp With" xml:space="preserve">
+    <value>盖章内容(_M)</value>
   </data>
   <data name="Stamp" xml:space="preserve">
     <value>图章</value>
@@ -6063,6 +7206,9 @@
   <data name="Stop Recognising" xml:space="preserve">
     <value>停止识别</value>
   </data>
+  <data name="Stop and keep results" xml:space="preserve">
+    <value>停止并保留结果</value>
+  </data>
   <data name="Stop applying the redactions. No file is saved." xml:space="preserve">
     <value>停止应用删改。不会保存文件。</value>
   </data>
@@ -6080,6 +7226,9 @@
   </data>
   <data name="Stop making the copy. No file is saved." xml:space="preserve">
     <value>停止创建副本。不会保存文件。</value>
+  </data>
+  <data name="Stop placing" xml:space="preserve">
+    <value>停止放置</value>
   </data>
   <data name="Stop placing the signature. The document is not changed. Shortcut: Escape" xml:space="preserve">
     <value>停止放置签名。文档不会更改。快捷键：Escape</value>
@@ -6117,6 +7266,9 @@
   <data name="Stores the certificates and the revocation answers (OCSP and CRL) each signature needs, so it can still be checked after the certificates expire. This looks them up on the internet." xml:space="preserve">
     <value>保存各签名所需的证书和吊销状态响应（OCSP 和 CRL），使证书过期后仍可验证签名。此操作会通过互联网查询。</value>
   </data>
+  <data name="Straighten by degrees" xml:space="preserve">
+    <value>按角度校正</value>
+  </data>
   <data name="Stri_ke Out" xml:space="preserve">
     <value>删除线(_K)</value>
   </data>
@@ -6144,6 +7296,9 @@
   <data name="Subject" xml:space="preserve">
     <value>主题</value>
   </data>
+  <data name="Summary" xml:space="preserve">
+    <value>摘要</value>
+  </data>
   <data name="Summary of the copy" xml:space="preserve">
     <value>副本摘要</value>
   </data>
@@ -6170,6 +7325,9 @@
   </data>
   <data name="T_ools" xml:space="preserve">
     <value>工具(_O)</value>
+  </data>
+  <data name="Tab order" xml:space="preserve">
+    <value>Tab 顺序</value>
   </data>
   <data name="Table" xml:space="preserve">
     <value>表格</value>
@@ -6243,8 +7401,14 @@
   <data name="Take back the latest change to the document, including a tag change." xml:space="preserve">
     <value>撤销文档的最近一次更改，包括标签更改。</value>
   </data>
+  <data name="Take it out" xml:space="preserve">
+    <value>移除</value>
+  </data>
   <data name="Take it out of its parent" xml:space="preserve">
     <value>将其移出父级</value>
+  </data>
+  <data name="Take out of its parent" xml:space="preserve">
+    <value>移出父级</value>
   </data>
   <data name="Take out of parent" xml:space="preserve">
     <value>移出父标签</value>
@@ -6276,8 +7440,26 @@
   <data name="Take {0} out of the document?" xml:space="preserve">
     <value>要从文档中移除 {0} 吗？</value>
   </data>
+  <data name="Te_xt and Fonts" xml:space="preserve">
+    <value>文字和字体(_X)</value>
+  </data>
   <data name="Text" xml:space="preserve">
     <value>文本</value>
+  </data>
+  <data name="Text Colour: Black" xml:space="preserve">
+    <value>文字颜色：黑色</value>
+  </data>
+  <data name="Text Colour: Blue" xml:space="preserve">
+    <value>文字颜色：蓝色</value>
+  </data>
+  <data name="Text Colour: Dark blue" xml:space="preserve">
+    <value>文字颜色：深蓝色</value>
+  </data>
+  <data name="Text Colour: Green" xml:space="preserve">
+    <value>文字颜色：绿色</value>
+  </data>
+  <data name="Text Colour: Red" xml:space="preserve">
+    <value>文字颜色：红色</value>
   </data>
   <data name="Text Colour: {0}" xml:space="preserve">
     <value>文字颜色：{0}</value>
@@ -6305,6 +7487,9 @@
   </data>
   <data name="Text beside icons" xml:space="preserve">
     <value>图标旁显示文字</value>
+  </data>
+  <data name="Text box" xml:space="preserve">
+    <value>文本框</value>
   </data>
   <data name="Text colour" xml:space="preserve">
     <value>文本颜色</value>
@@ -6339,6 +7524,12 @@
   <data name="Text on page" xml:space="preserve">
     <value>页面文本</value>
   </data>
+  <data name="Text on the page" xml:space="preserve">
+    <value>页面上的文字</value>
+  </data>
+  <data name="Text read out" xml:space="preserve">
+    <value>朗读文本</value>
+  </data>
   <data name="Text recognition could not start on this computer, so the pages were left as they are. Please report this so it can be fixed." xml:space="preserve">
     <value>无法在本机启动文本识别，因此页面保持原样。请报告此问题，以便修复。</value>
   </data>
@@ -6356,6 +7547,9 @@
   </data>
   <data name="Text size" xml:space="preserve">
     <value>文本大小</value>
+  </data>
+  <data name="Text size in points" xml:space="preserve">
+    <value>字号（磅）</value>
   </data>
   <data name="Text that stands in for the content when it is read aloud or copied. Leave it empty when the page text reads well." xml:space="preserve">
     <value>朗读或复制时替代内容的文本。若页面文本可正常阅读，请留空。</value>
@@ -6408,6 +7602,9 @@
   <data name="The PDF 2.0 standard no longer lets a file block screen readers, so this choice has no effect on the strong formats and they can still read the file." xml:space="preserve">
     <value>PDF 2.0 标准不再允许文件阻止屏幕阅读器，因此此选项对强加密格式无效，屏幕阅读器仍可读取文件。</value>
   </data>
+  <data name="The Tab key moves through the fields in this order. Choose a field, then move it earlier or later." xml:space="preserve">
+    <value>Tab 键按此顺序在字段间移动。选择一个字段，然后前移或后移。</value>
+  </data>
   <data name="The _Odd Pages" xml:space="preserve">
     <value>奇数页(_O)</value>
   </data>
@@ -6428,6 +7625,9 @@
   </data>
   <data name="The check has not run yet." xml:space="preserve">
     <value>尚未运行检查。</value>
+  </data>
+  <data name="The choices of this field" xml:space="preserve">
+    <value>此字段的选项</value>
   </data>
   <data name="The choices under Advanced match none of the other three." xml:space="preserve">
     <value>高级选项与其他三组选项均不相符。</value>
@@ -6630,8 +7830,20 @@
   <data name="The owner password this document has now" xml:space="preserve">
     <value>此文档当前的所有者密码</value>
   </data>
+  <data name="The page after cleaning" xml:space="preserve">
+    <value>清理后的页面</value>
+  </data>
+  <data name="The page as scanned" xml:space="preserve">
+    <value>扫描原页</value>
+  </data>
   <data name="The page on screen" xml:space="preserve">
     <value>屏幕上显示的页面</value>
+  </data>
+  <data name="The page the document is on" xml:space="preserve">
+    <value>文档当前页面</value>
+  </data>
+  <data name="The page with the chosen inks" xml:space="preserve">
+    <value>使用所选油墨的页面</value>
   </data>
   <data name="The pages will look the same in years to come. Allows see-through effects and layers. Best for most files." xml:space="preserve">
     <value>多年后页面外观仍保持一致。支持透明效果和图层。适合大多数文件。</value>
@@ -6659,6 +7871,9 @@
   </data>
   <data name="The same password again" xml:space="preserve">
     <value>再次输入相同的密码</value>
+  </data>
+  <data name="The sheets that will print" xml:space="preserve">
+    <value>将打印的纸张</value>
   </data>
   <data name="The signature does not match: the signed content was altered or the signature is damaged." xml:space="preserve">
     <value>签名不匹配：已签名的内容已被更改，或签名已损坏。</value>
@@ -6741,6 +7956,9 @@
   <data name="The value must be between {0} and {1}." xml:space="preserve">
     <value>该值必须介于 {0} 和 {1} 之间。</value>
   </data>
+  <data name="The video playing" xml:space="preserve">
+    <value>正在播放的视频</value>
+  </data>
   <data name="The voice could not be downloaded: {0}" xml:space="preserve">
     <value>无法下载语音：{0}</value>
   </data>
@@ -6756,6 +7974,9 @@
   <data name="The width lines wrap at, in points. 0 lets the box grow as you type." xml:space="preserve">
     <value>文本换行的宽度，以磅为单位。0 表示文本框随输入扩展。</value>
   </data>
+  <data name="The word as it looks on the scanned page" xml:space="preserve">
+    <value>扫描页上该词的样子</value>
+  </data>
   <data name="The words and the look of the two documents are the same." xml:space="preserve">
     <value>两个文档的文字和外观相同。</value>
   </data>
@@ -6764,6 +7985,9 @@
   </data>
   <data name="There was extra data before the start of the file, which was skipped." xml:space="preserve">
     <value>文件开头之前存在多余数据，已跳过。</value>
+  </data>
+  <data name="These blank areas on the page look like places to write. Tick the ones to turn into fillable fields." xml:space="preserve">
+    <value>页面上这些空白区域像是填写处。勾选要变为可填写字段的区域。</value>
   </data>
   <data name="These steps keep a signed document checkable for many years. Each one saves a new copy; your open file is not changed." xml:space="preserve">
     <value>这些步骤可使已签名文档在多年后仍可验证。每一步都会保存新副本，当前打开的文件不会更改。</value>
@@ -6804,6 +8028,9 @@
   <data name="This document has no bookmarks to split it at." xml:space="preserve">
     <value>此文档没有可用于拆分的书签。</value>
   </data>
+  <data name="This document has no bookmarks." xml:space="preserve">
+    <value>此文档没有书签。</value>
+  </data>
   <data name="This document has no outline." xml:space="preserve">
     <value>此文档没有大纲。</value>
   </data>
@@ -6821,6 +8048,12 @@
   </data>
   <data name="This document is locked for the holders of a certificate. Choose your certificate file and type its password." xml:space="preserve">
     <value>此文档仅限证书持有者使用。请选择您的证书文件并输入密码。</value>
+  </data>
+  <data name="This document is locked to a certificate. Choose yours to open it." xml:space="preserve">
+    <value>此文档使用证书锁定。请选择您的证书以打开它。</value>
+  </data>
+  <data name="This document is locked. Enter its password to open it." xml:space="preserve">
+    <value>此文档已锁定。请输入密码打开。</value>
   </data>
   <data name="This document is password protected" xml:space="preserve">
     <value>此文档受密码保护</value>
@@ -7020,6 +8253,15 @@
   <data name="Tick a layer to show it. Layers marked Locked cannot be changed. Only the view changes, not the file." xml:space="preserve">
     <value>勾选图层以显示。标记为“已锁定”的图层无法更改。仅视图会改变，文件不会更改。</value>
   </data>
+  <data name="Tick all" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="Tick the languages your documents are written in." xml:space="preserve">
+    <value>勾选文档使用的语言。</value>
+  </data>
+  <data name="Tick the matches to mark. Nothing is removed until you apply the redactions." xml:space="preserve">
+    <value>勾选要标记的结果。应用涂黑前不会删除任何内容。</value>
+  </data>
   <data name="Tick this to show you understand that removed content cannot be brought back after the redacted copy is saved." xml:space="preserve">
     <value>勾选此项，确认您了解：保存密文遮盖副本后，已删除的内容无法恢复。</value>
   </data>
@@ -7062,14 +8304,26 @@
   <data name="Tool bar" xml:space="preserve">
     <value>工具栏</value>
   </data>
+  <data name="Toolbar" xml:space="preserve">
+    <value>工具栏</value>
+  </data>
   <data name="Tools" xml:space="preserve">
     <value>工具</value>
   </data>
   <data name="Tools ▾" xml:space="preserve">
     <value>工具 ▾</value>
   </data>
+  <data name="Total ink limit" xml:space="preserve">
+    <value>总墨量上限</value>
+  </data>
   <data name="Treat accented letters as plain" xml:space="preserve">
     <value>将带重音的字母视为普通字母</value>
+  </data>
+  <data name="Treat letters with accents as plain letters" xml:space="preserve">
+    <value>将带重音的字母视为普通字母</value>
+  </data>
+  <data name="Treat ligatures and full-width letters as plain letters" xml:space="preserve">
+    <value>将连字和全角字母视为普通字母</value>
   </data>
   <data name="Treat look-alike characters as the same" xml:space="preserve">
     <value>将外形相近的字符视为相同</value>
@@ -7134,6 +8388,9 @@
   <data name="Two Pages with _Cover" xml:space="preserve">
     <value>双页与封面(_C)</value>
   </data>
+  <data name="Two-sided turn" xml:space="preserve">
+    <value>双面翻页方式</value>
+  </data>
   <data name="Type" xml:space="preserve">
     <value>键入</value>
   </data>
@@ -7166,6 +8423,12 @@
   </data>
   <data name="Type into this form field. Press Tab for the next field or Esc to cancel." xml:space="preserve">
     <value>在此表单字段中输入。按 Tab 转到下一个字段，或按 Esc 取消。</value>
+  </data>
+  <data name="Type it" xml:space="preserve">
+    <value>键入</value>
+  </data>
+  <data name="Type it again" xml:space="preserve">
+    <value>再输入一次</value>
   </data>
   <data name="Type it as you want it to appear." xml:space="preserve">
     <value>按所需显示方式输入。</value>
@@ -7224,6 +8487,12 @@
   <data name="Type the region of your Azure Speech resource, such as uksouth." xml:space="preserve">
     <value>输入 Azure Speech 资源的区域，如 uksouth。</value>
   </data>
+  <data name="Type the text to write on the page" xml:space="preserve">
+    <value>输入要写到页面上的文字</value>
+  </data>
+  <data name="Type the value" xml:space="preserve">
+    <value>输入值</value>
+  </data>
   <data name="Type the words to find, then press Enter." xml:space="preserve">
     <value>输入要查找的文字，然后按 Enter。</value>
   </data>
@@ -7253,6 +8522,9 @@
   </data>
   <data name="Type, draw or choose a picture of your signature, then place it on the page." xml:space="preserve">
     <value>输入、绘制或选择签名图片，然后放置到页面上。</value>
+  </data>
+  <data name="Typed Te_xt" xml:space="preserve">
+    <value>键入文字(_X)</value>
   </data>
   <data name="Typeface" xml:space="preserve">
     <value>字体</value>
@@ -7317,6 +8589,9 @@
   <data name="Up one folder" xml:space="preserve">
     <value>上一级文件夹</value>
   </data>
+  <data name="Update preview" xml:space="preserve">
+    <value>更新预览</value>
+  </data>
   <data name="Updating pages…" xml:space="preserve">
     <value>正在更新页面…</value>
   </data>
@@ -7331,6 +8606,9 @@
   </data>
   <data name="Use Stamp" xml:space="preserve">
     <value>使用图章</value>
+  </data>
+  <data name="Use a picture" xml:space="preserve">
+    <value>使用图片</value>
   </data>
   <data name="Use blue for new annotations and the one you picked." xml:space="preserve">
     <value>为新批注及所选批注使用蓝色。</value>
@@ -7389,11 +8667,20 @@
   <data name="Use the Reviewed stamp. Click on the page to place it." xml:space="preserve">
     <value>使用已审阅图章。单击页面放置。</value>
   </data>
+  <data name="Use the document's print settings" xml:space="preserve">
+    <value>使用文档的打印设置</value>
+  </data>
   <data name="Use the page layout and direction a document asks for" xml:space="preserve">
     <value>使用文档指定的页面布局和方向</value>
   </data>
+  <data name="Use the page layout the document asks for" xml:space="preserve">
+    <value>使用文档要求的页面布局</value>
+  </data>
   <data name="Use the print choices a document asks for" xml:space="preserve">
     <value>使用文档指定的打印选项</value>
+  </data>
+  <data name="Use the system print dialog" xml:space="preserve">
+    <value>使用系统打印对话框</value>
   </data>
   <data name="Use these" xml:space="preserve">
     <value>使用这些</value>
@@ -7503,8 +8790,14 @@
   <data name="What to add to the copy" xml:space="preserve">
     <value>要添加到副本的内容</value>
   </data>
+  <data name="What to draw into the pages" xml:space="preserve">
+    <value>绘入页面的内容</value>
+  </data>
   <data name="What to flatten" xml:space="preserve">
     <value>要扁平化的内容</value>
+  </data>
+  <data name="What to make better" xml:space="preserve">
+    <value>要改进的内容</value>
   </data>
   <data name="What was prepared" xml:space="preserve">
     <value>已准备的内容</value>
@@ -7526,6 +8819,9 @@
   </data>
   <data name="When a big picture is shown much smaller, average the pixels it covers instead of picking some of them. This applies to pictures inside the page content as well as stored ones." xml:space="preserve">
     <value>大幅缩小显示大图时，对所覆盖像素取平均值，而非抽取部分像素。此设置适用于页面内容中的图片以及已存储的图片。</value>
+  </data>
+  <data name="When a document changes on disk" xml:space="preserve">
+    <value>文档在磁盘上更改时</value>
   </data>
   <data name="When a file changes on disk" xml:space="preserve">
     <value>磁盘上的文件更改时</value>
@@ -7581,6 +8877,9 @@
   <data name="Where the signed copy is saved and everything you should know about how it was made." xml:space="preserve">
     <value>签名副本的保存位置，以及有关其创建方式的所有须知。</value>
   </data>
+  <data name="Where you are signing (optional)" xml:space="preserve">
+    <value>签署地点（可选）</value>
+  </data>
   <data name="Whether the text cursor blinks or stays steady." xml:space="preserve">
     <value>文本光标是闪烁还是保持不动。</value>
   </data>
@@ -7611,11 +8910,17 @@
   <data name="White on black" xml:space="preserve">
     <value>黑底白字</value>
   </data>
+  <data name="White to Blue Gradient from the Middle" xml:space="preserve">
+    <value>从中心向外白到蓝渐变</value>
+  </data>
   <data name="Whole words" xml:space="preserve">
     <value>全字匹配</value>
   </data>
   <data name="Whole words only" xml:space="preserve">
     <value>仅全字匹配</value>
+  </data>
+  <data name="Why you are signing (optional)" xml:space="preserve">
+    <value>签署原因（可选）</value>
   </data>
   <data name="Wi_der" xml:space="preserve">
     <value>更宽(_D)</value>
@@ -7632,6 +8937,9 @@
   <data name="Words before the number, such as A-" xml:space="preserve">
     <value>编号前的文字，例如 A-</value>
   </data>
+  <data name="Words in the comment" xml:space="preserve">
+    <value>批注中的词语</value>
+  </data>
   <data name="Words on the stamp" xml:space="preserve">
     <value>图章文字</value>
   </data>
@@ -7641,6 +8949,9 @@
   <data name="Words, with {page}, {pages}, {number} and {date}" xml:space="preserve">
     <value>文字，可使用 {page}、{pages}、{number} 和 {date}</value>
   </data>
+  <data name="Wrap lines at, in points, 0 to grow" xml:space="preserve">
+    <value>换行宽度（磅），0 表示自动扩展</value>
+  </data>
   <data name="Wrap width (0 grows)" xml:space="preserve">
     <value>换行宽度（0 表示自动扩展）</value>
   </data>
@@ -7649,6 +8960,9 @@
   </data>
   <data name="Write a note…" xml:space="preserve">
     <value>写便笺…</value>
+  </data>
+  <data name="Write a reply" xml:space="preserve">
+    <value>写回复</value>
   </data>
   <data name="Write a reply to this comment." xml:space="preserve">
     <value>回复此批注。</value>
@@ -7668,6 +8982,12 @@
   <data name="Write the Tag Changes to the Document" xml:space="preserve">
     <value>将标签更改写入文档</value>
   </data>
+  <data name="Write the changes to the document" xml:space="preserve">
+    <value>将更改写入文档</value>
+  </data>
+  <data name="Write the note" xml:space="preserve">
+    <value>写下备注</value>
+  </data>
   <data name="Writes a copy anyone can open and change. The document shown is not changed." xml:space="preserve">
     <value>写入任何人都能打开和修改的副本。当前显示的文档不会改变。</value>
   </data>
@@ -7682,6 +9002,9 @@
   </data>
   <data name="XMP {0}" xml:space="preserve">
     <value>XMP {0}</value>
+  </data>
+  <data name="Yellow" xml:space="preserve">
+    <value>黄色</value>
   </data>
   <data name="Yellow on black" xml:space="preserve">
     <value>黑底黄字</value>
@@ -7700,6 +9023,9 @@
   </data>
   <data name="Your initials" xml:space="preserve">
     <value>你的姓名缩写</value>
+  </data>
+  <data name="Your name on comments" xml:space="preserve">
+    <value>批注中显示的姓名</value>
   </data>
   <data name="Your name or initials, as you sign" xml:space="preserve">
     <value>您签名时使用的姓名或首字母</value>
@@ -7728,6 +9054,9 @@
   <data name="Zoom to {0}%" xml:space="preserve">
     <value>缩放到 {0}%</value>
   </data>
+  <data name="Zoom when a document opens" xml:space="preserve">
+    <value>打开文档时的缩放</value>
+  </data>
   <data name="_Accepted" xml:space="preserve">
     <value>_已接受</value>
   </data>
@@ -7748,6 +9077,9 @@
   </data>
   <data name="_Approved" xml:space="preserve">
     <value>已批准(_A)</value>
+  </data>
+  <data name="_Arrange" xml:space="preserve">
+    <value>排列(_A)</value>
   </data>
   <data name="_Arrow" xml:space="preserve">
     <value>箭头(_A)</value>
@@ -7887,6 +9219,9 @@
   <data name="_Files Joined on at the End…" xml:space="preserve">
     <value>在末尾追加文件(_F)…</value>
   </data>
+  <data name="_Fill Colour" xml:space="preserve">
+    <value>填充颜色(_F)</value>
+  </data>
   <data name="_Fill and Sign" xml:space="preserve">
     <value>填写和签名(_F)</value>
   </data>
@@ -7935,6 +9270,9 @@
   <data name="_Highlight" xml:space="preserve">
     <value>高亮(_H)</value>
   </data>
+  <data name="_Import Editable Comments…" xml:space="preserve">
+    <value>导入可编辑批注(_I)…</value>
+  </data>
   <data name="_Insert Pages from Files…" xml:space="preserve">
     <value>从文件插入页面(_I)…</value>
   </data>
@@ -7943,6 +9281,9 @@
   </data>
   <data name="_Keep This Spelling" xml:space="preserve">
     <value>保留此拼写(_K)</value>
+  </data>
+  <data name="_Larger Focus Text" xml:space="preserve">
+    <value>放大专注文字</value>
   </data>
   <data name="_Last Page" xml:space="preserve">
     <value>最后一页(_L)</value>
@@ -8021,6 +9362,9 @@
   </data>
   <data name="_Pages from Files…" xml:space="preserve">
     <value>文件中的页面(_P)…</value>
+  </data>
+  <data name="_Pictures and Links" xml:space="preserve">
+    <value>图片和链接(_P)</value>
   </data>
   <data name="_Picture…" xml:space="preserve">
     <value>图片(_P)…</value>
@@ -8139,8 +9483,14 @@
   <data name="_Single Page" xml:space="preserve">
     <value>单页(_S)</value>
   </data>
+  <data name="_Snap Dragged Objects to Grid" xml:space="preserve">
+    <value>拖动对象吸附到网格(_S)</value>
+  </data>
   <data name="_Snapshot" xml:space="preserve">
     <value>快照(_S)</value>
+  </data>
+  <data name="_Solidity and Mixing" xml:space="preserve">
+    <value>不透明度和混合(_S)</value>
   </data>
   <data name="_Stamp" xml:space="preserve">
     <value>图章(_S)</value>
@@ -8181,6 +9531,9 @@
   <data name="_Underlined" xml:space="preserve">
     <value>下划线(_U)</value>
   </data>
+  <data name="_Undo" xml:space="preserve">
+    <value>撤销(_N)</value>
+  </data>
   <data name="_View" xml:space="preserve">
     <value>视图(_V)</value>
   </data>
@@ -8204,6 +9557,9 @@
   </data>
   <data name="_Your Own Words…" xml:space="preserve">
     <value>自定义文字(_Y)…</value>
+  </data>
+  <data name="_Zoom To" xml:space="preserve">
+    <value>缩放到(_Z)</value>
   </data>
   <data name="_Zoom to Area" xml:space="preserve">
     <value>缩放到区域(_Z)</value>

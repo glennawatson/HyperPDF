@@ -5,33 +5,67 @@
   </PropertyGroup>
 
   <PropertyGroup Label="Shared Version Variables">
-    <TUnitVersion>1.88.1</TUnitVersion>
+    <TUnitVersion>1.95.3</TUnitVersion>
+    <!-- Every HyperCodecs package ships from one release pipeline and always shares a version. -->
+    <HyperCodecsVersion>5.1.0</HyperCodecsVersion>
     <!-- StyleSharp.Analyzers, PerformanceSharp.Analyzers and SecuritySharp.Analyzers ship from the
          same release pipeline and always share a version. -->
-    <RoslynCommonAnalyzersVersion>5.2.0</RoslynCommonAnalyzersVersion>
+    <RoslynCommonAnalyzersVersion>5.6.2</RoslynCommonAnalyzersVersion>
   </PropertyGroup>
 
   <ItemGroup Label="ReactiveUI">
-    <PackageVersion Include="HyperCodecs" Version="3.6.0" />
-    <PackageVersion Include="HyperCodecs.Platform.Linux" Version="3.6.0" />
+    <PackageVersion Include="HyperCodecs.Managed" Version="$(HyperCodecsVersion)" />
+    <PackageVersion Include="HyperCodecs.Platform.Linux" Version="$(HyperCodecsVersion)" />
+    <PackageVersion Include="HyperCodecs.Platform.Mac" Version="$(HyperCodecsVersion)" />
+    <PackageVersion Include="HyperCodecs.Platform.Windows" Version="$(HyperCodecsVersion)" />
+    <PackageVersion Include="HyperCodecs.Playback" Version="$(HyperCodecsVersion)" />
     <PackageVersion Include="Localisation.Core" Version="3.0.1" />
     <PackageVersion Include="Localisation.Generators" Version="3.0.1" />
     <PackageVersion Include="ReactiveUI" Version="28.1.0" />
     <PackageVersion Include="ReactiveUI.Binding" Version="12.2.0" />
-    <PackageVersion Include="ReactiveUI.Primitives" Version="10.4.1" />
+    <PackageVersion Include="ReactiveUI.Primitives" Version="11.1.0" />
     <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="11.1.0" />
     <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.2.0" />
+    <PackageVersion Include="Splat" Version="23.1.0" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <HyperPresentationVersion>6.2.0</HyperPresentationVersion>
+    <HyperPdfLibraryVersion>6.2.0</HyperPdfLibraryVersion>
+  </PropertyGroup>
+
+  <ItemGroup Label="HyperPresentation">
+    <PackageVersion Include="HyperPresentation.App" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Controls" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Icons.Baking" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Text" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Core" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Windowing" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Rendering.Cpu" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Rendering.Vulkan" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Rendering.Direct3D" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Rendering.Direct3D12" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Rendering.Metal" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Platform.Linux" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Platform.Windows" Version="$(HyperPresentationVersion)" />
+    <PackageVersion Include="HyperPresentation.Platform.MacOS" Version="$(HyperPresentationVersion)" />
   </ItemGroup>
 
   <ItemGroup Label="HyperPDFLibrary">
-    <PackageVersion Include="HyperPdfLibrary" Version="4.8.0" />
-    <PackageVersion Include="HyperPdfLibrary.Render.Managed" Version="4.8.0" />
-    <PackageVersion Include="HyperPdfLibrary.Render.Skia" Version="4.8.0" />
+    <PackageVersion Include="HyperPdfLibrary" Version="$(HyperPdfLibraryVersion)" />
+    <PackageVersion Include="HyperPdfLibrary.Render.Managed" Version="$(HyperPdfLibraryVersion)" />
+    <PackageVersion Include="HyperPdfLibrary.Render.Skia" Version="$(HyperPdfLibraryVersion)" />
   </ItemGroup>
   <ItemGroup Label="Platform / HTTP">
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
-    <PackageVersion Include="Refit" Version="17.1.0" />
+    <PackageVersion Include="Refit" Version="18.2.1" />
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+  </ItemGroup>
+
+  <ItemGroup Label=".NET 11 packages">
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Testing">
@@ -40,7 +74,7 @@
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
     <PackageVersion Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
   </ItemGroup>
 
   <ItemGroup Label="Packaging tools">
@@ -53,22 +87,4 @@
     <PackageVersion Include="SecuritySharp.Analyzers" Version="$(RoslynCommonAnalyzersVersion)" />
   </ItemGroup>
 
-  <!-- Each target framework takes the package of its own release: the .NET 11 package refers to types
-       (CompositeMLKem) that only the .NET 11 runtime has. -->
-  <Choose>
-    <When Condition="'$(TargetFramework)' != '' And $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
-      <ItemGroup>
-        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
-        <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
-        <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
-      </ItemGroup>
-    </When>
-    <Otherwise>
-      <ItemGroup>
-        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
-        <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
-        <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.16" />
-      </ItemGroup>
-    </Otherwise>
-  </Choose>
 </Project>

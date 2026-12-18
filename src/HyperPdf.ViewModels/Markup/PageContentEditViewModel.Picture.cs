@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using ReactiveUI.Primitives;
@@ -79,7 +80,7 @@ public sealed partial class PageContentEditViewModel
         var asked = new TextPrompt(UiText.Get("Add a link"), UiText.Get("A web address such as https://example.com, or page: and a page number"), string.Empty, UiText.Get("Add the link"), false);
         return LinkPromptInteraction.Handle(asked).ToSignal()
             .Where(static target => target is { Length: > 0 })
-            .Select(target => LinkChosen(picked, target!));
+            .Select(target => LinkChosen(picked, Required.Value(target)));
     }
 
     /// <summary>Makes the picked object a link to the target typed.</summary>
@@ -112,7 +113,7 @@ public sealed partial class PageContentEditViewModel
 
         return _owner.Annotations.ChoosePictureInteraction.Handle(RxVoid.Default).ToSignal()
             .Where(static path => path is { Length: > 0 })
-            .SwitchMap(path => ReplaceWith(picked, path!));
+            .SwitchMap(path => ReplaceWith(picked, Required.Value(path)));
     }
 
     /// <summary>Reads the chosen picture file and draws it in place of the picked picture.</summary>
@@ -123,7 +124,7 @@ public sealed partial class PageContentEditViewModel
     private IObservable<RxVoid> ReplaceWith(PageObjectPick picked, string path) =>
         Signal.Start(() => File.ReadAllBytes(path), TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .SwitchMap(bytes => Edit(picked, _ => Editor!.ReplacePicture(picked.Page, picked.Object.Index, bytes), picked.Object.Bounds, UiText.Get("Replaced the picture.")))
+            .SwitchMap(bytes => Edit(picked, _ => Required.Value(Editor).ReplacePicture(picked.Page, picked.Object.Index, bytes), picked.Object.Bounds, UiText.Get("Replaced the picture.")))
             .Catch<RxVoid, IOException>(Unreadable);
 
     /// <summary>Says the picture could not be read.</summary>
@@ -152,7 +153,7 @@ public sealed partial class PageContentEditViewModel
             bounds.Width * (1F - shares.Left - shares.Right),
             bounds.Height * (1F - shares.Top - shares.Bottom));
         var done = picked.Object.Kind == PageObjectKind.Image ? UiText.Get("Cropped the picture.") : UiText.Get("Cropped it.");
-        Track(Edit(picked, _ => Editor!.CropPicture(picked.Page, picked.Object.Index, shares), kept, done));
+        Track(Edit(picked, _ => Required.Value(Editor).CropPicture(picked.Page, picked.Object.Index, shares), kept, done));
     }
 
     /// <summary>Asks where to save the picked picture and writes it there: as the JPEG the document holds, or as a PNG.</summary>
@@ -172,7 +173,7 @@ public sealed partial class PageContentEditViewModel
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SwitchMap(file => _owner.PageTools.SaveImageInteraction.Handle(string.Create(CultureInfo.InvariantCulture, $"picture-{picked.Page + 1}.{file.Extension}")).ToSignal()
                 .Where(static path => path is { Length: > 0 })
-                .SwitchMap(path => WritePicture(path!, file.Data)))
+                .SwitchMap(path => WritePicture(Required.Value(path), file.Data)))
             .Catch<RxVoid, Exception>(SaveFailed);
     }
 

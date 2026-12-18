@@ -1,6 +1,7 @@
 #!/usr/bin/env -S dotnet run --file
 #:property IsAotCompatible=false
 #:property PublishAot=false
+#:include ToolPath.cs
 
 // Copyright (c) Glenn Watson and Contributors. All rights reserved.
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
@@ -55,8 +56,8 @@ namespace HyperPdf.Scripts
             var overrides = Overrides.Load(Path.Combine(options.Licences, "packages.json"));
             var components = new List<Component> { ProjectComponent(options) };
             var problems = new List<string>();
-            AddPackages(options, overrides, components, problems);
-            components.AddRange(ComponentFile.Load(Path.Combine(options.Licences, "components.json"), options.Components));
+            var packageFolders = AddPackages(options, overrides, components, problems);
+            components.AddRange(ComponentFile.Load(Path.Combine(options.Licences, "components.json"), options.Components, packageFolders));
             foreach (var problem in problems)
             {
                 Console.Error.WriteLine(problem);
@@ -87,7 +88,8 @@ namespace HyperPdf.Scripts
         /// <param name="overrides">The licence overrides.</param>
         /// <param name="components">The list to add to.</param>
         /// <param name="problems">Receives a message for each package without a usable licence.</param>
-        private static void AddPackages(Options options, Overrides overrides, List<Component> components, List<string> problems)
+        /// <returns>The restored folders containing any additional component licences.</returns>
+        private static Dictionary<string, string> AddPackages(Options options, Overrides overrides, List<Component> components, List<string> problems)
         {
             var packages = new SortedDictionary<string, PackageRef>(StringComparer.OrdinalIgnoreCase);
             foreach (var assets in options.Assets)
@@ -98,8 +100,10 @@ namespace HyperPdf.Scripts
                 }
             }
 
+            var folders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var package in packages.Values)
             {
+                folders[package.Id] = package.Folder;
                 if (PackageReader.Read(package, overrides) is { } component)
                 {
                     components.Add(component);
@@ -109,6 +113,8 @@ namespace HyperPdf.Scripts
                     problems.Add($"error: {package.Id} {package.Version} has no licence the tool can read; add it to src/licenses/packages.json.");
                 }
             }
+
+            return folders;
         }
 
         /// <summary>Renders the notices: components grouped by licence, this application first.</summary>
@@ -201,22 +207,33 @@ namespace HyperPdf.Scripts
         /// <summary>Writes a file only when its content changed, so incremental builds keep the timestamp.</summary>
         /// <param name="file">The path.</param>
         /// <param name="content">The content.</param>
+        /// <exception cref="ArgumentException">The path does not name an output file.</exception>
         private static void WriteIfChanged(string file, string content)
         {
-            if (File.Exists(file) && File.ReadAllText(file) == content)
+            var requested = ToolPath.FullPath(file);
+            var folder = Path.GetDirectoryName(requested) ?? throw new ArgumentException("Expected an output file.", nameof(file));
+            var output = ToolPath.ChildPath(folder, Path.GetFileName(requested));
+            if (File.Exists(output) && File.ReadAllText(output) == content)
             {
                 return;
             }
 
-            var folder = Path.GetDirectoryName(Path.GetFullPath(file));
-            if (!string.IsNullOrEmpty(folder))
+            _ = Directory.CreateDirectory(folder);
+            var temporary = ToolPath.ChildPath(folder, $"{Path.GetFileName(output)}.{Guid.NewGuid():N}.tmp");
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                _ = Directory.CreateDirectory(folder);
+                using var writer = new StreamWriter(stream, new UTF8Encoding(false));
+                writer.Write(content);
             }
 
-            var temporary = $"{file}.{Environment.ProcessId}.tmp";
-            File.WriteAllText(temporary, content, new UTF8Encoding(false));
-            File.Move(temporary, file, true);
+            try
+            {
+                File.Move(temporary, output, true);
+            }
+            finally
+            {
+                File.Delete(temporary);
+            }
         }
 
         /// <summary>Reads project.assets.json files.</summary>
@@ -463,8 +480,9 @@ namespace HyperPdf.Scripts
             /// <summary>Loads the components with the wanted ids.</summary>
             /// <param name="file">The components.json path.</param>
             /// <param name="ids">The ids to include.</param>
+            /// <param name="packageFolders">The restored package folders.</param>
             /// <returns>The components.</returns>
-            internal static List<Component> Load(string file, List<string> ids)
+            internal static List<Component> Load(string file, List<string> ids, Dictionary<string, string> packageFolders)
             {
                 var result = new List<Component>();
                 if (ids.Count == 0 || !File.Exists(file))
@@ -476,10 +494,13 @@ namespace HyperPdf.Scripts
                 using var document = JsonDocument.Parse(File.ReadAllText(file));
                 foreach (var entry in document.RootElement.EnumerateArray())
                 {
-                    if (ids.Contains(Json.Read(entry, "id")) || ids.Contains(Json.Read(entry, "bundle")))
+                    if (!ids.Contains(Json.Read(entry, "id")) && !ids.Contains(Json.Read(entry, "bundle")))
                     {
-                        result.Add(Make(entry, folder));
+                        continue;
                     }
+
+                    var package = Json.Read(entry, "package");
+                    result.Add(Make(entry, package.Length == 0 ? folder : packageFolders[package]));
                 }
 
                 return result;

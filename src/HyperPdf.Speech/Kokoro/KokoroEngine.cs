@@ -8,7 +8,6 @@ using HyperPdf.Core.Speech;
 using HyperPdf.Speech.English;
 using Microsoft.ML.OnnxRuntime;
 using ReactiveUI.Primitives.Concurrency;
-using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Speech.Kokoro;

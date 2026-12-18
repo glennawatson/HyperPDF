@@ -6,6 +6,7 @@ using System.Buffers;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using HyperPdf.Core;
 
 namespace HyperPdf.Vision;
 
@@ -71,7 +72,7 @@ internal sealed class CaptionVocabulary
 
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
-                var token = reader.GetString()!;
+                var token = Required.Value(reader.GetString());
                 _ = reader.Read();
                 pairs.Add(new(token, reader.GetInt32()));
             }

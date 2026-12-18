@@ -1,45 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\HyperPdf.Desktop\Head.props" />
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <Description>Hyper PDF Viewer for Linux: a native Wayland or X11 window that shows the page canvas through the CPU or GPU render backend, with no UI toolkit.</Description>
+    <Description>HyperPDF for Linux uses HyperPresentation's Wayland and X11 windows with CPU or GPU rendering.</Description>
     <RootNamespace>HyperPdf.Head.Linux</RootNamespace>
-    <IsAotCompatible>true</IsAotCompatible>
-    <!-- The Licences window shows these notices: the packages in the heads' assets, the font and CMap resource packs, and the data the app downloads. -->
-    <NoticesComponents>unicode-ucd;open-font-pack;adobe-cmaps;opus-reference-decoder;pv-aac-decoder;tessdata-fast;kokoro;distilvit;misaki;melotts;bert-base-uncased;g2p-en;cmudict;verapdf-profile-text</NoticesComponents>
-    <!-- Ships the English text recognition data (Directory.Build.targets). -->
-    <UsesRecognitionData>true</UsesRecognitionData>
-  </PropertyGroup>
-
-  <!-- The published program is called hyperpdf. A build keeps the project's own name, because the tests load every head side by side. -->
-  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
-    <AssemblyName>hyperpdf</AssemblyName>
-  </PropertyGroup>
-
-  <PropertyGroup Label="Native AOT">
-    <PublishAot>true</PublishAot>
-    <EventSourceSupport>true</EventSourceSupport>
-    <InvariantGlobalization>false</InvariantGlobalization>
-    <UseSystemResourceKeys>true</UseSystemResourceKeys>
-    <OptimizationPreference>Speed</OptimizationPreference>
-    <StripSymbols>true</StripSymbols>
-    <TieredPGO>true</TieredPGO>
-    <ServerGarbageCollector>false</ServerGarbageCollector>
-    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
-    <PublishDocumentationFiles>false</PublishDocumentationFiles>
-    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\HyperPdf.Viewer\HyperPdf.Viewer.csproj" />
-    <None Include="..\licenses\notices\HyperPdf.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
-    <ProjectReference Include="..\HyperPdf.Windowing\HyperPdf.Windowing.csproj" />
-    <ProjectReference Include="..\HyperPdf.Rendering.Cpu\HyperPdf.Rendering.Cpu.csproj" />
-    <ProjectReference Include="..\HyperPdf.Rendering.Vulkan\HyperPdf.Rendering.Vulkan.csproj" />
-    <ProjectReference Include="..\HyperPdf.Core\HyperPdf.Core.csproj" />
     <ProjectReference Include="..\HyperPdf.Platform.Linux\HyperPdf.Platform.Linux.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <InternalsVisibleTo Include="HyperPdf.Windowing.Tests" />
-  </ItemGroup>
+    <PackageReference Include="HyperPresentation.Platform.Linux" />  </ItemGroup>
 </Project>

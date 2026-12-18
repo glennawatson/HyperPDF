@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Reactive;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 

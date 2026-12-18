@@ -3,8 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Tests.Fakes;
+using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.ViewModels.Tests;
 
@@ -18,15 +18,6 @@ public sealed class FakeRenderHead : IRenderHead
     /// <summary>Gets the number of frames requested so far.</summary>
     public int InvalidateCount => Volatile.Read(ref _invalidateCount);
 
-    /// <summary>Gets the recovery request the hub handed over, or <see langword="null"/> before a factory was made.</summary>
-    public Action? RecoverSoftware { get; private set; }
-
-    /// <summary>Gets the number of surface factories made.</summary>
-    public int FactoriesCreated { get; private set; }
-
-    /// <summary>Gets the number of surface factories disposed.</summary>
-    public int FactoriesDisposed { get; private set; }
-
     /// <summary>Gets or sets the picture the head returns for any path.</summary>
     public DecodedImage? Image { get; set; }
 
@@ -37,12 +28,7 @@ public sealed class FakeRenderHead : IRenderHead
     public string NoticesFolder { get; set; } = Path.Combine(Path.GetTempPath(), "hyperpdf-no-notices");
 
     /// <inheritdoc/>
-    public IOwnedSurfaceFactory CreateSurfaceFactory(Action recoverSoftware)
-    {
-        RecoverSoftware = recoverSoftware;
-        FactoriesCreated++;
-        return new Factory(this);
-    }
+    public IRenderSurfaceFactory Surfaces { get; } = new Factory();
 
     /// <inheritdoc/>
     public void InvalidateDisplay() => Interlocked.Increment(ref _invalidateCount);
@@ -55,14 +41,10 @@ public sealed class FakeRenderHead : IRenderHead
     }
 
     /// <summary>A factory whose tiles are plain memory.</summary>
-    /// <param name="owner">The head that made it.</param>
     [DebuggerDisplay("Factory")]
-    private sealed class Factory(FakeRenderHead owner) : IOwnedSurfaceFactory
+    private sealed class Factory : IRenderSurfaceFactory
     {
         /// <inheritdoc/>
         public IRenderSurface Create(int width, int height) => new FakeSurface(width, height);
-
-        /// <inheritdoc/>
-        public void Dispose() => owner.FactoriesDisposed++;
     }
 }

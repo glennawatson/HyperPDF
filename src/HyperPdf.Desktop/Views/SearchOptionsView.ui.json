@@ -1,0 +1,31 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.SearchOptionsView",
+  "viewModel": "HyperPdf.ViewModels.Finding.SearchViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Search options",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "text": "Match" },
+          { "type": "ComboBox", "name": "match", "items": { "bind": "MatchChoices", "mode": "oneTime" }, "selectedIndex": { "bind": "Match", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "matchCase", "text": "Match capital letters", "isChecked": { "bind": "MatchCase", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "wholeWord", "text": "Whole words only", "isChecked": { "bind": "WholeWord", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "diacritics", "text": "Treat letters with accents as plain letters", "isChecked": { "bind": "IgnoreDiacritics", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "compatibility", "text": "Treat ligatures and full-width letters as plain letters", "isChecked": { "bind": "FoldCompatibility", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "bookmarks", "text": "Search bookmarks too", "isChecked": { "bind": "IncludeBookmarks", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "comments", "text": "Search comments too", "isChecked": { "bind": "IncludeComments", "mode": "twoWay" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "showResults", "text": "Show results in the sidebar", "clicked": { "command": "ShowResultsCommand" }, "dialogAction": "accept" },
+              { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

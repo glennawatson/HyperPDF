@@ -1,0 +1,31 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.DocumentInfoView",
+  "viewModel": "HyperPdf.ViewModels.Viewing.DocumentInfoViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Document information",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "text": "Title" },
+          { "type": "TextField", "name": "title", "columns": 40, "text": { "bind": "Title", "mode": "twoWay" } },
+          { "type": "Label", "text": "Author" },
+          { "type": "TextField", "name": "author", "columns": 40, "text": { "bind": "Author", "mode": "twoWay" } },
+          { "type": "Label", "text": "Subject" },
+          { "type": "TextField", "name": "subject", "columns": 40, "text": { "bind": "Subject", "mode": "twoWay" } },
+          { "type": "Label", "text": "Keywords" },
+          { "type": "TextField", "name": "keywords", "columns": 40, "text": { "bind": "Keywords", "mode": "twoWay" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "save", "text": "Save", "isDefault": true, "dialogAction": "accept" },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

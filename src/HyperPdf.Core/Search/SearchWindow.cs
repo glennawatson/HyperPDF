@@ -74,7 +74,7 @@ internal sealed class SearchWindow : IDisposable
         {
             Start(Math.Min(count, position + _window));
             _ = _started.Remove(position, out var page);
-            yield return page!.Where(static result => result is not null).Select(static result => result!);
+            yield return Required.Value(page).Where(static result => result is not null).Select(Required.Value<SearchPageResult>);
         }
     }
 

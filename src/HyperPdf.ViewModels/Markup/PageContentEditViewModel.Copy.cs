@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Geometry;
 using ReactiveUI.SourceGenerators;
 
@@ -74,7 +75,7 @@ public sealed partial class PageContentEditViewModel
         }
 
         // The object is written again at the end of the page, so it is found again by what it is and where it is.
-        Track(Edit(picked, _ => Editor!.BringToFront(picked.Page, picked.Object.Index), picked.Object.Bounds, UiText.Get("Brought to the front.")));
+        Track(Edit(picked, _ => Required.Value(Editor).BringToFront(picked.Page, picked.Object.Index), picked.Object.Bounds, UiText.Get("Brought to the front.")));
         return true;
     }
 
@@ -91,11 +92,11 @@ public sealed partial class PageContentEditViewModel
         // The object is written again at the end of the page, so it is found again by what it is and where it is.
         if (backward)
         {
-            Track(Edit(picked, _ => Editor!.SendBackward(picked.Page, picked.Object.Index), picked.Object.Bounds, UiText.Get("Sent back one step.")));
+            Track(Edit(picked, _ => Required.Value(Editor).SendBackward(picked.Page, picked.Object.Index), picked.Object.Bounds, UiText.Get("Sent back one step.")));
         }
         else
         {
-            Track(Edit(picked, _ => Editor!.BringForward(picked.Page, picked.Object.Index), picked.Object.Bounds, UiText.Get("Brought forward one step.")));
+            Track(Edit(picked, _ => Required.Value(Editor).BringForward(picked.Page, picked.Object.Index), picked.Object.Bounds, UiText.Get("Brought forward one step.")));
         }
 
         return true;
@@ -110,7 +111,7 @@ public sealed partial class PageContentEditViewModel
             return false;
         }
 
-        Track(Edit(picked, _ => Editor!.SendToBack(picked.Page, picked.Object.Index), picked.Object.Bounds, UiText.Get("Sent to the back.")));
+        Track(Edit(picked, _ => Required.Value(Editor).SendToBack(picked.Page, picked.Object.Index), picked.Object.Bounds, UiText.Get("Sent to the back.")));
         return true;
     }
 

@@ -141,7 +141,7 @@ public sealed partial class AnnotationsViewModel
     private FormRegion[] FindRegions(IDocument document, int page)
     {
         var output = new List<FormRegion>();
-        _finder.Find(document, page, output);
+        _finder.Find(document, page, output, _owner.LifetimeToken);
         return output.ToArray();
     }
 

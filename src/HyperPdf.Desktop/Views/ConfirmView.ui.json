@@ -1,0 +1,19 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.ConfirmView",
+  "viewModel": "HyperPdf.ViewModels.Dialogs.ConfirmRequest",
+  "root": {
+    "type": "Dialog",
+    "title": { "bind": "Title", "mode": "oneTime" },
+    "children": [
+      { "type": "Label", "text": { "bind": "Message", "mode": "oneTime" } },
+      {
+        "type": "DialogButtons",
+        "children": [
+          { "type": "Button", "name": "confirm", "text": { "bind": "ConfirmText", "mode": "oneTime" }, "isDefault": true, "dialogAction": "accept" },
+          { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
+        ]
+      }
+    ]
+  }
+}

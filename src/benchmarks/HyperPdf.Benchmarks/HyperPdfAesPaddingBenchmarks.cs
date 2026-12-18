@@ -14,9 +14,6 @@ namespace HyperPdf.Benchmarks;
 /// <summary>Decrypts AES-128 data that is padded correctly, and data a writer padded wrongly, from a short string to a long stream.</summary>
 public class HyperPdfAesPaddingBenchmarks
 {
-    /// <summary>The password of the document.</summary>
-    private const string Password = "benchmark";
-
     /// <summary>The object whose key the stream is encrypted for.</summary>
     private static readonly PdfObjectId Id = new(7, 0);
 
@@ -39,8 +36,9 @@ public class HyperPdfAesPaddingBenchmarks
     public void Setup()
     {
         using var plain = PdfDocumentReader.Open(TestPdf.CreateTextFilled(1, 1), null);
-        var options = PdfCompactOptions.Default with { Encryption = new() { Algorithm = PdfEncryptionAlgorithm.Aes128, UserPassword = Password, OwnerPassword = Password } };
-        _document = PdfDocumentReader.Open(PdfCompactWriter.Save(plain.Objects, options), Password);
+        var passphrase = TestPassphrase.Create();
+        var options = PdfCompactOptions.Default with { Encryption = new() { Algorithm = PdfEncryptionAlgorithm.Aes128, UserPassword = passphrase, OwnerPassword = passphrase } };
+        _document = PdfDocumentReader.Open(PdfCompactWriter.Save(plain.Objects, options), passphrase);
         var handler = _document.Objects.Security ?? throw new InvalidOperationException("The document is not encrypted.");
         var data = new byte[StreamBytes];
         data.AsSpan().Fill(1);

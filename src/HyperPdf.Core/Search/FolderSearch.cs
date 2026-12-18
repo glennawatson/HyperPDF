@@ -116,7 +116,7 @@ public static class FolderSearch
         return Signal.Start(() => TryOpen(engine, path), TaskPoolSequencer.Default)
             .SwitchMap(opened => opened.Document is { } document
                 ? Signal.Using(() => document, open => SearchOpen(open, path, query, options, maxMatches))
-                : Signal.Return(opened.Failure!));
+                : Signal.Return(Required.Value(opened.Failure)));
     }
 
     /// <summary>Formats a match in already extracted page text.</summary>

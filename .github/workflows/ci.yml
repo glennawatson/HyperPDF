@@ -28,64 +28,47 @@ jobs:
       minverTagPrefix: ''
       testTimeout: '45m'
       uploadCodecov: false
-      dotnetVersions: |
-        11.x
-        10.x
-  macos-changes:
-    name: Check for macOS changes
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      required: ${{ steps.changes.outputs.macos }}
+      macosRunner: macos-26
+      dotnetVersions: 11.x
+      # Tests, benchmarks and the repository's tools are not product code, so they need no coverage.
+      sonarCoverageExclusions: '**/tests/**,**/benchmarks/**,**/tools/**'
+      # The translation files are text for people to read, not code. Their words for a password settings window trip the hard-coded credential rule.
+      sonarExclusions: '**/Translations/*.json'
+  notices:
+    name: Check third-party notice generation
+    runs-on: macos-26
+    timeout-minutes: 25
     steps:
-      - name: Check for changes affecting macOS
-        id: changes
-        uses: glennawatson/actions-common/.github/actions/detect-changes@3a04520511385d0788bf26ae71b4dc27c71ca95d # main
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          detect-macos: 'true'
-  # The shared build covers x64 Linux, Windows and macOS. These runners cover the other architectures.
+          persist-credentials: false
+      - name: Setup .NET
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@3a04520511385d0788bf26ae71b4dc27c71ca95d # main
+        with:
+          src-folder: src
+          solution-file: HyperPdf.slnx
+          stamp-version: 'false'
+          dotnet-versions: 11.x
+      - name: Generate notices from the published NuGet packages
+        run: dotnet run --file src/tools/RefreshThirdPartyNotices.cs
+  # The shared build covers x64 Linux, x64 and ARM64 Windows, and ARM64 macOS. This runner covers Linux on ARM.
   build-arm:
-    name: Build and test
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-24.04-arm, windows-11-arm]
+    name: Build and test Linux ARM64
     uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@3a04520511385d0788bf26ae71b4dc27c71ca95d # main
     with:
-      runner: ${{ matrix.runner }}
+      runner: ubuntu-24.04-arm
       srcFolder: 'src'
       solutionFile: HyperPdf.slnx
       minverTagPrefix: ''
       testTimeout: '45m'
-      dotnetVersions: |
-        11.x
-        10.x
-  build-macos-intel:
-    name: Build and test
-    needs: macos-changes
-    if: ${{ !cancelled() }}
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15-intel]
-    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@3a04520511385d0788bf26ae71b4dc27c71ca95d # main
-    with:
-      runner: ${{ matrix.runner }}
-      # If change detection fails, require the full macOS checks.
-      enabled: ${{ needs.macos-changes.outputs.required != 'false' }}
-      srcFolder: 'src'
-      solutionFile: HyperPdf.slnx
-      minverTagPrefix: ''
-      testTimeout: '45m'
-      dotnetVersions: |
-        11.x
-        10.x
+      dotnetVersions: 11.x
   # The branch ruleset requires only this check. It waits for every other job and fails when any of them
   # failed or was cancelled, so skipped jobs and matrix legs count correctly and a new job needs no ruleset change.
   ci-result:
     name: ci-result
     if: always()
-    needs: [build, macos-changes, build-arm, build-macos-intel]
+    needs: [build, notices, build-arm]
     runs-on: ubuntu-latest
     permissions: {}
     steps:

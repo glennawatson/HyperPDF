@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/glennawatson/HyperPresentation/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.TabPreviewView",
+  "viewModel": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel",
+  "root": {
+    "type": "Popover",
+    "name": "preview",
+    "width": 220,
+    "leavesPointer": true,
+    "children": [
+      { "type": "ImageView", "name": "picture", "height": 180, "description": "The page the document is on", "image": { "bind": "PreviewImage" } },
+      { "type": "Label", "name": "documentName", "text": { "bind": "WindowName" } },
+      { "type": "Label", "name": "place", "kind": "hint", "text": { "bind": "PreviewCaption" } }
+    ]
+  }
+}

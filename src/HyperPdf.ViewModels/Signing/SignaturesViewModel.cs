@@ -11,6 +11,7 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Settings;
 using HyperPdf.Core.Signatures;
 using HyperPdf.Core.Signatures.Signing;
+using HyperPdfLibrary;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.SourceGenerators;
@@ -45,16 +46,34 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
     public ObservableCollection<DocumentSignature> Signatures { get; } = [];
 
     /// <summary>Gets the number of signatures in the document.</summary>
-    [Reactive]
+    [Reactive(nameof(IsSigned), nameof(BarText))]
     public partial int SignatureCount { get; private set; }
 
     /// <summary>Gets a value indicating whether a check is running.</summary>
-    [Reactive]
+    [Reactive(nameof(BarText), nameof(CanShowDetails))]
     public partial bool IsChecking { get; private set; }
 
     /// <summary>Gets a short one-line summary of the checked signatures for the signed-document bar, or empty before checking.</summary>
-    [Reactive]
+    [Reactive(nameof(BarText), nameof(IsChecked), nameof(CanShowDetails))]
     public partial string StatusSummary { get; private set; } = string.Empty;
+
+    /// <summary>Gets a value indicating whether the document has a signature.</summary>
+    public bool IsSigned => SignatureCount > 0;
+
+    /// <summary>Gets a value indicating whether a check has found something.</summary>
+    public bool IsChecked => StatusSummary.Length > 0;
+
+    /// <summary>Gets a value indicating whether the check's findings can be shown.</summary>
+    public bool CanShowDetails => IsChecked && !IsChecking;
+
+    /// <summary>Gets what the signed-document bar says: that it is signed, that it is being checked, or what was found.</summary>
+    public string BarText => IsChecking switch
+    {
+        true => UiText.Get("Checking the signatures…"),
+        false when IsChecked => StatusSummary,
+        false when SignatureCount == 1 => UiText.Get("This document is digitally signed."),
+        _ => UiText.Format("This document has {0} digital signatures.", SignatureCount),
+    };
 
     /// <summary>Gets the document's file name, for the window title.</summary>
     public string FileName => _owner.FileName;
@@ -71,6 +90,7 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
         StatusSummary = BuildSummary(Signatures);
+        this.RaisePropertyChanged(nameof(BarText));
         LocalisationRefresh.RefreshCore(_owner, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
     }
@@ -88,22 +108,6 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
     private static bool IsSigningFailure(Exception exception) =>
         exception is InvalidDataException or SigningRefusedException or NotSupportedException or CryptographicException or IOException or UnauthorizedAccessException
             or HttpRequestException or TaskCanceledException or InvalidOperationException;
-
-    /// <summary>Checks every signature against the file.</summary>
-    /// <param name="raw">The signatures as stored.</param>
-    /// <param name="path">The file.</param>
-    /// <returns>The checked signatures.</returns>
-    private static DocumentSignature[] VerifyAll(ReadOnlySpan<RawSignature> raw, string path)
-    {
-        var results = new DocumentSignature[raw.Length];
-        var store = DocumentSecurityStore.Read(File.ReadAllBytes(path));
-        for (var i = 0; i < results.Length; i++)
-        {
-            results[i] = SignatureVerifier.Verify(raw[i], path, [], store);
-        }
-
-        return results;
-    }
 
     /// <summary>Finds a remembered certificate by its file.</summary>
     /// <param name="remembered">The remembered certificates.</param>
@@ -150,6 +154,34 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
         return valid == checkedSignatures.Count
             ? UiText.Format("All {0} signatures are valid and trusted.", checkedSignatures.Count)
             : UiText.Format("Checked {0} signatures ({1} valid and trusted).", checkedSignatures.Count, valid);
+    }
+
+    /// <summary>Validates signatures synchronously on the subscribed worker thread with cooperative cancellation on unsubscribe.</summary>
+    /// <param name="source">The signature source.</param>
+    /// <param name="observer">Receives the validated signatures.</param>
+    /// <returns>A disposable that cancels verification when disposed.</returns>
+    private static CancellationDisposable RunVerify(ISignatureSource source, IObserver<DocumentSignature[]> observer)
+    {
+        var cancellation = new CancellationDisposable();
+        try
+        {
+            var checkedSignatures = source.ValidateSignatures(cancellation.Token);
+            if (!cancellation.Token.IsCancellationRequested)
+            {
+                observer.OnNext(checkedSignatures);
+                observer.OnCompleted();
+            }
+        }
+        catch (OperationCanceledException) when (cancellation.Token.IsCancellationRequested)
+        {
+            observer.OnCompleted();
+        }
+        catch (Exception error)
+        {
+            observer.OnError(error);
+        }
+
+        return cancellation;
     }
 
     /// <summary>
@@ -318,13 +350,27 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
         }
 
         IsChecking = true;
-        var raw = source.GetSignatures();
-        var path = _owner.FilePath;
-        return Signal.Start(() => VerifyAll(raw, path), TaskPoolSequencer.Default)
+        return Signal.Create<DocumentSignature[]>(observer => RunVerify(source, observer))
+            .SubscribeOn(TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Catch<DocumentSignature[], Exception>(VerificationFailed)
             .Do(ShowChecked)
             .Select(static _ => RxVoid.Default)
             .Finally(StopChecking);
+    }
+
+    /// <summary>Reports expected document or cryptographic failures during signature verification without crashing the command.</summary>
+    /// <param name="error">The failure.</param>
+    /// <returns>An empty signature list for expected failures, or rethrows unexpected ones.</returns>
+    private IObservable<DocumentSignature[]> VerificationFailed(Exception error)
+    {
+        var expected = error is PdfException or InvalidDataException or CryptographicException or IOException or ObjectDisposedException;
+        if (expected)
+        {
+            _owner.SetNotice(LocalizedMessage.Format(UiText, "Could not check signatures: {0}", CopyFailure.Message(error)));
+        }
+
+        return expected ? Signal.Return(Array.Empty<DocumentSignature>()) : Signal.Throw<DocumentSignature[]>(error);
     }
 
     /// <summary>Shows the checked signatures and ends the check.</summary>

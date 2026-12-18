@@ -1,8 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
     <UsesRecognitionData>true</UsesRecognitionData>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CsCheck" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\HyperPdf.ViewModels\HyperPdf.ViewModels.csproj" />
@@ -29,5 +32,9 @@
     <Using Include="HyperPdf.ViewModels.Sidebar" />
     <Using Include="HyperPdf.ViewModels.Signing" />
     <Using Include="HyperPdf.ViewModels.Viewing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
   </ItemGroup>
 </Project>

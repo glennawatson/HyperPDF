@@ -17,9 +17,6 @@ public sealed class SignatureViewModelTests
     /// <summary>The page count of the signed document.</summary>
     private const int Pages = 2;
 
-    /// <summary>The password protecting the test PKCS #12 file.</summary>
-    private const string CertificatePassword = "test-password";
-
     /// <summary>Verifies a signed document reports its signature, and checking shows it with its signer.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -90,7 +87,8 @@ public sealed class SignatureViewModelTests
         var pdfPath = Path.Combine(test.Directory, "contract.pdf");
         var pfxPath = Path.Combine(test.Directory, "signer.pfx");
         await File.WriteAllBytesAsync(pdfPath, TestPdf.Create(Pages));
-        await File.WriteAllBytesAsync(pfxPath, certificate.Export(X509ContentType.Pfx, CertificatePassword));
+        var certificatePassword = TestPassphrase.Create();
+        await File.WriteAllBytesAsync(pfxPath, certificate.Export(X509ContentType.Pfx, certificatePassword));
 
         using var main = new MainViewModel(test.Services);
         await TestServices.OpenAndWaitAsync(main, [pdfPath]);
@@ -108,7 +106,7 @@ public sealed class SignatureViewModelTests
         {
             chosenDestination = context.Input.DestinationPath;
             context.Input.CertificatePath = pfxPath;
-            context.Input.Password = CertificatePassword;
+            context.Input.Password = certificatePassword;
             return context.Input.SignCommand.Execute().Do(context.SetOutput);
         });
 

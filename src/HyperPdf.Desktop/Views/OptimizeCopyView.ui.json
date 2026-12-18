@@ -1,0 +1,42 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.OptimizeCopyView",
+  "viewModel": "HyperPdf.ViewModels.Output.OptimizeCopyViewModel",
+  "interactions": [
+    { "bind": "SaveInteraction", "files": { "title": "Save the optimised copy as", "save": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } }
+  ],
+  "root": {
+    "type": "Dialog",
+    "title": "Save an optimised copy",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
+          { "type": "Label", "text": "What to make better" },
+          { "type": "ComboBox", "name": "preset", "itemList": { "bind": "Presets", "text": "Name", "selected": "SelectedPreset" } },
+          { "type": "Label", "name": "presetAbout", "text": { "bind": "SelectedPreset.Description" } },
+          { "type": "CheckBox", "name": "accessibility", "text": "Fix what screen readers need", "isChecked": { "bind": "FixAccessibility", "mode": "twoWay" } },
+          { "type": "Label", "text": "Language to set when the document has none, such as en-AU", "isVisible": { "bind": "FixAccessibility" } },
+          { "type": "TextField", "name": "language", "columns": 12, "isVisible": { "bind": "FixAccessibility" }, "text": { "bind": "Language", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "tags", "text": "Add tags worked out from the page layout", "isVisible": { "bind": "FixAccessibility" }, "isChecked": { "bind": "AddInferredTags", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "describe", "text": "Describe pictures that have no description", "isEnabled": { "bind": "CanDescribePictures", "mode": "oneTime" }, "isChecked": { "bind": "DescribePictures", "mode": "twoWay" } },
+          { "type": "Label", "name": "describeNote", "text": { "bind": "PictureDescriptionNote", "mode": "oneTime" } },
+          { "type": "CheckBox", "name": "cleanUp", "text": "Remove thumbnails and hidden extras", "isChecked": { "bind": "CleanUp", "mode": "twoWay" } },
+          { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsRunning" }, "value": { "bind": "ProgressPercent", "convert": "HyperPdf.Desktop.Views.PercentValues.Fraction" } },
+          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "error", "kind": "error", "message": { "bind": "Error" } },
+          { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "result", "kind": "success", "message": { "bind": "ResultText" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "save", "text": "Save copy…", "isDefault": true, "clicked": { "command": "SaveCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "isVisible": { "bind": "IsRunning" }, "clicked": { "command": "CancelCommand" } },
+              { "type": "Button", "name": "close", "text": "Close", "clicked": { "command": "CloseCommand" }, "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

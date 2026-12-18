@@ -1,0 +1,67 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.ExternalSignView",
+  "viewModel": "HyperPdf.ViewModels.Signing.ExternalSignViewModel",
+  "interactions": [
+    {
+      "bind": "BrowseInteraction",
+      "files": {
+        "title": "Choose the signer's certificates",
+        "multiple": true,
+        "filters": [ { "name": "Certificates", "patterns": [ "*.pem", "*.cer", "*.crt", "*.der", "*.p7b", "*.p7c" ] } ]
+      }
+    },
+    { "bind": "SaveToSignInteraction", "files": { "title": "Save the bytes to sign as", "save": true } },
+    { "bind": "OpenSignatureInteraction", "files": { "title": "Choose the file the signer gave back", "filters": [ { "name": "Signatures", "patterns": [ "*.sig", "*.p7s", "*.der", "*.bin" ] } ] } },
+    { "bind": "SaveCopyInteraction", "files": { "title": "Save the signed copy as", "save": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } }
+  ],
+  "root": {
+    "type": "Dialog",
+    "title": "Sign with a hardware key or a signing service",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
+          { "type": "Label", "text": "1. Load the signer's certificates" },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "Label", "name": "signer", "grow": 1, "text": { "bind": "SignerText" } },
+              { "type": "Button", "name": "browse", "text": "Choose…", "clicked": { "command": "BrowseCommand" } }
+            ]
+          },
+          { "type": "Label", "text": "Kind of key" },
+          { "type": "ComboBox", "name": "key", "itemList": { "bind": "KeyChoices", "text": "Name", "selected": "SelectedKey" } },
+          { "type": "Label", "text": "Why you are signing (optional)" },
+          { "type": "TextField", "name": "reason", "columns": 40, "text": { "bind": "Reason", "mode": "twoWay" } },
+          { "type": "Label", "text": "Where you are signing (optional)" },
+          { "type": "TextField", "name": "location", "columns": 40, "text": { "bind": "Location", "mode": "twoWay" } },
+          { "type": "Label", "text": "2. Prepare the signature and save what the signer needs" },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "Button", "name": "prepare", "text": "Prepare", "clicked": { "command": "PrepareCommand" } },
+              { "type": "Button", "name": "saveToSign", "text": "Save bytes to sign…", "isEnabled": { "bind": "HasPending" }, "clicked": { "command": "SaveToSignCommand" } }
+            ]
+          },
+          { "type": "Label", "name": "pending", "text": { "bind": "PendingText" }, "isVisible": { "bind": "HasPending" } },
+          { "type": "Label", "text": "3. Choose what the signer gave back and finish" },
+          { "type": "ComboBox", "name": "result", "itemList": { "bind": "ResultChoices", "text": "Name", "selected": "SelectedResult" } },
+          { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsRunning" }, "value": { "bind": "ProgressPercent", "convert": "HyperPdf.Desktop.Views.PercentValues.Fraction" } },
+          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "error", "kind": "error", "message": { "bind": "Error" } },
+          { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "resultText", "kind": "success", "message": { "bind": "ResultText" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "finish", "text": "Finish and save…", "isDefault": true, "clicked": { "command": "FinishCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "isVisible": { "bind": "IsRunning" }, "clicked": { "command": "CancelCommand" } },
+              { "type": "Button", "name": "close", "text": "Close", "clicked": { "command": "CloseCommand" }, "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

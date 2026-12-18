@@ -87,7 +87,7 @@ public sealed class FolderWatches
                 shared = Signal.Using(() => CreateWatcher(folder), Observe).Publish().RefCount();
             }
 
-            return shared!;
+            return Required.Value(shared);
         }
     }
 }

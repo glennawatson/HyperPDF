@@ -1,0 +1,33 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Controls.UnlockBar",
+  "control": {
+    "properties": {
+      "prompt": { "type": "string", "localizable": true, "required": true },
+      "password": "string",
+      "passwordPlaceholder": { "type": "string", "localizable": true },
+      "filePath": "string",
+      "filePlaceholder": { "type": "string", "localizable": true },
+      "browseText": { "type": "string", "localizable": true },
+      "openText": { "type": "string", "localizable": true, "required": true },
+      "error": { "type": "string?", "localizable": true }
+    },
+    "signals": { "submitted": {}, "browsed": {} }
+  },
+  "root": {
+    "type": "Column",
+    "children": [
+      { "type": "Label", "name": "title", "text": { "bind": "Prompt" } },
+      {
+        "type": "Row",
+        "children": [
+          { "type": "TextField", "name": "file", "grow": 1, "placeholder": { "bind": "FilePlaceholder" }, "text": { "bind": "FilePath", "mode": "twoWay" }, "isVisible": { "bind": "FilePlaceholder", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "Button", "name": "browse", "text": { "bind": "BrowseText" }, "isVisible": { "bind": "BrowseText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" }, "clicked": "RaiseBrowsed" },
+          { "type": "TextField", "name": "secret", "kind": "password", "placeholder": { "bind": "PasswordPlaceholder" }, "text": { "bind": "Password", "mode": "twoWay" } },
+          { "type": "Button", "name": "unlock", "text": { "bind": "OpenText" }, "isDefault": true, "clicked": "RaiseSubmitted" }
+        ]
+      },
+      { "type": "Label", "name": "failure", "text": { "bind": "Error" }, "isVisible": { "bind": "Error", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } }
+    ]
+  }
+}

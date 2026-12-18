@@ -5,6 +5,7 @@
 using CsCheck;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Layout;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Core.Tests.Layout;
 

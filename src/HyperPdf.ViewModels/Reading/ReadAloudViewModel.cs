@@ -10,6 +10,7 @@ using HyperPdf.Core.Reactive;
 using HyperPdf.Core.Reading;
 using HyperPdf.Core.Settings;
 using HyperPdf.Core.Speech;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -1037,7 +1038,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         Signal.Defer(() =>
         {
             var tracking = TrackWords(clip);
-            return _services.Audio.Play(clip)
+            return SpeechPlayback.Play(_services.Audio, clip)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Do(_ => EndTracking(tracking))
                 .Finally(() => EndTracking(tracking));

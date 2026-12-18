@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/glennawatson/HyperPresentation/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.NoteBubbleView",
+  "viewModel": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel",
+  "root": {
+    "type": "Popover",
+    "name": "bubble",
+    "width": 320,
+    "children": [
+      { "type": "Label", "kind": "heading", "text": { "bind": "AnnotationsInUse.ActiveBubble.Heading" } },
+      { "type": "TextField", "name": "noteText", "kind": "multiLine", "rows": 6, "placeholder": "Write the note", "text": { "bind": "AnnotationsInUse.BubbleNoteText", "mode": "twoWay" } },
+      { "type": "Label", "name": "noteReplies", "text": { "bind": "AnnotationsInUse.ActiveBubble.RepliesText" }, "isVisible": { "bind": "AnnotationsInUse.ShowBubbleReplies" } },
+      { "type": "TextField", "name": "replyText", "kind": "multiLine", "rows": 3, "placeholder": "Write a reply", "text": { "bind": "AnnotationsInUse.BubbleReplyText", "mode": "twoWay" }, "isVisible": { "bind": "AnnotationsInUse.IsReplyingInBubble" } },
+      {
+        "type": "WrapPanel",
+        "children": [
+          { "type": "Button", "name": "noteSave", "text": "Save", "isDefault": true, "clicked": { "command": "AnnotationsInUse.SaveBubbleCommand" } },
+          { "type": "Button", "text": "Reply", "isVisible": { "bind": "AnnotationsInUse.CanReplyInBubble" }, "clicked": { "command": "AnnotationsInUse.StartBubbleReplyCommand" } },
+          { "type": "Button", "text": "Send reply", "isVisible": { "bind": "AnnotationsInUse.IsReplyingInBubble" }, "clicked": { "command": "AnnotationsInUse.SendBubbleReplyCommand" } },
+          { "type": "Button", "text": "Delete", "isVisible": { "bind": "AnnotationsInUse.IsExistingBubble" }, "clicked": { "command": "AnnotationsInUse.DeleteBubbleAnnotationCommand" } },
+          { "type": "Button", "name": "noteClose", "text": "Close", "clicked": { "command": "AnnotationsInUse.CloseBubbleCommand" } }
+        ]
+      }
+    ]
+  }
+}

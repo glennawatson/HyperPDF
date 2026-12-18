@@ -9,6 +9,8 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Core.Attachments;
 using HyperPdf.Core.Documents;
 using HyperPdf.ViewModels.Dialogs;
+using HyperPdf.ViewModels.Services;
+using HyperPdfLibrary.Document;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -219,17 +221,18 @@ public sealed partial class AttachmentsViewModel : ReactiveObject, ILocalisation
         attachment.PortfolioOrder >= 0 ? attachment.PortfolioOrder : (long)int.MaxValue + attachment.Index;
 
     /// <summary>Reads each file and attaches it.</summary>
-    /// <param name="editor">The document's attachment editor.</param>
+    /// <param name="library">The library document.</param>
     /// <param name="paths">The files.</param>
     /// <param name="cancellationToken">Stops the work.</param>
     /// <returns>The number of files attached.</returns>
-    private static async Task<int> AttachAllAsync(IAttachmentEditor editor, string[] paths, CancellationToken cancellationToken)
+    private static async Task<int> AttachAllAsync(PdfDocument library, string[] paths, CancellationToken cancellationToken)
     {
         var added = 0;
         foreach (var path in paths)
         {
             var bytes = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
-            var result = await editor.AddAttachment(Path.GetFileName(path), bytes).ToTask(cancellationToken).ConfigureAwait(false);
+            var name = Path.GetFileName(path);
+            var result = await LibraryEdit.RunAsync(library, (document, token) => AttachmentEdits.AddAsync(document, name, bytes, token), cancellationToken).ConfigureAwait(false);
             if (result.Succeeded)
             {
                 added++;
@@ -332,17 +335,17 @@ public sealed partial class AttachmentsViewModel : ReactiveObject, ILocalisation
     /// <returns>A signal that ends once the files are attached or the choice is given up.</returns>
     [ReactiveCommand]
     private IObservable<RxVoid> AttachFiles() =>
-        DocumentFeature<IAttachmentEditor>.Get(_owner.TryGetDocument()) is not { } editor
+        _owner.TryGetDocument()?.Library is not { } library
             ? Signal.Return(RxVoid.Default)
             : AttachInteraction.Handle(RxVoid.Default).ToSignal()
-                .SwitchMap(paths => paths is { Length: > 0 } ? AttachAll(editor, paths) : Signal.Return(RxVoid.Default));
+                .SwitchMap(paths => paths is { Length: > 0 } ? AttachAll(library, paths) : Signal.Return(RxVoid.Default));
 
     /// <summary>Asks whether to take the selected file out of the document, then takes it out.</summary>
     /// <returns>A signal that ends once the file is removed or the question is answered no.</returns>
     [ReactiveCommand(CanExecute = nameof(_canSave))]
     private IObservable<RxVoid> RemoveSelected()
     {
-        if (Selected is not { } attachment || DocumentFeature<IAttachmentEditor>.Get(_owner.TryGetDocument()) is not { } editor)
+        if (Selected is not { } attachment || _owner.TryGetDocument()?.Library is not { } library)
         {
             return Signal.Return(RxVoid.Default);
         }
@@ -354,18 +357,18 @@ public sealed partial class AttachmentsViewModel : ReactiveObject, ILocalisation
         return RemoveInteraction.Handle(question).ToSignal()
             .SwitchMap(yes => !yes
                 ? Signal.Return(RxVoid.Default)
-                : editor.RemoveAttachment(attachment.Index)
+                : Signal.FromAsync(token => LibraryEdit.RunAsync(library, (document, edit) => AttachmentEdits.RemoveAsync(document, attachment.Index, edit), token).AsTask(), _owner.LifetimeToken)
                     .ObserveOn(RxSchedulers.MainThreadScheduler)
                     .Select(result => AttachmentsChanged(result, UiText.Format("Took {0} out of the document.", attachment.Name))));
     }
 
     /// <summary>Reads each file and attaches it, one after another, so the files keep the order they were chosen in.</summary>
-    /// <param name="editor">The document's attachment editor.</param>
+    /// <param name="library">The library document.</param>
     /// <param name="paths">The files.</param>
     /// <returns>A signal that ends once every file is attached.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<RxVoid> AttachAll(IAttachmentEditor editor, string[] paths) =>
-        Signal.FromAsync(token => AttachAllAsync(editor, paths, token))
+    private IObservable<RxVoid> AttachAll(PdfDocument library, string[] paths) =>
+        Signal.FromAsync(token => AttachAllAsync(library, paths, token), _owner.LifetimeToken)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(added => AttachmentsChanged(new(added > 0, null), added == 1 ? UiText.Get("Attached 1 file.") : UiText.Format("Attached {0} files.", added)))
             .Catch<RxVoid, IOException>(error => Refused(error.Message))

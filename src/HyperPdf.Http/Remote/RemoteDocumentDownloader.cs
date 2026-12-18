@@ -4,6 +4,7 @@
 
 using System.Buffers;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Reactive;
 using ReactiveUI.Primitives;
@@ -35,8 +36,8 @@ public sealed class RemoteDocumentDownloader : IDisposable
     /// <param name="value">The value.</param>
     /// <param name="uri">The URI.</param>
     /// <returns><see langword="true"/> for absolute http and https URIs.</returns>
-    public static bool IsRemote(string value, out Uri uri) =>
-        Uri.TryCreate(value, UriKind.Absolute, out uri!) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+    public static bool IsRemote(string value, [NotNullWhen(true)] out Uri? uri) =>
+        Uri.TryCreate(value, UriKind.Absolute, out uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
 
     /// <summary>Downloads a document.</summary>
     /// <param name="uri">The document URI.</param>

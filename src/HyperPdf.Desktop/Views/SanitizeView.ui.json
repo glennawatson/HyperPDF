@@ -1,0 +1,28 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.SanitizeView",
+  "viewModel": "HyperPdf.ViewModels.Markup.SanitizeViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": { "bind": "Title", "mode": "oneTime" },
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "RichLabel", "text": "Take out what you do not want to share. Your open file stays as it is until you save; Undo is in the Pages menu." },
+          { "type": "CheckBox", "name": "metadata", "text": "Clear the title, author, subject, keywords and the program that made it", "isChecked": { "bind": "Metadata", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "scripts", "text": "Remove scripts", "isChecked": { "bind": "Scripts", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "attachments", "text": "Remove attached files", "isChecked": { "bind": "Attachments", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "comments", "text": "Remove comments and marks, but keep links and form fields", "isChecked": { "bind": "Comments", "mode": "twoWay" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "accept", "text": "Remove them", "isDefault": true, "dialogAction": "accept" },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.PropertyEntryView",
+  "viewModel": "HyperPdf.ViewModels.Preferences.PropertyEntry",
+  "root": {
+    "type": "Row",
+    "children": [
+      { "type": "Label", "name": "name", "width": 200, "text": { "bind": "Name", "mode": "oneTime" } },
+      { "type": "Label", "name": "value", "grow": 1, "text": { "bind": "Value", "mode": "oneTime" } }
+    ]
+  }
+}

@@ -6,6 +6,9 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
+using HyperPdfLibrary;
+using HyperPdfLibrary.Document;
+using HyperPdfLibrary.Metadata;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -52,7 +55,7 @@ public sealed partial class PropertiesViewModel : ReactiveObject
         }
 
         // Every property of the XMP packet is listed, so none needs the file's bytes to be read.
-        foreach (var property in DocumentFeature<IDocumentXmpSource>.Get(tab.TryGetDocument())?.GetProperties() ?? [])
+        foreach (var property in ListXmp(tab.TryGetDocument()?.Library))
         {
             if (!string.IsNullOrWhiteSpace(property.Value))
             {
@@ -74,6 +77,27 @@ public sealed partial class PropertiesViewModel : ReactiveObject
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void Close()
     {
+    }
+
+    /// <summary>Lists the properties of the document's XMP packet.</summary>
+    /// <param name="library">The document, or <see langword="null"/> when the tab has none open.</param>
+    /// <returns>The properties, or none when there is no packet or it is too damaged to read.</returns>
+    private static XmpListedProperty[] ListXmp(PdfDocument? library)
+    {
+        if (library is null)
+        {
+            return [];
+        }
+
+        try
+        {
+            return PdfDocumentMetadata.GetXmp(library) is { } xmp ? XmpPropertyListing.List(xmp) : [];
+        }
+        catch (PdfException)
+        {
+            // A damaged packet only means the properties cannot be listed.
+            return [];
+        }
     }
 
     /// <summary>Adds the rows the document's information gives.</summary>

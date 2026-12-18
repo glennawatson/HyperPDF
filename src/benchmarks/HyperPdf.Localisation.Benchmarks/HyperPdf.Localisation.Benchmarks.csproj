@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <PublishAot>false</PublishAot>
+    <!-- BenchmarkDotNet needs Microsoft.CodeAnalysis.CSharp 5.6.0 or newer, and the central entry holds Roslyn at 5.0.0 for the source generators. -->
+    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
     <Description>Isolated throughput and allocation benchmarks for generated interface resources.</Description>
   </PropertyGroup>
   <ItemGroup>
@@ -12,5 +13,9 @@
     <PackageReference Include="BenchmarkDotNet" />
     <Compile Include="..\HyperPdf.Benchmarks\UiTextBenchmarks.cs" Link="UiTextBenchmarks.cs" />
     <Compile Include="..\HyperPdf.Benchmarks\AllocationHarness\*.cs" Link="AllocationHarness\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
   </ItemGroup>
 </Project>

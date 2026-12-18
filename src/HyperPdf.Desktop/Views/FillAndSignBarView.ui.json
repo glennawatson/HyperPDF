@@ -1,0 +1,34 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.FillAndSignBarView",
+  "viewModel": "HyperPdf.ViewModels.Markup.FillAndSignViewModel",
+  "icons": {
+    "Close": { "file": "../Icons/Close.svg" },
+    "Cursor": { "file": "../Icons/Cursor.svg" },
+    "Done": { "file": "../Icons/Done.svg" },
+    "Signature": { "file": "../Icons/Signature.svg" },
+    "Stop": { "file": "../Icons/Stop.svg" },
+    "Text": { "file": "../Icons/Text.svg" },
+    "ZoomIn": { "file": "../Icons/ZoomIn.svg" },
+    "ZoomOut": { "file": "../Icons/ZoomOut.svg" }
+  },
+  "root": {
+    "type": "WrapPanel",
+    "isVisible": { "bind": "IsActive" },
+    "children": [
+      { "type": "Label", "name": "hint", "text": { "bind": "Hint" } },
+      { "type": "Button", "name": "addText", "text": "Add text", "iconName": "Text", "clicked": { "command": "TypeTextCommand" } },
+      { "type": "Button", "name": "signature", "text": "Signature…", "iconName": "Signature", "clicked": { "command": "SignatureCommand" } },
+      { "type": "Button", "name": "changeSignature", "text": "Change signature…", "isVisible": { "bind": "HasSavedSignature" }, "clicked": { "command": "EditSignatureCommand" } },
+      { "type": "Button", "name": "initials", "text": "Initials…", "clicked": { "command": "InitialsCommand" } },
+      { "type": "Button", "name": "changeInitials", "text": "Change initials…", "isVisible": { "bind": "HasSavedInitials" }, "clicked": { "command": "EditInitialsCommand" } },
+      { "type": "Button", "name": "place", "text": "Put it down", "iconName": "Done", "clicked": { "command": "PlaceCommand" } },
+      { "type": "Button", "name": "bigger", "text": "Bigger", "iconName": "ZoomIn", "clicked": { "command": "BiggerCommand" } },
+      { "type": "Button", "name": "smaller", "text": "Smaller", "iconName": "ZoomOut", "clicked": { "command": "SmallerCommand" } },
+      { "type": "Button", "name": "stopPlacing", "text": "Stop placing", "iconName": "Stop", "isVisible": { "bind": "IsPlacing" }, "clicked": { "command": "CancelPlacementCommand" } },
+      { "type": "Button", "name": "adjust", "text": "Adjust", "iconName": "Cursor", "clicked": { "command": "AdjustCommand" } },
+      { "type": "Button", "name": "remove", "text": "Remove", "iconName": "Close", "clicked": { "command": "RemoveMarkCommand" } },
+      { "type": "Button", "name": "done", "text": "Done", "iconName": "Done", "clicked": { "command": "DoneCommand" } }
+    ]
+  }
+}

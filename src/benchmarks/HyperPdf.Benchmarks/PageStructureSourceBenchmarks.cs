@@ -7,6 +7,8 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Presentation;
 using HyperPdf.Core.Reading;
 using HyperPdf.TestAssets;
+using HyperPdfLibrary.Document;
+using HyperPdfLibrary.Features;
 
 namespace HyperPdf.Benchmarks;
 
@@ -31,14 +33,11 @@ public class PageStructureSourceBenchmarks
     /// <summary>The parts source.</summary>
     private IDocumentPartSource _partSource = null!;
 
-    /// <summary>The transition source.</summary>
-    private IPageTransitionSource _transitionSource = null!;
-
     /// <summary>The semantic source.</summary>
     private IPageSemanticSource _semanticSource = null!;
 
     /// <summary>The transition of the first slide.</summary>
-    private PageTransition? _transition;
+    private PdfPageTransition? _transition;
 
     /// <summary>Opens the documents.</summary>
     [GlobalSetup]
@@ -67,9 +66,8 @@ public class PageStructureSourceBenchmarks
             "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Trans << /S /Split /D 0.5 /Dm /V /M /O >> >>"));
         _accessible = new(AccessibleTestPdf.CreateRich());
         _partSource = DocumentFeature<IDocumentPartSource>.Cast(_parts.Document)!;
-        _transitionSource = DocumentFeature<IPageTransitionSource>.Cast(_slides.Document)!;
         _semanticSource = DocumentFeature<IPageSemanticSource>.Cast(_accessible.Document)!;
-        _transition = _transitionSource.GetTransition(0);
+        _transition = PdfDocumentViewerPreferences.GetPresentation(_slides.Document.Library!, 0);
     }
 
     /// <summary>Closes the documents.</summary>
@@ -90,11 +88,6 @@ public class PageStructureSourceBenchmarks
     /// <returns>The count of threads.</returns>
     [Benchmark]
     public int ReadThreads() => _partSource.GetThreads().Count;
-
-    /// <summary>Reads the transition and timing of the first slide.</summary>
-    /// <returns>Whether the page has a transition.</returns>
-    [Benchmark]
-    public bool ReadTransition() => _transitionSource.GetTransition(0) is not null;
 
     /// <summary>Reads the accessibility items of the first page: fields, annotations and artifacts.</summary>
     /// <returns>The count of items.</returns>

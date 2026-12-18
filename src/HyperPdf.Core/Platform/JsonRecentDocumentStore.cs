@@ -132,7 +132,7 @@ public sealed class JsonRecentDocumentStore : IRecentDocumentStore
     {
         try
         {
-            _ = Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
+            _ = Directory.CreateDirectory(Required.Value(Path.GetDirectoryName(_filePath)));
             var temp = $"{_filePath}.tmp";
             using (var stream = File.Create(temp))
             {

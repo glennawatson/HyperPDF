@@ -9,6 +9,7 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Ocr;
 using HyperPdf.Core.Reactive;
 using HyperPdf.Http.Ocr;
+using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;

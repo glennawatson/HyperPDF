@@ -6,8 +6,9 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
-using System.Security.Cryptography.Pkcs;
 using HyperPdf.Core.Signatures.Signing;
+using HyperPdfLibrary.Signatures;
+using HyperPdfLibrary.Signing;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 
@@ -22,33 +23,6 @@ public sealed class TimestampAuthorityClient : ISignatureTimestamper
 {
     /// <summary>The usual size of a token with the authority's certificate chain, in bytes.</summary>
     private const int UsualTokenSize = 6_000;
-
-    /// <summary>The length of the random nonce that ties a reply to its request.</summary>
-    private const int NonceLength = 8;
-
-    /// <summary>The mask that keeps the nonce positive.</summary>
-    private const byte PositiveMask = 0x7F;
-
-    /// <summary>The object identifier of the SHA-256 digest.</summary>
-    private const string Sha256Oid = "2.16.840.1.101.3.4.2.1";
-
-    /// <summary>The object identifier of the SHA-384 digest.</summary>
-    private const string Sha384Oid = "2.16.840.1.101.3.4.2.2";
-
-    /// <summary>The object identifier of the SHA-512 digest.</summary>
-    private const string Sha512Oid = "2.16.840.1.101.3.4.2.3";
-
-    /// <summary>The object identifier of the SHA3-256 digest.</summary>
-    private const string Sha3x256Oid = "2.16.840.1.101.3.4.2.8";
-
-    /// <summary>The object identifier of the SHA3-384 digest.</summary>
-    private const string Sha3x384Oid = "2.16.840.1.101.3.4.2.9";
-
-    /// <summary>The object identifier of the SHA3-512 digest.</summary>
-    private const string Sha3x512Oid = "2.16.840.1.101.3.4.2.10";
-
-    /// <summary>The object identifier of the SHAKE256 digest.</summary>
-    private const string Shake256Oid = "2.16.840.1.101.3.4.2.12";
 
     /// <summary>How long the authority may take to answer.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);
@@ -88,14 +62,12 @@ public sealed class TimestampAuthorityClient : ISignatureTimestamper
     public IObservable<byte[]> Timestamp(ReadOnlyMemory<byte> hash, SigningDigest digest) =>
         Signal.Defer(() =>
         {
-            var nonce = RandomNumberGenerator.GetBytes(NonceLength);
-            nonce[0] &= PositiveMask;
-            var request = Rfc3161TimestampRequest.CreateFromHash(hash, new Oid(OidOf(digest)), null, nonce, true);
+            var request = PdfTimestampRequest.Create(hash, ToPdfDigest(digest));
             return Signal.Using(
                 () => new ByteArrayContent(request.Encode()),
                 content =>
                 {
-                    content.Headers.ContentType = new("application/timestamp-query");
+                    content.Headers.ContentType = new(PdfTimestampRequest.RequestMediaType);
                     return _api.Stamp(_address.PathAndQuery.TrimStart('/'), content)
                         .SwitchMap(response => Signal.Using(() => response, reply => ReadToken(reply, request)));
                 });
@@ -105,11 +77,11 @@ public sealed class TimestampAuthorityClient : ISignatureTimestamper
     /// <param name="response">The authority's response.</param>
     /// <param name="request">The request that was sent.</param>
     /// <returns>A cold signal giving the DER-encoded token once.</returns>
-    private static IObservable<byte[]> ReadToken(HttpResponseMessage response, Rfc3161TimestampRequest request)
+    private static IObservable<byte[]> ReadToken(HttpResponseMessage response, PdfTimestampRequest request)
     {
         // Reading the body of an HTTP response is the framework's own async API.
         return response.IsSuccessStatusCode
-            ? Signal.FromAsync(token => response.Content.ReadAsByteArrayAsync(token)).Select(reply => request.ProcessResponse(reply, out _).AsSignedCms().Encode())
+            ? Signal.FromAsync(token => response.Content.ReadAsByteArrayAsync(token)).Select(reply => request.ReadResponse(reply))
             : Signal.Throw<byte[]>(new CryptographicException($"The timestamp server answered {(int)response.StatusCode} {response.ReasonPhrase}."));
     }
 
@@ -120,17 +92,17 @@ public sealed class TimestampAuthorityClient : ISignatureTimestamper
     private static ITimestampAuthorityApi CreateApi(string authority) =>
         RefitClients.CreateTimestampAuthorityApi(new() { BaseAddress = new(authority), Timeout = Timeout });
 
-    /// <summary>Gets the object identifier a request names a digest by.</summary>
+    /// <summary>Maps the signing digest to the timestamp request's digest.</summary>
     /// <param name="digest">The digest.</param>
-    /// <returns>The identifier.</returns>
-    private static string OidOf(SigningDigest digest) => digest switch
+    /// <returns>The library digest.</returns>
+    private static PdfDigestMethod ToPdfDigest(SigningDigest digest) => digest switch
     {
-        SigningDigest.Sha384 => Sha384Oid,
-        SigningDigest.Sha512 => Sha512Oid,
-        SigningDigest.Sha3_256 => Sha3x256Oid,
-        SigningDigest.Sha3_384 => Sha3x384Oid,
-        SigningDigest.Sha3_512 => Sha3x512Oid,
-        SigningDigest.Shake256 => Shake256Oid,
-        _ => Sha256Oid,
+        SigningDigest.Sha384 => PdfDigestMethod.Sha384,
+        SigningDigest.Sha512 => PdfDigestMethod.Sha512,
+        SigningDigest.Sha3_256 => PdfDigestMethod.Sha3_256,
+        SigningDigest.Sha3_384 => PdfDigestMethod.Sha3_384,
+        SigningDigest.Sha3_512 => PdfDigestMethod.Sha3_512,
+        SigningDigest.Shake256 => PdfDigestMethod.Shake256,
+        _ => PdfDigestMethod.Sha256,
     };
 }

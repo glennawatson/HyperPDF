@@ -1,0 +1,24 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.LanguageChoiceView",
+  "viewModel": "HyperPdf.ViewModels.Preferences.LanguageChoiceViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Language",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "text": "Choose the language of the viewer. You can change it later in the preferences." },
+          { "type": "ComboBox", "name": "language", "items": { "bind": "Options", "mode": "oneTime" }, "selectedIndex": { "bind": "SelectedIndex", "mode": "twoWay" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "continue", "text": "Continue", "isDefault": true, "dialogAction": "accept" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

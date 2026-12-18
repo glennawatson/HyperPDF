@@ -4,6 +4,7 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Signatures.Signing;
 using HyperPdf.Http.Signatures;
 using ReactiveUI;
@@ -301,7 +302,7 @@ public sealed partial class ValidationDataViewModel : ReactiveObject, ICopyWindo
         // Building the update is CPU work, so it starts on the pool, then the lookups await in the signer, the library's async API.
         // The captures are the choices made when the run started, so a change in the window cannot alter a run in progress.
         var update = action == ValidationAction.AddTimestamp
-            ? _signer.AddDocumentTimestamp(_timestamper!, SigningDigest.Sha256)
+            ? _signer.AddDocumentTimestamp(Required.Value(_timestamper), SigningDigest.Sha256)
             : _signer.AddValidationData(_revocation, includeVri);
 
         return update

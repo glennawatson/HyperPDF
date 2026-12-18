@@ -1,0 +1,45 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.MediaPlayerView",
+  "viewModel": "HyperPdf.ViewModels.Sidebar.MediaPlayerViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Media player",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          {
+            "type": "ImageView",
+            "name": "picture",
+            "height": 360,
+            "description": "The video playing",
+            "isVisible": { "bind": "HasPicture" },
+            "frames": { "bind": "Frames", "mode": "oneTime" },
+            "frameVersion": { "bind": "FrameVersion" }
+          },
+          { "type": "Label", "name": "caption", "text": { "bind": "Caption" }, "isVisible": { "bind": "Caption", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "Slider", "name": "position", "minimum": 0, "maximum": { "bind": "DurationSeconds" }, "value": { "bind": "PositionSeconds" }, "valueChanged": { "command": "SeekToCommand" } },
+          { "type": "Label", "name": "clock", "text": { "bind": "Clock" } },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "Button", "name": "skipBack", "text": "Back 10 seconds", "clicked": { "command": "SkipBackCommand" } },
+              { "type": "Button", "name": "play", "text": "Play", "isDefault": true, "clicked": { "command": "PlayCommand" } },
+              { "type": "Button", "name": "pause", "text": "Pause", "clicked": { "command": "PauseCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "clicked": { "command": "StopCommand" } },
+              { "type": "Button", "name": "skipForward", "text": "Forward 10 seconds", "clicked": { "command": "SkipForwardCommand" } }
+            ]
+          },
+          { "type": "Label", "name": "status", "text": { "bind": "Status" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "close", "text": "Close", "clicked": { "command": "StopCommand" }, "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

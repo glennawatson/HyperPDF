@@ -1,0 +1,38 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.OcrReviewView",
+  "viewModel": "HyperPdf.ViewModels.Preferences.OcrReviewViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Check the recognised words",
+    "dialogResult": { "bind": "Answered" },
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "place", "kind": "heading", "text": { "bind": "PlaceText" } },
+          { "type": "ImageView", "name": "scan", "height": 200, "description": "The word as it looks on the scanned page", "image": { "bind": "Preview", "convert": "HyperPdf.Desktop.Views.PagePictures.ToImage" } },
+          { "type": "Label", "text": "Recognised as" },
+          { "type": "Label", "name": "original", "kind": "heading", "text": { "bind": "Original" } },
+          { "type": "Label", "text": "Correct spelling (leave empty to drop the word)" },
+          { "type": "TextField", "name": "corrected", "columns": 30, "text": { "bind": "Corrected", "mode": "twoWay" } },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "Button", "name": "previous", "text": "Previous word", "clicked": { "command": "PreviousCommand" } },
+              { "type": "Button", "name": "next", "text": "Next word", "clicked": { "command": "NextCommand" } }
+            ]
+          },
+          { "type": "CheckBox", "name": "showAll", "text": "Show every word, not only the uncertain ones", "isChecked": { "bind": "ShowAll", "mode": "twoWay" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "keep", "text": "Keep corrections", "isDefault": true, "clicked": { "command": "KeepCommand" } },
+              { "type": "Button", "name": "discard", "text": "Cancel", "clicked": { "command": "DiscardCommand" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

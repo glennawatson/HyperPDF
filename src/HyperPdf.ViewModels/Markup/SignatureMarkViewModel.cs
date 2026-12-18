@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Geometry;
 using ReactiveUI;
@@ -13,6 +14,7 @@ using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
+using PadStroke = HyperPresentation.Controls.Elements.InkStroke;
 
 namespace HyperPdf.ViewModels.Markup;
 
@@ -159,6 +161,10 @@ public sealed partial class SignatureMarkViewModel : ReactiveObject, IDisposable
     /// <summary>Gets a value indicating whether the user forgot the remembered mark.</summary>
     public bool Forgotten { get; private set; }
 
+    /// <summary>Gets the strokes drawn since the window opened or the drawing was cleared, as the drawing pad shows them.</summary>
+    [Reactive]
+    public partial IReadOnlyList<PadStroke> Strokes { get; private set; } = [];
+
     /// <summary>Gets the interaction asking for a picture file.</summary>
     public Interaction<RxVoid, string?> BrowseImageInteraction { get; } = new();
 
@@ -171,6 +177,21 @@ public sealed partial class SignatureMarkViewModel : ReactiveObject, IDisposable
 
     /// <summary>Gets the name shown for a remembered picture.</summary>
     private static string SavedPictureName => UiText.Get("Remembered picture");
+
+    /// <summary>Adds a stroke the user drew on the drawing pad, which makes the mark a drawn one.</summary>
+    /// <param name="stroke">The stroke, in the pad's pixels.</param>
+    public void Draw(PadStroke stroke)
+    {
+        ArgumentNullException.ThrowIfNull(stroke);
+        var points = new PagePoint[stroke.Points.Length];
+        for (var i = 0; i < points.Length; i++)
+        {
+            points[i] = new(stroke.Points[i].X, stroke.Points[i].Y);
+        }
+
+        Strokes = [.. Strokes, stroke];
+        AddStroke(points);
+    }
 
     /// <summary>Uses a picture already read from a file.</summary>
     /// <param name="image">The picture, or <see langword="null"/> when the file could not be read.</param>
@@ -269,6 +290,7 @@ public sealed partial class SignatureMarkViewModel : ReactiveObject, IDisposable
     {
         _points.Clear();
         _strokeLengths.Clear();
+        Strokes = [];
         Drawing = null;
     }
 
@@ -279,7 +301,7 @@ public sealed partial class SignatureMarkViewModel : ReactiveObject, IDisposable
     private IObservable<RxVoid> ChooseImage() =>
         BrowseImageInteraction.Handle(RxVoid.Default).ToSignal()
             .Where(static path => path is { Length: > 0 })
-            .SwitchMap(path => ReadImage(path!));
+            .SwitchMap(path => ReadImage(Required.Value(path)));
 
     /// <summary>Reads a picture on the pool and uses it on the interface thread.</summary>
     /// <param name="path">The picture file.</param>

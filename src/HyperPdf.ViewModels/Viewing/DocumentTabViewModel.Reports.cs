@@ -46,7 +46,7 @@ public sealed partial class DocumentTabViewModel
         }
 
         return string.Equals(Path.GetExtension(path), extension, StringComparison.OrdinalIgnoreCase)
-            ? CopyFile.WriteSignal(path, $".{Guid.NewGuid():N}.tmp", stream => Signal.FromAsync(token => write(stream, token)), static saved => saved)
+            ? CopyFile.WriteSignal(path, $".{Guid.NewGuid():N}.tmp", stream => Signal.FromAsync(token => write(stream, token), LifetimeToken), static saved => saved)
                 .Do(saved => ShowSavedExport(saved, savedMessage, path))
                 .AsSignal()
             : ExportFailed(UiText.Format("Use the {0} file extension.", extension));

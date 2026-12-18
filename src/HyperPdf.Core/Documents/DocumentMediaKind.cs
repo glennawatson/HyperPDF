@@ -4,7 +4,7 @@
 
 namespace HyperPdf.Core.Documents;
 
-/// <summary>The kinds of annotation that carry sound or video the viewer does not play itself.</summary>
+/// <summary>The kinds of annotation that carry sound, video or 3D models.</summary>
 public enum DocumentMediaKind
 {
     /// <summary>A sound annotation.</summary>
@@ -15,4 +15,7 @@ public enum DocumentMediaKind
 
     /// <summary>A rich media annotation, whose assets hold audio or video.</summary>
     RichMedia = 2,
+
+    /// <summary>A 3D annotation holding an embedded U3D or PRC model.</summary>
+    ThreeD = 3,
 }

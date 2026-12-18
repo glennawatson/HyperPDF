@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
+using HyperPdfLibrary.Editing;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -47,7 +48,7 @@ public sealed partial class DocumentInfoViewModel : ReactiveObject
 
     /// <summary>Makes the edit the window's values describe, with the spaces at either end taken off.</summary>
     /// <returns>The edit.</returns>
-    public DocumentInfoEdit ToEdit() => new(Title.Trim(), Author.Trim(), Subject.Trim(), Keywords.Trim());
+    public PdfMetadataEdit ToEdit() => new() { Title = Title.Trim(), Author = Author.Trim(), Subject = Subject.Trim(), Keywords = Keywords.Trim() };
 
     /// <summary>Closes the window without changing anything.</summary>
     /// <returns><see langword="false"/>.</returns>

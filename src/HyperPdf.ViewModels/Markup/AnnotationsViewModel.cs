@@ -5,6 +5,7 @@
 using System.Buffers;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
@@ -784,7 +785,7 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     private IObservable<RxVoid> PictureStamp() =>
         ChoosePictureInteraction.Handle(RxVoid.Default).ToSignal()
             .Where(static path => path is { Length: > 0 })
-            .SwitchMap(path => LoadPicture(path!));
+            .SwitchMap(path => LoadPicture(Required.Value(path)));
 
     /// <summary>Reads a picture on the pool and chooses it for the stamp tool on the interface thread.</summary>
     /// <param name="path">The picture file.</param>

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.CommentFilterView",
+  "viewModel": "HyperPdf.ViewModels.Markup.AnnotationsViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Filter and sort comments",
+    "children": [
+      {
+        "type": "Grid",
+        "columns": 2,
+        "children": [
+          { "type": "Label", "text": "Words in the comment" },
+          { "type": "TextField", "name": "text", "columns": 30, "text": { "bind": "FilterText", "mode": "twoWay" } },
+          { "type": "Label", "text": "Kind" },
+          { "type": "ComboBox", "name": "type", "items": { "bind": "TypeFilterOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FilterType", "mode": "twoWay" } },
+          { "type": "Label", "text": "Colour" },
+          { "type": "ComboBox", "name": "color", "items": { "bind": "ColorFilterOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FilterColor", "mode": "twoWay" } },
+          { "type": "Label", "text": "Author" },
+          { "type": "ComboBox", "name": "author", "itemList": { "bind": "AuthorOptions", "selected": "FilterAuthor" } },
+          { "type": "Label", "text": "Review status" },
+          { "type": "ComboBox", "name": "review", "items": { "bind": "ReviewFilterOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FilterReview", "mode": "twoWay" } },
+          { "type": "Label", "text": "Sort by" },
+          { "type": "ComboBox", "name": "sort", "items": { "bind": "SortOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "SortOrder", "mode": "twoWay" } }
+        ]
+      },
+      { "type": "Label", "name": "noMatches", "text": "No comments match these choices.", "isVisible": { "bind": "NoMatches" } },
+      {
+        "type": "DialogButtons",
+        "children": [
+          { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "cancel" },
+          { "type": "Button", "name": "clear", "text": "Clear filters", "clicked": { "command": "ClearFilterCommand" } }
+        ]
+      }
+    ]
+  }
+}

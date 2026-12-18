@@ -142,7 +142,7 @@ public sealed partial class DocumentTabViewModel
         return FindReplaceInteraction.Handle(request).ToSignal()
             .SwitchMap(accepted => !accepted || request.Find.Length == 0
                 ? Signal.Return(RxVoid.Default)
-                : Signal.FromAsync(token => ReplaceAllAsync(editor, pageCount, request, token))
+                : Signal.FromAsync(token => ReplaceAllAsync(editor, pageCount, request, token), LifetimeToken)
                     .ObserveOn(RxSchedulers.MainThreadScheduler)
                     .Select(Replaced));
     }

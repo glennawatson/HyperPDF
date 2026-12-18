@@ -1,0 +1,60 @@
+// Copyright (c) Glenn Watson and Contributors. All rights reserved.
+// Glenn Watson and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using HyperCodecs.Images;
+using HyperPresentation.Controls.Elements;
+using HyperPresentation.Controls.Icons;
+using HyperPresentation.Controls.Shapes;
+using HyperPresentation.Controls.Theming;
+using HyperPresentation.Rendering.Cpu;
+using HyperPresentation.Text;
+
+namespace HyperPdf.Desktop.Tests;
+
+/// <summary>Draws layouts with the software backend and saves the pictures beside the tests, so a change to a layout can be seen.</summary>
+internal static class ViewPictures
+{
+    /// <summary>The picture's width in pixels.</summary>
+    internal const int Width = 1280;
+
+    /// <summary>The picture's height in pixels.</summary>
+    internal const int Height = 800;
+
+    /// <summary>Lays out and draws an element tree, then saves the picture.</summary>
+    /// <param name="backend">The software backend to draw on.</param>
+    /// <param name="root">The tree.</param>
+    /// <param name="file">The picture's file name.</param>
+    /// <param name="cancellationToken">Ends the save early.</param>
+    /// <returns>A task that completes when the picture is saved.</returns>
+    internal static Task DrawAsync(CpuRenderBackend backend, IElement root, string file, CancellationToken cancellationToken) =>
+        DrawAsync(backend, root, file, static _ => { }, cancellationToken);
+
+    /// <summary>Lays out an element tree, acts on its host, draws it, then saves the picture.</summary>
+    /// <param name="backend">The software backend to draw on.</param>
+    /// <param name="root">The tree.</param>
+    /// <param name="file">The picture's file name.</param>
+    /// <param name="act">What to do once the tree is laid out, such as pressing keys.</param>
+    /// <param name="cancellationToken">Ends the save early.</param>
+    /// <returns>A task that completes when the picture is saved.</returns>
+    internal static async Task DrawAsync(CpuRenderBackend backend, IElement root, string file, Action<ElementHost> act, CancellationToken cancellationToken)
+    {
+        using var shapes = new ShapeCache(backend.Surfaces);
+        using var text = new FontTextPainter(backend.Surfaces);
+        var palette = SoftPalettes.Light;
+        using var icons = new IconSet(BakeTargets.ForBackend(backend.Kind), shapes);
+        using var host = ElementHost.Attach(root, new(palette, ControlMetrics.Default, shapes, text) { Icons = icons });
+        host.Resize(new(0, 0, Width, Height));
+        _ = ElementLayout.Update(host);
+        act(host);
+        _ = ElementLayout.Update(host);
+        using (var pass = backend.BeginFrame())
+        {
+            pass.Clear(palette.Window.Background);
+            ElementPainter.Paint(pass, host);
+        }
+
+        var image = RedGreenBlueAlphaImage.CopyFromPremultipliedBlueGreenRedAlpha(new(Width, Height), backend.FramePixels, backend.Stride, cancellationToken);
+        await ImageFiles.SaveAsync(Path.Combine(AppContext.BaseDirectory, file), image, cancellationToken);
+    }
+}

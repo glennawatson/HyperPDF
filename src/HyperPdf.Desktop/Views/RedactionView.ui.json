@@ -1,0 +1,45 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.RedactionView",
+  "viewModel": "HyperPdf.ViewModels.Security.RedactionViewModel",
+  "interactions": [
+    { "bind": "SaveInteraction", "files": { "title": "Save the redacted copy as", "save": true, "filters": [ { "name": "PDF documents", "patterns": [ "*.pdf" ] } ] } }
+  ],
+  "root": {
+    "type": "Dialog",
+    "title": "Apply redactions",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
+          { "type": "Label", "name": "summary", "text": { "bind": "Summary", "mode": "oneTime" } },
+          { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "sourceNote", "kind": "information", "message": { "bind": "SourceNote", "mode": "oneTime" } },
+          { "type": "Label", "text": "Pictures under a mark" },
+          { "type": "ComboBox", "name": "images", "itemList": { "bind": "ImageOptions", "text": "Name", "selected": "SelectedImage" } },
+          { "type": "Label", "name": "imagesAbout", "text": { "bind": "SelectedImage.Description" } },
+          { "type": "Label", "text": "Drawings under a mark" },
+          { "type": "ComboBox", "name": "lineArt", "itemList": { "bind": "LineArtOptions", "text": "Name", "selected": "SelectedLineArt" } },
+          { "type": "Label", "name": "lineArtAbout", "text": { "bind": "SelectedLineArt.Description" } },
+          { "type": "CheckBox", "name": "hiddenText", "text": "Remove hidden text under the marks", "isChecked": { "bind": "RemoveHiddenText", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "linksAndComments", "text": "Remove links and comments under the marks", "isChecked": { "bind": "RemoveLinksAndComments", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "metadata", "text": "Remove the title, author and other document details", "isChecked": { "bind": "ScrubMetadata", "mode": "twoWay" } },
+          { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "warning", "kind": "warning", "message": { "bind": "WarningText", "mode": "oneTime" } },
+          { "type": "CheckBox", "name": "understands", "text": "I understand the removed content cannot be brought back", "isChecked": { "bind": "Understands", "mode": "twoWay" } },
+          { "type": "ProgressBar", "name": "progress", "isIndeterminate": true, "isVisible": { "bind": "IsRunning" } },
+          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "error", "kind": "error", "message": { "bind": "Error" } },
+          { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "result", "kind": "success", "message": { "bind": "ResultText" } },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "apply", "text": "Save redacted copy…", "isDefault": true, "clicked": { "command": "ApplyCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "isVisible": { "bind": "IsRunning" }, "clicked": { "command": "CancelCommand" } },
+              { "type": "Button", "name": "close", "text": "Close", "clicked": { "command": "CloseCommand" }, "dialogAction": "cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

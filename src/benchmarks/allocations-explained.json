@@ -1,5 +1,40 @@
 [
   {
+    "type": "HyperPdf.ViewModels.Dialogs.MenuEntry[]",
+    "frame": "HyperPdf.ViewModels.Dialogs.PointMenus.Runnable",
+    "reason": "The array is the menu handed to the page view for one right click, sized once from the entries built for that click, and kept by the view while the menu is open."
+  },
+  {
+    "type": "HyperPresentation.Controls.Sheets.SheetMark[]",
+    "frame": "HyperPdf.ViewModels.Viewing.PageMarkLists.Build",
+    "reason": "The array is the new set of marks handed to the page view, which keeps it and redraws when it is given a different one, so it is made once per change of the search, the words read aloud, the selected text or a dragged box, sized exactly."
+  },
+  {
+    "type": "ZLibStreamHandle",
+    "frame": "HyperPdf.ViewModels.Markup.PageSnapshots.Encode",
+    "reason": "HyperCodecs' PNG encoder opens one zlib stream for each picture it writes and its public API takes no stream to reuse, so a snapshot the reader saves makes one. It is made once per saved picture, never while drawing."
+  },
+  {
+    "type": "System.IO.Compression.DeflateEncoder",
+    "frame": "HyperPdf.ViewModels.Markup.PageSnapshots.Encode",
+    "reason": "The managed wrapper around the zlib stream HyperCodecs' PNG encoder opens for each picture, made once per snapshot the reader saves."
+  },
+  {
+    "type": "System.IO.Compression.ZLibEncoder",
+    "frame": "HyperPdf.ViewModels.Markup.PageSnapshots.Encode",
+    "reason": "The zlib framing over the deflate stream HyperCodecs' PNG encoder opens for each picture, made once per snapshot the reader saves."
+  },
+  {
+    "type": "System.String",
+    "frame": "HyperPdf.ViewModels.Markup.MetadataDifferenceText.Describe",
+    "reason": "The string is the line the comparison list shows for a differing property, the result handed to the caller, made once when the list is filled."
+  },
+  {
+    "type": "System.String",
+    "frame": "HyperPdf.ViewModels.Markup.ReviewHistoryText.Describe",
+    "reason": "The string is the line the review history list shows for a reply, the result handed to the caller, made once when the list is filled."
+  },
+  {
     "type": "System.Byte[]",
     "frame": "HyperPdfLibrary.Export.BmpRasterWriter.Write",
     "reason": "The array is the bitmap file, the result handed to the caller, sized once from the header and the padded rows."
@@ -85,34 +120,44 @@
     "reason": "The picture is the result of the decode, handed to the caller with its pixels."
   },
   {
-    "type": "Entry[System.Int32,HyperPdf.Core.Signatures.Signing.XrefEntry][]",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfRepair.ScanHeaders",
-    "reason": "The table is the rebuilt cross-reference data, one entry for each object found, and the caller keeps it as the file's structure. It is sized once from a count of the obj keywords so it never grows."
+    "type": "HyperPdfLibrary.Features.PdfMeasure",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.ReadMeasure",
+    "reason": "The library returns the viewport's decoded measurement record. The measuring tool caches the resulting scale by page, so this is outside pointer motion and painting."
   },
   {
-    "type": "System.Int32[]",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfRepair.ScanHeaders",
-    "reason": "The buckets of the rebuilt table above, which are part of the returned structure."
+    "type": "HyperPdfLibrary.Features.PdfNumberFormat",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.ReadNumberFormat(",
+    "reason": "The public viewport reader returns each unit and its conversion as a record. The viewer uses this data when the page has no usable scale text."
   },
   {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Core.Signatures.Signing.XrefEntry]",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfRepair.ScanHeaders",
-    "reason": "The rebuilt table, returned to the caller as the file's structure."
+    "type": "HyperPdfLibrary.Features.PdfNumberFormat[]",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.ReadNumberFormats",
+    "reason": "The viewport stores decoded number formats in arrays. The reader has no scale-only API and runs when the tool first measures the page."
   },
   {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,System.Byte[]]",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfStructure..ctor",
-    "reason": "The structure's cache of decoded object streams, part of the structure returned by a rebuild."
+    "type": "System.Collections.Generic.List`1[HyperPdfLibrary.Features.PdfNumberFormat]",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.ReadNumberFormats",
+    "reason": "The package collects the number formats before returning its array. The viewer reads the public result rather than parsing the PDF again."
   },
   {
-    "type": "HyperPdf.Core.Signatures.Signing.PdfStructure",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfReader.Structure",
-    "reason": "The structure is the result of a rebuild: the file, its entries and its trailer, which the caller keeps for signing."
+    "type": "HyperPdfLibrary.Features.PdfViewport[]",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.GetViewports",
+    "reason": "The package returns an array of decoded viewports. The viewer takes the first viewport and caches its scale for that page."
   },
   {
-    "type": "System.Collections.Generic.List`1[System.Int32]",
-    "frame": "HyperPdf.Core.Signatures.Signing.PdfRepair.AddCompressedObjects",
-    "reason": "The numbers of the object streams found, collected once for each rebuild while the entries table is being added to."
+    "type": "HyperPdfLibrary.Features.PdfViewport",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.GetViewports",
+    "reason": "Each decoded viewport is a record returned with its measure. It is not allocated by the frame or pointer-motion paths."
+  },
+  {
+    "type": "System.Collections.Generic.List`1[HyperPdfLibrary.Features.PdfViewport]",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.GetViewports",
+    "reason": "The package collects the viewports before returning its array. The viewer does not construct or copy this list."
+  },
+  {
+    "type": "System.Double[]",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMeasure.ReadPoints",
+    "reason": "The public viewport reader returns coordinates with the measurement data. It has no scale-only call, and the measuring tool only reads it once per page."
   },
   {
     "type": "HyperPdf.Engine.TextBoxFont",
@@ -272,7 +317,7 @@
   {
     "type": "HyperPdfLibrary.PdfException",
     "frame": "HyperPdfLibrary.Filters.PooledBuffer.ThrowSizeLimit()",
-    "reason": "A rejected decompression bomb must throw a fresh domain exception before further output allocation. Returning a status would break that contract; sharing an exception would share mutable throw and stack state across concurrent readers. Successful bounded Flate, LZW and chained decoding sampled zero library bytes on .NET 11; .NET 10 Flate uses allocating framework streams."
+    "reason": "A rejected decompression bomb must throw a fresh domain exception before further output allocation. Returning a status would break that contract; sharing an exception would share mutable throw and stack state across concurrent readers. Successful bounded Flate, LZW and chained decoding sampled zero library bytes."
   },
   {
     "type": "System.SByte[]",
@@ -352,7 +397,7 @@
   {
     "type": "ThreadPoolValueTaskSource",
     "frame": "HyperPdfLibrary.IO.MemoryPdfByteSource.ReadFileAsync(class System.String,value class System.Threading.CancellationToken)",
-    "reason": "Observed in grouped document-open EventPipe measurements on .NET 10/11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
+    "reason": "Observed in grouped document-open EventPipe measurements on .NET 11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
   },
   {
     "type": "HyperPdfLibrary.Structure.XrefTable",
@@ -407,7 +452,7 @@
   {
     "type": "ThreadPoolValueTaskSource",
     "frame": "HyperPdfLibrary.IO.StreamPdfByteSource.ReadInputAsync(int64,value class System.Memory`1<unsigned int8>,value class System.Threading.CancellationToken)",
-    "reason": "Observed in grouped document-open EventPipe measurements on .NET 10/11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
+    "reason": "Observed in grouped document-open EventPipe measurements on .NET 11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
   },
   {
     "type": "HyperPdfLibrary.Objects.PdfArray",
@@ -427,7 +472,7 @@
   {
     "type": "StateMachineBox`1[System.Int32,System.IO.Stream+<ReadAtLeastAsyncCore>d__49]",
     "frame": "HyperPdfLibrary.IO.StreamPdfByteSource.ReadInputAsync(int64,value class System.Memory`1<unsigned int8>,value class System.Threading.CancellationToken)",
-    "reason": "Observed in grouped document-open EventPipe measurements on .NET 10/11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
+    "reason": "Observed in grouped document-open EventPipe measurements on .NET 11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
   },
   {
     "type": "System.Byte[]",
@@ -457,22 +502,22 @@
   {
     "type": "System.Runtime.CompilerServices.Continuation",
     "frame": "HyperPdfLibrary.IO.StreamPdfByteSource.LoadRunAsync(int64,int32,value class System.Threading.CancellationToken)",
-    "reason": "Observed in grouped document-open EventPipe measurements on .NET 10/11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
+    "reason": "Observed in grouped document-open EventPipe measurements on .NET 11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
   },
   {
     "type": "System.Runtime.CompilerServices.Continuation",
     "frame": "HyperPdfLibrary.IO.StreamPdfByteSource.ReadInputAsync(int64,value class System.Memory`1<unsigned int8>,value class System.Threading.CancellationToken)",
-    "reason": "Observed in grouped document-open EventPipe measurements on .NET 10/11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
+    "reason": "Observed in grouped document-open EventPipe measurements on .NET 11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
   },
   {
     "type": "System.Runtime.CompilerServices.Continuation",
     "frame": "HyperPdfLibrary.IO.StreamPdfByteSource.PrefetchAsync(int64,int64,value class System.Threading.CancellationToken)",
-    "reason": "Observed in grouped document-open EventPipe measurements on .NET 10/11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
+    "reason": "Observed in grouped document-open EventPipe measurements on .NET 11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
   },
   {
     "type": "System.Runtime.CompilerServices.Continuation",
     "frame": "HyperPdfLibrary.Document.PdfDocumentReader.OpenWithAsync(class System.String,class HyperPdfLibrary.Document.PdfOpenOptions,value class System.Threading.CancellationToken,value class System.Threading.CancellationToken)",
-    "reason": "Observed in grouped document-open EventPipe measurements on .NET 10/11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
+    "reason": "Observed in grouped document-open EventPipe measurements on .NET 11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
   },
   {
     "type": "System.Object[]",
@@ -482,7 +527,7 @@
   {
     "type": "System.Runtime.CompilerServices.Continuation",
     "frame": "HyperPdfLibrary.Document.PdfDocumentReader.OpenWithAsync(class HyperPdfLibrary.IO.PdfByteSource,bool,class HyperPdfLibrary.Document.PdfOpenOptions,value class System.Threading.CancellationToken,value class System.Threading.CancellationToken)",
-    "reason": "Observed in grouped document-open EventPipe measurements on .NET 10/11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
+    "reason": "Observed in grouped document-open EventPipe measurements on .NET 11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
   },
   {
     "type": "System.Int32[]",
@@ -497,12 +542,12 @@
   {
     "type": "System.Runtime.CompilerServices.Continuation",
     "frame": "HyperPdfLibrary.IO.PdfByteSources.OpenAsync(class System.String,value class HyperPdfLibrary.IO.PdfSourceKind,int64,value class System.Threading.CancellationToken)",
-    "reason": "Observed in grouped document-open EventPipe measurements on .NET 10/11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
+    "reason": "Observed in grouped document-open EventPipe measurements on .NET 11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
   },
   {
     "type": "System.Runtime.CompilerServices.Continuation",
     "frame": "HyperPdfLibrary.IO.MemoryPdfByteSource.ReadFileAsync(class System.String,value class System.Threading.CancellationToken)",
-    "reason": "Observed in grouped document-open EventPipe measurements on .NET 10/11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
+    "reason": "Observed in grouped document-open EventPipe measurements on .NET 11. This runtime state carries an asynchronous I/O operation across suspension; warm cache paths complete without suspension. Removing it by blocking would break the async read contract."
   },
   {
     "type": "System.Byte[]",
@@ -953,11 +998,6 @@
     "type": "<FindPagesAsync>d__",
     "frame": "HyperPdfLibrary.Document.PdfDocumentText.FindPagesAsync",
     "reason": "Each asynchronous enumeration owns its position, cancellation token and active scratch lease. Sharing that mutable iterator would mix concurrent searches. Match containers are value types and builders are owner-pooled."
-  },
-  {
-    "type": "<FindPagesAsync>d__",
-    "frame": "HyperPdf.Benchmarks.HyperPdfAsyncWarmBenchmarks.SearchWarmAsync",
-    "reason": "The product FindPagesAsync iterator constructor is inlined into this benchmark frame. This is the independently owned cancellable search iterator, not Task.Run or parallel benchmark scaffolding."
   },
   {
     "type": "HyperPdfLibrary.Document.NameTreeEntry[]",
@@ -1520,11 +1560,6 @@
     "reason": "The workload deliberately creates and disposes an independent renderer inside measurement. Its public disposal identity and outstanding page/image leases cannot be shared with a different renderer while callers retain references. Warm replay reuses the existing renderer."
   },
   {
-    "type": "HyperPdfLibrary.Rendering.ImageDecode",
-    "frame": "HyperPdf.Benchmarks.ImageDecodeWaitBenchmarks.Contended()",
-    "reason": "The contended workload creates one independently completed image-decode operation inside each measured call. The owner is a reusable work item; its queue coordination does not construct tasks, callbacks or semaphore waiters per operation."
-  },
-  {
     "type": "HyperPdfLibrary.Rendering.PdfPageRenderer",
     "frame": "HyperPdf.Benchmarks.RenderWorkloadBenchmarks.ColdOpenAndRender()",
     "reason": "The workload deliberately creates and disposes an independent renderer inside measurement. Its public disposal identity and outstanding page/image leases cannot be shared with a different renderer while callers retain references. Warm replay reuses the existing renderer."
@@ -2075,7 +2110,7 @@
     "reason": "The first page of each row is part of the returned layout and is read by every later position query."
   },
   {
-    "type": "HyperPdf.Core.Layout.LayoutRect[]",
+    "type": "HyperPresentation.Core.Layout.LayoutRect[]",
     "frame": "HyperPdf.Benchmarks.PdfTextExportBenchmarks.LayoutLeftToRight",
     "reason": "The runtime inlined DocumentLayout.Create into the benchmark method, so the trace names the caller. The array is the layout's page bounds, which the layout returns."
   },
@@ -2088,11 +2123,6 @@
     "type": "HyperPdfLibrary.Objects.PdfStream",
     "frame": "HyperPdf.Benchmarks.HyperPdfIccProfileCacheBenchmarks.NewProfileStream",
     "reason": "The benchmark makes a new profile stream on each call on purpose, to measure the cache's work on a profile it has not seen. The stream is the benchmark's input, not a library allocation."
-  },
-  {
-    "type": "HyperPdfLibrary.Text.TextHitBlock[]",
-    "frame": "HyperPdf.Benchmarks.HyperPdfTextHitBuildBenchmarks.BuildBlocks",
-    "reason": "The runtime inlined HyperPdfLibrary.Text.TextHitTesting.BuildBlocks into the benchmark method, so the trace names the caller. The array is the hit-test index of a text page, built once with the page and then read without allocation."
   },
   {
     "type": "HyperPdfLibrary.Text.TextHitBlock[]",
@@ -2115,7 +2145,7 @@
     "reason": "The string is the HTML or Markdown the caller asked for. The text is pooled until it is complete, so this is the only allocation of the export, and a caller that must avoid it writes a page at a time to a TextWriter."
   },
   {
-    "type": "HyperPdf.Core.Layout.LayoutRect[]",
+    "type": "HyperPresentation.Core.Layout.LayoutRect[]",
     "frame": "HyperPdf.Core.Layout.DocumentLayout.Create",
     "reason": "The page bounds are the returned layout's data, one rectangle for each page. The layout is built once for a document and zoom, then queried without allocation, so the array cannot live in pooled or stack storage."
   },
@@ -2655,16 +2685,6 @@
     "reason": "The parts, threads and their beads are returned data that the caller keeps, and the details text of a part is part of it."
   },
   {
-    "type": "HyperPdf.Core.Forms.Scripting.FormScriptProgram",
-    "frame": "HyperPdf.Core.Forms.Scripting.FormScriptProgram.TryParse",
-    "reason": "The program object is the result of reading a script. It is made once for each script and kept."
-  },
-  {
-    "type": "HyperPdf.Core.Forms.Scripting.Sandbox.SandboxContext",
-    "frame": "HyperPdf.Core.Forms.Scripting.FormScriptProgram.Run",
-    "reason": "One state object for each run of a script. It also serves as the script's event object, so a run makes one object for both."
-  },
-  {
     "type": "HyperPdf.Core.Forms.Scripting.Sandbox.SandboxDocument",
     "frame": "HyperPdf.Core.Forms.Scripting.Sandbox.SandboxContext.Document",
     "reason": "The wrapper for the document object a script names with this. It holds only the form, and is made when the script first uses it."
@@ -2728,11 +2748,6 @@
     "type": "HyperPdf.Core.Forms.Scripting.Sandbox.SandboxToken[]",
     "frame": "HyperPdf.Core.Forms.Scripting.Sandbox.SandboxLexer.Tokenize",
     "reason": "Reading a script builds its tokens and the names and strings in them once for each script. The program keeps the tree, so no run repeats this."
-  },
-  {
-    "type": "HyperPdf.Core.Presentation.PageTransition",
-    "frame": "HyperPdf.Engine.HyperPdfDocumentTransitions.Convert",
-    "reason": "The transition record is the result returned to the caller."
   },
   {
     "type": "HyperPdf.Core.Reading.PageSemanticItem",
@@ -3580,126 +3595,6 @@
     "reason": "The extension and problem names are copied into the arrays of the returned scene. An empty list shares the empty array."
   },
   {
-    "type": "CueReader",
-    "frame": "HyperPdf.Core.Media.SrtCaptions.Parse",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "HyperPdf.Core.Media.CaptionCue",
-    "frame": "HyperPdf.Core.Media.SrtCaptions+CueReader.Close",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "HyperPdf.Core.Media.CaptionCue",
-    "frame": "HyperPdf.Core.Media.SrtCaptions.Parse",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "HyperPdf.Core.Media.CaptionCue[]",
-    "frame": "HyperPdf.Core.Media.SrtCaptions+CueReader.Close",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "HyperPdf.Core.Media.CaptionCue[]",
-    "frame": "HyperPdf.Core.Media.SrtCaptions.Parse",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "System.Char[]",
-    "frame": "HyperPdf.Core.Media.SrtCaptions+CueReader..ctor",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "System.Char[]",
-    "frame": "HyperPdf.Core.Media.SrtCaptions+CueReader.AddWords",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "System.Char[]",
-    "frame": "HyperPdf.Core.Media.SrtCaptions+CueReader.Close",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Core.Media.CaptionCue]",
-    "frame": "HyperPdf.Core.Media.SrtCaptions+CueReader..ctor",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Core.Media.SrtCaptions+CueReader.Close",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Core.Media.SrtCaptions.Parse",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "System.Text.StringBuilder",
-    "frame": "HyperPdf.Core.Media.SrtCaptions+CueReader..ctor",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "System.Text.StringBuilder",
-    "frame": "HyperPdf.Core.Media.SrtCaptions+CueReader.AddWords",
-    "reason": "The captions, their words and the list that holds them are the result of reading a caption file once, when the media opens. A builder for the words of one caption is made once for each file and reused."
-  },
-  {
-    "type": "CallbackNode",
-    "frame": "HyperPdf.Core.Media.MediaPlayerBase.TickAsync",
-    "reason": "The clock that reports the position, the cancellation source and the caption list are made once for each run or file opened, not for a picture."
-  },
-  {
-    "type": "Registrations",
-    "frame": "HyperPdf.Core.Media.MediaPlayerBase.TickAsync",
-    "reason": "The clock that reports the position, the cancellation source and the caption list are made once for each run or file opened, not for a picture."
-  },
-  {
-    "type": "State",
-    "frame": "HyperPdf.Core.Media.MediaPlayerBase.TickAsync",
-    "reason": "The clock that reports the position, the cancellation source and the caption list are made once for each run or file opened, not for a picture."
-  },
-  {
-    "type": "System.Byte[]",
-    "frame": "HyperPdf.Core.Media.FramePump..ctor",
-    "reason": "Two picture buffers and a lock for one player, made when the media opens. Every picture reuses them."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Core.Media.CaptionCue]",
-    "frame": "HyperPdf.Core.Media.MediaPlayerBase.Halt",
-    "reason": "The clock that reports the position, the cancellation source and the caption list are made once for each run or file opened, not for a picture."
-  },
-  {
-    "type": "System.Threading.CancellationTokenSource",
-    "frame": "HyperPdf.Core.Media.MediaPlayerBase.StartRunLocked",
-    "reason": "The clock that reports the position, the cancellation source and the caption list are made once for each run or file opened, not for a picture."
-  },
-  {
-    "type": "System.Threading.Lock",
-    "frame": "HyperPdf.Core.Media.FramePump..ctor",
-    "reason": "Two picture buffers and a lock for one player, made when the media opens. Every picture reuses them."
-  },
-  {
-    "type": "System.Threading.PeriodicTimer",
-    "frame": "HyperPdf.Core.Media.MediaPlayerBase.TickAsync",
-    "reason": "The clock that reports the position, the cancellation source and the caption list are made once for each run or file opened, not for a picture."
-  },
-  {
-    "type": "System.Threading.TimerQueueTimer",
-    "frame": "HyperPdf.Core.Media.MediaPlayerBase.TickAsync",
-    "reason": "The clock that reports the position, the cancellation source and the caption list are made once for each run or file opened, not for a picture."
-  },
-  {
-    "type": "ValueTaskSourceContinuation",
-    "frame": "HyperPdf.Core.Media.MediaPlayerBase.TickAsync",
-    "reason": "The clock that reports the position, the cancellation source and the caption list are made once for each run or file opened, not for a picture."
-  },
-  {
-    "type": "HyperPdf.Core.Media.FramePump",
-    "frame": "HyperPdf.Core.Media.MediaPlayerBase.Opened",
-    "reason": "The clock that reports the position, the cancellation source and the caption list are made once for each run or file opened, not for a picture."
-  },
-  {
     "type": "Entry[System.Int32,HyperPdfLibrary.Objects.PdfStream][]",
     "frame": "HyperPdfLibrary.Optimizing.FontSubsetPlanner.CutPrograms",
     "reason": "The tables of the plan (fonts per program, glyphs per font, programs to cut) are built once for each optimise call on a freshly opened document. They live in the plan state, which the document's services keep and reuse for later calls on the same services."
@@ -4015,17 +3910,17 @@
     "reason": "The list holds one string for each selected page until they are joined, once per copy action."
   },
   {
-    "type": "HyperPdf.Rendering.Skia.SkiaTileBatch",
+    "type": "HyperPresentation.Rendering.Skia.SkiaTileBatch",
     "frame": "HyperPdf.Benchmarks.TileBatchOperationBenchmarks.Build(int32,int32)",
     "reason": "A frame hands the compositor one batch object for the whole page, and the compositor keeps it until the scene is gone, so it cannot be pooled or reused. The tile and flag arrays inside it are rented from the shared pool. The one-batch-per-tile baseline allocates one such object for each tile, which is why the page batch exists."
   },
   {
-    "type": "HyperPdf.Rendering.Skia.SkiaTileBatch",
+    "type": "HyperPresentation.Rendering.Skia.SkiaTileBatch",
     "frame": "HyperPdf.Benchmarks.TileBatchOperationBenchmarks.CompareUnchangedPageOperation",
     "reason": "The comparison builds the current frame's batch the same way a frame does; the compositor retains it, so it cannot be reused. The comparison itself allocates nothing."
   },
   {
-    "type": "HyperPdf.Rendering.Skia.SkiaTileBatch",
+    "type": "HyperPresentation.Rendering.Skia.SkiaTileBatch",
     "frame": "HyperPdf.Benchmarks.SkiaTileBatchRenderBenchmarks.RenderBatch",
     "reason": "A frame builds one batch object for the page and hands it to the compositor, which keeps it until the scene is gone, so it cannot be reused. Drawing the tiles allocates nothing."
   },
@@ -4060,16 +3955,6 @@
     "reason": "A font's glyph state is built once per validation and shared by the glyph and subset rules; it holds the font's tables for the rest of the validation."
   },
   {
-    "type": "System.Collections.Generic.Dictionary`2[System.String,HyperPdf.Core.Forms.Scripting.FormScript]",
-    "frame": "HyperPdf.Engine.HyperPdfDocumentFormScripts.GetScripts",
-    "reason": "The page's scripts are recognised once for each distinct text, which this table of the call remembers. It replaces four recognitions for every field, which allocated far more."
-  },
-  {
-    "type": "Entry[System.String,HyperPdf.Core.Forms.Scripting.FormScript][]",
-    "frame": "HyperPdf.Engine.HyperPdfDocumentFormScripts.GetScripts",
-    "reason": "The table of recognised scripts grows with the distinct script texts on the page."
-  },
-  {
     "type": "System.Single[]",
     "frame": "HyperPdfLibrary.Content.ContentGraphicsState.SetDash",
     "reason": "The dash lengths are kept in the graphics state as an array that is never changed, so a copy is made when the pattern differs from the one in place. Setting the same pattern again allocates nothing."
@@ -4098,11 +3983,6 @@
     "type": "System.Byte[]",
     "frame": "HyperPdfLibrary.Security.PdfSecurityHandler.DecryptAes",
     "reason": "The plain bytes are the returned data of the decrypt, which the caller keeps, so they cannot live in pooled storage."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Core.Forms.Scripting.FormNumbers.Format",
-    "reason": "The formatted number is the returned text, which the caller keeps in the field."
   },
   {
     "type": "",
@@ -4241,11 +4121,6 @@
   },
   {
     "type": "",
-    "frame": "HyperPdf.Benchmarks.HyperPdfAacDecodeBenchmarks.OpenCount",
-    "reason": "The benchmark opens a file, which makes the container objects."
-  },
-  {
-    "type": "",
     "frame": "HyperPdf.Codecs.Ogg.OggContainer.TryOpen",
     "reason": "Probing for an Ogg file reads its first page and makes the objects of a container that is kept only when the file is one."
   },
@@ -4308,11 +4183,6 @@
     "type": "",
     "frame": "HyperPdf.Codecs.Matroska.MatroskaTrackFields.Read",
     "reason": "The fields of a track entry are collected once when the file opens and turned into the track."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Benchmarks.HyperPdfMatroskaBenchmarks.Open",
-    "reason": "The benchmark builds the path of the file it opens."
   },
   {
     "type": "",
@@ -4587,7 +4457,7 @@
   {
     "type": "System.String",
     "frame": "HyperPdfLibrary.Objects.PdfText.Decode",
-    "reason": "The PDF/X report scans the document once and keeps the lists of findings, resources and output intents it reports; the cost is per document, not per object."
+    "reason": "The decoded text becomes a value in the library's public result, such as a measurement ratio or a unit label."
   },
   {
     "type": "System.Collections.Generic.List`1[HyperPdfLibrary.Conformance.PdfXFinding]",
@@ -5081,22 +4951,17 @@
   },
   {
     "type": "System.Byte[]",
-    "frame": "HyperPdf.Rendering.Cpu.CpuPixelSurface..ctor",
+    "frame": "HyperPresentation.Rendering.Cpu.CpuPixelSurface..ctor",
     "reason": "The array is the pixels of a new surface, which is the result. A tile or a piece of window text is drawn into it once and kept, so frames that show it again allocate nothing."
   },
   {
-    "type": "HyperPdf.Rendering.Cpu.CpuPixelSurface",
-    "frame": "HyperPdf.Rendering.Cpu.CpuSurfaceFactory.Create",
+    "type": "HyperPresentation.Rendering.Cpu.CpuPixelSurface",
+    "frame": "HyperPresentation.Rendering.Cpu.CpuSurfaceFactory.Create",
     "reason": "The surface is the result of the call and lives until the tile or text it holds is dropped."
   },
   {
-    "type": "HyperPdf.Viewer.Text.TextRun",
-    "frame": "HyperPdf.Viewer.Text.TextRuns.Draw",
-    "reason": "One record for each piece of window text the first time it is shown. It is kept in the cache, so later frames get it back without allocating."
-  },
-  {
     "type": "System.Single[]",
-    "frame": "HyperPdf.Viewer.Text.CoverageBuffer.Reset",
+    "frame": "HyperPresentation.Text.CoverageBuffer.Reset",
     "reason": "The coverage buffer grows to the largest piece of text drawn so far and is then reused for every piece after it."
   },
   {
@@ -5421,51 +5286,6 @@
   },
   {
     "type": "",
-    "frame": "HyperPdf.Viewer.ViewerSession.FollowTab(",
-    "reason": "Each time a tab is shown the window follows it. ViewerSession.FollowTab registers the window's handlers for the tab's interactions (save as, prompts, form import, print preview) and subscribes to the tab's password, certificate, typing, note, presenting and search status properties through WhenChanged, ObserveOn, SwitchMap and SubscribeSafe. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. The chain ends in this window's controls, so the tab cannot keep it for the next time it is shown as it keeps its redraw and control signals."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.TabRequests.Follow(",
-    "reason": "Each time a tab is shown, TabRequests.Follow registers the window's handlers for the tab's tool interactions (focus settings, text recognition languages, measuring, media, forms and copies) with RegisterHandler and gathers them in a MultipleDisposable. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. Each handler opens a form in this window, so the registrations belong to the window and the tab cannot keep them."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.TabRequests.Copy",
-    "reason": "Each time a tab is shown, TabRequests.Copy registers the window's handler for one of the tab's copy actions with RegisterHandler. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. The handler opens a form in this window, so the registration belongs to the window and the tab cannot keep it."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.ViewerSession.ShowTab(",
-    "reason": "Showing a tab swaps the window's subscriptions to the tab shown before for the new tab's: ViewerSession.ShowTab sets the SwapDisposable that owns what FollowTab and ViewerCanvas.ShowTab subscribe. This object is part of that ReactiveUI.Primitives chain, made once for each tab shown and released when the tab is left."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBindings.Panel(",
-    "reason": "Each time a tab is shown the window's side panel follows the list the tab's panel shows: ChromeBindings.Panel subscribes to the panel's list through SwitchMap and SubscribeSafe. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. It ends in this window's controls, so the tab cannot keep it."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBindings.Tab(",
-    "reason": "Each time a tab is shown the window's controls follow it: ChromeBindings.Tab subscribes to the tab's side panel, annotation and tool state with WhenChanged and SubscribeSafe and gathers the subscriptions in a MultipleDisposable. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. It ends in this window's controls, so the tab cannot keep it."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.JoinTab(",
-    "reason": "Each time a tab is shown the window's controls join it: ViewerChrome.JoinTab replaces the bindings ChromeBindings.Tab made for the tab shown before. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.ViewerCanvas.FollowTab(",
-    "reason": "Each time a tab is shown the page canvas follows it: ViewerCanvas.FollowTab subscribes to the tab's kept redraw and layout signals and to its destinations, page reads, caret mode, page tool and scrolling with SubscribeSafe, and gathers the subscriptions in a MultipleDisposable. The signals behind the redraws are kept by the tab and only followed here. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.ViewerCanvas.ShowTab(",
-    "reason": "Showing a tab ends the page canvas's subscriptions to the tab shown before and starts the new tab's. This object is part of the ReactiveUI.Primitives chain ViewerCanvas.FollowTab makes, released when the tab is left."
-  },
-  {
-    "type": "",
     "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.set_IsSelected(",
     "reason": "Selecting a tab raises its IsSelected property, and the tab's own WhenChanged(IsSelected).DistinctUntilChanged().SwitchMap chain starts the work a selected tab does and ends the work of the tab left. This object is part of that ReactiveUI.Primitives chain and lives while the tab is selected."
   },
@@ -5501,18 +5321,8 @@
   },
   {
     "type": "",
-    "frame": "HyperPdf.Presentation.Canvas.CanvasTabMixins.get_",
-    "reason": "The page canvas follows this state of the tab through one property: WhenChanged, then Skip, Where or AsSignal. With a single property behind it the signal costs no more to make than a kept one would to follow, so it is made each time the tab is shown and not kept. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left."
-  },
-  {
-    "type": "",
     "frame": "HyperPdf.ViewModels.MainViewModel.RaiseWindowTitle(",
     "reason": "Selecting a tab changes the window title, which the main view model raises as a property change for its WhenChanged followers. This object is the event of that ReactiveUI change, made once for each tab selected."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Presentation.Canvas.CanvasViewportMixins.ScrollToPosition(",
-    "reason": "Showing a tab puts the reader back where they were in it. The place is restored once the layout has been measured, so ScrollToPosition keeps it in a delegate until then. It is one delegate for each time a tab is shown."
   },
   {
     "type": "",
@@ -5523,276 +5333,6 @@
     "type": "",
     "frame": "HyperPdf.ViewModels.MainViewModel+<>c.<.ctor>",
     "reason": "Selecting a tab moves the main view model's own WhenChanged(SelectedTab) chains to the new tab. This object is part of one of those ReactiveUI.Primitives chains and lives until another tab is selected."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeBars.",
-    "reason": "Showing another tab changes what the tab strip, the tool bar and the status bar show, so the window lays its controls out again, once for the change and not once a frame. ChromeBars builds the list of controls the painter and the pointer use, and this object is one of those controls or a value its text is made from. The names and widths of the controls are kept between layouts; the controls themselves are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeRow.",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. ChromeRow adds one control to the row being built, and this object is that control. The controls are immutable records the painter compares with the last layout, so reusing them would mean a mutable control list."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeSidebar.",
-    "reason": "Showing another tab makes the window lay its side panel out again for that tab, once for the change and not once a frame. This object is a control of the panel or the measure of its rows. The rows of a tab's page list are kept between layouts; the controls are immutable records the painter compares with the last layout."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeToolBars.",
-    "reason": "Showing another tab makes the window lay out the notice and tool bars that tab shows, once for the change and not once a frame. This object is the list of those bars or one of them."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeLook.<Clone>",
-    "reason": "Laying the controls out again starts from the window's look with the metrics for the window's scale, written as a with expression on the immutable ChromeLook record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeItem.<Clone>",
-    "reason": "Laying the controls out again places each control with a with expression on the immutable ChromeItem record. It is one record for a control in each layout, not for a frame."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.SidebarView.<Clone>",
-    "reason": "Laying the side panel out again records how far it is scrolled and which rows it shows with a with expression on the immutable SidebarView record. It is one small record for each layout, not for a frame."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Layout(",
-    "reason": "Showing another tab makes the window lay its controls out again, once for the change and not once a frame. This object is part of the layout's result, which replaces the one before."
-  },
-  {
-    "type": "HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
-  },
-  {
-    "type": "System.Collections.Generic.Dictionary`2[System.Int32,HyperPdf.Viewer.Chrome.",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
-  },
-  {
-    "type": "System.Int32",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
-  },
-  {
-    "type": "System.Double",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
-  },
-  {
-    "type": "System.String",
-    "frame": "HyperPdf.Viewer.Chrome.PageThumbnails.Get(",
-    "reason": "Showing another tab makes the side panel ask for that tab's page pictures. PageThumbnails keeps the asks of each tab in a small table made the first time the tab's pictures are asked for after the tab is shown. It is made once for each tab shown, not for a frame."
   },
   {
     "type": "",
@@ -5813,11 +5353,6 @@
     "type": "System.Buffers.SharedArrayPoolThreadLocalArray[]",
     "frame": "HyperPdfLibrary.IO.PooledArrays.Return(!!0[]&,int32,bool)",
     "reason": "Opening a document reads its file through a byte source with pooled pages. This object is the source's state for the new file or a buffer the pool had to grow, made once for each document opened."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.TabRequests.FollowWhenMade(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel,class System.Func`2<!!0,class System.IDisposable>)",
-    "reason": "Each time a tab is shown the window waits for the parts of the tab that are made on first use: MadeParts, OfType, Take, SwitchMap and Signal.Using. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. It stands in place of the part and its dialog handlers, which are no longer made for a tab that never uses the part."
   },
   {
     "type": "",
@@ -6050,21 +5585,6 @@
     "reason": "The first time a tab is shown it makes the signal of its control changes: a Merge of WhenChanged over what the tool bar, the marking bar and the side panel show, kept connected by the tab. This object is part of that ReactiveUI.Primitives chain, made once for the tab and reused each time it is shown again."
   },
   {
-    "type": "",
-    "frame": "HyperPdf.Presentation.Canvas.CanvasTabMixins+<>c.<get_MarkRedraws>b__4_0(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "The first time a tab is shown it makes the signals of its redraws and layout settings: Merges of WhenChanged over what the page canvas draws, kept connected by the tab. This object is part of one of those ReactiveUI.Primitives chains, made once for the tab and reused each time it is shown again."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Presentation.Canvas.CanvasTabMixins+<>c.<get_LayoutSettingsChanges>b__6_0(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "The first time a tab is shown it makes the signals of its redraws and layout settings: Merges of WhenChanged over what the page canvas draws, kept connected by the tab. This object is part of one of those ReactiveUI.Primitives chains, made once for the tab and reused each time it is shown again."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Presentation.Canvas.CanvasTabMixins+<>c.<get_CanvasRedraws>b__5_0(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "The first time a tab is shown it makes the signals of its redraws and layout settings: Merges of WhenChanged over what the page canvas draws, kept connected by the tab. This object is part of one of those ReactiveUI.Primitives chains, made once for the tab and reused each time it is shown again."
-  },
-  {
     "type": "System.Collections.Generic.List`1[HyperPdf.Core.Annotations.AnnotationChange]",
     "frame": "HyperPdf.Core.Annotations.AnnotationHistory..ctor()",
     "reason": "Opening a document makes the tab's history of annotation edits, for undo. It is made once for each tab opened."
@@ -6091,18 +5611,13 @@
   },
   {
     "type": "System.Func`2[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid],ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
     "type": "",
     "frame": "HyperPdf.ViewModels.Viewing.TabFileWatch..ctor(class HyperPdf.Core.Documents.FolderWatches)",
     "reason": "Opening a document starts watching its file for changes made outside the viewer, through the shared folder watch: Publish, RefCount and Throttle. This object is part of that ReactiveUI.Primitives chain, made once for each tab opened."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.ViewModels.Sidebar.DocumentMediaViewModel..ctor(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel,class HyperPdf.Core.Media.MediaPlaybackFactory)",
-    "reason": "Opening a document makes the view models of the side panel lists the tab reads to show the document: layers, attachments and media. The constructor makes the list's ReactiveCommands and WhenChanged chains. This object is that state or part of one of those ReactiveUI.Primitives chains, made once for each tab opened and kept until the tab closes."
   },
   {
     "type": "",
@@ -6121,7 +5636,7 @@
   },
   {
     "type": "System.Func`2[System.Collections.Generic.IEnumerator`1[System.IObservable`1[ReactiveUI.Primitives.RxVoid]],System.IObservable`1[ReactiveUI.Primitives.RxVoid]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6131,7 +5646,7 @@
   },
   {
     "type": "System.Func`1[System.Collections.Generic.IEnumerator`1[System.IObservable`1[ReactiveUI.Primitives.RxVoid]]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6151,7 +5666,7 @@
   },
   {
     "type": "System.Func`2[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid],System.Boolean]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6171,7 +5686,7 @@
   },
   {
     "type": "System.Func`1[System.IObservable`1[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid]]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6250,11 +5765,6 @@
     "reason": "Opening a document reads the text of its first page to find web links for the reader. This object is the page's text, its styles or the parser's scratch, made once for each page whose links are read."
   },
   {
-    "type": "",
-    "frame": "HyperPdf.Viewer.ViewerSession.FocusOn(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "Each time a tab is shown the window follows whether focus mode is on, without making the tab's focus mode: MadeParts, OfType, Take, SwitchMap and StartWith. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left."
-  },
-  {
     "type": "System.Threading.Lock",
     "frame": "HyperPdf.Engine.HyperPdfDocument..ctor(class HyperPdfLibrary.Document.PdfDocument,class System.String,class System.TimeProvider,class System.Lazy`1<class HyperPdf.Engine.TextBoxFontState>)",
     "reason": "Opening a document opens it in the engine: the file is read with asynchronous I/O and wrapped in the document the viewer uses. This object is that document, its state or the continuation of that asynchronous open, made once for each document opened."
@@ -6266,7 +5776,7 @@
   },
   {
     "type": "TakeWhileSignal`1[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6281,7 +5791,7 @@
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.RepeatSourceSignal`1[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6291,7 +5801,7 @@
   },
   {
     "type": "ReactiveUI.Primitives.Signals.MapSignal`2[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid],ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6301,7 +5811,7 @@
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.UseSignal`2[System.Collections.Generic.IEnumerator`1[System.IObservable`1[ReactiveUI.Primitives.RxVoid]],ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence.Concat(class System.Collections.Generic.IEnumerable`1<class System.IObservable`1<!!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6361,7 +5871,7 @@
   },
   {
     "type": "<>c__0`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid]..cctor()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid]..cctor()",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6371,7 +5881,7 @@
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.DeferSignal`1[HyperPdf.Core.Reactive.SequenceStep`1[ReactiveUI.Primitives.RxVoid]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6396,7 +5906,7 @@
   },
   {
     "type": "<>c__DisplayClass0_0`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6466,7 +5976,7 @@
   },
   {
     "type": "System.String",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
   },
   {
@@ -6503,11 +6013,6 @@
     "type": "",
     "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.Owned(",
     "reason": "A part the tab makes on first use is handed to the tab's lifetime, which releases it when the tab closes. This object is room the list of what the tab owns takes as it grows, made a few times for each tab opened."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.TabRequests.FollowParts(class HyperPdf.Viewer.Chrome.ViewerChrome,class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "Each time a tab is shown the window subscribes once to the parts the tab makes on first use, and answers the questions of each part from when it is made: SubscribeSafe over the tab's MadeParts signal, with the registrations gathered in a MultipleDisposable. This object is part of that ReactiveUI.Primitives chain and lives until the tab is left. It stands in place of the parts themselves and their dialog handlers, which are no longer made for a tab that never uses them."
   },
   {
     "type": "",
@@ -6616,27 +6121,27 @@
   },
   {
     "type": "System.Func`3[System.IObserver`1[ReactiveUI.Primitives.RxVoid],System.IDisposable,System.IDisposable]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "System.Action",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "System.Threading.Lock",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Disposables.SingleDisposable",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Disposables.MultipleDisposable",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6651,7 +6156,7 @@
   },
   {
     "type": "System.Action`1[System.Exception]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6661,12 +6166,12 @@
   },
   {
     "type": "System.Action`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.GuardedWitness`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6676,17 +6181,17 @@
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.EmptyWitness`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ChainCoordinator`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "TakeUntilCoordinator[ReactiveUI.Primitives.RxVoid,ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6716,12 +6221,12 @@
   },
   {
     "type": "DelegateWorkItem`1[System.ValueTuple`3[System.ValueTuple`2[ReactiveUI.Primitives.Advanced.RecoverSignal`2[ReactiveUI.Primitives.RxVoid,System.OperationCanceledException],System.IObserver`1[ReactiveUI.Primitives.RxVoid]],ReactiveUI.Primitives.Disposables.SingleDisposable,System.Func`2[System.ValueTuple`2[ReactiveUI.Primitives.Advanced.RecoverSignal`2[ReactiveUI.Primitives.RxVoid,System.OperationCanceledException],System.IObserver`1[ReactiveUI.Primitives.RxVoid]],System.IDisposable]]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "CallbackNode",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6731,12 +6236,12 @@
   },
   {
     "type": "Registrations",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.TapWitness`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6751,7 +6256,7 @@
   },
   {
     "type": "System.IObservable`1[ReactiveUI.Primitives.RxVoid][]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6761,22 +6266,22 @@
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.FromAsyncExternalCancellation`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.FromAsyncSubscription`1[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.AsyncSubscriptionLifetime",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "System.Threading.CancellationTokenSource",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6786,12 +6291,12 @@
   },
   {
     "type": "Finally[ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "RecoverWitness[ReactiveUI.Primitives.RxVoid,System.OperationCanceledException]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6801,7 +6306,7 @@
   },
   {
     "type": "System.Collections.Generic.Queue`1[System.IObservable`1[ReactiveUI.Primitives.RxVoid]]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6831,22 +6336,22 @@
   },
   {
     "type": "ReactiveUI.Primitives.Disposables.ActionDisposable",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "TakeUntilSourceWitness[ReactiveUI.Primitives.RxVoid,ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "TakeUntilOtherWitness[ReactiveUI.Primitives.RxVoid,ReactiveUI.Primitives.RxVoid]",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
     "type": "<>c__DisplayClass23_0",
-    "frame": "HyperPdf.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
+    "frame": "HyperPresentation.Core.Reactive.LazySequence+Walk`1[ReactiveUI.Primitives.RxVoid].Advance()",
     "reason": "Each step of the walk subscribes to the signal the sequence gives. The objects here are the ones the operators inside that signal make when they are subscribed to: their coordinators, disposables, delegates and locks. The callers build one signal for each page, file or request, so the walk only runs them and makes none of these itself."
   },
   {
@@ -6896,66 +6401,6 @@
   },
   {
     "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuBarMenus.",
-    "reason": "A menu's entries are made when the menu opens, from what the document allows at that moment: which entries can be chosen and which are ticked. It is one set of entries for each opening, not for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ToolMenus.",
-    "reason": "A menu's entries are made when the menu opens, from what the document allows at that moment: which entries can be chosen and which are ticked. It is one set of entries for each opening, not for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MainMenu.",
-    "reason": "A menu's entries are made when the menu opens, from what the document allows at that moment: which entries can be chosen and which are ticked. It is one set of entries for each opening, not for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ChromeText.WithoutAccessMark",
-    "reason": "The words of each entry are copied once without the access mark when a menu is shown, and the menu names once when the menu bar is laid out again. Nothing is copied for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuOverlays.Headers",
-    "reason": "The words of each entry are copied once without the access mark when a menu is shown, and the menu names once when the menu bar is laid out again. Nothing is copied for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuOverlays.AddEntry",
-    "reason": "Each row of an open menu is one immutable ChromeItem in each layout of the menu, made when the menu opens or the keyboard moves in it. Nothing is made for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuOverlays.AddRightDecoration",
-    "reason": "Each row of an open menu is one immutable ChromeItem in each layout of the menu, made when the menu opens or the keyboard moves in it. Nothing is made for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuOverlays.Open",
-    "reason": "Opening a menu makes its input signal, the state that follows the keys and presses, and the subscriptions that run the chosen entry and close the menu. They live while the menu is open and are let go when it closes."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.OverlayStates.Track",
-    "reason": "Opening a menu makes its input signal, the state that follows the keys and presses, and the subscriptions that run the chosen entry and close the menu. They live while the menu is open and are let go when it closes."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.Show",
-    "reason": "Opening a menu makes its input signal, the state that follows the keys and presses, and the subscriptions that run the chosen entry and close the menu. They live while the menu is open and are let go when it closes."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.ViewerChrome.ReleaseRetired",
-    "reason": "Opening a menu makes its input signal, the state that follows the keys and presses, and the subscriptions that run the chosen entry and close the menu. They live while the menu is open and are let go when it closes."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Viewer.Chrome.MenuState.<Clone>",
-    "reason": "Each key or press in an open menu makes the next immutable state of the menu. It is one record for each key or press a person makes."
-  },
-  {
-    "type": "",
     "frame": "HyperPdf.Engine.HyperPdfPageManager.Apply",
     "reason": "Each edit is a cold signal over the edit's task. The signal, its closure and the task are made once for an edit a person asks for, not for a frame."
   },
@@ -6981,36 +6426,6 @@
   },
   {
     "type": "",
-    "frame": "HyperPdf.Engine.HyperPdfDocumentInfoEditorService.SetInfo",
-    "reason": "Each edit is a cold signal over the edit's task. The signal, its closure and the task are made once for an edit a person asks for, not for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Engine.HyperPdfDocumentInfoEditorService+",
-    "reason": "Each edit is a cold signal over the edit's task. The signal, its closure and the task are made once for an edit a person asks for, not for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Engine.HyperPdfDocumentInfoEditorService.Apply",
-    "reason": "The edit's arguments are passed to the library as one record for the edit a person asks for."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Engine.HyperPdfAttachmentEditorService.AddAttachment",
-    "reason": "Each edit is a cold signal over the edit's task. The signal, its closure and the task are made once for an edit a person asks for, not for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Engine.HyperPdfAttachmentEditorService+",
-    "reason": "Each edit is a cold signal over the edit's task. The signal, its closure and the task are made once for an edit a person asks for, not for a frame."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.Engine.HyperPdfAttachmentEditorService.Add",
-    "reason": "The edit's arguments are passed to the library as one record for the edit a person asks for."
-  },
-  {
-    "type": "",
     "frame": "HyperPdf.Benchmarks.HyperPdfEditingToolBenchmarks.",
     "reason": "The benchmark waits for the edit and its undo with ToTask, which makes a task and its subscription for each operation. This is the benchmark's own waiting, not the editor's."
   },
@@ -7018,5 +6433,20 @@
     "type": "",
     "frame": "HyperPdf.Benchmarks.HyperPdfPageManagementBenchmarks.ApplyAndUndo",
     "reason": "The benchmark waits for the edit and its undo with ToTask, which makes a task and its subscription for each operation. This is the benchmark's own waiting, not the editor's."
+  },
+  {
+    "type": "System.Byte[]",
+    "frame": "HyperPdf.ViewModels.Sidebar.PagePictureRender.Render(class HyperPdf.Core.Documents.IDocument,int32,class HyperPdf.Core.Rendering.PageTone,value class System.Threading.CancellationToken)",
+    "reason": "The array is the small picture of one page: the pixels the page is drawn into. The page list's tile keeps it and the view makes a surface from it, so it cannot be a rented buffer that is handed back. It is made once for each page the reader scrolls into view, off the UI thread, and let go when the tile is dropped."
+  },
+  {
+    "type": "HyperPresentation.Controls.Elements.ImagePixels",
+    "frame": "HyperPdf.ViewModels.Sidebar.PagePictureRender.Render(class HyperPdf.Core.Documents.IDocument,int32,class HyperPdf.Core.Rendering.PageTone,value class System.Threading.CancellationToken)",
+    "reason": "The record is the picture handed to the page list's tile, which the view reads when it draws. It is made once for each page the reader scrolls into view, with the pixel array above."
+  },
+  {
+    "type": "HyperPresentation.Controls.Theming.ControlPalette",
+    "frame": "HyperPresentation.Controls.Theming.ControlPalette.<Clone>$()",
+    "reason": "The record is the window's colours for one colour scheme: one copy of the toolkit's palette of the scheme's brightness with the scheme's colours on it. It is made once each time the reader changes the colour scheme, never while drawing."
   }
 ]

@@ -24,7 +24,7 @@ var root = ScriptProcess.Root();
 
 var rid = args[0];
 
-if (rid is not ("linux-x64" or "linux-arm64" or "win-x64" or "win-arm64" or "osx-x64" or "osx-arm64"))
+if (rid is not ("linux-x64" or "linux-arm64" or "win-x64" or "win-arm64" or "osx-arm64"))
 {
     throw new ArgumentException("Unsupported runtime identifier.");
 }
@@ -59,8 +59,6 @@ string[] arguments = [
     Path.Combine(root, "src", head, $"{head}.csproj"),
     "-c",
     "Release",
-    "-f",
-    "net11.0",
     "-r",
     rid,
     "-o",
@@ -93,6 +91,40 @@ foreach (var directory in Directory.EnumerateDirectories(output, "*.dSYM"))
     }
 
     Directory.Move(directory, target);
+}
+
+// The build writes the system's desktop files beside the program. Each package brings its own, so none of them ships.
+var described = Path.Combine(output, "share");
+
+if (Directory.Exists(described))
+{
+    Directory.Delete(described, true);
+}
+
+foreach (var registration in Directory.EnumerateFiles(output, "*.reg"))
+{
+    File.Delete(registration);
+}
+
+// The build writes the macOS bundle around the published program, symbols included; they were kept above.
+var bundle = Path.Combine(output, "Hyper PDF Viewer.app");
+
+if (Directory.Exists(bundle))
+{
+    foreach (var file in Directory.EnumerateFiles(bundle, "*", SearchOption.AllDirectories))
+    {
+        if (Path.GetExtension(file) is ".dbg" or ".pdb")
+        {
+            File.Delete(file);
+        }
+    }
+
+    var resources = Path.Combine(bundle, "Contents", "Resources");
+    foreach (var directory in Directory.EnumerateDirectories(resources, "*.dSYM"))
+    {
+        Directory.Delete(directory, true);
+        File.Delete(Path.Combine(bundle, "Contents", "MacOS", Path.GetFileName(directory)));
+    }
 }
 
 Console.WriteLine($"Published {rid} to {output}");

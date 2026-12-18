@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using HyperPdf.Core;
 using HyperPdf.Core.Signatures.Signing;
 using ReactiveUI;
 using ReactiveUI.Binding;
@@ -389,7 +390,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
         var suggested = $"{Path.GetFileNameWithoutExtension(FileName)}-to-sign.bin";
         return SaveToSignInteraction.Handle(suggested).ToSignal()
             .Where(static path => path is { Length: > 0 })
-            .SwitchMap(path => WriteToSign(path!, pending.SignedAttributes));
+            .SwitchMap(path => WriteToSign(Required.Value(path), pending.SignedAttributes));
     }
 
     /// <summary>Writes the bytes to sign on the pool.</summary>
@@ -442,7 +443,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
             .Where(static path => path is { Length: > 0 })
             .SwitchMap(answerPath => SaveCopyInteraction.Handle(suggested).ToSignal()
                 .Where(static path => path is { Length: > 0 })
-                .SwitchMap(path => Complete(pending, answerPath!, path!)));
+                .SwitchMap(path => Complete(pending, Required.Value(answerPath), Required.Value(path))));
     }
 
     /// <summary>Reads the signer's answer, finishes the signature and writes the signed copy.</summary>

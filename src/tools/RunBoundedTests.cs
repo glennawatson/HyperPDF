@@ -9,7 +9,7 @@
 using System.Globalization;
 using HyperPdf.Scripts;
 
-const string usage = "Usage: RunBoundedTests.cs <project or solution> <net10.0, net11.0 or all> <results> <test timeout, e.g. 25m> <process timeout, e.g. 00:28:00>."
+const string usage = "Usage: RunBoundedTests.cs <project or solution> <net11.0 or all> <results> <test timeout, e.g. 25m> <process timeout, e.g. 00:28:00>."
     + " Build the target first. Solution diagnostics stay in the test hosts' default TestResults directories.";
 
 const int usageError = 2;
@@ -27,7 +27,7 @@ if (args is ["--help"])
 if (args is not [var project, var framework, var results, var testTimeout, var processTimeout]
     || !TimeSpan.TryParse(processTimeout, CultureInfo.InvariantCulture, out var maximum)
     || maximum <= TimeSpan.Zero
-    || framework is not ("net10.0" or "net11.0" or "all"))
+    || framework is not ("net11.0" or "all"))
 {
     Console.Error.WriteLine(usage);
     return usageError;

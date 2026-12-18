@@ -13,8 +13,7 @@ namespace HyperPdf.Benchmarks;
 /// <summary>
 /// Measures what the "Save optimised copy" adapter adds on top of <see cref="PdfOptimizer"/>: the same small document is
 /// optimised through the library directly (the baseline) and through <see cref="HyperPdfDocument"/>'s
-/// <see cref="IDocumentOptimizer"/>, and the settings and report mapping run on their own. The engine's own cost is in
-/// <see cref="HyperPdfOptimizerBenchmarks"/>.
+/// <see cref="IDocumentOptimizer"/>, and the settings and report mapping run on their own.
 /// </summary>
 public class HyperPdfOptimizeCopyBenchmarks
 {

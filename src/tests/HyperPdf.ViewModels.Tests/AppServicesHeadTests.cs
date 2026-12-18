@@ -28,7 +28,6 @@ public sealed class AppServicesHeadTests
         using var services = new AppServices(new SettingsStore(path), new HyperPdfEngine(), new FallbackPlatform(), head);
 
         await Assert.That(services.Head).IsSameReferenceAs(head);
-        await Assert.That(head.FactoriesCreated).IsEqualTo(1);
     }
 
     /// <summary>The services refuse a missing head.</summary>

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.MeasureBarView",
+  "viewModel": "HyperPdf.ViewModels.Markup.MeasureViewModel",
+  "icons": {
+    "Add": { "file": "../Icons/Add.svg" },
+    "Area": { "file": "../Icons/Area.svg" },
+    "Close": { "file": "../Icons/Close.svg" },
+    "Done": { "file": "../Icons/Done.svg" },
+    "Perimeter": { "file": "../Icons/Perimeter.svg" },
+    "Ruler": { "file": "../Icons/Ruler.svg" }
+  },
+  "root": {
+    "type": "WrapPanel",
+    "isVisible": { "bind": "IsOn" },
+    "children": [
+      { "type": "Label", "name": "status", "text": { "bind": "Status" } },
+      { "type": "ToolButton", "name": "distance", "text": "Distance", "iconName": "Ruler", "showText": true, "isToggle": true, "isChecked": { "bind": "IsDistance", "mode": "twoWay" } },
+      { "type": "ToolButton", "name": "perimeter", "text": "Perimeter", "iconName": "Perimeter", "showText": true, "isToggle": true, "isChecked": { "bind": "IsPerimeter", "mode": "twoWay" } },
+      { "type": "ToolButton", "name": "area", "text": "Area", "iconName": "Area", "showText": true, "isToggle": true, "isChecked": { "bind": "IsArea", "mode": "twoWay" } },
+      { "type": "TextField", "name": "scale", "columns": 14, "placeholder": "Scale", "text": { "bind": "ScaleText", "mode": "twoWay" }, "error": { "bind": "ScaleError" } },
+      { "type": "Button", "name": "keep", "text": "Keep as a mark", "iconName": "Add", "clicked": { "command": "KeepCommand" } },
+      { "type": "Button", "name": "clear", "text": "Clear", "iconName": "Close", "clicked": { "command": "ClearCommand" } },
+      { "type": "Button", "name": "done", "text": "Done", "iconName": "Done", "clicked": { "command": "DoneCommand" } }
+    ]
+  }
+}

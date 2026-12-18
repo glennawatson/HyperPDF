@@ -396,13 +396,14 @@ public sealed partial class AnnotationsViewModel
     private bool SetAnnotationStatus(AnnotationStatusChoice choice) => SetStatus(choice.Annotation, choice.State);
 
     /// <summary>Chooses a colour by its name, such as "Yellow" or "Dark blue", and gives it to the picked annotation.</summary>
-    /// <param name="name">The name.</param>
+    /// <param name="name">The name, in English or in the interface language.</param>
     [ReactiveCommand]
     private void SetColor(string name)
     {
         foreach (var (colorName, color) in AnnotationColors.All)
         {
-            if (!string.Equals(UiText.Get(colorName), name, StringComparison.Ordinal))
+            // A menu passes the English name; a toolbar passes the name it shows.
+            if (!string.Equals(colorName, name, StringComparison.Ordinal) && !string.Equals(UiText.Get(colorName), name, StringComparison.Ordinal))
             {
                 continue;
             }
