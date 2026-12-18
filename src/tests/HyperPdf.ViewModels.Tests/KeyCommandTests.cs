@@ -123,6 +123,27 @@ public sealed class KeyCommandTests
         await Assert.That(tab.PageCount).IsEqualTo(Pages);
     }
 
+    /// <summary>Verifies that the keys that switch a tool on reach the tool: Focus Mode, content editing and Read Aloud each change their state.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ToolKeys_SwitchTheirTools()
+    {
+        using var test = new TestServices();
+        using var main = new MainViewModel(test.Services);
+        var tab = await OpenAsync(test, main, "tool-keys.pdf");
+
+        Run(tab.ToggleFocusModeCommand);
+        var focus = tab.FocusMode.IsOn;
+        Run(tab.ToggleContentEditingCommand);
+        var editing = tab.ContentEdit.IsEditing;
+        Run(tab.ToggleFillAndSignCommand);
+        Run(tab.ToggleReadAloudCommand);
+
+        await Assert.That(focus).IsTrue();
+        await Assert.That(editing).IsTrue();
+        await Assert.That(tab.ReadAloud.IsOpen).IsTrue();
+    }
+
     /// <summary>Verifies that undo and redo run when there is nothing to take back.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
