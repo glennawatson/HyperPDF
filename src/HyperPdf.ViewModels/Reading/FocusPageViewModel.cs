@@ -104,7 +104,7 @@ public sealed partial class FocusPageViewModel : ReactiveObject
     private IObservable<RxVoid> StartLoad() =>
         _reading() is not { } reading || Interlocked.CompareExchange(ref _state, Loading, Unloaded) != Unloaded
             ? Signal.Return(RxVoid.Default)
-            : Signal.Start(() => reading.GetPage(PageIndex), TaskPoolSequencer.Default)
+            : Signal.Start(() => reading.TryGetPage(PageIndex), TaskPoolSequencer.Default)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Select(Show)
                 .Catch<RxVoid, Exception>(Release);
