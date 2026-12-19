@@ -21,6 +21,12 @@ public static class TextValues
     /// <returns><see langword="true"/> when the text is not null or empty.</returns>
     public static bool HasText(string? text) => !string.IsNullOrEmpty(text);
 
+    /// <summary>Gets whether there is no text, so a hint shows until there is something to say.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns><see langword="true"/> when the text is null or empty.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool HasNoText(string? text) => string.IsNullOrEmpty(text);
+
     /// <summary>Gets whether there is a document to show, so its pane takes no room without one.</summary>
     /// <param name="tab">The document's view model.</param>
     /// <returns><see langword="true"/> when there is one.</returns>

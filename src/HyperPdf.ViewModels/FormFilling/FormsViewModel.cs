@@ -70,6 +70,9 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
     /// <summary>The words the reader chose to keep, read on first use.</summary>
     private HashSet<string>? _keptWords;
 
+    /// <summary>The spelling of the text in the open editor, or <see langword="null"/> before one is shown.</summary>
+    private SpellingHelpViewModel? _spelling;
+
     /// <summary>Initializes a new instance of the <see cref="FormsViewModel"/> class.</summary>
     /// <param name="owner">The owning tab.</param>
     public FormsViewModel(DocumentTabViewModel owner)
@@ -152,6 +155,9 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
 
     /// <summary>Gets a value indicating whether typed text is checked: the reader wants it and a dictionary was found.</summary>
     public bool ChecksSpelling => _owner.Services.Settings.CheckSpelling && _owner.Services.SpellChecker.IsAvailable;
+
+    /// <summary>Gets the spelling of the text in the open editor, made when an editor first shows it.</summary>
+    public SpellingHelpViewModel Spelling => _spelling ??= new(this, this.WhenChanged(static f => f.EditText), text => EditText = text);
 
     /// <summary>Gets the document's form filler, or <see langword="null"/>.</summary>
     private IFormFiller? Filler => _owner.Notices.InteractionBlocked ? null : DocumentFeature<IFormFiller>.Get(_owner.TryGetDocument());
@@ -254,6 +260,7 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
     {
         _pageTurns.Dispose();
         _openField.Dispose();
+        _spelling?.Dispose();
     }
 
     /// <summary>Runs the actions a page does when it opens.</summary>
@@ -430,13 +437,6 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         SpellingWords.FindMisspelled(text, _owner.Services.SpellChecker, IgnoredWords(), output);
     }
 
-    /// <summary>Gets corrections for the misspelled word at a place in the editor's text.</summary>
-    /// <param name="index">A character index in <see cref="EditText"/>.</param>
-    /// <param name="suggestions">Receives the corrections, after it is cleared; it stays empty when the word is spelled correctly or there is none.</param>
-    /// <param name="word">The word found there, or an empty range.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SuggestAt(int index, List<string> suggestions, out TextRange word) => SuggestIn(EditText, index, suggestions, out word);
-
     /// <summary>Gets corrections for the misspelled word at a place in any text, such as the words of a text box on the page.</summary>
     /// <param name="text">The text.</param>
     /// <param name="index">A character index in <paramref name="text"/>.</param>
@@ -459,20 +459,6 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         {
             checker.Suggest(spelled, suggestions);
         }
-    }
-
-    /// <summary>Replaces a word in the editor's text with a correction.</summary>
-    /// <param name="word">The word's place.</param>
-    /// <param name="replacement">The correction.</param>
-    public void ReplaceWord(TextRange word, string replacement)
-    {
-        ArgumentNullException.ThrowIfNull(replacement);
-        if (word.Start < 0 || word.Start + word.Length > EditText.Length)
-        {
-            return;
-        }
-
-        EditText = string.Concat(EditText.AsSpan(0, word.Start), replacement, EditText.AsSpan(word.Start + word.Length));
     }
 
     /// <summary>Keeps a word as it is spelled, here and in every field from now on.</summary>
@@ -965,18 +951,6 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         Choosing = null;
         _ = CommitAndMove(false);
     }
-
-    /// <summary>Replaces a misspelled word with the chosen correction.</summary>
-    /// <param name="fix">The word and its correction.</param>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Correct(SpellingFix fix) => ReplaceWord(fix.Word, fix.Replacement);
-
-    /// <summary>Keeps a word as it is spelled.</summary>
-    /// <param name="word">The word.</param>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void KeepSpelling(string word) => IgnoreWord(word);
 
     /// <summary>Gets the words the reader chose to keep, read from the settings once.</summary>
     /// <returns>The words, compared without case.</returns>

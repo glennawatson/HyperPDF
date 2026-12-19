@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/glennawatson/HyperPresentation/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.RetypedTextView",
+  "viewModel": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel",
+  "root": {
+    "type": "Popover",
+    "name": "retypedText",
+    "width": 360,
+    "overAnchor": true,
+    "children": [
+      { "type": "TextField", "name": "editor", "accessibleName": "Text on the page", "kind": "multiLine", "rows": 4, "placeholder": "Type the text to write on the page", "text": { "bind": "ContentEditIfMade.EditingText", "mode": "twoWay" } },
+      {
+        "type": "WrapPanel",
+        "children": [
+          { "type": "Button", "name": "done", "text": "Done", "isDefault": true, "clicked": { "command": "ContentEditIfMade.FinishTextCommand" } },
+          { "type": "Button", "name": "cancel", "text": "Cancel", "clicked": { "command": "ContentEditIfMade.DropTextCommand" } }
+        ]
+      },
+      { "type": "WrapPanel", "name": "spelling", "accessibleName": "Spelling corrections", "isVisible": { "bind": "ContentEditIfMade.Spelling.HasChoices" }, "itemViews": "ContentEditIfMade.Spelling.Choices" }
+    ]
+  }
+}

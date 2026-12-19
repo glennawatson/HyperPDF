@@ -7494,6 +7494,9 @@
   <data name="Speed" xml:space="preserve">
     <value>Geschwindigkeit</value>
   </data>
+  <data name="Spelling corrections" xml:space="preserve">
+    <value>Rechtschreibkorrekturen</value>
+  </data>
   <data name="Split" xml:space="preserve">
     <value>Teilen</value>
   </data>
@@ -8469,11 +8472,20 @@
   <data name="This document engine cannot write a processed copy." xml:space="preserve">
     <value>Dieses Dokumentmodul kann keine bearbeitete Kopie schreiben.</value>
   </data>
+  <data name="This document has no accessibility tags." xml:space="preserve">
+    <value>Dieses Dokument enthält keine Tags für die Barrierefreiheit.</value>
+  </data>
+  <data name="This document has no attached files." xml:space="preserve">
+    <value>Dieses Dokument enthält keine angehängten Dateien.</value>
+  </data>
   <data name="This document has no bookmarks to split it at." xml:space="preserve">
     <value>Dieses Dokument hat keine Lesezeichen, an denen es geteilt werden kann.</value>
   </data>
   <data name="This document has no bookmarks." xml:space="preserve">
     <value>Dieses Dokument hat keine Lesezeichen.</value>
+  </data>
+  <data name="This document has no notes or marks." xml:space="preserve">
+    <value>Dieses Dokument enthält keine Notizen oder Markierungen.</value>
   </data>
   <data name="This document has no outline." xml:space="preserve">
     <value>Dieses Dokument hat keine Gliederung.</value>

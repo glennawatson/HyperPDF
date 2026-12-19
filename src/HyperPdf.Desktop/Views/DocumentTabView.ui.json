@@ -214,6 +214,7 @@
             "grow": 1,
             "padding": 0,
             "position": 0.24,
+            "fixedPane": "first",
             "children": [
               {
                 "type": "TabView",
@@ -268,7 +269,7 @@
                           { "type": "ToolButton", "name": "bookmarkOut", "text": "Move out", "showText": false, "iconName": "Outdent", "toolTip": "Bring it out one level", "clicked": { "command": "OutlineEditing.OutdentCommand" } }
                         ]
                       },
-                      { "type": "Label", "kind": "hint", "text": "This document has no bookmarks.", "isVisible": { "bind": "HasOutline", "invert": true } },
+                      { "type": "Row", "padding": 6, "isVisible": { "bind": "HasOutline", "invert": true }, "children": [ { "type": "Label", "kind": "hint", "text": "This document has no bookmarks." } ] },
                       { "type": "TreeView", "name": "outline", "accessibleName": "Bookmarks", "grow": 1, "itemTree": { "bind": "Outline", "text": "Title", "children": "Children", "selected": "SelectedOutlineItem" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
                     ]
                   },
@@ -297,6 +298,7 @@
                           { "type": "Label", "name": "searchStatus", "grow": 1, "kind": "hint", "text": { "bind": "Search.Status" } }
                         ]
                       },
+                      { "type": "Row", "padding": 6, "isVisible": { "bind": "Search.Status", "convert": "HyperPdf.Desktop.Views.TextValues.HasNoText" }, "children": [ { "type": "Label", "name": "searchEmpty", "kind": "hint", "text": "Type the words to find, then press Enter." } ] },
                       { "type": "ListView", "name": "searchResults", "accessibleName": "Search results", "grow": 1, "itemList": { "bind": "Search.Results", "text": "Caption", "selected": "Search.SelectedResult" } }
                     ]
                   },
@@ -325,6 +327,7 @@
                           { "type": "Label", "kind": "hint", "text": "No comments match." }
                         ]
                       },
+                      { "type": "Row", "padding": 6, "isVisible": { "bind": "Annotations.HasNoItems" }, "children": [ { "type": "Label", "name": "commentsEmpty", "kind": "hint", "text": "This document has no notes or marks." } ] },
                       { "type": "ListView", "name": "comments", "accessibleName": "Comments", "grow": 1, "itemList": { "bind": "Annotations.VisibleItems", "text": "Row", "selected": "SidebarRows.Comment", "activated": "Annotations.GoToCommand" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
                     ]
                   },
@@ -347,7 +350,8 @@
                           { "type": "ToolButton", "name": "removeAttachment", "text": "Take it out", "showText": false, "iconName": "Close", "toolTip": "Take it out of the document", "clicked": { "command": "Attachments.RemoveSelectedCommand" } }
                         ]
                       },
-                      { "type": "Label", "kind": "hint", "text": { "bind": "Attachments.PortfolioText" }, "isVisible": { "bind": "Attachments.ShowsPortfolio" } },
+                      { "type": "Row", "padding": 6, "isVisible": { "bind": "Attachments.ShowsPortfolio" }, "children": [ { "type": "Label", "kind": "hint", "text": { "bind": "Attachments.PortfolioText" } } ] },
+                      { "type": "Row", "padding": 6, "isVisible": { "bind": "Attachments.HasAttachments", "invert": true }, "children": [ { "type": "Label", "name": "attachmentsEmpty", "kind": "hint", "text": "This document has no attached files." } ] },
                       { "type": "ListView", "name": "attachments", "accessibleName": "Attachments", "grow": 1, "itemList": { "bind": "Attachments.Items", "text": "Name", "selected": "Attachments.Selected" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
                     ]
                   },
@@ -398,6 +402,7 @@
                         ]
                       },
                       { "type": "ListView", "name": "tagProblems", "accessibleName": "Problems found in the tags", "isVisible": { "bind": "Tags.HasProblems" }, "itemList": { "bind": "Tags.Problems", "text": "Text", "selected": "Tags.SelectedProblem" } },
+                      { "type": "Row", "padding": 6, "isVisible": { "bind": "Tags.HasTags", "invert": true }, "children": [ { "type": "Label", "name": "tagsEmpty", "kind": "hint", "text": "This document has no accessibility tags." } ] },
                       { "type": "TreeView", "name": "tags", "accessibleName": "Tags", "grow": 1, "itemTree": { "bind": "Tags.Roots", "text": "Row", "children": "Children", "selected": "Tags.SelectedItem" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
                     ]
                   },
@@ -481,23 +486,6 @@
                     "shownArea": { "bind": "ShownArea" },
                     "contextRequested": { "command": "PreparePageMenuCommand" },
                     "contextMenu": { "type": "Menu", "itemViews": "PageMenu" }
-                  },
-                  {
-                    "type": "Column",
-                    "name": "textPanel",
-                    "width": 320,
-                    "isVisible": { "bind": "AnnotationsInUse.IsEditingText" },
-                    "children": [
-                      { "type": "Label", "kind": "heading", "text": "Text on the page" },
-                      { "type": "TextField", "name": "pageText", "kind": "multiLine", "rows": 6, "takesFocusWhenShown": true, "placeholder": "Type the text to write on the page", "text": { "bind": "AnnotationsInUse.EditingText", "mode": "twoWay" } },
-                      {
-                        "type": "Row",
-                        "children": [
-                          { "type": "Button", "text": "Done", "isDefault": true, "clicked": { "command": "AnnotationsInUse.FinishTextCommand" } },
-                          { "type": "Button", "text": "Cancel", "clicked": { "command": "AnnotationsInUse.DropTextCommand" } }
-                        ]
-                      }
-                    ]
                   }
                 ]
               }

@@ -4,12 +4,14 @@
 
 using System.Diagnostics;
 using HyperPresentation.Controls.Elements;
+using HyperPresentation.Core.Layout;
 
 namespace HyperPdf.Desktop;
 
 /// <summary>A pop-up over the pages, ready to open.</summary>
 /// <param name="Popover">The panel.</param>
 /// <param name="Bindings">What keeps it bound, released when it closes.</param>
-/// <param name="Dismiss">Puts away what it showed, after the user closed it.</param>
+/// <param name="Dismiss">Puts away what it showed, after the user closed it, given how they closed it.</param>
+/// <param name="Anchor">The place in the window it belongs to, or <see langword="null"/> for where the pointer is.</param>
 [DebuggerDisplay("PagePopupContent")]
-public sealed record PagePopupContent(Popover Popover, IDisposable Bindings, Action Dismiss);
+internal sealed record PagePopupContent(Popover Popover, IDisposable Bindings, Action<PopupDismissal> Dismiss, LayoutRect? Anchor);

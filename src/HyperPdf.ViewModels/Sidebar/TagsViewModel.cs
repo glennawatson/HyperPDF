@@ -108,8 +108,11 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     public partial TagItemViewModel[] Items { get; private set; } = [];
 
     /// <summary>Gets the tags inside no other tag, each with the tags inside it.</summary>
-    [Reactive]
+    [Reactive(nameof(HasTags))]
     public partial TagItemViewModel[] Roots { get; private set; } = [];
+
+    /// <summary>Gets a value indicating whether the document has any tags.</summary>
+    public bool HasTags => Roots.Length > 0;
 
     /// <summary>Gets what the latest check found.</summary>
     [Reactive(nameof(HasProblems))]

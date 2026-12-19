@@ -193,7 +193,8 @@ internal static class CommentListMixins
         /// <param name="refreshAuthors">Whether to read the authors again.</param>
         internal void ApplyFilter(bool refreshAuthors)
         {
-            if (comments.Items.Count == 0)
+            comments.HasNoItems = comments.Items.Count == 0;
+            if (comments.HasNoItems)
             {
                 // Nothing to filter: clear what is left without building anything.
                 comments.VisibleItems.Clear();

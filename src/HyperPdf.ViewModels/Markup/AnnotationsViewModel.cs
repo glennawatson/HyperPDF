@@ -107,6 +107,9 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     /// <summary>Wider character spacing, in points.</summary>
     private const float WiderSpacing = 2F;
 
+    /// <summary>The spelling of the text in the open editor, or <see langword="null"/> before one is shown.</summary>
+    private SpellingHelpViewModel? _spelling;
+
     /// <summary>Initializes a new instance of the <see cref="AnnotationsViewModel"/> class.</summary>
     /// <param name="owner">The owning tab.</param>
     public AnnotationsViewModel(DocumentTabViewModel owner)
@@ -395,6 +398,10 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     [Reactive]
     public partial bool ShowFilters { get; set; }
 
+    /// <summary>Gets a value indicating whether the document was read and has no annotations to list.</summary>
+    [Reactive]
+    public partial bool HasNoItems { get; internal set; }
+
     /// <summary>Gets a value indicating whether there are annotations but the filters hide all of them.</summary>
     [Reactive]
     public partial bool NoMatches { get; internal set; }
@@ -462,6 +469,9 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Gets a value indicating whether text is being typed on the page.</summary>
     public bool IsEditingText => TextEdit is not null;
+
+    /// <summary>Gets the spelling of the text being typed, made when the editor first shows it.</summary>
+    public SpellingHelpViewModel Spelling => _spelling ??= new(Owner.Forms, this.WhenChanged(static x => x.EditingText), text => EditingText = text);
 
     /// <summary>Gets or sets a value indicating whether lines start at the left.</summary>
     public bool IsAlignedLeft
@@ -564,7 +574,11 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Dispose() => Subscriptions.Dispose();
+    public void Dispose()
+    {
+        Subscriptions.Dispose();
+        _spelling?.Dispose();
+    }
 
     /// <summary>Marks a place where text should be inserted, in the deeper tone of the chosen colour.</summary>
     /// <param name="page">The page.</param>

@@ -17,7 +17,8 @@
           { "type": "Button", "name": "fieldNext", "text": "Next field", "clicked": { "command": "Forms.NextFieldCommand" } },
           { "type": "Button", "name": "fieldCancel", "text": "Cancel", "clicked": { "command": "Forms.AbandonFieldCommand" } }
         ]
-      }
+      },
+      { "type": "WrapPanel", "name": "spelling", "accessibleName": "Spelling corrections", "isVisible": { "bind": "Forms.Spelling.HasChoices" }, "itemViews": "Forms.Spelling.Choices" }
     ]
   }
 }

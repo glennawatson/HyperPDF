@@ -7,8 +7,8 @@ using HyperPdf.Core.Reading;
 
 namespace HyperPdf.ViewModels.Markup;
 
-/// <summary>A correction for a misspelled word in the field being edited.</summary>
+/// <summary>What to do about a misspelled word in text being typed.</summary>
 /// <param name="Word">The word's place in the text.</param>
-/// <param name="Replacement">The correction.</param>
+/// <param name="Replacement">The correction, or <see langword="null"/> to keep the word as it is spelled.</param>
 [DebuggerDisplay("SpellingFix: {Replacement}")]
-public sealed record SpellingFix(TextRange Word, string Replacement);
+public sealed record SpellingFix(TextRange Word, string? Replacement);

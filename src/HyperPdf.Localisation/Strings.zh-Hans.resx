@@ -7494,6 +7494,9 @@
   <data name="Speed" xml:space="preserve">
     <value>速度</value>
   </data>
+  <data name="Spelling corrections" xml:space="preserve">
+    <value>拼写更正</value>
+  </data>
   <data name="Split" xml:space="preserve">
     <value>拆分</value>
   </data>
@@ -8469,11 +8472,20 @@
   <data name="This document engine cannot write a processed copy." xml:space="preserve">
     <value>此文档引擎无法写入处理后的副本。</value>
   </data>
+  <data name="This document has no accessibility tags." xml:space="preserve">
+    <value>此文档没有无障碍标签。</value>
+  </data>
+  <data name="This document has no attached files." xml:space="preserve">
+    <value>此文档没有附件。</value>
+  </data>
   <data name="This document has no bookmarks to split it at." xml:space="preserve">
     <value>此文档没有可用于拆分的书签。</value>
   </data>
   <data name="This document has no bookmarks." xml:space="preserve">
     <value>此文档没有书签。</value>
+  </data>
+  <data name="This document has no notes or marks." xml:space="preserve">
+    <value>此文档没有批注或标记。</value>
   </data>
   <data name="This document has no outline." xml:space="preserve">
     <value>此文档没有大纲。</value>

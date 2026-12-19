@@ -110,7 +110,10 @@ public sealed class ToolBarViewsTests
         try
         {
             using var backend = new CpuRenderBackend(static (_, _, _) => { });
-            using var services = new AppServices(new SettingsStore(Path.Combine(folder, "settings.json")), new HyperPdfEngine(), new FallbackPlatform(), new CpuRenderHead(backend));
+            using var services = new AppServices(new SettingsStore(Path.Combine(folder, "settings.json")), new HyperPdfEngine(), new FallbackPlatform(), new CpuRenderHead(backend))
+            {
+                CreateSpellChecker = static () => FakeSpellChecker.Instance,
+            };
             using var main = new MainViewModel(services);
             var path = Path.Combine(folder, "pages.pdf");
             await File.WriteAllBytesAsync(path, document, cancellationToken);

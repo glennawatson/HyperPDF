@@ -57,6 +57,27 @@ internal static class ViewPictures
             },
             cancellationToken);
 
+    /// <summary>Lays out an element tree, acts on its host, saves a picture of it, then checks the window while it is still open.</summary>
+    /// <param name="backend">The software backend to draw on.</param>
+    /// <param name="root">The tree.</param>
+    /// <param name="file">The picture's file name.</param>
+    /// <param name="act">What to do once the tree is laid out.</param>
+    /// <param name="check">The check.</param>
+    /// <param name="cancellationToken">Ends the save early.</param>
+    /// <returns>A task that completes when the check is done.</returns>
+    internal static Task DrawAsync(CpuRenderBackend backend, IElement root, string file, Action<ElementHost> act, Func<ElementHost, Task> check, CancellationToken cancellationToken) =>
+        DrawAsync(
+            backend,
+            root,
+            file,
+            host =>
+            {
+                act(host);
+                return Task.CompletedTask;
+            },
+            check,
+            cancellationToken);
+
     /// <summary>Lays out an element tree, acts on its host and waits for what that starts, draws it, then saves the picture.</summary>
     /// <param name="backend">The software backend to draw on.</param>
     /// <param name="root">The tree.</param>
@@ -64,7 +85,18 @@ internal static class ViewPictures
     /// <param name="act">What to do once the tree is laid out.</param>
     /// <param name="cancellationToken">Ends the save early.</param>
     /// <returns>A task that completes when the picture is saved.</returns>
-    internal static async Task DrawAsync(CpuRenderBackend backend, IElement root, string file, Func<ElementHost, Task> act, CancellationToken cancellationToken)
+    internal static Task DrawAsync(CpuRenderBackend backend, IElement root, string file, Func<ElementHost, Task> act, CancellationToken cancellationToken) =>
+        DrawAsync(backend, root, file, act, static _ => Task.CompletedTask, cancellationToken);
+
+    /// <summary>Lays out an element tree, acts on its host, saves a picture of it, then checks the window while it is still open.</summary>
+    /// <param name="backend">The software backend to draw on.</param>
+    /// <param name="root">The tree.</param>
+    /// <param name="file">The picture's file name.</param>
+    /// <param name="act">What to do once the tree is laid out, and to wait for.</param>
+    /// <param name="check">The check.</param>
+    /// <param name="cancellationToken">Ends the save early.</param>
+    /// <returns>A task that completes when the check is done.</returns>
+    internal static async Task DrawAsync(CpuRenderBackend backend, IElement root, string file, Func<ElementHost, Task> act, Func<ElementHost, Task> check, CancellationToken cancellationToken)
     {
         using var shapes = new ShapeCache(backend.Surfaces);
         using var text = new FontTextPainter(backend.Surfaces);
@@ -83,6 +115,7 @@ internal static class ViewPictures
 
         var image = RedGreenBlueAlphaImage.CopyFromPremultipliedBlueGreenRedAlpha(new(Width, Height), backend.FramePixels, backend.Stride, cancellationToken);
         await ImageFiles.SaveAsync(Path.Combine(AppContext.BaseDirectory, file), image, cancellationToken);
+        await check(host);
     }
 
     /// <summary>Draws a window until the pages it shows have been rendered, so a picture has them.</summary>

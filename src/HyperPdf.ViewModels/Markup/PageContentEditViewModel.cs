@@ -64,6 +64,9 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <summary>Where the drag began, in page space.</summary>
     private PagePoint _dragStart;
 
+    /// <summary>The spelling of the text in the open editor, or <see langword="null"/> before one is shown.</summary>
+    private SpellingHelpViewModel? _spelling;
+
     /// <summary>Initializes a new instance of the <see cref="PageContentEditViewModel"/> class.</summary>
     /// <param name="owner">The tab holding the document.</param>
     public PageContentEditViewModel(DocumentTabViewModel owner)
@@ -159,6 +162,9 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <summary>Gets a value indicating whether a handle is being dragged.</summary>
     public bool IsResizing => ResizeHandle != PageObjectHandle.None;
 
+    /// <summary>Gets the spelling of the text being retyped, made when the editor first shows it.</summary>
+    public SpellingHelpViewModel Spelling => _spelling ??= new(Owner.Forms, this.WhenChanged(static x => x.EditingText), text => EditingText = text);
+
     /// <summary>Gets the tab holding the document.</summary>
     internal DocumentTabViewModel Owner { get; }
 
@@ -185,7 +191,11 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Dispose() => _subscriptions.Dispose();
+    public void Dispose()
+    {
+        _subscriptions.Dispose();
+        _spelling?.Dispose();
+    }
 
     /// <summary>Points at the object under a point, reading the page first when it has not been read.</summary>
     /// <param name="page">The page, or -1 when the pointer is not over one.</param>
@@ -583,6 +593,16 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <summary>Starts retyping the picked text from a menu or the keyboard.</summary>
     [ReactiveCommand]
     private void EditPickedText() => _ = BeginTextEdit();
+
+    /// <summary>Keeps the retyped text.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void FinishText() => CommitText();
+
+    /// <summary>Drops the retyped text without writing it.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void DropText() => CancelText();
 
     /// <summary>Removes the picked object from a menu.</summary>
     [ReactiveCommand]

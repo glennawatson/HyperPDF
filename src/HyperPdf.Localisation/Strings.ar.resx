@@ -7494,6 +7494,9 @@
   <data name="Speed" xml:space="preserve">
     <value>السرعة</value>
   </data>
+  <data name="Spelling corrections" xml:space="preserve">
+    <value>تصحيحات إملائية</value>
+  </data>
   <data name="Split" xml:space="preserve">
     <value>تقسيم</value>
   </data>
@@ -8469,11 +8472,20 @@
   <data name="This document engine cannot write a processed copy." xml:space="preserve">
     <value>لا يمكن لمحرك المستندات هذا كتابة نسخة معالَجة.</value>
   </data>
+  <data name="This document has no accessibility tags." xml:space="preserve">
+    <value>لا يحتوي هذا المستند على علامات إمكانية الوصول.</value>
+  </data>
+  <data name="This document has no attached files." xml:space="preserve">
+    <value>لا يحتوي هذا المستند على ملفات مرفقة.</value>
+  </data>
   <data name="This document has no bookmarks to split it at." xml:space="preserve">
     <value>لا توجد في هذا المستند إشارات مرجعية لتقسيمه عندها.</value>
   </data>
   <data name="This document has no bookmarks." xml:space="preserve">
     <value>لا توجد إشارات مرجعية في هذا المستند.</value>
+  </data>
+  <data name="This document has no notes or marks." xml:space="preserve">
+    <value>لا يحتوي هذا المستند على ملاحظات أو علامات.</value>
   </data>
   <data name="This document has no outline." xml:space="preserve">
     <value>لا توجد بنية لهذا المستند.</value>

@@ -105,10 +105,6 @@ public sealed partial class AttachmentsViewModel : ReactiveObject, ILocalisation
         }
 
         HasAttachments = Items.Count > 0;
-        if (!HasAttachments && _owner.IsAttachmentsMode)
-        {
-            _owner.SidebarMode = SidebarMode.Thumbnails;
-        }
     }
 
     /// <summary>
