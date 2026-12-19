@@ -551,6 +551,7 @@
       {
         "type": "SplitView",
         "name": "documents",
+        "accessibleName": "Divider between the two views",
         "grow": 1,
         "padding": 0,
         "position": 0.5,

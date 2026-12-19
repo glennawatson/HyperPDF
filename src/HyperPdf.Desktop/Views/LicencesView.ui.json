@@ -22,6 +22,7 @@
               {
                 "type": "TreeView",
                 "name": "notices",
+                "accessibleName": "Licences",
                 "visibleRows": 16,
                 "itemTree": { "bind": "Nodes", "text": "Title", "children": "Children", "selected": "SelectedNode" }
               },

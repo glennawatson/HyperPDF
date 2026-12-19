@@ -13,6 +13,7 @@
           {
             "type": "SheetView",
             "name": "sheets",
+            "accessibleName": "Pages as they will print",
             "grow": 1,
             "width": 480,
             "height": 560,

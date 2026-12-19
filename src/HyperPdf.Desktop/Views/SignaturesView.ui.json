@@ -12,7 +12,7 @@
           { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
           { "type": "Label", "name": "summary", "text": { "bind": "StatusSummary" } },
           { "type": "BusyIndicator", "name": "checking", "isVisible": { "bind": "IsChecking" } },
-          { "type": "ListView", "name": "signatures", "grow": 1, "visibleRows": 8, "itemList": { "bind": "Signatures", "text": "Summary" } },
+          { "type": "ListView", "name": "signatures", "accessibleName": "Signatures", "grow": 1, "visibleRows": 8, "itemList": { "bind": "Signatures", "text": "Summary" } },
           {
             "type": "DialogButtons",
             "children": [

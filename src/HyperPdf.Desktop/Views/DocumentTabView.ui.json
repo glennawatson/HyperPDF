@@ -210,6 +210,7 @@
           {
             "type": "SplitView",
             "name": "body",
+            "accessibleName": "Divider between the side panel and the pages",
             "grow": 1,
             "padding": 0,
             "position": 0.24,
@@ -217,6 +218,8 @@
               {
                 "type": "TabView",
                 "name": "sidebarPane",
+                "accessibleLandmark": "navigation",
+                "accessibleName": "Side panel",
                 "padding": 0,
                 "isVisible": { "bind": "SidebarVisible" },
                 "selectedIndex": { "bind": "SidebarMode", "mode": "twoWay" },
@@ -231,6 +234,7 @@
                       {
                         "type": "TileView",
                         "name": "pageList",
+                        "accessibleName": "Pages",
                         "grow": 1,
                         "tileSize": 160,
                         "tiles": { "bind": "PageTiles" },
@@ -265,7 +269,7 @@
                         ]
                       },
                       { "type": "Label", "kind": "hint", "text": "This document has no bookmarks.", "isVisible": { "bind": "HasOutline", "invert": true } },
-                      { "type": "TreeView", "name": "outline", "grow": 1, "itemTree": { "bind": "Outline", "text": "Title", "children": "Children", "selected": "SelectedOutlineItem" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
+                      { "type": "TreeView", "name": "outline", "accessibleName": "Bookmarks", "grow": 1, "itemTree": { "bind": "Outline", "text": "Title", "children": "Children", "selected": "SelectedOutlineItem" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
                     ]
                   },
                   {
@@ -293,7 +297,7 @@
                           { "type": "Label", "name": "searchStatus", "grow": 1, "kind": "hint", "text": { "bind": "Search.Status" } }
                         ]
                       },
-                      { "type": "ListView", "name": "searchResults", "grow": 1, "itemList": { "bind": "Search.Results", "text": "Caption", "selected": "Search.SelectedResult" } }
+                      { "type": "ListView", "name": "searchResults", "accessibleName": "Search results", "grow": 1, "itemList": { "bind": "Search.Results", "text": "Caption", "selected": "Search.SelectedResult" } }
                     ]
                   },
                   {
@@ -321,7 +325,7 @@
                           { "type": "Label", "kind": "hint", "text": "No comments match." }
                         ]
                       },
-                      { "type": "ListView", "name": "comments", "grow": 1, "itemList": { "bind": "Annotations.VisibleItems", "text": "Row", "selected": "SidebarRows.Comment", "activated": "Annotations.GoToCommand" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
+                      { "type": "ListView", "name": "comments", "accessibleName": "Comments", "grow": 1, "itemList": { "bind": "Annotations.VisibleItems", "text": "Row", "selected": "SidebarRows.Comment", "activated": "Annotations.GoToCommand" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
                     ]
                   },
                   {
@@ -344,7 +348,7 @@
                         ]
                       },
                       { "type": "Label", "kind": "hint", "text": { "bind": "Attachments.PortfolioText" }, "isVisible": { "bind": "Attachments.ShowsPortfolio" } },
-                      { "type": "ListView", "name": "attachments", "grow": 1, "itemList": { "bind": "Attachments.Items", "text": "Name", "selected": "Attachments.Selected" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
+                      { "type": "ListView", "name": "attachments", "accessibleName": "Attachments", "grow": 1, "itemList": { "bind": "Attachments.Items", "text": "Name", "selected": "Attachments.Selected" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
                     ]
                   },
                   {
@@ -367,7 +371,7 @@
                         ]
                       },
                       { "type": "ComboBox", "name": "layerConfiguration", "toolTip": "Layer set", "items": { "bind": "Layers.ConfigurationNames" }, "selectedIndex": { "bind": "Layers.SelectedConfigurationIndex", "mode": "twoWay" }, "isVisible": { "bind": "Layers.HasConfigurations" } },
-                      { "type": "TreeView", "name": "layers", "grow": 1, "itemTree": { "bind": "Layers.Items", "text": "SpokenName", "children": "Children", "selected": "Layers.SelectedLayer" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
+                      { "type": "TreeView", "name": "layers", "accessibleName": "Layers", "grow": 1, "itemTree": { "bind": "Layers.Items", "text": "SpokenName", "children": "Children", "selected": "Layers.SelectedLayer" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
                     ]
                   },
                   {
@@ -393,8 +397,8 @@
                           { "type": "ToolButton", "name": "tagOut", "text": "Move out", "showText": false, "iconName": "Outdent", "toolTip": "Bring it out one level", "clicked": { "command": "Tags.UnnestCommand" } }
                         ]
                       },
-                      { "type": "ListView", "name": "tagProblems", "isVisible": { "bind": "Tags.HasProblems" }, "itemList": { "bind": "Tags.Problems", "text": "Text", "selected": "Tags.SelectedProblem" } },
-                      { "type": "TreeView", "name": "tags", "grow": 1, "itemTree": { "bind": "Tags.Roots", "text": "Row", "children": "Children", "selected": "Tags.SelectedItem" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
+                      { "type": "ListView", "name": "tagProblems", "accessibleName": "Problems found in the tags", "isVisible": { "bind": "Tags.HasProblems" }, "itemList": { "bind": "Tags.Problems", "text": "Text", "selected": "Tags.SelectedProblem" } },
+                      { "type": "TreeView", "name": "tags", "accessibleName": "Tags", "grow": 1, "itemTree": { "bind": "Tags.Roots", "text": "Row", "children": "Children", "selected": "Tags.SelectedItem" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
                     ]
                   },
                   {
@@ -407,8 +411,8 @@
                     "padding": 0,
                     "spacing": 0,
                     "children": [
-                      { "type": "TreeView", "name": "parts", "grow": 1, "itemTree": { "bind": "Parts.Parts", "text": "Name", "children": "Children", "selected": "Parts.SelectedPart" } },
-                      { "type": "ListView", "name": "threads", "isVisible": { "bind": "Parts.HasThreads" }, "itemList": { "bind": "Parts.Threads", "text": "Title", "selected": "Parts.SelectedThread" } },
+                      { "type": "TreeView", "name": "parts", "accessibleName": "Document parts", "grow": 1, "itemTree": { "bind": "Parts.Parts", "text": "Name", "children": "Children", "selected": "Parts.SelectedPart" } },
+                      { "type": "ListView", "name": "threads", "accessibleName": "Article threads", "isVisible": { "bind": "Parts.HasThreads" }, "itemList": { "bind": "Parts.Threads", "text": "Title", "selected": "Parts.SelectedThread" } },
                       {
                         "type": "ToolBar",
                         "name": "partTools",
@@ -440,7 +444,7 @@
                           { "type": "ToolButton", "name": "saveMedia", "text": "Save a copy", "showText": false, "iconName": "Save", "toolTip": "Save a copy", "clicked": { "command": "Media.SaveCommand" } }
                         ]
                       },
-                      { "type": "ListView", "name": "media", "grow": 1, "itemList": { "bind": "Media.Items", "text": "Name", "selected": "Media.Selected" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
+                      { "type": "ListView", "name": "media", "accessibleName": "Media", "grow": 1, "itemList": { "bind": "Media.Items", "text": "Name", "selected": "Media.Selected" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
                     ]
                   }
                 ]
@@ -448,6 +452,8 @@
               {
                 "type": "Row",
                 "name": "pagesPane",
+                "accessibleLandmark": "main",
+                "accessibleName": "Pages of the document",
                 "grow": 1,
                 "spacing": 0,
                 "children": [
@@ -455,6 +461,7 @@
                   {
                     "type": "SheetView",
                     "name": "pages",
+                    "accessibleName": "Document",
                     "isVisible": { "bind": "FocusModeIfMade.IsOn", "invert": true },
                     "grow": 1,
                     "source": { "bind": "Sheets" },

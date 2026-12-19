@@ -17,6 +17,7 @@
               {
                 "type": "ListView",
                 "name": "stops",
+                "accessibleName": "Fields in Tab order",
                 "grow": 1,
                 "visibleRows": 12,
                 "itemList": { "bind": "Stops", "text": "Name" },

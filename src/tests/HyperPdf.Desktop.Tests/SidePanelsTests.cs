@@ -41,7 +41,21 @@ public sealed class SidePanelsTests
 
                 var view = new MainView();
                 using var bindings = view.Bind(main, NullLogger.Instance);
-                await ViewPictures.DrawAsync(backend, view.Content, $"panel-{mode}.png", token);
+                List<string> unnamed = [];
+                List<string> landmarks = [];
+                await ViewPictures.DrawAsync(
+                    backend,
+                    view.Content,
+                    $"panel-{mode}.png",
+                    host =>
+                    {
+                        unnamed = SpokenNames.Missing(host);
+                        landmarks = SpokenNames.Landmarks(host);
+                    },
+                    token);
+
+                await Assert.That(unnamed).IsEmpty();
+                await Assert.That(landmarks).IsEquivalentTo(["navigation: Side panel", "main: Pages of the document"]);
 
                 // A panel with nothing in this document gives way to the pages, and its icon is left out.
                 var absent = mode is SidebarMode.Layers or SidebarMode.Parts or SidebarMode.Media;

@@ -9,7 +9,7 @@
     "children": [
       { "type": "TextField", "name": "lineText", "placeholder": "Type the value", "text": { "bind": "Forms.EditText", "mode": "twoWay" }, "isVisible": { "bind": "Forms.TypesOneLine" } },
       { "type": "TextField", "name": "linesText", "placeholder": "Type the value", "kind": "multiLine", "rows": 5, "text": { "bind": "Forms.EditText", "mode": "twoWay" }, "isVisible": { "bind": "Forms.TypesLines" } },
-      { "type": "ListView", "name": "choices", "height": 200, "toolTip": "The choices of this field", "isVisible": { "bind": "Forms.ShowsChoices" }, "itemList": { "bind": "Forms.Choices", "text": "Text", "selected": "Forms.MarkedChoice", "activated": "Forms.TakeChoiceCommand" } },
+      { "type": "ListView", "name": "choices", "accessibleName": "Choices", "height": 200, "toolTip": "The choices of this field", "isVisible": { "bind": "Forms.ShowsChoices" }, "itemList": { "bind": "Forms.Choices", "text": "Text", "selected": "Forms.MarkedChoice", "activated": "Forms.TakeChoiceCommand" } },
       {
         "type": "WrapPanel",
         "children": [

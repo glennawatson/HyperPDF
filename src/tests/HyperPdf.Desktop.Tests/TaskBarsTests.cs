@@ -133,7 +133,19 @@ public sealed class TaskBarsTests
                 backend.Resize(new(ViewPictures.Width, ViewPictures.Height));
                 var view = new MainView();
                 using var bindings = view.Bind(main, NullLogger.Instance);
-                await ViewPictures.DrawAsync(backend, view.Content, $"main-{task}.png", host => StartAsync(backend, host, view, main, task, token), token);
+                List<string> unnamed = [];
+                await ViewPictures.DrawAsync(
+                    backend,
+                    view.Content,
+                    $"main-{task}.png",
+                    async host =>
+                    {
+                        await StartAsync(backend, host, view, main, task, token);
+                        unnamed = SpokenNames.Missing(host);
+                    },
+                    token);
+
+                await Assert.That(unnamed).IsEmpty();
 
                 await Assert.That(view.Tools.Bounds.Y).IsGreaterThanOrEqualTo(view.Menus.Bounds.Bottom);
                 await Assert.That(view.Tabs.Bounds.Y).IsGreaterThanOrEqualTo(view.Tools.Bounds.Bottom);

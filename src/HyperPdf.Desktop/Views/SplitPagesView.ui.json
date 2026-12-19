@@ -5,6 +5,8 @@
   "root": {
     "type": "Column",
     "name": "splitPages",
+    "accessibleLandmark": "region",
+    "accessibleName": "Second view of the document",
     "grow": 1,
     "spacing": 0,
     "children": [
@@ -28,6 +30,7 @@
       {
         "type": "SheetView",
         "name": "pages",
+        "accessibleName": "Document, second view",
         "grow": 1,
         "source": { "bind": "Sheets" },
         "renderer": { "bind": "SheetRenderer", "mode": "oneTime" },

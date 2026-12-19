@@ -96,7 +96,7 @@
               {
                 "type": "Column",
                 "children": [
-                  { "type": "ListView", "name": "roleMappings", "height": 120, "items": { "bind": "RoleMappings" }, "selectedIndex": { "bind": "RoleMappingIndex", "mode": "twoWay" } },
+                  { "type": "ListView", "name": "roleMappings", "accessibleName": "Role names", "height": 120, "items": { "bind": "RoleMappings" }, "selectedIndex": { "bind": "RoleMappingIndex", "mode": "twoWay" } },
                   {
                     "type": "Row",
                     "children": [

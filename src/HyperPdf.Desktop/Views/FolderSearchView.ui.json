@@ -41,6 +41,7 @@
           {
             "type": "ListView",
             "name": "results",
+            "accessibleName": "Files found",
             "grow": 1,
             "visibleRows": 14,
             "itemList": { "bind": "Results", "text": "SpokenText", "activated": "OpenCommand" }

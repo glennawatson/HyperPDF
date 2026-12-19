@@ -11,6 +11,7 @@
       {
         "type": "ListView",
         "name": "documents",
+        "accessibleName": "Open documents",
         "visibleRows": 10,
         "itemList": { "bind": "Found", "text": "HyperPdf.Desktop.Views.TextValues.DocumentRow", "selected": "Selected", "activated": "GoCommand" }
       },
