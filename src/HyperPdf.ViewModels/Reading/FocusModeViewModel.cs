@@ -269,7 +269,9 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
         // Pages keep what they loaded, so they are made again whenever the text may differ: after a reload, a change of
         // pages or text recognition, as well as when the page count changes.
         var key = _owner.Reading.TextKey;
-        if (Pages.Length != _owner.PageCount || _builtFor != key)
+
+        // A column that gave up on a document still opening is started again, now that the document has published its layout.
+        if (Pages.Length != _owner.PageCount || _builtFor != key || _filling is { GaveUp: true })
         {
             var pages = new FocusPageViewModel[_owner.PageCount];
             for (var i = 0; i < pages.Length; i++)

@@ -91,6 +91,9 @@ public sealed class FocusColumn : IChangingBlockSource, IDisposable
     /// <inheritdoc/>
     public int GroupSize => BlocksInGroup;
 
+    /// <summary>Gets a value indicating whether the document gave no text after being asked again, so its pages were taken to be empty.</summary>
+    public bool GaveUp => _gaveUp;
+
     /// <summary>Gets the number of pages read.</summary>
     public int PagesRead { get; private set; }
 
