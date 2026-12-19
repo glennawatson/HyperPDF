@@ -91,16 +91,24 @@ public sealed class ReadingViewsTests
             static async (tab, token) =>
             {
                 tab.FocusMode.IsOn = true;
-                await WaitForTextAsync(tab, token);
                 var reach = (System.Windows.Input.ICommand)tab.FocusMode.ReachBlockCommand;
 
-                reach.Execute(1);
-                await WaitUntilAsync(() => tab.FocusMode.TopBlock == 1, token);
-                var reached = tab.FocusMode.TopBlock;
+                // The command does nothing for a paragraph the column has not read yet, and the column starts over when the
+                // text settles, so ask again on every check until the second paragraph is the top one.
+                var reached = -1;
+                await WaitUntilAsync(
+                    () =>
+                    {
+                        reach.Execute(1);
+                        reached = tab.FocusMode.TopBlock;
+                        return reached == 1;
+                    },
+                    token);
                 reach.Execute(MissingBlock);
+                var afterMissing = tab.FocusMode.TopBlock;
 
                 await Assert.That(reached).IsEqualTo(1);
-                await Assert.That(tab.FocusMode.TopBlock).IsEqualTo(1);
+                await Assert.That(afterMissing).IsEqualTo(1);
             },
             cancellationToken);
 
