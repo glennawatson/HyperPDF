@@ -23,9 +23,6 @@ namespace HyperPdf.ViewModels.Markup;
 [DebuggerDisplay("PageDecorationViewModel: {Kind}")]
 public sealed partial class PageDecorationViewModel : ReactiveObject, IDisposable
 {
-    /// <summary>The value of a share of full strength that means solid.</summary>
-    private const float Solid = 1F;
-
     /// <summary>The largest size of stamped text, in points.</summary>
     private const decimal LargestSize = 400;
 

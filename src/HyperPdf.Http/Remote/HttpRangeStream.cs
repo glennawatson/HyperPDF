@@ -23,9 +23,6 @@ public sealed class HttpRangeStream : Stream
     /// <summary>The unit of a range request.</summary>
     private const string RangeUnit = "bytes";
 
-    /// <summary>The size of the buffer used to read a response that must be skipped past.</summary>
-    private const int DiscardLength = 4096;
-
     /// <summary>The client, which this stream owns.</summary>
     private readonly HttpClient _client;
 
@@ -80,25 +77,28 @@ public sealed class HttpRangeStream : Stream
         }
 
         var client = new HttpClient();
+        HttpRangeStream? opened = null;
         try
         {
             using var request = CreateRequest(address, 0, 0);
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
             _ = response.EnsureSuccessStatusCode();
             var length = ReadTotalLength(response);
-            if (length <= 0)
+            if (length > 0)
+            {
+                opened = new(client, address, length);
+            }
+        }
+        finally
+        {
+            // A stream that was made owns the client; every other way out, a failure or a length that is not known, disposes it here.
+            if (opened is null)
             {
                 client.Dispose();
-                return null;
             }
+        }
 
-            return new(client, address, length);
-        }
-        catch
-        {
-            client.Dispose();
-            throw;
-        }
+        return opened;
     }
 
     /// <inheritdoc/>

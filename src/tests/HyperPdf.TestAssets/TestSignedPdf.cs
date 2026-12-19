@@ -100,20 +100,14 @@ public static class TestSignedPdf
         var catalogBody = $"<< /Type /Catalog /Pages {pages} 0 R /AcroForm << /Fields [{field} 0 R] /SigFlags 3 >> >>";
         var update = new StringBuilder();
         var offsets = new SortedDictionary<int, int>();
-        void Write(int number, string body)
-        {
-            offsets[number] = original.Length + Encoding.Latin1.GetByteCount(update.ToString());
-            _ = update.Append(CultureInfo.InvariantCulture, $"{number} 0 obj\n{body}\nendobj\n");
-        }
-
         _ = update.Append('\n');
-        Write(signature, $"""
+        WriteObject(update, offsets, original.Length, signature, $"""
             << /Type /Sig /Filter /Adobe.PPKLite /SubFilter /adbe.pkcs7.detached /Name ({SignerName}) /Reason ({Reason}) /M (D:20260102030405Z)
                /ByteRange {ByteRangePlaceholder} /Contents <{new string('0', ContentsHexLength)}> >>
             """);
-        Write(field, $"<< /Type /Annot /Subtype /Widget /FT /Sig /T (Signature1) /Rect [0 0 0 0] /F 132 /P {firstPage} 0 R /V {signature} 0 R >>");
-        Write(firstPage, pageBody);
-        Write(catalog, catalogBody);
+        WriteObject(update, offsets, original.Length, field, $"<< /Type /Annot /Subtype /Widget /FT /Sig /T (Signature1) /Rect [0 0 0 0] /F 132 /P {firstPage} 0 R /V {signature} 0 R >>");
+        WriteObject(update, offsets, original.Length, firstPage, pageBody);
+        WriteObject(update, offsets, original.Length, catalog, catalogBody);
         var xref = original.Length + Encoding.Latin1.GetByteCount(update.ToString());
         _ = update.Append("xref\n");
         foreach (var (number, offset) in offsets)
@@ -125,6 +119,18 @@ public static class TestSignedPdf
         var previousXref = text[previous..text.IndexOf('\n', previous)];
         _ = update.Append(CultureInfo.InvariantCulture, $"trailer\n<< /Size {field + 1} /Root {catalog} 0 R /Prev {previousXref} >>\nstartxref\n{xref}\n%%EOF\n");
         return Encoding.Latin1.GetBytes(update.ToString());
+    }
+
+    /// <summary>Appends an object to the update and records where it starts in the whole file.</summary>
+    /// <param name="update">The update being built.</param>
+    /// <param name="offsets">Receives the object's offset, by object number.</param>
+    /// <param name="originalLength">The length of the file the update is added to.</param>
+    /// <param name="number">The object number.</param>
+    /// <param name="body">The object's body.</param>
+    private static void WriteObject(StringBuilder update, SortedDictionary<int, int> offsets, int originalLength, int number, string body)
+    {
+        offsets[number] = originalLength + Encoding.Latin1.GetByteCount(update.ToString());
+        _ = update.Append(CultureInfo.InvariantCulture, $"{number} 0 obj\n{body}\nendobj\n");
     }
 
     /// <summary>Pads a byte range number to the placeholder's width.</summary>

@@ -8,5 +8,5 @@ namespace System.Runtime.CompilerServices;
 internal static class IsExternalInit
 {
     /// <summary>The compiler matches the type by name; the constant only gives it a member.</summary>
-    private const int Marker = 0;
+    internal const int Marker = 0;
 }

@@ -40,9 +40,6 @@ public static class TextFormatCodec
     /// <summary>The shift to the first, highest, digit of a code unit.</summary>
     private const int FirstDigitShift = 12;
 
-    /// <summary>The shift to the second digit of a code unit.</summary>
-    private const int SecondDigitShift = 8;
-
     /// <summary>The end of a hexadecimal text string.</summary>
     private const char HexEnd = '>';
 
