@@ -125,6 +125,29 @@ if (Directory.Exists(bundle))
         Directory.Delete(directory, true);
         File.Delete(Path.Combine(bundle, "Contents", "MacOS", Path.GetFileName(directory)));
     }
+
+    // A file that is not a program or a library in the program's folder fails the bundle's code signature check, so the data
+    // files go in Resources, which is where the app looks for them.
+    var program = Path.Combine(bundle, "Contents", "MacOS");
+    foreach (var name in new[] { "THIRD-PARTY-NOTICES.md", "tessdata" })
+    {
+        var from = Path.Combine(program, name);
+        var to = Path.Combine(resources, name);
+        if (Directory.Exists(from))
+        {
+            Directory.Move(from, to);
+        }
+        else if (File.Exists(from))
+        {
+            File.Move(from, to, true);
+        }
+    }
+
+    // The icon is already in Resources, where the bundle's description points to it.
+    foreach (var icon in Directory.EnumerateFiles(program, "*.icns"))
+    {
+        File.Delete(icon);
+    }
 }
 
 Console.WriteLine($"Published {rid} to {output}");

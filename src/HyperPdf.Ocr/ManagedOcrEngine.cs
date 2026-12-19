@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Ocr;
 using HyperPdf.Ocr.Layout;
 using HyperPdf.Ocr.Lstm;
@@ -214,7 +215,7 @@ public sealed class ManagedOcrEngine : IOcrEngine
     /// <returns>The folder, or <see langword="null"/> when the app ships none.</returns>
     private static string? FindBundledDataDirectory()
     {
-        var beside = Path.Combine(AppContext.BaseDirectory, DataFolder);
+        var beside = Path.Combine(AppDataFolder.Folder, DataFolder);
         return Directory.Exists(beside) ? beside : null;
     }
 

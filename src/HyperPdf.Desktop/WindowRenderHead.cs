@@ -4,6 +4,7 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core;
 using HyperPdf.Engine;
 using HyperPdf.ViewModels.Rendering;
 using HyperPdf.ViewModels.Services;
@@ -18,7 +19,7 @@ namespace HyperPdf.Desktop;
 public sealed class WindowRenderHead(IPlatformWindow window) : IRenderHead
 {
     /// <inheritdoc/>
-    public string NoticesFolder => AppContext.BaseDirectory;
+    public string NoticesFolder => AppDataFolder.Folder;
 
     /// <inheritdoc/>
     public IRenderSurfaceFactory Surfaces => window.Backend.Surfaces;
