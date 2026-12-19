@@ -16,26 +16,6 @@ public sealed class FinderFileManagerLauncher : IFileManagerLauncher
     public IObservable<bool> ShowItem(string filePath)
     {
         ArgumentException.ThrowIfNullOrEmpty(filePath);
-        return Signal.Defer(() => Signal.Return(Reveal(Path.GetFullPath(filePath))));
-    }
-
-    /// <summary>Reveals a file in the Finder.</summary>
-    /// <param name="full">The full path.</param>
-    /// <returns><see langword="true"/> when the file exists and the Finder was asked to show it.</returns>
-    private static bool Reveal(string full)
-    {
-        if (!File.Exists(full))
-        {
-            return false;
-        }
-
-        Foundation.InPool(() =>
-        {
-            var url = Foundation.FileUrl(full);
-            var urls = NativeMethods.Send(NativeMethods.GetClass("NSArray"), NativeMethods.Selector("arrayWithObject:"), url);
-            var workspace = NativeMethods.Send(NativeMethods.GetClass("NSWorkspace"), NativeMethods.Selector("sharedWorkspace"));
-            _ = NativeMethods.Send(workspace, NativeMethods.Selector("activateFileViewerSelectingURLs:"), urls);
-        });
-        return true;
+        return Signal.Defer(() => Signal.Return(FinderCalls.Reveal(Path.GetFullPath(filePath))));
     }
 }

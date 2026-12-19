@@ -206,7 +206,7 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     internal LicenceNotices LicenceNotices => _licenceNotices ??= new(Head.NoticesFolder);
 
     /// <summary>Gets the tint over fillable form fields the settings choose.</summary>
-    internal FormHighlight FormHighlight => ReadHighlight(this);
+    internal FormHighlight FormHighlight => SavedColours.ReadHighlight(this);
 
     /// <summary>Gets the page sharpness choices the settings hold.</summary>
     internal RenderSharpness Sharpness => Settings.Sharpness;
@@ -225,7 +225,7 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
         AppServices? services = null;
 
         var catalog = new Lazy<FontCatalog>(static () => FontCatalog.Scan(FontCatalog.SystemDirectories()));
-        var engine = new HighlightedHyperPdfEngine(() => ReadHighlight(services), () => services?.Settings.Sharpness ?? RenderSharpness.Default, catalog);
+        var engine = new HighlightedHyperPdfEngine(() => SavedColours.ReadHighlight(services), () => services?.Settings.Sharpness ?? RenderSharpness.Default, catalog);
         services = new(new SettingsStore(), engine, platform, head, catalog) { CreateSpellChecker = createSpellChecker };
         return services;
     }
@@ -337,13 +337,6 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_reader, visited);
-
-    /// <summary>Reads the tint over fillable form fields from the settings.</summary>
-    /// <param name="services">The services, or <see langword="null"/> before they exist.</param>
-    /// <returns>The tint; the default one before the settings exist.</returns>
-    private static FormHighlight ReadHighlight(AppServices? services) => services is null
-        ? FormHighlight.Default
-        : new(services.Settings.FormHighlightColor, (byte)Math.Clamp(services.Settings.FormHighlightAlpha, 0, byte.MaxValue));
 
     /// <summary>Resolves the theme again; the reactive property tells subscribers only when the theme changed.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

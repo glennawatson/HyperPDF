@@ -100,6 +100,16 @@ public class PageMarksBenchmarks
         _test.Dispose();
     }
 
+    /// <summary>Puts a page into words for a screen reader, as turning to it does.</summary>
+    /// <returns>How many parts the page has.</returns>
+    [Benchmark]
+    public int ReadPage() => PageReadings.Current(_tab, 0, null)!.Parts.Length;
+
+    /// <summary>Tells a screen reader where the text cursor is on a page it has read already, as each step of the cursor does.</summary>
+    /// <returns>The place in the text.</returns>
+    [Benchmark]
+    public int ReadMovedCursor() => _tab.Surface.Reader.Read(0)!.Caret;
+
     /// <summary>Makes every mark again, as a move to another match does: the matches, one of them current, and the comments near the page.</summary>
     /// <returns>How many marks there are.</returns>
     [Benchmark]

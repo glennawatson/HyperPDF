@@ -45,51 +45,14 @@ public sealed class ReversedLayer : NetworkLayer
         return restored;
     }
 
-    /// <summary>Mirrors a picture.</summary>
-    /// <param name="source">The picture.</param>
-    /// <param name="horizontally">Whether to mirror left to right rather than top to bottom.</param>
-    /// <param name="scratch">The working memory.</param>
-    /// <returns>The mirrored picture.</returns>
-    private static FeatureMap Mirror(FeatureMap source, bool horizontally, RecognitionScratch scratch)
-    {
-        var result = scratch.RentMap(source.Height, source.Width, source.Depth);
-        for (var y = 0; y < source.Height; y++)
-        {
-            for (var x = 0; x < source.Width; x++)
-            {
-                source.At(horizontally ? y : source.Height - 1 - y, horizontally ? source.Width - 1 - x : x).CopyTo(result.At(y, x));
-            }
-        }
-
-        return result;
-    }
-
-    /// <summary>Swaps the rows and columns of a picture.</summary>
-    /// <param name="source">The picture.</param>
-    /// <param name="scratch">The working memory.</param>
-    /// <returns>The transposed picture.</returns>
-    private static FeatureMap Transpose(FeatureMap source, RecognitionScratch scratch)
-    {
-        var result = scratch.RentMap(source.Width, source.Height, source.Depth);
-        for (var y = 0; y < source.Height; y++)
-        {
-            for (var x = 0; x < source.Width; x++)
-            {
-                source.At(y, x).CopyTo(result.At(x, y));
-            }
-        }
-
-        return result;
-    }
-
     /// <summary>Mirrors or transposes a picture. Doing it twice gives the original.</summary>
     /// <param name="source">The picture.</param>
     /// <param name="scratch">The working memory.</param>
     /// <returns>The changed picture.</returns>
     private FeatureMap Reorder(FeatureMap source, RecognitionScratch scratch) => _kind switch
     {
-        NetworkType.XReversed => Mirror(source, true, scratch),
-        NetworkType.YReversed => Mirror(source, false, scratch),
-        _ => Transpose(source, scratch),
+        NetworkType.XReversed => LayerOrder.Mirror(source, true, scratch),
+        NetworkType.YReversed => LayerOrder.Mirror(source, false, scratch),
+        _ => LayerOrder.Transpose(source, scratch),
     };
 }

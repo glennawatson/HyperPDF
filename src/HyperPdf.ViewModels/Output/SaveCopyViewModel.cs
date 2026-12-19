@@ -231,7 +231,7 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
     private partial CancellationDisposable? Run { get; set; }
 
     /// <summary>Gets the completed summary in the current language.</summary>
-    private string StandardResultText => _standardDescription is { } description ? BuildStandardResult(description.Path, description.Outcome) : string.Empty;
+    private string StandardResultText => _standardDescription is { } description ? CopyResults.BuildStandardResult(description.Path, description.Outcome) : string.Empty;
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -258,31 +258,6 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
         LocalisationRefresh.RefreshCore(Pdf20, visited);
         LocalisationRefresh.RefreshCore(Flatten, visited);
         SyncState();
-    }
-
-    /// <summary>Describes what the editor wrote.</summary>
-    /// <param name="serialized">Whether the editor wrote a complete snapshot.</param>
-    /// <param name="report">What the save found.</param>
-    /// <returns>The save outcome.</returns>
-    private static DocumentSaveOutcome Serialized(bool serialized, DocumentSaveReport report) =>
-        serialized
-            ? new(true, null, report.ClaimRemoved)
-            {
-                ClaimRepaired = report.ClaimRepaired,
-                TrapNetworkWarnings = [..report.TrapNetworkWarnings],
-                RequirementWarnings = [..report.RequirementWarnings],
-                RemovedRequirements = [..report.RemovedRequirements],
-            }
-            : new(false, report.Failure ?? UiText.Get("The document could not be written."));
-
-    /// <summary>Builds the plain-words summary for a finished standard PDF copy.</summary>
-    /// <param name="path">Where the copy was saved.</param>
-    /// <param name="outcome">The save report outcome.</param>
-    /// <returns>The summary text.</returns>
-    private static string BuildStandardResult(string path, in DocumentSaveOutcome outcome)
-    {
-        var summary = UiText.Format("Saved a standard PDF copy to {0}.", path);
-        return SaveText.Notice(outcome) is { } notice ? $"{summary}\n{notice}" : summary;
     }
 
     /// <summary>Forwards a sub-viewmodel's save picker request to this window's <see cref="SaveInteraction"/>.</summary>
@@ -502,7 +477,7 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
         var wasDirty = _source?.HasUnsavedChanges ?? editor.HasUnsavedChanges;
         var report = new DocumentSaveReport();
         return CopyFile.WriteSignal(path, TemporarySuffix, stream => editor.SaveToStream(stream, report), static serialized => serialized).ThrowWhenCancelled(cancellationToken)
-            .Select(serialized => Serialized(serialized, report))
+            .Select(serialized => CopyResults.Serialized(serialized, report))
             .Do(_ => KeepDirty(wasDirty))
             .Finally(() => KeepDirty(wasDirty));
     }

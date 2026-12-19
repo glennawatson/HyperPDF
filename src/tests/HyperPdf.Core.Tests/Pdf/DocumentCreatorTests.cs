@@ -173,7 +173,7 @@ public sealed class DocumentCreatorTests
         await using var destination = new MemoryStream();
         var request = new DocumentCreationRequest([new CreationParagraph(Words)]);
 
-        await Assert.That(async () => await HyperPdfDocumentCreator.CreateAsync(request, destination, cancelled.Token)).Throws<OperationCanceledException>();
+        await Assert.That(async () => await DocumentCreation.CreateAsync(request, destination, cancelled.Token)).Throws<OperationCanceledException>();
     }
 
     /// <summary>A missing request or destination is refused.</summary>
@@ -183,8 +183,8 @@ public sealed class DocumentCreatorTests
     {
         await using var destination = new MemoryStream();
 
-        await Assert.That(async () => await HyperPdfDocumentCreator.CreateAsync(null!, destination, CancellationToken.None)).Throws<ArgumentNullException>();
-        await Assert.That(static async () => await HyperPdfDocumentCreator.CreateAsync(new([]), null!, CancellationToken.None)).Throws<ArgumentNullException>();
+        await Assert.That(async () => await DocumentCreation.CreateAsync(null!, destination, CancellationToken.None)).Throws<ArgumentNullException>();
+        await Assert.That(static async () => await DocumentCreation.CreateAsync(new([]), null!, CancellationToken.None)).Throws<ArgumentNullException>();
     }
 
     /// <summary>Creates a document from a request and gives what it reports.</summary>

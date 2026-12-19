@@ -41,7 +41,7 @@
         "zoom": { "bind": "Zoom" },
         "zoomChanged": { "command": "ReportUserZoomCommand" },
         "fit": { "bind": "ZoomMode" },
-        "tone": { "bind": "PageTone", "convert": "HyperPdf.Desktop.Views.PageToneValues.ToSheetTone" },
+        "tone": { "bind": "PageTone", "convert": "HyperPdf.ViewModels.Rendering.PageToneValues.ToSheetTone" },
         "currentSheet": { "bind": "CurrentPageIndex" },
         "currentSheetChanged": { "command": "ReportScrolledPageCommand" },
         "marks": { "bind": "PageMarks" },

@@ -40,7 +40,7 @@ internal sealed class HyperPdfFormDesignerService : IFormDesigner
         _owner,
         new DesignBatch(designs, token),
         HyperPdfEditPrefetch.PagesAsync,
-        ApplyBatch,
+        FormDesignBatches.ApplyBatch,
         PdfCacheScopes.Structure,
         token).AsTask());
 
@@ -200,7 +200,7 @@ internal sealed class HyperPdfFormDesignerService : IFormDesigner
             HyperPdfEditPrefetch.PagesAsync,
             static (document, step) =>
             {
-                var field = FindField(document, step.Name, step.CancellationToken);
+                var field = FormDesignBatches.FindField(document, step.Name, step.CancellationToken);
                 if (field is null || (uint)step.WidgetIndex >= (uint)field.Widgets.Length)
                 {
                     return "That widget is not in the form.";
@@ -213,42 +213,6 @@ internal sealed class HyperPdfFormDesignerService : IFormDesigner
             },
             PdfCacheScopes.None,
             cancellationToken);
-    }
-
-    /// <summary>Writes all approved fields in one edit.</summary>
-    /// <param name="document">The library document.</param>
-    /// <param name="batch">The field designs and token.</param>
-    /// <returns>The reason for declining an empty batch, or null.</returns>
-    private static string? ApplyBatch(PdfDocument document, DesignBatch batch)
-    {
-        ArgumentNullException.ThrowIfNull(batch.Fields);
-        var definitions = new PdfFieldDefinition[batch.Fields.Length];
-        for (var i = 0; i < definitions.Length; i++)
-        {
-            batch.Token.ThrowIfCancellationRequested();
-            definitions[i] = HyperPdfFormDesignMapping.ToDefinition(document, batch.Fields[i]);
-        }
-
-        return PdfFormFieldCreation.CreateFields(document, definitions, batch.Token).Length > 0 ? null : "Choose fields to add first.";
-    }
-
-    /// <summary>Finds a field by its fully qualified name.</summary>
-    /// <param name="document">The library document.</param>
-    /// <param name="name">The name.</param>
-    /// <param name="cancellationToken">Cancels the walk.</param>
-    /// <returns>The field, or <see langword="null"/>.</returns>
-    private static PdfFieldDetails? FindField(PdfDocument document, string name, CancellationToken cancellationToken)
-    {
-        var fields = PdfFormFieldEditing.GetFields(document, cancellationToken);
-        foreach (var field in fields)
-        {
-            if (string.Equals(field.Name, name, StringComparison.Ordinal))
-            {
-                return field;
-            }
-        }
-
-        return null;
     }
 
     /// <summary>Reads the fields while no edit runs, so they are read whole or not at all.</summary>
@@ -266,38 +230,4 @@ internal sealed class HyperPdfFormDesignerService : IFormDesigner
 
         return fields;
     }
-
-    /// <summary>The arguments of a create.</summary>
-    /// <param name="Design">The field.</param>
-    /// <param name="CancellationToken">Cancels the edit.</param>
-    private readonly record struct DesignStep(FormFieldDesign Design, CancellationToken CancellationToken);
-
-    /// <summary>Fields being created in one edit.</summary>
-    /// <param name="Fields">The field designs.</param>
-    /// <param name="Token">Cancels the edit.</param>
-    private readonly record struct DesignBatch(FormFieldDesign[] Fields, CancellationToken Token);
-
-    /// <summary>The arguments of an edit that names one field.</summary>
-    /// <param name="Name">The field.</param>
-    /// <param name="CancellationToken">Cancels the edit.</param>
-    private readonly record struct NameStep(string Name, CancellationToken CancellationToken);
-
-    /// <summary>The arguments of a rename.</summary>
-    /// <param name="Name">The field.</param>
-    /// <param name="NewName">The new name.</param>
-    /// <param name="CancellationToken">Cancels the edit.</param>
-    private readonly record struct RenameStep(string Name, string NewName, CancellationToken CancellationToken);
-
-    /// <summary>The arguments of a change.</summary>
-    /// <param name="Name">The field.</param>
-    /// <param name="Changes">The changes.</param>
-    /// <param name="CancellationToken">Cancels the edit.</param>
-    private readonly record struct ChangeStep(string Name, FormFieldChanges Changes, CancellationToken CancellationToken);
-
-    /// <summary>The arguments of a move.</summary>
-    /// <param name="Name">The field.</param>
-    /// <param name="WidgetIndex">The widget.</param>
-    /// <param name="Bounds">The new rectangle.</param>
-    /// <param name="CancellationToken">Cancels the edit.</param>
-    private readonly record struct MoveStep(string Name, int WidgetIndex, PageRect Bounds, CancellationToken CancellationToken);
 }

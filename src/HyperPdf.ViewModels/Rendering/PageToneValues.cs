@@ -5,9 +5,9 @@
 using HyperPdf.Core.Rendering;
 using HyperPresentation.Controls.Sheets;
 
-namespace HyperPdf.Desktop.Views;
+namespace HyperPdf.ViewModels.Rendering;
 
-/// <summary>Gives the page view the paper and ink the comfort settings choose.</summary>
+/// <summary>Gives the page view and the page pictures the paper and ink the comfort settings choose.</summary>
 public static class PageToneValues
 {
     /// <summary>Gets the sheet tone of a page tone: the same paper and ink, or none for pages shown as they are.</summary>

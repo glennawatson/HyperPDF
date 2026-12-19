@@ -162,7 +162,7 @@ public sealed class FontProgram
     {
         ArgumentNullException.ThrowIfNull(face);
         ArgumentNullException.ThrowIfNull(data);
-        var offset = SfntDirectory.FaceOffset(data, face.FaceIndex);
+        var offset = SfntHeaders.FaceOffset(data, face.FaceIndex);
         if (offset < 0 || offset >= data.Length)
         {
             return null;

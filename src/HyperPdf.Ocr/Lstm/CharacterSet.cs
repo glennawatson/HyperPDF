@@ -11,9 +11,6 @@ namespace HyperPdf.Ocr.Lstm;
 [DebuggerDisplay("CharacterSet: {Count} characters")]
 public sealed class CharacterSet
 {
-    /// <summary>The name the character set file gives the space.</summary>
-    private const string SpaceName = "NULL";
-
     /// <summary>The characters, indexed by number.</summary>
     private readonly string[] _characters;
 
@@ -50,19 +47,9 @@ public sealed class CharacterSet
                 throw new InvalidDataException("The character set is shorter than its count.");
             }
 
-            characters[id] = NameOf(lines.Current);
+            characters[id] = CharacterNames.NameOf(lines.Current);
         }
 
         return new(characters);
-    }
-
-    /// <summary>Gets the character a line of the file describes.</summary>
-    /// <param name="line">The line.</param>
-    /// <returns>The character's text.</returns>
-    private static string NameOf(ReadOnlySpan<char> line)
-    {
-        var end = line.IndexOfAny(' ', '\t');
-        var name = end < 0 ? line : line[..end];
-        return name.SequenceEqual(SpaceName) ? " " : name.ToString();
     }
 }

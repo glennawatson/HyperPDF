@@ -146,10 +146,10 @@ internal static class FontFaceReader
         try
         {
             var head = buffer.AsSpan(0, RandomAccess.Read(file, buffer.AsSpan(0, HeadBytes), 0));
-            var faces = SfntDirectory.FaceCount(head);
+            var faces = SfntHeaders.FaceCount(head);
             for (var face = 0; face < faces; face++)
             {
-                var offset = SfntDirectory.FaceOffset(head, face);
+                var offset = SfntHeaders.FaceOffset(head, face);
                 if (offset >= 0 && ReadDirectory(file, offset, length) is { } directory && ReadFace(file, directory, path, face) is { } read)
                 {
                     output.Add(read);
@@ -298,7 +298,7 @@ internal static class FontFaceReader
             return null;
         }
 
-        var bytes = SfntDirectory.DirectoryBytes(header);
+        var bytes = SfntHeaders.DirectoryBytes(header);
         if (bytes == 0)
         {
             return null;

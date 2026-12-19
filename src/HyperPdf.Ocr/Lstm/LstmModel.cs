@@ -68,7 +68,7 @@ public sealed class LstmModel
         var characters = CharacterSet.Read(data.Get(TrainedDataComponent.LstmUnicharset).Span);
         var recoderReader = new ModelReader(data.Get(TrainedDataComponent.LstmRecoder).Span);
         var coder = CharacterCoder.Read(ref recoderReader);
-        var shape = FindShape(network);
+        var shape = LstmShapes.FindShape(network);
         if (network.Outputs != coder.CodeRange)
         {
             throw new InvalidDataException("The network's outputs do not match the character codes.");
@@ -87,20 +87,5 @@ public sealed class LstmModel
         ArgumentNullException.ThrowIfNull(scratch);
         scratch.Random.Reset(_sampleIteration);
         return _network.Forward(line, scratch);
-    }
-
-    /// <summary>Finds the shape of the input layer, which opens every model.</summary>
-    /// <param name="network">The network.</param>
-    /// <returns>The shape.</returns>
-    /// <exception cref="InvalidDataException">The network does not start with an input layer.</exception>
-    private static InputShape FindShape(NetworkLayer network)
-    {
-        var layer = network;
-        while (layer is SeriesLayer series && series.Layers.Length > 0)
-        {
-            layer = series.Layers[0];
-        }
-
-        return layer is InputLayer input ? input.Shape : throw new InvalidDataException("The network does not start with an input layer.");
     }
 }

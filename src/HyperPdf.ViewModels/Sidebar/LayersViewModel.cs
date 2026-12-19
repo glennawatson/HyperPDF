@@ -141,30 +141,6 @@ public sealed partial class LayersViewModel : ReactiveObject, IDisposable, ILoca
         LocalisationRefresh.RefreshCore(Items, visited);
     }
 
-    /// <summary>Builds the entries of a level of the tree.</summary>
-    /// <param name="nodes">The file's entries.</param>
-    /// <param name="layers">The layers by id.</param>
-    /// <param name="onPage">The layers a visible page uses to limit the list to, or <see langword="null"/> to list them all.</param>
-    /// <returns>The entries.</returns>
-    private static List<LayerItemViewModel> Build(ReadOnlySpan<DocumentLayerNode> nodes, Dictionary<int, DocumentLayer> layers, HashSet<int>? onPage)
-    {
-        var result = new List<LayerItemViewModel>(nodes.Length);
-        foreach (var node in nodes)
-        {
-            var children = Build(node.Children, layers, onPage);
-            if (node.IsLabel && children.Count > 0)
-            {
-                result.Add(new(0, node.Name, false, false, string.Empty, [..children]));
-            }
-            else if (!node.IsLabel && layers.TryGetValue(node.LayerId, out var layer) && (onPage is null || onPage.Contains(layer.Id) || children.Count > 0))
-            {
-                result.Add(new(layer.Id, layer.Name, layer.IsVisible, layer.IsLocked, LayerText.Note(layer), [..children]));
-            }
-        }
-
-        return result;
-    }
-
     /// <summary>Rebuilds the tree and the configuration list from the document.</summary>
     /// <param name="source">The document's layers, or <see langword="null"/> when it has none.</param>
     private void Fill(ILayerSource? source)
@@ -230,7 +206,7 @@ public sealed partial class LayersViewModel : ReactiveObject, IDisposable, ILoca
 
         if (source is not null && layers.Count > 0)
         {
-            foreach (var item in Build(source.GetLayerTree(), layers, onPage))
+            foreach (var item in LayerTree.Build(source.GetLayerTree(), layers, onPage))
             {
                 Items.Add(item);
                 Track(item, itemChanges);

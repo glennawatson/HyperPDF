@@ -45,7 +45,7 @@ public sealed partial class SharpnessViewModel : ReactiveObject, IDisposable, IL
         ArgumentNullException.ThrowIfNull(services);
         _services = services;
         Load(shown ?? services.Settings.Sharpness);
-        _presetDescriptionHelper = this.WhenChanged(static x => x.Preset).Select(DescribePreset).ToProperty(this, static x => x.PresetDescription);
+        _presetDescriptionHelper = this.WhenChanged(static x => x.Preset).Select(SharpnessText.DescribePreset).ToProperty(this, static x => x.PresetDescription);
         _subscriptions.Add(_presetDescriptionHelper);
         if (shown is null)
         {
@@ -122,18 +122,6 @@ public sealed partial class SharpnessViewModel : ReactiveObject, IDisposable, IL
     /// <inheritdoc/>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_services, visited);
-
-    /// <summary>Describes a named set.</summary>
-    /// <param name="index">The set index.</param>
-    /// <returns>What the set does, or an empty text for an index that is no set.</returns>
-    internal static string DescribePreset(int index) => (SharpnessPreset)index switch
-    {
-        SharpnessPreset.Smooth => UiText.Get("Text, lines and pictures are drawn with soft edges that blend into the page."),
-        SharpnessPreset.Sharp => UiText.Get("Text is drawn with hard edges, where each pixel is fully dark or fully clear. Lines and pictures keep soft edges."),
-        SharpnessPreset.Crisp => UiText.Get("Text, lines and pictures are drawn with hard edges, and lines are fitted to whole screen pixels."),
-        SharpnessPreset.Custom => UiText.Get("The choices under Advanced match none of the other three."),
-        _ => string.Empty,
-    };
 
     /// <summary>Makes a view model that shows choices without following the settings, such as the choices of a new install.</summary>
     /// <param name="services">The application services.</param>

@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using HyperCodecs.Playback;
 using HyperPdf.Core.Documents;
@@ -29,9 +28,6 @@ public sealed partial class MediaPlayerViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>How far a slider value may be from the position and still be taken as the player moving it, in seconds.</summary>
     private const double FollowTolerance = 0.6;
-
-    /// <summary>The seconds in a minute, for showing the time.</summary>
-    private const int SecondsPerMinute = 60;
 
     /// <summary>The owning media list.</summary>
     private readonly DocumentMediaViewModel _media;
@@ -214,23 +210,6 @@ public sealed partial class MediaPlayerViewModel : ReactiveObject, IDisposable, 
         LocalisationRefresh.RefreshCore(_media, visited);
     }
 
-    /// <summary>Shows a time as minutes and seconds.</summary>
-    /// <param name="time">The time.</param>
-    /// <returns>The time, such as <c>1:05</c>.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static string Format(TimeSpan time) =>
-        string.Create(CultureInfo.InvariantCulture, $"{(int)time.TotalMinutes}:{(int)time.TotalSeconds % SecondsPerMinute:00}");
-
-    /// <summary>Describes why the player could not play the media.</summary>
-    /// <param name="player">The player, when available.</param>
-    /// <returns>The retained problem message.</returns>
-    private static LocalizedMessage PlayerProblem(IMediaPlayback? player) => player switch
-    {
-        MediaPlayerBase { Problem: { } problem } => LocalizedMessage.Get(UiText, problem),
-        { Problem: { } problem } => LocalizedMessage.Literal(problem),
-        _ => LocalizedMessage.Get(UiText, "This media could not be played."),
-    };
-
     /// <summary>Sets the displayed message while retaining its resource identity.</summary>
     /// <param name="message">The retained message.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -247,13 +226,13 @@ public sealed partial class MediaPlayerViewModel : ReactiveObject, IDisposable, 
         DurationSeconds = snapshot.Duration.TotalSeconds;
         Caption = snapshot.Caption;
         FrameVersion = snapshot.FrameVersion;
-        Clock = $"{Format(snapshot.Position)} / {Format(snapshot.Duration)}";
+        Clock = $"{MediaPlayerText.Format(snapshot.Position)} / {MediaPlayerText.Format(snapshot.Duration)}";
         SetStatus(snapshot.State switch
         {
             MediaPlayerState.Playing => LocalizedMessage.Get(UiText, "Playing"),
             MediaPlayerState.Paused => LocalizedMessage.Get(UiText, "Paused"),
             MediaPlayerState.Ended => LocalizedMessage.Get(UiText, "Finished. Press Play to watch or listen again."),
-            MediaPlayerState.Failed => PlayerProblem(_player),
+            MediaPlayerState.Failed => MediaPlayerText.PlayerProblem(_player),
             _ => LocalizedMessage.Get(UiText, "Ready. Press Play."),
         });
         Refresh();
@@ -339,7 +318,7 @@ public sealed partial class MediaPlayerViewModel : ReactiveObject, IDisposable, 
     {
         if (!opened)
         {
-            SetStatus(PlayerProblem(player));
+            SetStatus(MediaPlayerText.PlayerProblem(player));
             player.Dispose();
             DeleteFolder();
             return false;

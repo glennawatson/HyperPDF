@@ -117,10 +117,10 @@ public sealed class SingleInstanceTests
     {
         var longName = new string('a', LongUserNameLength);
 
-        await Assert.That(SingleInstance.NameFor("glenn")).EndsWith("glenn");
-        await Assert.That(SingleInstance.NameFor(longName).Length).IsLessThanOrEqualTo(MaxPipeNameLength);
-        await Assert.That(SingleInstance.NameFor(longName)).IsEqualTo(SingleInstance.NameFor(longName));
-        await Assert.That(SingleInstance.NameFor(longName)).IsNotEqualTo(SingleInstance.NameFor($"{longName}b"));
+        await Assert.That(InstanceRequests.NameFor("glenn")).EndsWith("glenn");
+        await Assert.That(InstanceRequests.NameFor(longName).Length).IsLessThanOrEqualTo(MaxPipeNameLength);
+        await Assert.That(InstanceRequests.NameFor(longName)).IsEqualTo(InstanceRequests.NameFor(longName));
+        await Assert.That(InstanceRequests.NameFor(longName)).IsNotEqualTo(InstanceRequests.NameFor($"{longName}b"));
     }
 
     /// <summary>Gives no token, as a system that needs none does.</summary>

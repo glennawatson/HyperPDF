@@ -95,7 +95,7 @@ public class OfflinePdfExportBenchmarks
     public async Task<int> CreatePdfFromClipboard()
     {
         await using var output = new MemoryStream();
-        var created = await MainViewModel.WriteClipboardPdf(_clipboard, output).ToTask(CancellationToken.None).ConfigureAwait(false);
+        var created = await OpenSources.WriteClipboardPdf(_clipboard, output).ToTask(CancellationToken.None).ConfigureAwait(false);
         return created.PageCount;
     }
 

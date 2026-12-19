@@ -28,8 +28,8 @@ public sealed class KdeThemeSource : IDesktopThemeSource
         ArgumentException.ThrowIfNullOrEmpty(filePath);
         FilePath = filePath;
         Palette = new(Signal.Defer(() => FileChanges.Watch(filePath)
-            .Select(_ => Read(filePath))
-            .StartWith(Read(filePath))
+            .Select(_ => KdeThemeFiles.Read(filePath))
+            .StartWith(KdeThemeFiles.Read(filePath))
             .DistinctUntilChanged()));
     }
 
@@ -38,23 +38,4 @@ public sealed class KdeThemeSource : IDesktopThemeSource
 
     /// <inheritdoc/>
     public AsObservableSignal<DesktopPalette?> Palette { get; }
-
-    /// <summary>Reads and parses the file.</summary>
-    /// <param name="filePath">The file.</param>
-    /// <returns>The palette or <see langword="null"/>.</returns>
-    private static DesktopPalette? Read(string filePath)
-    {
-        try
-        {
-            return File.Exists(filePath) ? KdeGlobalsParser.Parse(File.ReadAllText(filePath)) : null;
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
 }

@@ -11,7 +11,6 @@ using HyperPdf.Core.Forms;
 using HyperPdf.Core.Platform;
 using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Settings;
-using HyperPdf.Engine;
 using HyperPdf.Http.Remote;
 using HyperPdfLibrary;
 using ReactiveUI;
@@ -301,7 +300,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
                 continue;
             }
 
-            var path = ToLocalPath(item);
+            var path = OpenSources.ToLocalPath(item);
             if (path is not null)
             {
                 last = OpenOrFind(path, StartPage(path));
@@ -514,40 +513,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => _subscriptions.Dispose();
-
-    /// <summary>Writes the clipboard text with an embedded font and line breaks between the copied lines.</summary>
-    /// <param name="text">The clipboard text.</param>
-    /// <param name="destination">The PDF stream.</param>
-    /// <returns>A signal giving the new document's details.</returns>
-    internal static IObservable<DocumentCreationResult> WriteClipboardPdf(string text, Stream destination)
-    {
-        var lines = text.ReplaceLineEndings("\n").Split('\n');
-        var blocks = new CreationBlock[lines.Length];
-        for (var i = 0; i < lines.Length; i++)
-        {
-            blocks[i] = new CreationParagraph(lines[i]);
-        }
-
-        return new HyperPdfDocumentCreator().Create(new(blocks) { UseBundledSansFont = true }, destination);
-    }
-
-    /// <summary>Converts a path or <c>file://</c> URI to a full local path.</summary>
-    /// <param name="item">The item.</param>
-    /// <returns>The path, or <see langword="null"/> when it is not local.</returns>
-    private static string? ToLocalPath(string item)
-    {
-        if (string.IsNullOrWhiteSpace(item))
-        {
-            return null;
-        }
-
-        if (Uri.TryCreate(item, UriKind.Absolute, out var uri) && uri.IsFile)
-        {
-            return uri.LocalPath;
-        }
-
-        return Path.IsPathRooted(item) || !item.Contains("://", StringComparison.Ordinal) ? Path.GetFullPath(item) : null;
-    }
 
     /// <inheritdoc/>
     void ILocalisationChildren.Refresh(HashSet<object> visited)
@@ -1262,7 +1227,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
             return Signal.Return(RxVoid.Default);
         }
 
-        return CopyFile.WriteSignal(path, $".{Guid.NewGuid():N}.tmp", stream => Signal.Defer(() => WriteClipboardPdf(text, stream)), static written => written.PageCount > 0)
+        return CopyFile.WriteSignal(path, $".{Guid.NewGuid():N}.tmp", stream => Signal.Defer(() => OpenSources.WriteClipboardPdf(text, stream)), static written => written.PageCount > 0)
             .Select(written => OpenClipboardPdf(written, path))
             .Catch<RxVoid, PdfException>(ConversionFailed)
             .Catch<RxVoid, IOException>(ConversionFailed)

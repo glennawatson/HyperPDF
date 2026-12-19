@@ -4,7 +4,6 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Attachments;
 using HyperPdf.Core.Documents;
 using HyperPdfLibrary.Document;
 using ReactiveUI;
@@ -150,7 +149,7 @@ public sealed partial class TabNoticesViewModel : ReactiveObject, ILocalisationC
     internal IObservable<RxVoid> CheckContent(IDocument document, int attachments) =>
         DocumentFeature<IContentCheck>.Get(document) is not { } check
             ? Signal.Return(RxVoid.Default)
-            : Signal.Start(() => Check(check, document, attachments), TaskPoolSequencer.Default)
+            : Signal.Start(() => RequirementChecks.Check(check, document, attachments), TaskPoolSequencer.Default)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Select(found => ShowContent(document, found));
 
@@ -165,34 +164,6 @@ public sealed partial class TabNoticesViewModel : ReactiveObject, ILocalisationC
 
         RepairNoticeShown = true;
         RepairNotice = RepairWarnings.Summary;
-    }
-
-    /// <summary>Checks the document and each page.</summary>
-    /// <param name="check">The content check.</param>
-    /// <param name="document">The document.</param>
-    /// <param name="attachments">The attached files.</param>
-    /// <returns>What cannot be shown or run.</returns>
-    private static UnsupportedContent Check(IContentCheck check, IDocument document, int attachments)
-    {
-        var content = check.CheckDocument();
-        var pages = document.GetPageSizes().Length;
-
-        // A portfolio whose collection data HyperPDF reads is shown in the attachments panel, so it needs no warning.
-        if (pages > 0 && attachments > 0 && DocumentFeature<IAttachmentSource>.Get(document)?.GetPortfolioSummary() is null
-            && ContentWarnings.LooksLikePortfolio(attachments, document.GetText(0, 0, document.GetCharacterCount(0))))
-        {
-            content |= UnsupportedContent.Portfolio;
-        }
-
-        // Once a page has shown every kind a page can hold, the rest of the pages cannot add anything.
-        const UnsupportedContent pageKinds = UnsupportedContent.Multimedia | UnsupportedContent.ThreeD | UnsupportedContent.JavaScript | UnsupportedContent.UnreadableImages
-            | UnsupportedContent.UnreadableStreams;
-        for (var page = 0; page < pages && !document.IsDisposed && (content & pageKinds) != pageKinds; page++)
-        {
-            content |= check.CheckPage(page);
-        }
-
-        return content;
     }
 
     /// <summary>Shows what the scan found.</summary>

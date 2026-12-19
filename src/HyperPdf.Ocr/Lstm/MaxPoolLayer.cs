@@ -3,8 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Numerics;
-using System.Runtime.InteropServices;
 
 namespace HyperPdf.Ocr.Lstm;
 
@@ -47,37 +45,12 @@ public sealed class MaxPoolLayer : NetworkLayer
                 {
                     for (var dy = 0; dy < _blockHeight; dy++)
                     {
-                        Max(step, input.At((y * _blockHeight) + dy, (x * _blockWidth) + dx));
+                        PoolLanes.Max(step, input.At((y * _blockHeight) + dy, (x * _blockWidth) + dx));
                     }
                 }
             }
         }
 
         return output;
-    }
-
-    /// <summary>Raises each value to at least the matching value of another run.</summary>
-    /// <param name="values">The values to raise.</param>
-    /// <param name="other">The values to compare with.</param>
-    private static void Max(Span<float> values, ReadOnlySpan<float> other)
-    {
-        var width = Vector<float>.Count;
-        var i = 0;
-        if (values.Length >= width)
-        {
-            var left = MemoryMarshal.Cast<float, Vector<float>>(values);
-            var right = MemoryMarshal.Cast<float, Vector<float>>(other);
-            for (var v = 0; v < left.Length; v++)
-            {
-                left[v] = Vector.Max(left[v], right[v]);
-            }
-
-            i = left.Length * width;
-        }
-
-        for (; i < values.Length; i++)
-        {
-            values[i] = Math.Max(values[i], other[i]);
-        }
     }
 }

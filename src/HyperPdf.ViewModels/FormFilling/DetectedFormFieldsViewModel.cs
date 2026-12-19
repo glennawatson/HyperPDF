@@ -23,7 +23,7 @@ public sealed partial class DetectedFormFieldsViewModel : ReactiveObject
         var rows = new string[regions.Count];
         for (var i = 0; i < rows.Length; i++)
         {
-            rows[i] = Describe(i + 1, regions[i]);
+            rows[i] = DetectedFieldText.Describe(i + 1, regions[i]);
         }
 
         Rows = rows;
@@ -44,17 +44,6 @@ public sealed partial class DetectedFormFieldsViewModel : ReactiveObject
 
     /// <summary>Gets the number of candidates selected.</summary>
     public int SelectedCount => ChosenRows.Count;
-
-    /// <summary>Describes a candidate for its row.</summary>
-    /// <param name="number">The candidate's number, from 1.</param>
-    /// <param name="region">The candidate.</param>
-    /// <returns>The row's text.</returns>
-    private static string Describe(int number, PdfFormRegion region) => region.Kind switch
-    {
-        PdfFormRegionKind.Box => UiText.Format("{0}. A box to write in", number),
-        PdfFormRegionKind.Comb => UiText.Format("{0}. A row of {1} boxes, one character each", number, region.Cells),
-        _ => UiText.Format("{0}. A line to write on", number),
-    };
 
     /// <summary>Ticks every candidate.</summary>
     [ReactiveCommand]

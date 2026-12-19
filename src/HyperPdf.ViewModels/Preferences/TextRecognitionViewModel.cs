@@ -226,7 +226,7 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
         IsDownloading = true;
         IsBusy = true;
         DownloadProgress = 0;
-        LanguageBarText = UiText.Format("Downloading {0}. It stays on this computer for next time.", OcrLanguagesViewModel.DescribePacks([..packs]));
+        LanguageBarText = UiText.Format("Downloading {0}. It stays on this computer for next time.", OcrLanguageText.DescribePacks([..packs]));
         var progress = new Progress<double>(fraction => DownloadProgress = fraction);
 
         return _services.Ocr.Download([..packs], progress)
@@ -474,7 +474,7 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
         if (run.Unsure)
         {
             OpenLanguageBar(
-                UiText.Format("The first scanned page does not read well as {0}, ", OcrLanguagesViewModel.DescribePacks([..CollectionsMarshal.AsSpan(ChosenPacks())]))
+                UiText.Format("The first scanned page does not read well as {0}, ", OcrLanguageText.DescribePacks([..CollectionsMarshal.AsSpan(ChosenPacks())]))
                 + UiText.Get("so nothing has been changed yet. Choose the language of this document."));
             return RxVoid.Default;
         }
@@ -533,7 +533,7 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
 
         if (needed.Count > 0)
         {
-            OpenLanguageBar(UiText.Format("This document is set to {0}, which is not on this computer yet.", OcrLanguagesViewModel.DescribePacks([..CollectionsMarshal.AsSpan(ChosenPacks())])));
+            OpenLanguageBar(UiText.Format("This document is set to {0}, which is not on this computer yet.", OcrLanguageText.DescribePacks([..CollectionsMarshal.AsSpan(ChosenPacks())])));
             return false;
         }
 

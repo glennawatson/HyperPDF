@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using ReactiveUI.Binding;
@@ -15,9 +14,6 @@ namespace HyperPdf.ViewModels.Output;
 [DebuggerDisplay("ScanCleanupViewModel: angle {Angle}, clean paper {CleanPaper}")]
 public sealed partial class ScanCleanupViewModel : ReactiveObject, IDisposable
 {
-    /// <summary>The maximum adjustment allowed in either direction.</summary>
-    private const float MaximumDegrees = 5F;
-
     /// <summary>How long to wait for a pause before rebuilding the preview.</summary>
     private static readonly TimeSpan PreviewDelay = TimeSpan.FromMilliseconds(120);
 
@@ -30,9 +26,9 @@ public sealed partial class ScanCleanupViewModel : ReactiveObject, IDisposable
     {
         Original = original;
         Cleaned = original;
-        _previews = this.WhenChanged(static m => m.Angle, static m => m.CleanPaper, static (angle, clean) => new PreviewOptions(angle, clean))
+        _previews = this.WhenChanged(static m => m.Angle, static m => m.CleanPaper, static (angle, clean) => new ScanPreviewOptions(angle, clean))
             .Throttle(PreviewDelay, RxSchedulers.MainThreadScheduler)
-            .SwitchMap(options => Signal.FromAsync(token => Task.FromResult(Preview(original, options, token))).SubscribeOn(TaskPoolSequencer.Default))
+            .SwitchMap(options => Signal.FromAsync(token => Task.FromResult(ScanPreviews.Preview(original, options, token))).SubscribeOn(TaskPoolSequencer.Default))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SubscribeSafe(picture => Cleaned = picture, ErrorTrace.Write);
     }
@@ -61,7 +57,7 @@ public sealed partial class ScanCleanupViewModel : ReactiveObject, IDisposable
     public PageImageSource Original { get; }
 
     /// <summary>Gets whether the rotation is within the allowed range.</summary>
-    public bool IsValid => TryAngle(Angle, out _);
+    public bool IsValid => ScanPreviews.TryAngle(Angle, out _);
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -71,25 +67,5 @@ public sealed partial class ScanCleanupViewModel : ReactiveObject, IDisposable
     /// <param name="degrees">Receives the adjustment.</param>
     /// <returns>Whether the input is valid.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal bool TryGetAngle(out float degrees) => TryAngle(Angle, out degrees);
-
-    /// <summary>Reads a small clockwise or anticlockwise rotation.</summary>
-    /// <param name="text">The input in the current language.</param>
-    /// <param name="degrees">Receives the angle when valid.</param>
-    /// <returns>Whether the value describes a small angle.</returns>
-    private static bool TryAngle(string text, out float degrees) =>
-        float.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out degrees) && MathF.Abs(degrees) <= MaximumDegrees;
-
-    /// <summary>Applies the currently edited settings to the preview.</summary>
-    /// <param name="original">The original preview.</param>
-    /// <param name="options">The edited settings.</param>
-    /// <param name="token">Stops the preview render.</param>
-    /// <returns>The rendered preview.</returns>
-    private static PageImageSource Preview(PageImageSource original, PreviewOptions options, CancellationToken token) =>
-        TryAngle(options.Angle, out var degrees) ? ScanImageCleanup.Apply(original, degrees, options.CleanPaper, token) : original;
-
-    /// <summary>The current preview choices.</summary>
-    /// <param name="Angle">The requested angle.</param>
-    /// <param name="CleanPaper">Whether paper cleanup is on.</param>
-    private readonly record struct PreviewOptions(string Angle, bool CleanPaper);
+    internal bool TryGetAngle(out float degrees) => ScanPreviews.TryAngle(Angle, out degrees);
 }

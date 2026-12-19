@@ -11,9 +11,6 @@ namespace HyperPdf.Platform.MacOS.Spelling;
 [DebuggerDisplay("MacSpellChecker: {IsAvailable}")]
 public sealed class MacSpellChecker : ISpellChecker
 {
-    /// <summary>The most suggestions offered.</summary>
-    private const int MaxSuggestions = 5;
-
     /// <summary>NSNotFound, the location reported when nothing is misspelled.</summary>
     private const long NotFound = long.MaxValue;
 
@@ -75,26 +72,13 @@ public sealed class MacSpellChecker : ISpellChecker
             var guesses = NativeMethods.SendGuesses(_checker, selector, new(0, word.Length), text, 0, 0);
             if (guesses != 0)
             {
-                ReadStrings(guesses, suggestions);
+                MacStringLists.ReadStrings(guesses, suggestions);
             }
         }
         finally
         {
             NativeMethods.Release(text);
             NativeMethods.AutoreleasePoolPop(pool);
-        }
-    }
-
-    /// <summary>Reads up to the most suggestions offered from an NSArray of NSString.</summary>
-    /// <param name="array">The array.</param>
-    /// <param name="output">The list the strings are added to.</param>
-    private static void ReadStrings(nint array, List<string> output)
-    {
-        var count = (int)Math.Min(NativeMethods.SendCount(array, NativeMethods.Selector("count")), (nuint)MaxSuggestions);
-        var objectAt = NativeMethods.Selector("objectAtIndex:");
-        for (var i = 0; i < count; i++)
-        {
-            output.Add(Foundation.ReadString(NativeMethods.SendIndex(array, objectAt, (nuint)i)));
         }
     }
 }

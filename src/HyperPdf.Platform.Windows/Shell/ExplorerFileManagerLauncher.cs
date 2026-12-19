@@ -13,9 +13,6 @@ namespace HyperPdf.Platform.Windows.Shell;
 [DebuggerDisplay("ExplorerFileManagerLauncher: File Explorer")]
 public sealed class ExplorerFileManagerLauncher : IFileManagerLauncher
 {
-    /// <summary>The apartment-threaded COM model the shell expects.</summary>
-    private const uint ApartmentThreaded = 0x2;
-
     /// <inheritdoc/>
     public IObservable<bool> ShowItem(string filePath)
     {
@@ -26,37 +23,12 @@ public sealed class ExplorerFileManagerLauncher : IFileManagerLauncher
         {
             var thread = new Thread(() =>
             {
-                observer.OnNext(Show(Path.GetFullPath(filePath)));
+                observer.OnNext(ExplorerCalls.Show(Path.GetFullPath(filePath)));
                 observer.OnCompleted();
             }) { IsBackground = true, Name = "Show in Explorer" };
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
             return Scope.Create(static () => { });
         });
-    }
-
-    /// <summary>Selects a file in Explorer.</summary>
-    /// <param name="filePath">The full path.</param>
-    /// <returns><see langword="true"/> when Explorer accepted the request.</returns>
-    private static bool Show(string filePath)
-    {
-        var initialized = NativeMethods.CoInitializeEx(0, ApartmentThreaded);
-        var item = NativeMethods.ILCreateFromPath(filePath);
-        try
-        {
-            return item != 0 && NativeMethods.SHOpenFolderAndSelectItems(item, 0, 0, 0) >= 0;
-        }
-        finally
-        {
-            if (item != 0)
-            {
-                NativeMethods.ILFree(item);
-            }
-
-            if (initialized >= 0)
-            {
-                NativeMethods.CoUninitialize();
-            }
-        }
     }
 }

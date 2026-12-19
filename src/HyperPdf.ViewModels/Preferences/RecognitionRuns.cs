@@ -49,7 +49,7 @@ internal static class RecognitionRuns
         if (needed.Count > 0)
         {
             var missing = CollectionsMarshal.AsSpan(needed);
-            return UiText.Format("Download {0} ({1})", OcrLanguagesViewModel.DescribePacks(missing), OcrLanguageCatalog.DescribeSize(OcrLanguagePackDownloader.TotalBytes(missing)));
+            return UiText.Format("Download {0} ({1})", OcrLanguageText.DescribePacks(missing), OcrLanguageCatalog.DescribeSize(OcrLanguagePackDownloader.TotalBytes(missing)));
         }
 
         var names = new List<OcrLanguagePack>(codes.Length);
@@ -61,7 +61,7 @@ internal static class RecognitionRuns
             }
         }
 
-        return UiText.Format("Recognise in {0}", OcrLanguagesViewModel.DescribePacks(CollectionsMarshal.AsSpan(names)));
+        return UiText.Format("Recognise in {0}", OcrLanguageText.DescribePacks(CollectionsMarshal.AsSpan(names)));
     }
 
     /// <summary>Gets a language's place in <see cref="TextRecognitionViewModel.LanguageNames"/>.</summary>

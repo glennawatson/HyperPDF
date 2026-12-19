@@ -240,22 +240,6 @@ public sealed partial class FillAndSignViewModel : ReactiveObject, ILocalisation
         Done();
     }
 
-    /// <summary>Picks what to remember after the mark window closes.</summary>
-    /// <param name="request">The window's state.</param>
-    /// <param name="mark">The mark the user chose to use, or <see langword="null"/> when they cancelled.</param>
-    /// <param name="remembered">The mark remembered before the window opened.</param>
-    /// <returns>The mark to remember, or <see langword="null"/> to remember none.</returns>
-    private static SignatureMark? ToRemember(SignatureMarkViewModel request, SignatureMark? mark, SignatureMark? remembered)
-    {
-        if (mark is not null)
-        {
-            return request.Remember ? mark : null;
-        }
-
-        // Forgetting is its own choice, so it holds even when the window is cancelled.
-        return request.Forgotten ? null : remembered;
-    }
-
     /// <summary>Gets a page's size, or Letter when it is unknown.</summary>
     /// <param name="page">The page.</param>
     /// <returns>The size in points.</returns>
@@ -370,7 +354,7 @@ public sealed partial class FillAndSignViewModel : ReactiveObject, ILocalisation
     {
         var remembered = _services.SignatureMarks.Get(kind);
         var mark = accepted ? request.Result : null;
-        var keep = ToRemember(request, mark, remembered);
+        var keep = RememberedMarks.ToRemember(request, mark, remembered);
         if (!ReferenceEquals(keep, remembered))
         {
             _services.SignatureMarks.Set(kind, keep);

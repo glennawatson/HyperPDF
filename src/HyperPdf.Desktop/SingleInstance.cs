@@ -5,9 +5,6 @@
 using System.Diagnostics;
 using System.IO.Pipes;
 using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
-using System.Text;
-using HyperPdf.Core;
 using HyperPdf.Core.Diagnostics;
 using HyperPdf.Core.Reactive;
 using HyperPdf.ViewModels.Services;
@@ -22,18 +19,6 @@ namespace HyperPdf.Desktop;
 [DebuggerDisplay("SingleInstance: {_name}")]
 public sealed class SingleInstance : IDisposable
 {
-    /// <summary>The start of the pipe's name; the user's name follows, so each user has a pipe of their own.</summary>
-    private const string PipePrefix = "HyperPdfViewer-";
-
-    /// <summary>The longest user name that goes into the pipe's name as it is.</summary>
-    private const int LongestUserName = 20;
-
-    /// <summary>The bytes of a hash that name the pipe of a user with a long name.</summary>
-    private const int HashBytes = 8;
-
-    /// <summary>The longest a second launch waits for the first to answer, in milliseconds.</summary>
-    private const int ConnectMilliseconds = 250;
-
     /// <summary>The pipe's name.</summary>
     private readonly string _name;
 
@@ -72,7 +57,7 @@ public sealed class SingleInstance : IDisposable
     /// <param name="takeForegroundRight">Gets the token that lets the running window come to the front.</param>
     /// <returns>The running viewer's pipe when this launch is the first, or <see langword="null"/> when the files went to the first and this launch should end.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static SingleInstance? Start(ReadOnlySpan<string> paths, Func<string> takeForegroundRight) => Start(paths, takeForegroundRight, NameFor(Environment.UserName));
+    public static SingleInstance? Start(ReadOnlySpan<string> paths, Func<string> takeForegroundRight) => Start(paths, takeForegroundRight, InstanceRequests.NameFor(Environment.UserName));
 
     /// <inheritdoc/>
     public void Dispose()
@@ -80,13 +65,6 @@ public sealed class SingleInstance : IDisposable
         _listening?.Dispose();
         _requests.Dispose();
     }
-
-    /// <summary>Gets the pipe name of a user. macOS limits a socket path to 104 characters and puts the pipe in a long temporary folder, so a long user name becomes a hash of itself.</summary>
-    /// <param name="user">The user's name.</param>
-    /// <returns>The pipe's name.</returns>
-    internal static string NameFor(string user) => user.Length <= LongestUserName
-        ? PipePrefix + user
-        : PipePrefix + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(user)), 0, HashBytes);
 
     /// <summary>Hands the files to the viewer listening on a pipe, or becomes the viewer that listens on it.</summary>
     /// <param name="paths">The files or addresses named on the command line.</param>
@@ -101,57 +79,7 @@ public sealed class SingleInstance : IDisposable
             return new(name, paths[1..].ToArray(), true);
         }
 
-        return Forward(name, paths, takeForegroundRight) ? null : new(name, paths.ToArray(), false);
-    }
-
-    /// <summary>Writes the token and the files to the running viewer, one on each line.</summary>
-    /// <param name="name">The pipe's name.</param>
-    /// <param name="paths">The files or addresses.</param>
-    /// <param name="takeForegroundRight">Gets the token that lets the running window come to the front.</param>
-    /// <returns><see langword="true"/> when a viewer was running and took them.</returns>
-    private static bool Forward(string name, ReadOnlySpan<string> paths, Func<string> takeForegroundRight)
-    {
-        try
-        {
-            using var client = new NamedPipeClientStream(".", name, PipeDirection.Out, PipeOptions.CurrentUserOnly);
-
-            // With no files most launches are the first, so it looks once and does not hold the window up.
-            client.Connect(paths.IsEmpty ? 0 : ConnectMilliseconds);
-            using var writer = new StreamWriter(client, Encoding.UTF8);
-            writer.WriteLine(takeForegroundRight());
-            for (var i = 0; i < paths.Length; i++)
-            {
-                // A relative name means a place in this launch's folder, which the running viewer does not share.
-                writer.WriteLine(Uri.TryCreate(paths[i], UriKind.Absolute, out var address) && address.Scheme != Uri.UriSchemeFile ? paths[i] : Path.GetFullPath(paths[i]));
-            }
-
-            writer.Flush();
-            return true;
-        }
-        catch (Exception error) when (error is TimeoutException or IOException or UnauthorizedAccessException)
-        {
-            // Nothing is running, or what runs cannot be reached: this launch becomes the viewer.
-            return false;
-        }
-    }
-
-    /// <summary>Waits for a launch to connect and reads what it writes.</summary>
-    /// <param name="server">The pipe.</param>
-    /// <param name="ended">Ends the wait, which closes the pipe so the blocked call ends.</param>
-    /// <returns>The token and the files.</returns>
-    private static LaunchRequest ReadRequest(NamedPipeServerStream server, CancellationToken ended)
-    {
-        using var stop = ended.UnsafeRegister(static state => ((NamedPipeServerStream)Required.Value(state)).Dispose(), server);
-        server.WaitForConnection();
-        using var reader = new StreamReader(server, Encoding.UTF8);
-        var token = reader.ReadLine() ?? string.Empty;
-        var files = new List<string>();
-        while (reader.ReadLine() is { Length: > 0 } line)
-        {
-            files.Add(line);
-        }
-
-        return new(token, files);
+        return InstanceRequests.Forward(name, paths, takeForegroundRight) ? null : new(name, paths.ToArray(), false);
     }
 
     /// <summary>Takes the files of each second launch; the repeat ends when the subscription is disposed with the viewer.</summary>
@@ -178,7 +106,7 @@ public sealed class SingleInstance : IDisposable
         // Waiting for a launch blocks, so it gets a thread of its own, which unsubscribing ends.
         Signal.Using(
             () => new NamedPipeServerStream(_name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly),
-            server => DedicatedThread.Run("HyperPdf single instance", ended => ReadRequest(server, ended))
+            server => DedicatedThread.Run("HyperPdf single instance", ended => InstanceRequests.ReadRequest(server, ended))
                 .Do(_requests.OnNext)
                 .Select(static _ => RxVoid.Default));
 }

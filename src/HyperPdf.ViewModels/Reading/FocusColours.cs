@@ -30,9 +30,6 @@ public readonly record struct FocusColours(uint Page, uint Text)
     /// <summary>Where the red channel starts, in bits.</summary>
     private const int RedShift = 16;
 
-    /// <summary>The mask of one colour channel.</summary>
-    private const uint ChannelMask = 0xFF;
-
     /// <summary>The warm paper choice.</summary>
     private const int WarmChoice = 1;
 
@@ -69,11 +66,5 @@ public readonly record struct FocusColours(uint Page, uint Text)
     /// <param name="rgb">The colour as 0xRRGGBB.</param>
     /// <returns>From 0 (black) to 1 (white).</returns>
     public static double Luminance(uint rgb) =>
-        ((RedWeight * Channel(rgb, RedShift)) + (GreenWeight * Channel(rgb, GreenShift)) + (BlueWeight * Channel(rgb, 0))) / byte.MaxValue;
-
-    /// <summary>Reads one channel of a packed colour.</summary>
-    /// <param name="rgb">The colour as 0xRRGGBB.</param>
-    /// <param name="shift">Where the channel starts, in bits.</param>
-    /// <returns>The channel, 0 to 255.</returns>
-    private static uint Channel(uint rgb, int shift) => (rgb >> shift) & ChannelMask;
+        ((RedWeight * FocusColourChannels.Channel(rgb, RedShift)) + (GreenWeight * FocusColourChannels.Channel(rgb, GreenShift)) + (BlueWeight * FocusColourChannels.Channel(rgb, 0))) / byte.MaxValue;
 }

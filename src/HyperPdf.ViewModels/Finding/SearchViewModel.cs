@@ -30,9 +30,6 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
     /// <summary>The choice requiring all terms in one place.</summary>
     internal const int AllWords = 2;
 
-    /// <summary>The number of characters of context shown on each side of a hit.</summary>
-    private const int ContextLength = 32;
-
     /// <summary>How long typing must pause before a search starts.</summary>
     private static readonly TimeSpan TypingDelay = TimeSpan.FromMilliseconds(250);
 
@@ -254,18 +251,6 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
         StartSearch();
     }
 
-    /// <summary>Gets the text around a hit.</summary>
-    /// <param name="document">The document.</param>
-    /// <param name="match">The match.</param>
-    /// <returns>The context.</returns>
-    private static string GetContext(IDocument document, TextMatch match)
-    {
-        var start = Math.Max(0, match.Start - ContextLength);
-        var end = Math.Min(document.GetCharacterCount(match.PageIndex), match.Start + match.Length + ContextLength);
-        var text = document.GetText(match.PageIndex, start, end - start);
-        return text.ReplaceLineEndings(" ").Trim();
-    }
-
     /// <inheritdoc/>
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
@@ -373,7 +358,7 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
             _hitsByPage.Add(page.Index, [.. page.Text]);
             foreach (var hit in page.Text)
             {
-                Results.Add(new(Results.Count, page.Index, hit, GetContext(document, hit.Match)));
+                Results.Add(new(Results.Count, page.Index, hit, SearchContexts.GetContext(document, hit.Match)));
             }
         }
 

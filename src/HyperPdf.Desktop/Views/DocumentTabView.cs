@@ -15,25 +15,12 @@ namespace HyperPdf.Desktop.Views;
 [DebuggerDisplay("DocumentTabView: {Content.Header}")]
 public sealed partial class DocumentTabView
 {
-    /// <summary>Makes a signed document's signature state.</summary>
-    /// <param name="tab">The tab.</param>
-    /// <param name="count">The number of signatures.</param>
-    private static void MakeSignatures(DocumentTabViewModel tab, int count)
-    {
-        if (count == 0)
-        {
-            return;
-        }
-
-        _ = tab.Signatures;
-    }
-
     /// <summary>Watches the tab for what needs more than a binding: its signatures and the pop-ups over its pages.</summary>
     /// <param name="viewModel">The tab.</param>
     /// <param name="bindings">The view's bindings.</param>
     private partial void OnBound(DocumentTabViewModel viewModel, MultipleDisposable bindings)
     {
-        bindings.Add(viewModel.WhenChanged(static tab => tab.SignatureCount).SubscribeSafe(count => MakeSignatures(viewModel, count), ErrorTrace.Write));
+        bindings.Add(viewModel.WhenChanged(static tab => tab.SignatureCount).SubscribeSafe(count => SignatureLists.MakeSignatures(viewModel, count), ErrorTrace.Write));
         bindings.Add(PageTabPopups.Follow(viewModel, Pages));
     }
 }

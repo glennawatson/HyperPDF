@@ -63,16 +63,6 @@ internal sealed class CatalogFontProvider(Lazy<FontCatalog> catalog) : IPdfFontP
     /// <inheritdoc/>
     public IPdfFontFace? MatchCharacter(int unicode) => MatchInstalled(unicode) ?? MatchBundled(unicode);
 
-    /// <summary>Tells whether a style name names a bold face.</summary>
-    /// <param name="style">The style name, such as "Bold Oblique".</param>
-    /// <returns><see langword="true"/> when it does.</returns>
-    private static bool IsBold(string style) => style.Contains("Bold", StringComparison.OrdinalIgnoreCase) || style.Contains("Black", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Tells whether a style name names a slanted face.</summary>
-    /// <param name="style">The style name.</param>
-    /// <returns><see langword="true"/> when it does.</returns>
-    private static bool IsItalic(string style) => style.Contains("Italic", StringComparison.OrdinalIgnoreCase) || style.Contains("Oblique", StringComparison.OrdinalIgnoreCase);
-
     /// <summary>Finds an installed font that has a character.</summary>
     /// <param name="unicode">The character.</param>
     /// <returns>The font, or <see langword="null"/> when no installed font has it.</returns>
@@ -114,7 +104,7 @@ internal sealed class CatalogFontProvider(Lazy<FontCatalog> catalog) : IPdfFontP
         var probes = 0;
         foreach (var face in catalog.Value.Faces)
         {
-            if (IsBold(face.Style) || IsItalic(face.Style))
+            if (FontStyleFlags.IsBold(face.Style) || FontStyleFlags.IsItalic(face.Style))
             {
                 continue;
             }
@@ -138,7 +128,7 @@ internal sealed class CatalogFontProvider(Lazy<FontCatalog> catalog) : IPdfFontP
     /// <param name="face">The font file and face index.</param>
     /// <returns>The face, or <see langword="null"/> when the file cannot be read as a font.</returns>
     private FontProgramFace? Open(FontFace face) =>
-        Read(face) is { } program ? new(face.Family, IsBold(face.Style) ? HeavyWeight : RegularWeight, IsItalic(face.Style), program) : null;
+        Read(face) is { } program ? new(face.Family, FontStyleFlags.IsBold(face.Style) ? HeavyWeight : RegularWeight, FontStyleFlags.IsItalic(face.Style), program) : null;
 
     /// <summary>Reads and parses a font file once.</summary>
     /// <param name="face">The font file and face index.</param>

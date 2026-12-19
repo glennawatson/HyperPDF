@@ -128,27 +128,13 @@ public sealed partial class DocumentPartsViewModel : ReactiveObject, IDisposable
         LocalisationRefresh.RefreshCore(Threads, visited);
     }
 
-    /// <summary>Builds the entries of a level of the parts tree.</summary>
-    /// <param name="parts">The document's parts.</param>
-    /// <returns>The entries.</returns>
-    private static List<PartItemViewModel> Build(ReadOnlySpan<DocumentPart> parts)
-    {
-        var result = new List<PartItemViewModel>(parts.Length);
-        foreach (var part in parts)
-        {
-            result.Add(new(part, [..Build(part.Children)]));
-        }
-
-        return result;
-    }
-
     /// <summary>Fills the lists from the document.</summary>
     /// <param name="source">The document's parts and threads, or <see langword="null"/> when it cannot give them.</param>
     private void Fill(IDocumentPartSource? source)
     {
         Parts.Clear();
         Threads.Clear();
-        foreach (var part in Build(CollectionsMarshal.AsSpan(source?.GetParts() ?? [])))
+        foreach (var part in DocumentPartTree.Build(CollectionsMarshal.AsSpan(source?.GetParts() ?? [])))
         {
             Parts.Add(part);
         }

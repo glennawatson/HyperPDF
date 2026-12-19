@@ -36,9 +36,6 @@ public sealed partial class ExportPagesViewModel : ReactiveObject, ICopyWindowRe
     /// <summary>Why a chosen destination was refused.</summary>
     private const string OverwriteMessage = "That would replace the file you have open. Choose a different name.";
 
-    /// <summary>The digits in the page number of a numbered file, so the files sort in page order.</summary>
-    private const int NumberWidth = 3;
-
     /// <summary>The exporter the open document provides.</summary>
     private readonly IPageFileExporter _exporter;
 
@@ -192,17 +189,6 @@ public sealed partial class ExportPagesViewModel : ReactiveObject, ICopyWindowRe
         }
     }
 
-    /// <summary>Makes the path of one page's file when a format holds one page per file.</summary>
-    /// <param name="path">The path the person chose.</param>
-    /// <param name="page">The zero based page.</param>
-    /// <returns>The path with the page number before the ending.</returns>
-    internal static string NumberedPath(string path, int page)
-    {
-        var extension = Path.GetExtension(path);
-        var number = (page + 1).ToString(CultureInfo.InvariantCulture).PadLeft(NumberWidth, '0');
-        return string.Concat(path.AsSpan(0, path.Length - extension.Length), "-", number, extension);
-    }
-
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
         this.RaisePropertyChanged(nameof(StatusText));
@@ -344,7 +330,7 @@ public sealed partial class ExportPagesViewModel : ReactiveObject, ICopyWindowRe
         var jobs = perPage ? pages.Count : 1;
         for (var job = 0; job < jobs; job++)
         {
-            var target = perPage ? NumberedPath(path, pages[job]) : path;
+            var target = perPage ? ExportPaths.NumberedPath(path, pages[job]) : path;
             if (FilePaths.AreSame(target, _sourcePath))
             {
                 totals.Refusal = ExportPagesSummary.Refused(LocalizedMessage.Get(UiText, OverwriteMessage));

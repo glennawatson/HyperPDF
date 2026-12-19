@@ -150,8 +150,8 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
         var left = origin.Left + delta.X;
         var top = origin.Top + delta.Y;
         return new(
-            SnapAxis(lines, true, left, origin.Right + delta.X, tolerance, origin.Left + grid.X) - origin.Left,
-            SnapAxis(lines, false, top, origin.Bottom + delta.Y, tolerance, origin.Top + grid.Y) - origin.Top);
+            GuideSnapping.SnapAxis(lines, true, left, origin.Right + delta.X, tolerance, origin.Left + grid.X) - origin.Left,
+            GuideSnapping.SnapAxis(lines, false, top, origin.Bottom + delta.Y, tolerance, origin.Top + grid.Y) - origin.Top);
     }
 
     /// <summary>Places a guide at the chosen point on the page.</summary>
@@ -183,42 +183,6 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
         PlaceVerticalGuide = null;
         _owner.SetNotice(LocalizedMessage.Get(UiText, "Guide placement cancelled."));
         return true;
-    }
-
-    /// <summary>Aligns the closest of the two edges on one axis.</summary>
-    /// <param name="lines">The guides on the current page.</param>
-    /// <param name="vertical">The guide orientation.</param>
-    /// <param name="leading">The position of the left or top edge.</param>
-    /// <param name="trailing">The position of the right or bottom edge.</param>
-    /// <param name="tolerance">The maximum distance to a guide in points.</param>
-    /// <param name="fallback">The leading edge's position when no guide is close.</param>
-    /// <returns>The leading edge after snapping either edge.</returns>
-    private static float SnapAxis(IReadOnlyList<PageGuide> lines, bool vertical, float leading, float trailing, float tolerance, float fallback)
-    {
-        var closest = tolerance;
-        for (var i = 0; i < lines.Count; i++)
-        {
-            var line = lines[i];
-            if (line.Vertical != vertical)
-            {
-                continue;
-            }
-
-            var leadShift = line.Points - leading;
-            var trailShift = line.Points - trailing;
-            var leadDistance = MathF.Abs(leadShift);
-            var trailDistance = MathF.Abs(trailShift);
-            var distance = MathF.Min(leadDistance, trailDistance);
-            if (distance > closest)
-            {
-                continue;
-            }
-
-            closest = distance;
-            fallback = leading + (leadDistance <= trailDistance ? leadShift : trailShift);
-        }
-
-        return fallback;
     }
 
     /// <summary>Turns the rulers on or off.</summary>

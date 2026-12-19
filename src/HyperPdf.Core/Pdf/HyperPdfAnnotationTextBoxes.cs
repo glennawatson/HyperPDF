@@ -309,7 +309,7 @@ internal static class HyperPdfAnnotationTextBoxes
         {
             for (var i = 0; i < run.Length; i++)
             {
-                builder.AddTextArrayString(code.AsSpan(0, GlyphWriter.Encode(run[i].Glyph, code)));
+                builder.AddTextArrayString(code.AsSpan(0, GlyphCodes.Encode(run[i].Glyph, code)));
                 var adjustment = i + 1 < run.Length ? writer.Width(run[i].Glyph) - ((run[i + 1].X - run[i].X) * Thousand / size) : 0;
                 if (Math.Abs(adjustment) < MinAdjustment)
                 {

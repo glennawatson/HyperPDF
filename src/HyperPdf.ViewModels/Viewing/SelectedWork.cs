@@ -20,7 +20,7 @@ internal sealed class SelectedWork(DocumentTabViewModel tab) : IDisposable
     internal CancellationToken Token => _work.Token;
 
     /// <summary>Gets the opening of the document, which lasts as long as the tab is selected.</summary>
-    internal IObservable<RxVoid> Loading => tab.EnsureLoaded().Catch<RxVoid, Exception>(LoadFailed).Concat(Signal.Never<RxVoid>());
+    internal IObservable<RxVoid> Loading => tab.EnsureLoaded().Catch<RxVoid, Exception>(SelectedWorkFailures.LoadFailed).Concat(Signal.Never<RxVoid>());
 
     /// <inheritdoc/>
     public void Dispose()
@@ -28,18 +28,5 @@ internal sealed class SelectedWork(DocumentTabViewModel tab) : IDisposable
         tab.EndSelectedWork();
         _work.Cancel();
         _work.Dispose();
-    }
-
-    /// <summary>Shows an error from loading the selected tab; a load that was cancelled because the tab was deselected is not one.</summary>
-    /// <param name="error">The failure.</param>
-    /// <returns>A signal that ends at once.</returns>
-    private static IObservable<RxVoid> LoadFailed(Exception error)
-    {
-        if (error is not OperationCanceledException)
-        {
-            ErrorTrace.Write(error);
-        }
-
-        return Signal.Return(RxVoid.Default);
     }
 }
