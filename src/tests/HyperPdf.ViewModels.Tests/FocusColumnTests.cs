@@ -50,6 +50,7 @@ public sealed class FocusColumnTests
 
         await Assert.That(column.PagesRead).IsEqualTo(Pages);
         await Assert.That(column.Count).IsEqualTo(0);
+        await Assert.That(column.GaveUp).IsTrue();
     }
 
     /// <summary>Makes pages whose document is never ready.</summary>

@@ -5,6 +5,7 @@
 using HyperPdf.Core.Geometry;
 using HyperPdf.Desktop.Views;
 using HyperPdf.TestAssets;
+using HyperPdf.ViewModels.Reading;
 using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Text;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -74,9 +75,14 @@ public sealed class ReadingViewsTests
                     () => tab.FocusMode.ColumnPage == 1 && tab.FocusMode.TopBlock > 0 && focus.Column.FirstVisible == tab.FocusMode.TopBlock,
                     token);
 
-                await Assert.That(tab.FocusMode.ColumnPage).IsEqualTo(1);
-                await Assert.That(tab.FocusMode.TopBlock).IsGreaterThan(0);
-                await Assert.That(focus.Column.FirstVisible).IsEqualTo(tab.FocusMode.TopBlock);
+                var column = (FocusColumn)tab.FocusMode.Column;
+                var first = tab.FocusMode.Pages[0];
+                var state = $"{column.Count} blocks, {column.PagesRead} of {column.PageCount} pages read, "
+                    + $"pages start at {column.StartOf(0)} and {column.StartOf(1)}, page 0 loaded {first.IsLoaded} with {first.Blocks.Length} blocks";
+
+                await Assert.That(tab.FocusMode.ColumnPage).IsEqualTo(1).Because(state);
+                await Assert.That(tab.FocusMode.TopBlock).IsGreaterThan(0).Because(state);
+                await Assert.That(focus.Column.FirstVisible).IsEqualTo(tab.FocusMode.TopBlock).Because(state);
             },
             cancellationToken);
 

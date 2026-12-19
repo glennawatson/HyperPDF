@@ -10,6 +10,7 @@
     <PackageReference Include="HyperPresentation.Core" />
     <PackageReference Include="HyperPdfLibrary" />
     <PackageReference Include="HyperPdfLibrary.Render.Managed" />
+    <PackageReference Include="HyperCodecs.Imaging" />
     <PackageReference Include="HyperCodecs.Managed" />
     <PackageReference Include="HyperCodecs.Playback" />
     <PackageReference Include="Microsoft.Extensions.Logging" />

@@ -135,7 +135,7 @@ internal static class HyperPdfDocumentPageContentEditing
             else
             {
                 // Nearly every text is drawn in one piece, which needs no list of pieces and no joined words.
-                objects[next] = new(item.Index, ToKind(item.Kind), area, RightToLeftText.Typed(self.Document, pageIndex, run)) { Reading = PageObjectReadings.Of(page, run) };
+                objects[next] = new(item.Index, ToKind(item.Kind), area, PdfRightToLeftText.Typed(self.Document, pageIndex, run)) { Reading = PageObjectReadings.Of(page, run) };
             }
 
             next++;
@@ -446,7 +446,7 @@ internal static class HyperPdfDocumentPageContentEditing
         }
 
         // A text drawn in pieces carries its own words, in the order they were typed, which the glyphs of its pieces do not give for letters that joined or reordered.
-        var words = followers.Count > 0 && TextPieces.ReplacementText(run) is { Length: > 0 } typed ? typed : RightToLeftText.Typed(self.Document, pageIndex, drawn.ToString(), bounds);
+        var words = followers.Count > 0 && TextPieces.ReplacementText(run) is { Length: > 0 } typed ? typed : PdfRightToLeftText.Typed(self.Document, pageIndex, drawn.ToString(), bounds);
         var reading = PageObjectReadings.Of(page, run, followers.Count == 0 ? run : followers[^1]);
         return new(run.Index, ToKind(run.Kind), LinkTargets.ToPageRect(page.ToPhysicalRectangle(bounds)), words) { Reading = reading };
     }

@@ -5540,11 +5540,6 @@
     "reason": "Opening a document drops any pictures waiting for the tab shown before. This object is the list of the requests dropped, made once for each tab opened."
   },
   {
-    "type": "System.Collections.Generic.List`1[System.Int32]",
-    "frame": "HyperPdf.Core.Forms.Detection.FormRegionDetector..ctor()",
-    "reason": "Opening a document makes the detector that finds form fields drawn on flat pages. It is made once for each tab opened and holds its own scratch lists."
-  },
-  {
     "type": "",
     "frame": "HyperPdf.ViewModels.Markup.FillAndSignViewModel..ctor(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel,class HyperPdf.ViewModels.Services.AppServices)",
     "reason": "Opening a document makes the view models of its marking tools: annotations, content editing, fill and sign, page tools, and the compare and sanitise tools the page management reads. The constructor makes the tool's ReactiveCommands and its WhenChanged chains. This object is that state or part of one of those ReactiveUI.Primitives chains, made once for each tab opened and kept until the tab closes."
@@ -5588,11 +5583,6 @@
     "type": "System.Collections.Generic.List`1[HyperPdf.Core.Annotations.AnnotationChange]",
     "frame": "HyperPdf.Core.Annotations.AnnotationHistory..ctor()",
     "reason": "Opening a document makes the tab's history of annotation edits, for undo. It is made once for each tab opened."
-  },
-  {
-    "type": "HyperPdf.Core.Forms.Detection.FormRegionDetector",
-    "frame": "HyperPdf.Core.Forms.Detection.FlatFormFinder..ctor()",
-    "reason": "Opening a document makes the detector that finds form fields drawn on flat pages. It is made once for each tab opened and holds its own scratch lists."
   },
   {
     "type": "HyperPdfLibrary.Text.TextRunStyle",
@@ -5845,11 +5835,6 @@
     "reason": "Opening a document reads the text of its first page to find web links for the reader. This object is the page's text, its styles or the parser's scratch, made once for each page whose links are read."
   },
   {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Core.Forms.Detection.FormRegionDetector+Rule]",
-    "frame": "HyperPdf.Core.Forms.Detection.FormRegionDetector..ctor()",
-    "reason": "Opening a document makes the detector that finds form fields drawn on flat pages. It is made once for each tab opened and holds its own scratch lists."
-  },
-  {
     "type": "System.SZGenericArrayEnumerator`1[HyperPdfLibrary.Text.PdfWebLink]",
     "frame": "HyperPdf.Engine.HyperPdfText.GetWebLinksNative(class HyperPdf.Engine.HyperPdfDocument,int32,class System.Collections.Generic.List`1<value class HyperPdf.Core.Documents.PageLink>)",
     "reason": "Opening a document opens it in the engine: the file is read with asynchronous I/O and wrapped in the document the viewer uses. This object is that document, its state or the continuation of that asynchronous open, made once for each document opened."
@@ -5858,11 +5843,6 @@
     "type": "System.Collections.Generic.List`1[HyperPdfLibrary.Text.PdfWebLink]",
     "frame": "HyperPdfLibrary.Text.TextLinkParser.Extract(class HyperPdfLibrary.Text.PdfTextPage)",
     "reason": "Opening a document reads the text of its first page to find web links for the reader. This object is the page's text, its styles or the parser's scratch, made once for each page whose links are read."
-  },
-  {
-    "type": "System.Collections.Generic.List`1[HyperPdf.Core.Forms.Detection.DarkRun]",
-    "frame": "HyperPdf.Core.Forms.Detection.FormRegionDetector..ctor()",
-    "reason": "Opening a document makes the detector that finds form fields drawn on flat pages. It is made once for each tab opened and holds its own scratch lists."
   },
   {
     "type": "ReactiveUI.Primitives.Advanced.DeferSignal`1[HyperPdf.Core.Documents.IDocument]",
