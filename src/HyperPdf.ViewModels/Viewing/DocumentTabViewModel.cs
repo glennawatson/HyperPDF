@@ -168,6 +168,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
         // The first value of each property is its current state, which needs no reaction.
         _subscriptions.Add(this.WhenChanged(static x => x.CurrentPageIndex).Skip(1).SubscribeSafe(FollowCurrentPage, ErrorTrace.Write));
+        _subscriptions.Add(this.WhenChanged(static x => x.Destination).Skip(1).SubscribeSafe(place => CurrentPageIndex = PageDestinations.PageFor(in place, PageCount), ErrorTrace.Write));
         _subscriptions.Add(this.WhenChanged(static x => x.CurrentPageIndex).Skip(1).Throttle(ThumbnailDelay, RxSchedulers.MainThreadScheduler).SubscribeSafe(SelectThumbnailOf, ErrorTrace.Write));
 
         // The annotation list is read again each time its panel opens.
