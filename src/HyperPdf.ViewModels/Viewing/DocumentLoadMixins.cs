@@ -60,7 +60,6 @@ internal static class DocumentLoadMixins
 
             tab.LeftAt = 0;
             tab.ReleaseIdleMemory();
-            tab.ReleaseKeptSignals();
         }
 
         /// <summary>Lets go of what the document keeps only to draw its pages faster.</summary>

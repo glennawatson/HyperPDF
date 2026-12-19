@@ -64,9 +64,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>The optional page rulers, guides and grid.</summary>
     private PageGuidesViewModel? _guides;
 
-    /// <summary>The shared signals over the tab that stay connected while the tab is in use, by what names each.</summary>
-    private Dictionary<object, KeptSignal>? _keptSignals;
-
     /// <summary>Gives each part made on first use that a window can wait for, those made already and then each as it is made.</summary>
     private ReplaySignal<object>? _partMakes;
 
@@ -865,30 +862,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
                 static (focused, full) => focused || full);
 
     /// <summary>
-    /// Gets a signal over the tab that many parts of the window follow each time the tab is shown. It is made and connected the
-    /// first time it is asked for and shared after that, so showing the tab again follows one signal and does not subscribe
-    /// to every property behind it again. The connection ends when the tab closes or has gone unshown for a while.
-    /// </summary>
-    /// <typeparam name="T">The type of the signal's values.</typeparam>
-    /// <param name="key">What names the signal; the caller keeps one for each signal it makes.</param>
-    /// <param name="make">Makes the signal from the tab, published or replayed as its followers need.</param>
-    /// <returns>The shared signal.</returns>
-    public IObservable<T> KeepSignal<T>(object key, Func<DocumentTabViewModel, ConnectableSignal<T>> make)
-    {
-        ArgumentNullException.ThrowIfNull(key);
-        ArgumentNullException.ThrowIfNull(make);
-        _keptSignals ??= [];
-        if (_keptSignals.TryGetValue(key, out var kept))
-        {
-            return (IObservable<T>)kept.Signal;
-        }
-
-        var shared = make(this);
-        _keptSignals[key] = new(shared, shared.Connect());
-        return shared;
-    }
-
-    /// <summary>
     /// Follows the changes of a part of the tab that is made on first use, from when the part is made. Nothing is followed, and
     /// the part is not made, while nothing has used it.
     /// </summary>
@@ -991,7 +964,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     {
         Subscriptions.Dispose();
         _previewPictures?.Dispose();
-        ReleaseKeptSignals();
         _media?.Dispose();
     }
 
@@ -1075,21 +1047,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Makes the page marks again from the search, the words read aloud and the selected text.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void RefreshPageMarks() => PageMarks = PageMarkLists.Build(_search, _readAloud, Selection, TryGetDocument(), Drawing);
-
-    /// <summary>Ends the shared signals kept for the tab. They are made again the next time the tab is shown.</summary>
-    internal void ReleaseKeptSignals()
-    {
-        if (_keptSignals is not { } kept)
-        {
-            return;
-        }
-
-        _keptSignals = null;
-        foreach (var signal in kept.Values)
-        {
-            signal.Connection.Dispose();
-        }
-    }
 
     /// <summary>Ends the selected tab's work: searching stops and queued rendering is dropped.</summary>
     internal void EndSelectedWork()
