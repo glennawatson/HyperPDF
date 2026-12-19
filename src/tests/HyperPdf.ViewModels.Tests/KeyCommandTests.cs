@@ -33,10 +33,11 @@ public sealed class KeyCommandTests
         using var test = new TestServices();
         using var main = new MainViewModel(test.Services);
         var tab = await OpenAsync(test, main, "leave-reading.pdf");
-        Run(tab.ReadModeCommand);
+        _ = await tab.ReadModeCommand.Execute().ToTask(cancellationToken);
         await Assert.That(tab.IsReading).IsTrue();
 
-        // Run the command itself, so the test does not depend on the command's condition having caught up on a slow runner.
+        // A command that is still finishing cannot be started again, which would drop the one leaving reading starts, so wait for it to finish.
+        await WaitUntilAsync(() => ((System.Windows.Input.ICommand)tab.ReadModeCommand).CanExecute(null), cancellationToken);
         _ = await tab.LeaveFullViewCommand.Execute().ToTask(cancellationToken);
 
         // The command ends reading through another command, which a slow runner may finish after this one returns.
@@ -55,8 +56,9 @@ public sealed class KeyCommandTests
         using var test = new TestServices();
         using var main = new MainViewModel(test.Services);
         var tab = await OpenAsync(test, main, "leave-presenting.pdf");
-        Run(tab.PresentCommand);
+        _ = await tab.PresentCommand.Execute().ToTask(cancellationToken);
         await Assert.That(tab.IsPresenting).IsTrue();
+        await WaitUntilAsync(() => ((System.Windows.Input.ICommand)tab.StopPresentingCommand).CanExecute(null), cancellationToken);
 
         _ = await tab.LeaveFullViewCommand.Execute().ToTask(cancellationToken);
         await WaitUntilAsync(() => !tab.IsPresenting, cancellationToken);
