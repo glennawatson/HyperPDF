@@ -5,22 +5,18 @@
 using HyperPdf.Core.Documents;
 using ReactiveUI;
 using ReactiveUI.Primitives;
-using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.Viewing;
 
-/// <summary>Finding words in the pages' own text and putting other words in their place.</summary>
-public sealed partial class DocumentTabViewModel
+/// <summary>Finds and replaces words in the page's own text.</summary>
+internal static class ReplaceTextMixins
 {
-    /// <summary>Gets the interaction that shows the find and replace window. It answers whether to go ahead.</summary>
-    public Interaction<FindReplaceViewModel, bool> FindReplaceInteraction { get; } = new();
-
     /// <summary>Counts how many times words appear in a text.</summary>
     /// <param name="text">The text.</param>
     /// <param name="find">The words.</param>
     /// <param name="comparison">How letters are compared.</param>
     /// <returns>The count.</returns>
-    private static int CountOf(string text, string find, StringComparison comparison)
+    internal static int CountOf(string text, string find, StringComparison comparison)
     {
         var count = 0;
         var at = text.IndexOf(find, comparison);
@@ -123,48 +119,52 @@ public sealed partial class DocumentTabViewModel
         return null;
     }
 
-    /// <summary>
-    /// Asks what words to find on the pages and what to put in their place, then replaces every one in the pages' own text. Each
-    /// change can be undone. Words split across two pieces of text on the page are not found.
-    /// </summary>
-    /// <returns>A signal that ends once the words are replaced or the window is closed.</returns>
-    [ReactiveCommand]
-    private IObservable<RxVoid> FindAndReplace()
+    /// <summary>Finds and replaces words in the page's own text.</summary>
+    /// <param name="tab">The tab of the open document.</param>
+    extension(DocumentTabViewModel tab)
     {
-        if (DocumentFeature<IPageContentEditor>.Get(TryGetDocument()) is not { } editor)
+        /// <summary>
+        /// Asks what words to find on the pages and what to put in their place, then replaces every one in the pages' own text. Each
+        /// change can be undone. Words split across two pieces of text on the page are not found.
+        /// </summary>
+        /// <returns>A signal that ends once the words are replaced or the window is closed.</returns>
+        internal IObservable<RxVoid> AskReplacement()
         {
-            SetNotice(LocalizedMessage.Get(UiText, "This document's text cannot be changed."));
-            return Signal.Return(RxVoid.Default);
+            if (DocumentFeature<IPageContentEditor>.Get(tab.TryGetDocument()) is not { } editor)
+            {
+                tab.SetNotice(LocalizedMessage.Get(UiText, "This document's text cannot be changed."));
+                return Signal.Return(RxVoid.Default);
+            }
+
+            var request = new FindReplaceViewModel(tab.SearchIfMade?.Query ?? string.Empty);
+            var pageCount = tab.PageCount;
+            return tab.FindReplaceInteraction.Handle(request).ToSignal()
+                .SwitchMap(accepted => !accepted || request.Find.Length == 0
+                    ? Signal.Return(RxVoid.Default)
+                    : Signal.FromAsync(token => ReplaceAllAsync(editor, pageCount, request, token), tab.LifetimeToken)
+                        .ObserveOn(RxSchedulers.MainThreadScheduler)
+                        .Select(tab.Replaced));
         }
 
-        var request = new FindReplaceViewModel(SearchIfMade?.Query ?? string.Empty);
-        var pageCount = PageCount;
-        return FindReplaceInteraction.Handle(request).ToSignal()
-            .SwitchMap(accepted => !accepted || request.Find.Length == 0
-                ? Signal.Return(RxVoid.Default)
-                : Signal.FromAsync(token => ReplaceAllAsync(editor, pageCount, request, token), LifetimeToken)
-                    .ObserveOn(RxSchedulers.MainThreadScheduler)
-                    .Select(Replaced));
-    }
-
-    /// <summary>Has the changed pages drawn again and says how many times the words were replaced.</summary>
-    /// <param name="count">What changed.</param>
-    /// <returns>The completion value.</returns>
-    private RxVoid Replaced(TextReplaceCount count)
-    {
-        foreach (var page in count.Pages)
+        /// <summary>Has the changed pages drawn again and says how many times the words were replaced.</summary>
+        /// <param name="count">What changed.</param>
+        /// <returns>The completion value.</returns>
+        private RxVoid Replaced(TextReplaceCount count)
         {
-            ReportPageChange(page);
-        }
+            foreach (var page in count.Pages)
+            {
+                tab.ReportPageChange(page);
+            }
 
-        if (count.Replaced > 0)
-        {
-            Pages.Refresh();
-        }
+            if (count.Replaced > 0)
+            {
+                tab.Pages.Refresh();
+            }
 
-        SetNotice(count.Replaced == 0
-            ? LocalizedMessage.Get(UiText, "Those words are not in the pages' text, so nothing was replaced.")
-            : LocalizedMessage.Format(UiText, "Replaced the words {0} times on {1} pages.", count.Replaced, count.Pages.Count));
-        return RxVoid.Default;
+            tab.SetNotice(count.Replaced == 0
+                ? LocalizedMessage.Get(UiText, "Those words are not in the pages' text, so nothing was replaced.")
+                : LocalizedMessage.Format(UiText, "Replaced the words {0} times on {1} pages.", count.Replaced, count.Pages.Count));
+            return RxVoid.Default;
+        }
     }
 }

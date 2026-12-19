@@ -13,6 +13,9 @@ namespace HyperPdf.Desktop.Tests;
 /// <summary>Splits the view of a document, and finds one of several open documents.</summary>
 public sealed class DocumentsViewTests
 {
+    /// <summary>The longest wait for the second view to open its document.</summary>
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
+
     /// <summary>Verifies splitting shows the document's pages twice, each turned on its own, and closing the second view gives its room back.</summary>
     /// <param name="cancellationToken">Ends the test early.</param>
     /// <returns>A task representing the asynchronous test.</returns>
@@ -35,6 +38,7 @@ public sealed class DocumentsViewTests
                     async host =>
                     {
                         ((System.Windows.Input.ICommand)tab.SplitViewCommand).Execute(null);
+                        await Assert.That(() => main.SplitTab?.IsLoaded == true).WaitsFor(static opened => opened.IsTrue(), Limit, cancellationToken: token);
                         await ViewPictures.SettleAsync(backend, host, tab.Services.RenderHub.Sheets, token);
                         ((System.Windows.Input.ICommand)main.SplitTab!.NextPageCommand).Execute(null);
                         await ViewPictures.SettleAsync(backend, host, tab.Services.RenderHub.Sheets, token);

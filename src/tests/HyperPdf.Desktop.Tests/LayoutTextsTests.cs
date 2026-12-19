@@ -3,8 +3,10 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using CP.Localisation;
+using HyperPdf.Localisation;
 
 namespace HyperPdf.Desktop.Tests;
 
@@ -20,6 +22,8 @@ public sealed class LayoutTextsTests
     [Test]
     public async Task Texts_AreInTheStringTable()
     {
+        // The table registers itself when its assembly first runs, which no other test is waited for to bring about.
+        RuntimeHelpers.RunModuleConstructor(typeof(ResourceCatalog).Module.ModuleHandle);
         var assembly = typeof(LayoutTextsTests).Assembly;
         SortedSet<string> texts = new(StringComparer.Ordinal);
         foreach (var name in assembly.GetManifestResourceNames().Where(static name => name.EndsWith(".ui.json", StringComparison.Ordinal)))

@@ -15,6 +15,15 @@ using HyperPdf.Core.Navigation;
 using HyperPdf.Core.Printing;
 using HyperPdf.Core.Reading;
 using HyperPdf.Core.Rendering;
+using HyperPdf.Core.Text;
+using HyperPdf.ViewModels.Dialogs;
+using HyperPdf.ViewModels.FormFilling;
+using HyperPdf.ViewModels.Markup;
+using HyperPdf.ViewModels.Reading;
+using HyperPdf.ViewModels.Services;
+using HyperPdf.ViewModels.Sidebar;
+using HyperPresentation.Controls.Elements;
+using HyperPresentation.Controls.Sheets;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -23,9 +32,7 @@ using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
 using MenuEntry = HyperPdf.ViewModels.Dialogs.MenuEntry;
-using SheetArea = HyperPresentation.Controls.Sheets.SheetArea;
-using SheetMark = HyperPresentation.Controls.Sheets.SheetMark;
-using SheetPointerMode = HyperPresentation.Controls.Sheets.SheetPointerMode;
+using RenderClient = HyperPdf.Core.Rendering.RenderClient;
 
 namespace HyperPdf.ViewModels.Viewing;
 
@@ -39,23 +46,14 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>The width of tab hover previews, in device independent pixels.</summary>
     private const double PreviewSize = 180;
 
-    /// <summary>The width of sidebar thumbnails in device independent pixels.</summary>
-    private const double ThumbnailWidth = 120;
-
     /// <summary>Percent multiplier.</summary>
     private const double Percent = 100;
 
+    /// <summary>What the tab shows after the title of a document with changes that are not saved.</summary>
+    private const string UnsavedMark = " •";
+
     /// <summary>How long the current page must stay put before the thumbnail follows it.</summary>
     private static readonly TimeSpan ThumbnailDelay = TimeSpan.FromMilliseconds(100);
-
-    /// <summary>The services.</summary>
-    private readonly AppServices _services;
-
-    /// <summary>Owns everything the tab holds: its subscriptions, its parts and its work, released in the order they were added.</summary>
-    private readonly MultipleDisposable _subscriptions = [];
-
-    /// <summary>Room for a page's comments while a click looks for one to pick, kept so clicks make no list.</summary>
-    private readonly List<PageAnnotation> _pickScratch = [];
 
     /// <summary>Whether Back has somewhere to go.</summary>
     private readonly IObservable<bool> _canGoBack;
@@ -65,9 +63,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>The optional page rulers, guides and grid.</summary>
     private PageGuidesViewModel? _guides;
-
-    /// <summary>Whether the sidebar was shown before read mode put it away.</summary>
-    private bool _sidebarBeforeReading;
 
     /// <summary>The shared signals over the tab that stay connected while the tab is in use, by what names each.</summary>
     private Dictionary<object, KeptSignal>? _keptSignals;
@@ -114,17 +109,47 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>The bookmark editing state, created on first use.</summary>
     private OutlineEditViewModel? _outlineEditing;
 
-    /// <summary>Whether selecting an outline entry is part of an edit, so it must not move the reader.</summary>
-    private bool _keepingOutlineSelection;
-
-    /// <summary>The document's text in reading order, created on first use.</summary>
-    private TabReading? _reading;
-
     /// <summary>The search panel, created only when first used.</summary>
     private SearchViewModel? _search;
 
-    /// <summary>How the tab looked before presenting.</summary>
-    private PresentationState _beforePresenting;
+    /// <summary>The existing Media state, created on first use.</summary>
+    private DocumentMediaViewModel? _media;
+
+    /// <summary>The existing Parts state, created on first use.</summary>
+    private DocumentPartsViewModel? _parts;
+
+    /// <summary>The existing Attachments state, created on first use.</summary>
+    private AttachmentsViewModel? _attachments;
+
+    /// <summary>The existing PagePresentation state, created on first use.</summary>
+    private PagePresentationViewModel? _pagePresentation;
+
+    /// <summary>The existing Signatures state, created on first use.</summary>
+    private SignaturesViewModel? _signatures;
+
+    /// <summary>The existing Forms state, created on first use.</summary>
+    private FormsViewModel? _forms;
+
+    /// <summary>The existing FillAndSign state, created on first use.</summary>
+    private FillAndSignViewModel? _fillAndSign;
+
+    /// <summary>The existing Printing state, created on first use.</summary>
+    private TabPrintingViewModel? _printing;
+
+    /// <summary>The resource identity of the displayed PreviewCaption.</summary>
+    private LocalizedMessage _localizedPreviewCaption = LocalizedMessage.Literal(string.Empty);
+
+    /// <summary>The resource identity of the displayed ErrorMessage.</summary>
+    private LocalizedMessage _localizedErrorMessage;
+
+    /// <summary>The resource identity of the displayed CertificateError.</summary>
+    private LocalizedMessage _localizedCertificateError;
+
+    /// <summary>The resource identity of the displayed Notice.</summary>
+    private LocalizedMessage _localizedNotice;
+
+    /// <summary>The renderer of the hover preview's picture, while a preview is shown.</summary>
+    private PagePictureQueue? _previewPictures;
 
     /// <summary>Initializes a new instance of the <see cref="DocumentTabViewModel"/> class.</summary>
     /// <param name="source">The document source.</param>
@@ -134,7 +159,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     {
         ArgumentNullException.ThrowIfNull(source);
         Source = source;
-        _services = services ?? throw new ArgumentNullException(nameof(services));
+        KeptServices = services ?? throw new ArgumentNullException(nameof(services));
         FileName = Path.GetFileName(source.FilePath);
         Title = FileName;
         WindowName = FileName;
@@ -151,44 +176,33 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         // actions, selected work) and lets go of the tiles; the parts made later are released after these.
         var lifetime = new CancellationDisposable();
         LifetimeToken = lifetime.Token;
-        _subscriptions.Add(Scope.Create(CloseCopyWindows));
-        _subscriptions.Add(lifetime);
+        Subscriptions.Add(Scope.Create(CloseCopyWindows));
+        Subscriptions.Add(lifetime);
 
         // While the tab is selected, its open, search and rendering work runs under one token; deselecting the tab or
         // closing it ends that work.
-        _subscriptions.Add(
+        Subscriptions.Add(
             this.WhenChanged(static t => t.IsSelected).DistinctUntilChanged().SwitchMap(
                     selected => selected
                         ? Signal.Using(
                     StartSelectedWork,
                     static work => work.Loading)
                         : Signal.Never<RxVoid>()).SubscribeSafeErrors(ErrorTrace.Write));
-        _subscriptions.Add(Scope.Create(ReleaseTiles));
-        _subscriptions.Add(this.WhenChanged(static x => x.Zoom).Skip(1).SubscribeSafe(ShowZoomText, ErrorTrace.Write));
+        Subscriptions.Add(Scope.Create(ReleaseTiles));
+        Subscriptions.Add(this.WhenChanged(static x => x.Zoom).Skip(1).SubscribeSafe(ShowZoomText, ErrorTrace.Write));
 
         // The first value of each property is its current state, which needs no reaction.
-        _subscriptions.Add(this.WhenChanged(static x => x.CurrentPageIndex).Skip(1).SubscribeSafe(FollowCurrentPage, ErrorTrace.Write));
-        _subscriptions.Add(this.WhenChanged(static x => x.Destination).Skip(1).SubscribeSafe(place => CurrentPageIndex = PageDestinations.PageFor(in place, PageCount), ErrorTrace.Write));
-        _subscriptions.Add(this.WhenChanged(static x => x.CurrentPageIndex).Skip(1).Throttle(ThumbnailDelay, RxSchedulers.MainThreadScheduler).SubscribeSafe(SelectThumbnailOf, ErrorTrace.Write));
+        Subscriptions.Add(this.WhenChanged(static x => x.CurrentPageIndex).Skip(1).SubscribeSafe(this.FollowCurrentPage, ErrorTrace.Write));
+        Subscriptions.Add(this.WhenChanged(static x => x.Destination).Skip(1).SubscribeSafe(place => CurrentPageIndex = PageDestinations.PageFor(in place, PageCount), ErrorTrace.Write));
+        Subscriptions.Add(this.WhenChanged(static x => x.CurrentPageIndex).Skip(1).Throttle(ThumbnailDelay, RxSchedulers.MainThreadScheduler).SubscribeSafe(this.SelectThumbnailOf, ErrorTrace.Write));
 
         // The annotation list is read again each time its panel opens.
-        _subscriptions.Add(this.WhenChanged(static x => x.SidebarMode).Skip(1).SubscribeSafe(_ => ShowSidebarPane(), ErrorTrace.Write));
+        Subscriptions.Add(this.WhenChanged(static x => x.SidebarMode).Skip(1).SubscribeSafe(_ => ShowSidebarPane(), ErrorTrace.Write));
 
-        // Picking a thumbnail scrolls to its page, unless the thumbnail is being selected to follow the page shown.
-        // The filter reads the tab's own page: a constructor cannot hand 'this' to a state-passing operator.
-        _subscriptions.Add(
-            this.WhenChanged(static x => x.SelectedThumbnail).Skip(1).KeepNotNull().Where(thumbnail => thumbnail.PageIndex != CurrentPageIndex)
-            .SubscribeSafe(thumbnail => GoToPage(thumbnail.PageIndex), ErrorTrace.Write));
-        _subscriptions.Add(FollowPagePictures());
+        Subscriptions.Add(this.FollowPicks());
+        Subscriptions.Add(this.FollowPagePictures());
 
-        // Picking a bookmark goes to it, unless the bookmark is being selected as part of an edit. The filter reads the
-        // tab's own flag: a constructor cannot hand 'this' to a state-passing operator.
-        _subscriptions.Add(this.WhenChanged(static x => x.SelectedOutlineItem)
-            .Skip(1)
-            .KeepNotNull()
-            .Where(_ => !_keepingOutlineSelection)
-            .SubscribeSafe(item => Navigate(item.Target), ErrorTrace.Write));
-        _subscriptions.Add(_isTextFormatShownHelper = this.AnnotatingChanges.CombineLatest(this.FillingChanges, this.WritingChanges, static (a, f, w) => (a || f) && w)
+        Subscriptions.Add(_isTextFormatShownHelper = this.AnnotatingChanges.CombineLatest(this.FillingChanges, this.WritingChanges, static (a, f, w) => (a || f) && w)
             .ToProperty(this, static vm => vm.IsTextFormatShown));
 
         // Each part that draws on the pages keeps its latest change. The changed tiles are dropped before the version
@@ -203,13 +217,13 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
             .Do(DropChangedTiles)
             .Scan(0, static (version, _) => version + 1)
             .ToProperty(this, static vm => vm.ContentVersion);
-        _subscriptions.Add(_contentVersionHelper);
-        _subscriptions.Add(FollowPageMarks());
-        _subscriptions.Add(FollowPageStructure());
-        _subscriptions.Add(FollowPointerMode());
+        Subscriptions.Add(_contentVersionHelper);
+        Subscriptions.Add(FollowPageMarks());
+        Subscriptions.Add(FollowPageStructure());
+        Subscriptions.Add(this.FollowPointerMode());
 
         // The file watcher reports on its own thread; the tab answers on the UI thread.
-        _subscriptions.Add(FileWatch.Changes.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(_ => CheckChangedFile(), ErrorTrace.Write));
+        Subscriptions.Add(FileWatch.Changes.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(_ => CheckChangedFile(), ErrorTrace.Write));
     }
 
     /// <summary>Gets the width of the hover preview of a tab.</summary>
@@ -224,11 +238,11 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// the same place twice scrolls there twice.
     /// </summary>
     [Reactive]
-    public partial NavigationRequest Destination { get; private set; }
+    public partial NavigationRequest Destination { get; internal set; }
 
     /// <summary>Gets a number that changes each time the document's pages are read again, after it loads, reloads or its pages change, so views lay them out again.</summary>
     [Reactive]
-    public partial int LayoutVersion { get; private set; }
+    public partial int LayoutVersion { get; internal set; }
 
     /// <summary>Gets a number that changes each time what is drawn on the pages changes, for example after annotating, so views redraw them.</summary>
     [ObservableAsProperty]
@@ -236,7 +250,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Gets the tab's own latest change to what the pages show, such as a reopened document or rearranged pages.</summary>
     [Reactive]
-    public partial PageChange LastPageChange { get; private set; }
+    public partial PageChange LastPageChange { get; internal set; }
 
     /// <summary>Gets the request to open a web or mail link with the desktop's default app.</summary>
     public Interaction<Uri, RxVoid> OpenLinkInteraction { get; } = new();
@@ -245,10 +259,10 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public DocumentSource Source { get; }
 
     /// <summary>Gets the render hub.</summary>
-    public RenderHub RenderHub => _services.RenderHub;
+    public RenderHub RenderHub => KeptServices.RenderHub;
 
     /// <summary>Gets a value indicating whether the reader asked for movement to be reduced, so views jump instead of easing.</summary>
-    public bool ReduceMotion => _services.CurrentTheme.ReduceMotion;
+    public bool ReduceMotion => KeptServices.CurrentTheme.ReduceMotion;
 
     /// <summary>Gets the identity this view's tiles carry; the second view of a split document keeps its tiles apart from the first.</summary>
     public int TileId => TabTiles.IdFor(Source.Id, IsSecondaryView);
@@ -289,11 +303,11 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Gets a value indicating whether Back can return to a place the reader jumped from.</summary>
     [Reactive]
-    public partial bool CanGoBack { get; private set; }
+    public partial bool CanGoBack { get; internal set; }
 
     /// <summary>Gets a value indicating whether Forward can return to a place the reader went back from.</summary>
     [Reactive]
-    public partial bool CanGoForward { get; private set; }
+    public partial bool CanGoForward { get; internal set; }
 
     /// <summary>Gets the page shown in the hover preview: the page the tab was on when the preview was prepared.</summary>
     [Reactive]
@@ -308,26 +322,26 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Gets the document title.</summary>
     [Reactive(nameof(TabHeader))]
-    public partial string Title { get; private set; }
+    public partial string Title { get; internal set; }
 
     /// <summary>Gets the name the window shows for the document: its own title when it asks for that and the reader allows it, otherwise the file name.</summary>
     [Reactive]
-    public partial string WindowName { get; private set; }
+    public partial string WindowName { get; internal set; }
 
     /// <summary>Gets a value indicating whether the document has been opened at least once.</summary>
     [Reactive]
-    public partial bool IsLoaded { get; private set; }
+    public partial bool IsLoaded { get; internal set; }
 
     /// <summary>Gets the error shown when the document could not be opened.</summary>
     public string? ErrorMessage { get => _localizedErrorMessage.Value; private set => SetErrorMessage(LocalizedMessage.Literal(value)); }
 
     /// <summary>Gets a value indicating whether a password is required.</summary>
     [Reactive]
-    public partial bool NeedsPassword { get; private set; }
+    public partial bool NeedsPassword { get; internal set; }
 
     /// <summary>Gets a value indicating whether opening requires a recipient certificate.</summary>
     [Reactive]
-    public partial bool NeedsCertificate { get; private set; }
+    public partial bool NeedsCertificate { get; internal set; }
 
     /// <summary>Gets or sets the password being typed.</summary>
     [Reactive]
@@ -349,11 +363,11 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Gets the number of pages.</summary>
     [Reactive(nameof(PageCountText))]
-    public partial int PageCount { get; private set; }
+    public partial int PageCount { get; internal set; }
 
     /// <summary>Gets the zero based page shown in the middle of the viewport.</summary>
     [Reactive]
-    public partial int CurrentPageIndex { get; private set; }
+    public partial int CurrentPageIndex { get; internal set; }
 
     /// <summary>Gets or sets the text in the page number box.</summary>
     [Reactive]
@@ -402,14 +416,14 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Gets a value indicating whether the document is being presented: full screen, one page at a time, nothing else on screen.</summary>
     [Reactive(nameof(ShowsToolBars))]
-    public partial bool IsPresenting { get; private set; }
+    public partial bool IsPresenting { get; internal set; }
 
     /// <summary>
     /// Gets a value indicating whether read mode is on: the tool bars and sidebar are put away so the pages fill the
     /// window. A small bar offers the way back.
     /// </summary>
     [Reactive(nameof(ShowsToolBars))]
-    public partial bool IsReading { get; private set; }
+    public partial bool IsReading { get; internal set; }
 
     /// <summary>Gets a value indicating whether the tool bars are shown: not while presenting or reading.</summary>
     public bool ShowsToolBars => !IsPresenting && !IsReading;
@@ -431,14 +445,14 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Gets the area the page view zooms to fill itself with, which the Zoom to Area tool sets.</summary>
     [Reactive]
-    public partial SheetArea ShownArea { get; private set; }
+    public partial SheetArea ShownArea { get; internal set; }
 
     /// <summary>Gets the drawing on the pages that is not finished: a box being dragged, ink being traced or corners clicked.</summary>
     public PageDrawingState Drawing { get; } = new();
 
     /// <summary>Gets what a drag with the main button does on the pages for the page and annotation tools chosen.</summary>
     [Reactive]
-    public partial SheetPointerMode PagePointerMode { get; private set; } = SheetPointerMode.Choose;
+    public partial SheetPointerMode PagePointerMode { get; internal set; } = SheetPointerMode.Choose;
 
     /// <summary>Gets the entries of the right-click menu for the last point on the pages it was asked for.</summary>
     [Reactive]
@@ -465,37 +479,37 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public partial SidebarMode SidebarMode { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the thumbnails panel is shown.</summary>
-    public bool IsThumbnailsMode { get => SidebarMode == SidebarMode.Thumbnails; set => SetSidebarMode(value, SidebarMode.Thumbnails); }
+    public bool IsThumbnailsMode { get => SidebarMode == SidebarMode.Thumbnails; set => this.SetSidebarMode(value, SidebarMode.Thumbnails); }
 
     /// <summary>Gets or sets a value indicating whether the outline panel is shown.</summary>
-    public bool IsOutlineMode { get => SidebarMode == SidebarMode.Outline; set => SetSidebarMode(value, SidebarMode.Outline); }
+    public bool IsOutlineMode { get => SidebarMode == SidebarMode.Outline; set => this.SetSidebarMode(value, SidebarMode.Outline); }
 
     /// <summary>Gets or sets a value indicating whether the search results panel is shown.</summary>
-    public bool IsSearchMode { get => SidebarMode == SidebarMode.Search; set => SetSidebarMode(value, SidebarMode.Search); }
+    public bool IsSearchMode { get => SidebarMode == SidebarMode.Search; set => this.SetSidebarMode(value, SidebarMode.Search); }
 
     /// <summary>Gets or sets a value indicating whether the annotations panel is shown.</summary>
-    public bool IsAnnotationsMode { get => SidebarMode == SidebarMode.Annotations; set => SetSidebarMode(value, SidebarMode.Annotations); }
+    public bool IsAnnotationsMode { get => SidebarMode == SidebarMode.Annotations; set => this.SetSidebarMode(value, SidebarMode.Annotations); }
 
     /// <summary>Gets or sets a value indicating whether the attachments panel is shown.</summary>
-    public bool IsAttachmentsMode { get => SidebarMode == SidebarMode.Attachments; set => SetSidebarMode(value, SidebarMode.Attachments); }
+    public bool IsAttachmentsMode { get => SidebarMode == SidebarMode.Attachments; set => this.SetSidebarMode(value, SidebarMode.Attachments); }
 
     /// <summary>Gets or sets a value indicating whether the layers panel is shown.</summary>
-    public bool IsLayersMode { get => SidebarMode == SidebarMode.Layers; set => SetSidebarMode(value, SidebarMode.Layers); }
+    public bool IsLayersMode { get => SidebarMode == SidebarMode.Layers; set => this.SetSidebarMode(value, SidebarMode.Layers); }
 
     /// <summary>Gets or sets a value indicating whether the tags panel is shown.</summary>
-    public bool IsTagsMode { get => SidebarMode == SidebarMode.Tags; set => SetSidebarMode(value, SidebarMode.Tags); }
+    public bool IsTagsMode { get => SidebarMode == SidebarMode.Tags; set => this.SetSidebarMode(value, SidebarMode.Tags); }
 
     /// <summary>Gets or sets a value indicating whether the parts and articles panel is shown.</summary>
-    public bool IsPartsMode { get => SidebarMode == SidebarMode.Parts; set => SetSidebarMode(value, SidebarMode.Parts); }
+    public bool IsPartsMode { get => SidebarMode == SidebarMode.Parts; set => this.SetSidebarMode(value, SidebarMode.Parts); }
 
     /// <summary>Gets or sets a value indicating whether the media panel is shown.</summary>
-    public bool IsMediaMode { get => SidebarMode == SidebarMode.Media; set => SetSidebarMode(value, SidebarMode.Media); }
+    public bool IsMediaMode { get => SidebarMode == SidebarMode.Media; set => this.SetSidebarMode(value, SidebarMode.Media); }
 
     /// <summary>Gets the name recorded as the author of new comments: the one chosen in Preferences, or empty for the user name.</summary>
-    public string CommentAuthor => _services.Settings.CommentAuthor;
+    public string CommentAuthor => KeptServices.Settings.CommentAuthor;
 
     /// <summary>Gets a value indicating whether fonts that cannot be saved in a PDF are offered for typing.</summary>
-    public bool ShowPreviewOnlyFonts => _services.Settings.ShowPreviewOnlyFonts;
+    public bool ShowPreviewOnlyFonts => KeptServices.Settings.ShowPreviewOnlyFonts;
 
     /// <summary>
     /// Gets the parts of the tab that are made on first use and that a window waits for: those made already, then each as it is
@@ -524,11 +538,11 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Gets a value indicating whether the document has annotations or form entries that are not saved.</summary>
     [Reactive(nameof(TabHeader))]
-    public partial bool HasUnsavedChanges { get; private set; }
+    public partial bool HasUnsavedChanges { get; internal set; }
 
     /// <summary>Gets the outline.</summary>
     [Reactive(nameof(HasOutline))]
-    public partial OutlineItemViewModel[] Outline { get; private set; } = [];
+    public partial OutlineItemViewModel[] Outline { get; internal set; } = [];
 
     /// <summary>Gets a value indicating whether the document has an outline.</summary>
     public bool HasOutline => Outline.Length > 0;
@@ -540,7 +554,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets or sets a message about the document that waits until dismissed, for example a failed save.</summary>
     public string? Notice
     {
-        get => _saveNotice is { } outcome ? SaveText.Notice(outcome) : _localizedNotice.Value;
+        get => SaveNotice is { } outcome ? SaveText.Notice(outcome) : _localizedNotice.Value;
         set => SetNotice(LocalizedMessage.Literal(value));
     }
 
@@ -552,7 +566,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public partial bool HasPendingReload { get; private set; }
 
     /// <summary>Gets the application services, for the parts of the tab that need settings or desktop services.</summary>
-    public AppServices Services => _services;
+    public AppServices Services => KeptServices;
 
     /// <summary>Gets the annotation tools once they have been used, or <see langword="null"/> before.</summary>
     [Reactive]
@@ -566,20 +580,289 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     [Reactive]
     public partial TextRecognitionViewModel? TextRecognitionInUse { get; private set; }
 
+    /// <summary>Gets the question about the smallest size to export.</summary>
+    public Interaction<TextPrompt, string?> EmbeddedImageMinimumInteraction { get; } = new();
+
+    /// <summary>Gets the chooser for the folder receiving the pictures.</summary>
+    public Interaction<RxVoid, string?> EmbeddedImageFolderInteraction { get; } = new();
+
+    /// <summary>Gets the interaction that shows the window of the document's details. It answers whether they were accepted.</summary>
+    public Interaction<DocumentInfoViewModel, bool> DocumentInfoInteraction { get; } = new();
+
+    /// <summary>Gets the interaction asking where to save an exported file; the input is the suggested name.</summary>
+    public Interaction<string, string?> ExportInteraction { get; } = new();
+
+    /// <summary>Gets the interaction asking which FDF or XFDF file to read a form's answers from.</summary>
+    public Interaction<RxVoid, string?> ImportInteraction { get; } = new();
+
+    /// <summary>Gets the interaction that selects local FDF or XFDF responses to combine.</summary>
+    public Interaction<RxVoid, string[]> FormResponsesInteraction { get; } = new();
+
+    /// <summary>Gets the dialog that shows the page's ink plates and coverage.</summary>
+    public Interaction<InkProofViewModel, bool> InkProofInteraction { get; } = new();
+
+    /// <summary>Gets the picture of the hover preview, or <see langword="null"/> until it is rendered.</summary>
+    [Reactive]
+    public partial ImagePixels? PreviewImage { get; private set; }
+
+    /// <summary>Gets the page thumbnails.</summary>
+    [Reactive]
+    public partial ThumbnailItemViewModel[] Thumbnails { get; internal set; } = [];
+
+    /// <summary>Gets or sets the selected thumbnail; selecting one scrolls to its page.</summary>
+    [Reactive]
+    public partial ThumbnailItemViewModel? SelectedThumbnail { get; set; }
+
+    /// <summary>Gets the tiles of the page list, one per page.</summary>
+    [Reactive]
+    public partial IReadOnlyList<Tile> PageTiles { get; internal set; } = [];
+
+    /// <summary>Gets or sets the page chosen in the page list, or -1.</summary>
+    public int SelectedPageTile
+    {
+        get => SelectedThumbnail?.PageIndex ?? -1;
+        set
+        {
+            if (value < 0 || value >= Thumbnails.Length)
+            {
+                return;
+            }
+
+            SelectedThumbnail = Thumbnails[value];
+        }
+    }
+
+    /// <summary>Gets the document's sound and video.</summary>
+    public DocumentMediaViewModel Media => _media ?? Loaded(Made(out _media, new(this), nameof(MediaIfMade)), static made => made.Refresh());
+
+    /// <summary>Gets the films and sounds once they have been used, or <see langword="null"/> before. Reading it does not make them.</summary>
+    public DocumentMediaViewModel? MediaIfMade => _media;
+
+    /// <summary>Gets the document's parts and article threads.</summary>
+    public DocumentPartsViewModel Parts => _parts ?? Loaded(Made(out _parts, Owned(new DocumentPartsViewModel(this)), nameof(PartsIfMade)), static made => made.Refresh());
+
+    /// <summary>Gets the document's parts once they have been used, or <see langword="null"/> before. Reading it does not make them.</summary>
+    public DocumentPartsViewModel? PartsIfMade => _parts;
+
+    /// <summary>Gets the document's layers.</summary>
+    public LayersViewModel Layers => _layers ?? Loaded(Made(out _layers, Owned(new LayersViewModel(this)), nameof(LayersIfMade)), static made => made.Refresh());
+
+    /// <summary>Gets the document's layers once they have been used, or <see langword="null"/> before. Reading it does not make them.</summary>
+    public LayersViewModel? LayersIfMade => _layers;
+
+    /// <summary>Gets the document's tags and the edits to them.</summary>
+    public TagsViewModel Tags => _tags ?? Made(out _tags, Owned(new TagsViewModel(this)), nameof(TagsIfMade));
+
+    /// <summary>Gets the Tags panel after its first use.</summary>
+    public TagsViewModel? TagsIfMade => _tags;
+
+    /// <summary>Gets the rows of the side panel's lists, with the menu of the chosen one.</summary>
+    public SidebarRowsViewModel SidebarRows => field ??= Owned(new SidebarRowsViewModel(this));
+
+    /// <summary>Gets the colour separation details of the current page, for a preseparated document.</summary>
+    public PageSeparationViewModel Separations => _separations ??= Owned(new PageSeparationViewModel(this));
+
+    /// <summary>Gets the files embedded in the document.</summary>
+    public AttachmentsViewModel Attachments => _attachments ??= new(this);
+
+    /// <summary>Gets what happens as each page appears while presenting; made when the page view first shows the tab.</summary>
+    public PagePresentationViewModel PagePresentation => _pagePresentation ??= Owned(new PagePresentationViewModel(this, KeptServices));
+
+    /// <summary>Gets the bookmark editing state.</summary>
+    public OutlineEditViewModel OutlineEditing => _outlineEditing ?? Made(out _outlineEditing, Owned(new OutlineEditViewModel(this)), nameof(OutlineEditingIfMade));
+
+    /// <summary>Gets the bookmark editing state once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
+    public OutlineEditViewModel? OutlineEditingIfMade => _outlineEditing;
+
+    /// <summary>Gets the annotation state.</summary>
+    public AnnotationsViewModel Annotations => AnnotationsInUse ?? Announced(AnnotationsInUse = Owned(new AnnotationsViewModel(this)));
+
+    /// <summary>Gets Edit mode: picking, moving, retyping and removing the objects a page is made of, on the page.</summary>
+    public PageContentEditViewModel ContentEdit => _contentEdit ?? Made(out _contentEdit, Owned(new PageContentEditViewModel(this)), nameof(ContentEditIfMade));
+
+    /// <summary>Gets the page content editing once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
+    public PageContentEditViewModel? ContentEditIfMade => _contentEdit;
+
+    /// <summary>Gets the tools that add watermarks, headers, footers, page numbers, a background and a crop to the pages.</summary>
+    public PageDecorationViewModel Decorations => _decorations ?? Made(out _decorations, Owned(new PageDecorationViewModel(this)), nameof(DecorationsIfMade));
+
+    /// <summary>Gets the page decoration tools once they have been used, or <see langword="null"/> before. Reading it does not make them.</summary>
+    public PageDecorationViewModel? DecorationsIfMade => _decorations;
+
+    /// <summary>Gets the preparation of the form: adding, removing and changing fields.</summary>
+    public FormDesignViewModel FormDesign => _formDesign ?? Made(out _formDesign, Owned(new FormDesignViewModel(this)), nameof(FormDesignIfMade));
+
+    /// <summary>Gets the form design tools after their first use.</summary>
+    public FormDesignViewModel? FormDesignIfMade => _formDesign;
+
+    /// <summary>Gets the selection and undoable actions for the document's pages.</summary>
+    public PageManagementViewModel Pages => PagesInUse ?? Announced(PagesInUse = Owned(new PageManagementViewModel(this)));
+
+    /// <summary>Gets the layout aids for this tab.</summary>
+    public PageGuidesViewModel Guides => _guides ?? Made(out _guides, new(this), nameof(GuidesIfMade));
+
+    /// <summary>Gets the layout aids after the first use.</summary>
+    public PageGuidesViewModel? GuidesIfMade => _guides;
+
+    /// <summary>Gets the measuring tool.</summary>
+    public MeasureViewModel Measure => _measure ?? Made(out _measure, Owned(new MeasureViewModel(this)), nameof(MeasureIfMade));
+
+    /// <summary>Gets the measuring tool once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
+    public MeasureViewModel? MeasureIfMade => _measure;
+
+    /// <summary>Gets the digital signature state.</summary>
+    public SignaturesViewModel Signatures => _signatures ?? Loaded(Made(out _signatures, new(this, KeptServices), nameof(SignaturesIfMade)), static made => made.Refresh());
+
+    /// <summary>Gets the digital signature state once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
+    public SignaturesViewModel? SignaturesIfMade => _signatures;
+
+    /// <summary>Gets the number of digital signatures in the open document.</summary>
+    [Reactive]
+    public partial int SignatureCount { get; internal set; }
+
+    /// <summary>Gets the tab's text recognition, created on first use.</summary>
+    public TextRecognitionViewModel TextRecognition => TextRecognitionInUse ?? Announced(TextRecognitionInUse = Owned(new TextRecognitionViewModel(this, KeptServices)));
+
+    /// <summary>Gets focus Mode, created when first used.</summary>
+    public FocusModeViewModel FocusMode => _focusMode ?? Made(out _focusMode, Owned(new FocusModeViewModel(this, KeptServices)), nameof(FocusModeIfMade));
+
+    /// <summary>Gets Focus Mode once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
+    public FocusModeViewModel? FocusModeIfMade => _focusMode;
+
+    /// <summary>Gets the Read Aloud state, created when first used.</summary>
+    public ReadAloudViewModel ReadAloud => _readAloud ?? Made(out _readAloud, Owned(new ReadAloudViewModel(this, KeptServices)), nameof(ReadAloudIfMade));
+
+    /// <summary>Gets Read Aloud once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
+    public ReadAloudViewModel? ReadAloudIfMade => _readAloud;
+
+    /// <summary>Gets the form filling state.</summary>
+    public FormsViewModel Forms => _forms ?? Made(out _forms, Owned(new FormsViewModel(this)), nameof(FormsIfMade));
+
+    /// <summary>Gets the form filling state, or <see langword="null"/> until a form is first used.</summary>
+    public FormsViewModel? FormsIfMade => _forms;
+
+    /// <summary>Gets the Fill &amp; Sign state.</summary>
+    public FillAndSignViewModel FillAndSign => _fillAndSign ?? Made(out _fillAndSign, new(this, KeptServices), nameof(FillAndSignIfMade));
+
+    /// <summary>Gets Fill and Sign once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
+    public FillAndSignViewModel? FillAndSignIfMade => _fillAndSign;
+
+    /// <summary>Gets the commands that save a changed copy, such as an optimised, PDF/A, flattened or protected one.</summary>
+    public TabCopyActionSet Copies => _copies ?? Made(out _copies, Owned(NewCopies()), nameof(CopiesIfMade));
+
+    /// <summary>Gets the copy commands once they have been used, or <see langword="null"/> before. Reading it does not make them.</summary>
+    public TabCopyActionSet? CopiesIfMade => _copies;
+
+    /// <summary>Gets the links to other files: PDFs open in a tab, other files with the desktop's app after asking.</summary>
+    public TabFileLinks Links => _links ?? Made(out _links, Owned(new TabFileLinks(this)), nameof(LinksIfMade));
+
+    /// <summary>Gets the links to other files once they have been used, or <see langword="null"/> before. Reading it does not make them.</summary>
+    public TabFileLinks? LinksIfMade => _links;
+
+    /// <summary>Gets printing: the print preview, the desktop's print dialog and saving the printed pages as a PDF.</summary>
+    public TabPrintingViewModel Printing => _printing ?? Made(out _printing, new(this), nameof(PrintingIfMade));
+
+    /// <summary>Gets printing once it has been used, or <see langword="null"/> before. Reading it does not make it.</summary>
+    public TabPrintingViewModel? PrintingIfMade => _printing;
+
+    /// <summary>Gets the interaction that shows the find and replace window. It answers whether to go ahead.</summary>
+    public Interaction<FindReplaceViewModel, bool> FindReplaceInteraction { get; } = new();
+
+    /// <summary>Gets the dialog that compares the original and cleaned page.</summary>
+    public Interaction<ScanCleanupViewModel, bool> ScanCleanupInteraction { get; } = new();
+
+    /// <summary>Gets the text of the document's tab: its title, with a dot after it while it has changes that are not saved.</summary>
+    public string TabHeader => HasUnsavedChanges ? Title + UnsavedMark : Title;
+
+    /// <summary>Gets the words after the page number box, such as "of 40"; empty until the document is open.</summary>
+    public string PageCountText => PageCount == 0 ? string.Empty : UiText.Format("of {0}", PageCount);
+
+    /// <summary>Gets the pages as sheets for the page view, once the document is open; <see langword="null"/> before.</summary>
+    [Reactive]
+    public partial HyperPresentation.Controls.Sheets.ISheetSource? Sheets { get; internal set; }
+
+    /// <summary>Gets how the page view sets out the pages.</summary>
+    public SheetArrangement Arrangement => PageArrangements.Of(LayoutMode, ScrollMode);
+
+    /// <summary>Gets the renderer whose threads and tile cache the page view draws from.</summary>
+    public SheetRenderer SheetRenderer => KeptServices.RenderHub.Sheets;
+
+    /// <summary>Gets the services.</summary>
+    internal AppServices KeptServices { get; }
+
+    /// <summary>Gets owns everything the tab holds: its subscriptions, its parts and its work, released in the order they were added.</summary>
+    internal MultipleDisposable Subscriptions { get; } = [];
+
+    /// <summary>Gets room for a page's comments while a click looks for one to pick, kept so clicks make no list.</summary>
+    internal List<PageAnnotation> PickScratch { get; } = [];
+
+    /// <summary>Gets or sets a value indicating whether the sidebar was shown before read mode put it away.</summary>
+    internal bool SidebarBeforeReading { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether selecting an outline entry is part of an edit, so it must not move the reader.</summary>
+    internal bool KeepingOutlineSelection { get; set; }
+
+    /// <summary>Gets or sets the document's text in reading order, created on first use.</summary>
+    internal TabReading? KeptReading { get; set; }
+
+    /// <summary>Gets or sets how the tab looked before presenting.</summary>
+    internal PresentationState BeforePresenting { get; set; }
+
     /// <summary>Gets the tint and sharpness a background tab keeps until it is selected.</summary>
     internal TabSettingsSlot PendingSettings { get; } = new();
 
     /// <summary>Gets how media plays on this computer.</summary>
-    internal MediaPlaybackFactory MediaPlayback => _services.MediaPlayback;
+    internal MediaPlaybackFactory MediaPlayback => KeptServices.MediaPlayback;
 
     /// <summary>Gets the document's text in reading order, which Read Aloud and Focus Mode share.</summary>
-    internal TabReading Reading => _reading ??= new(this);
+    internal TabReading Reading => KeptReading ??= new(this);
 
     /// <summary>Gets or sets the tick count when the tab was last left for another, or 0 when it is shown, was never shown or has let its idle memory go.</summary>
     internal long LeftAt { get; set; }
 
     /// <summary>Gets what follows changes other programs make to the open file.</summary>
-    private TabFileWatch FileWatch => field ??= new(_services.FileWatches);
+    internal TabFileWatch FileWatch => field ??= new(KeptServices.FileWatches);
+
+    /// <summary>Gets the media once made, or <see langword="null"/>.</summary>
+    internal DocumentMediaViewModel? MediaInUse => _media;
+
+    /// <summary>Gets the parts once made, or <see langword="null"/>.</summary>
+    internal DocumentPartsViewModel? PartsInUse => _parts;
+
+    /// <summary>Gets the signatures once made, or <see langword="null"/>.</summary>
+    internal SignaturesViewModel? SignaturesInUse => _signatures;
+
+    /// <summary>Gets the copies once made, or <see langword="null"/>.</summary>
+    internal TabCopyActionSet? CopiesInUse => _copies;
+
+    /// <summary>Gets the layers once made, or <see langword="null"/>.</summary>
+    internal LayersViewModel? LayersInUse => _layers;
+
+    /// <summary>Gets the tags once made, or <see langword="null"/>.</summary>
+    internal TagsViewModel? TagsInUse => _tags;
+
+    /// <summary>Gets the search once made, or <see langword="null"/>.</summary>
+    internal SearchViewModel? SearchInUse => _search;
+
+    /// <summary>Gets the name the document's exports start with: its file name without the extension.</summary>
+    internal string ExportName => Path.GetFileNameWithoutExtension(FilePath) is { Length: > 0 } name ? name : UiText.Get("document");
+
+    /// <summary>Gets a value indicating whether the page's own content is being edited.</summary>
+    internal bool IsEditingContent => ContentEditIfMade?.IsEditing == true;
+
+    /// <summary>Gets or sets the save report behind the currently visible save notice.</summary>
+    internal DocumentSaveOutcome? SaveNotice { get; set; }
+
+    /// <summary>Gets or sets the renderer of the page list's pictures, for the pages and tone shown now.</summary>
+    internal PagePictureQueue? PagePictures { get; set; }
+
+    /// <summary>Gets whether the tab is read, presented or shown in Focus Mode, which is what leaving the full view ends.</summary>
+    private IObservable<bool> CanLeaveFullView =>
+        this.WhenChanged(static t => t.FocusModeIfMade)
+            .SwitchMap(static focus => focus is null ? Signal.Return(false) : focus.WhenChanged(static f => f.IsOn))
+            .CombineLatest(
+                this.WhenChanged(static t => t.IsPresenting, static t => t.IsReading, static (presenting, reading) => presenting || reading),
+                static (focused, full) => focused || full);
 
     /// <summary>
     /// Gets a signal over the tab that many parts of the window follow each time the tab is shown. It is made and connected the
@@ -620,33 +903,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Opens the document with cancellable I/O and loads its structure on the UI thread.</summary>
     /// <returns>A cold signal that completes when the document is ready; unsubscribing cancels the open and first-page work.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IObservable<RxVoid> EnsureLoaded() => IsLoaded && Source.IsOpen ? Signal.Return(RxVoid.Default) : Load();
-
-    /// <summary>Applies a new tint over fillable form fields to the open document and draws its pages again.</summary>
-    /// <param name="highlight">The tint.</param>
-    public void ApplyFormHighlight(FormHighlight highlight)
-    {
-        if (!IsLoaded || TryGetDocument() is not { } document || DocumentFeature<IFormHighlight>.Get(document) is not { } tinted || tinted.Highlight == highlight)
-        {
-            return;
-        }
-
-        tinted.Highlight = highlight;
-        TabTiles.InvalidateBoth(RenderHub, Source.Id);
-    }
-
-    /// <summary>Applies new page sharpness choices to the open document and draws its pages again.</summary>
-    /// <param name="sharpness">The choices.</param>
-    public void ApplyRenderSharpness(RenderSharpness sharpness)
-    {
-        if (!IsLoaded || TryGetDocument() is not { } document || DocumentFeature<IRenderSharpness>.Get(document) is not { } sharp || sharp.Sharpness == sharpness)
-        {
-            return;
-        }
-
-        sharp.Sharpness = sharpness;
-        TabTiles.InvalidateBoth(RenderHub, Source.Id);
-    }
+    public IObservable<RxVoid> EnsureLoaded() => IsLoaded && Source.IsOpen ? Signal.Return(RxVoid.Default) : this.Load();
 
     /// <summary>Gets the open document, opening it if needed.</summary>
     /// <returns>The document, or <see langword="null"/> when it cannot be opened.</returns>
@@ -674,92 +931,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Forgets the worked out reading order after the page text changed, for example once text is recognised.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void InvalidateReading() => _reading?.Invalidate();
-
-    /// <summary>Scrolls to a page.</summary>
-    /// <param name="pageIndex">The zero based page.</param>
-    public void GoToPage(int pageIndex)
-    {
-        if (PageCount == 0)
-        {
-            return;
-        }
-
-        NavigateTo(Math.Clamp(pageIndex, 0, PageCount - 1), null, 0);
-    }
-
-    /// <summary>Follows a link or outline target.</summary>
-    /// <param name="target">The target.</param>
-    public void Navigate(LinkTarget target)
-    {
-        switch (target.Kind)
-        {
-            case LinkTargetKind.Page:
-                {
-                    var area = target.Location is { } point ? new PageRect(point.X, point.Y, 0, 0) : (PageRect?)null;
-                    NavigateTo(target.PageIndex, area, 0);
-                    break;
-                }
-
-            case LinkTargetKind.Uri when Uri.TryCreate(target.Uri, UriKind.Absolute, out var uri):
-                {
-                    // The handler finishes once the desktop has the link, so the subscription ends by itself.
-                    _ = OpenLinkInteraction.WhenHandled(uri).SubscribeSafeErrors(ErrorTrace.Write);
-                    break;
-                }
-
-            case LinkTargetKind.OtherDocument or LinkTargetKind.LaunchFile or LinkTargetKind.EmbeddedDocument:
-                {
-                    Links.NavigateToFile(target);
-                    break;
-                }
-
-            case LinkTargetKind.AttachedFile:
-                {
-                    _ = Attachments.Reveal(target);
-                    break;
-                }
-
-            default:
-                {
-                    break;
-                }
-        }
-    }
-
-    /// <summary>Records the current position in history and moves <see cref="Destination"/> to a new place, which the pages scroll to.</summary>
-    /// <param name="pageIndex">The zero based destination page.</param>
-    /// <param name="target">An area of the page to bring into view, or <see langword="null"/> for the top of the page.</param>
-    /// <param name="offsetFraction">The vertical position within the page from 0 to 1, used when <paramref name="target"/> is null.</param>
-    public void NavigateTo(int pageIndex, PageRect? target, double offsetFraction)
-    {
-        History.Push(Position);
-        UpdateHistoryState();
-        Destination = Destination.Next(pageIndex, target, offsetFraction);
-    }
-
-    /// <summary>Shows a page as a step through the document, such as the next page, without adding it to Back history.</summary>
-    /// <param name="pageIndex">The page.</param>
-    public void ShowPage(int pageIndex)
-    {
-        if (PageCount == 0)
-        {
-            return;
-        }
-
-        Destination = Destination.Next(Math.Clamp(pageIndex, 0, PageCount - 1), null, 0);
-    }
-
-    /// <summary>Scrolls an area of a page into view without adding it to Back history, for example a mark being placed.</summary>
-    /// <param name="pageIndex">The page.</param>
-    /// <param name="area">The area, in page space.</param>
-    public void ShowArea(int pageIndex, PageRect area)
-    {
-        if ((uint)pageIndex < (uint)PageCount)
-        {
-            Destination = Destination.Next(pageIndex, area, 0);
-        }
-    }
+    public void InvalidateReading() => KeptReading?.Invalidate();
 
     /// <summary>Called by the canvas as the view scrolls.</summary>
     /// <param name="position">The position at the top of the viewport.</param>
@@ -788,18 +960,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public string GetPageDisplay(int pageIndex) =>
         pageIndex >= 0 && pageIndex < Thumbnails.Length ? Thumbnails[pageIndex].Label : (pageIndex + 1).ToString(CultureInfo.CurrentCulture);
 
-    /// <summary>Shows the bookmarks of an edited document without moving the reader.</summary>
-    /// <param name="items">The rebuilt entries.</param>
-    /// <param name="selectId">The object number of the entry to select, or 0 for none.</param>
-    public void ShowEditedOutline(OutlineItemViewModel[] items, int selectId)
-    {
-        _keepingOutlineSelection = true;
-        Outline = items;
-        SelectedOutlineItem = OutlineItemViewModel.Find(items, selectId);
-        _keepingOutlineSelection = false;
-        HasUnsavedChanges = Source.HasUnsavedChanges;
-    }
-
     /// <summary>
     /// Saves the document. The new file is written next to the old one and then moved over it, so a failure never
     /// leaves a half written file behind.
@@ -813,66 +973,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
             return false;
         }
 
-        return ApplySaveOutcome(DocumentSave.Save(editor, Source, path));
-    }
-
-    /// <summary>Saves a document copy with cancellable output I/O, then replaces the destination atomically.</summary>
-    /// <param name="path">The destination file.</param>
-    /// <returns>A cold signal giving whether the file was saved; unsubscribing cancels the snapshot and output write.</returns>
-    public IObservable<bool> SaveTo(string path) =>
-        NeedsPassword || ErrorMessage is not null
-            ? Signal.Return(false)
-
-            : Source.Load(RxSchedulers.MainThreadScheduler)
-                .SwitchMap(document => DocumentFeature<IAnnotationEditor>.Get(document) is { } editor ? Write(document, editor, path) : Signal.Return(false))
-                .Catch<bool, DocumentOpenException>(static _ => Signal.Return(false))
-                .Catch<bool, OperationCanceledException>(static _ => Signal.Return(false));
-
-    /// <summary>Turns read mode on or off, putting the sidebar away and bringing it back as it was.</summary>
-    /// <param name="reading">Whether to read.</param>
-    public void SetReading(bool reading)
-    {
-        if (reading == IsReading)
-        {
-            return;
-        }
-
-        if (reading)
-        {
-            _sidebarBeforeReading = SidebarVisible;
-            SidebarVisible = false;
-            IsReading = true;
-            return;
-        }
-
-        IsReading = false;
-        SidebarVisible = _sidebarBeforeReading;
-    }
-
-    /// <summary>Starts or ends presenting, keeping the tab's own view to restore afterwards.</summary>
-    /// <param name="presenting">Whether to present.</param>
-    public void SetPresenting(bool presenting)
-    {
-        if (presenting == IsPresenting)
-        {
-            return;
-        }
-
-        if (presenting)
-        {
-            _beforePresenting = new(ZoomMode, Zoom, IsPageByPage, SidebarVisible);
-            SidebarVisible = false;
-            IsPageByPage = true;
-            ZoomMode = ZoomMode.FitPage;
-            IsPresenting = true;
-
-            // The presentation turns its own pages when the document asks for timed turning.
-            _ = PagePresentation;
-            return;
-        }
-
-        IsPresenting = false;
-        _beforePresenting.Restore(this);
+        return this.ApplySaveOutcome(DocumentSave.Save(editor, Source, path));
     }
 
     /// <summary>Closes the native document while the tab is in the background; it reopens on demand.</summary>
@@ -882,7 +983,125 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Reloads the document from disk, keeping the current page.</summary>
     /// <returns>A signal that completes once the selected tab has loaded again; a tab that is not selected loads when it is.</returns>
     [ReactiveCommand]
-    public IObservable<RxVoid> Reload()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public IObservable<RxVoid> Reload() => ReadFileAgain();
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        Subscriptions.Dispose();
+        _previewPictures?.Dispose();
+        ReleaseKeptSignals();
+        _media?.Dispose();
+    }
+
+    /// <summary>Sets the displayed PreviewCaption while retaining its resource identity.</summary>
+    /// <param name="message">The message.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public void SetPreviewCaption(LocalizedMessage message) => this.RaiseAndSetIfChanged(ref _localizedPreviewCaption, message, nameof(PreviewCaption));
+
+    /// <summary>Sets the displayed ErrorMessage while retaining its resource identity.</summary>
+    /// <param name="message">The message.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public void SetErrorMessage(LocalizedMessage message) => this.RaiseAndSetIfChanged(ref _localizedErrorMessage, message, nameof(ErrorMessage));
+
+    /// <summary>Sets the displayed CertificateError while retaining its resource identity.</summary>
+    /// <param name="message">The message.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public void SetCertificateError(LocalizedMessage message) => this.RaiseAndSetIfChanged(ref _localizedCertificateError, message, nameof(CertificateError));
+
+    /// <summary>Sets the displayed Notice while retaining its resource identity.</summary>
+    /// <param name="message">The message.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public void SetNotice(LocalizedMessage message)
+    {
+        SaveNotice = null;
+        _ = this.RaiseAndSetIfChanged(ref _localizedNotice, message, nameof(Notice));
+    }
+
+    /// <summary>
+    /// Gets the hover preview ready: the page the tab is on, its picture and its caption. A tab whose document has not been read yet,
+    /// as after a restart, has neither, and its preview gives the document's name alone.
+    /// </summary>
+    public void PreparePreview()
+    {
+        EndPreview();
+        if (CurrentPageIndex >= Thumbnails.Length)
+        {
+            return;
+        }
+
+        var page = CurrentPageIndex;
+        var tone = PageTone;
+        PreviewPageIndex = page;
+        PreviewCaption = UiText.Format("Page {0} of {1}", page + 1, Thumbnails.Length);
+        _previewPictures = new(
+            Thumbnails,
+            asked => TryGetDocument() is { } document ? PagePictureRender.Render(document, asked, tone, SelectedWorkToken) : null,
+            tiles => PreviewImage = tiles[page].Image);
+    }
+
+    /// <summary>Lets the hover preview's picture go.</summary>
+    public void EndPreview()
+    {
+        _previewPictures?.Dispose();
+        _previewPictures = null;
+        PreviewImage = null;
+        PreviewCaption = string.Empty;
+    }
+
+    /// <summary>Tells the pages that a page's content was changed, so its tiles are drawn again.</summary>
+    /// <param name="pageIndex">The page changed.</param>
+    internal void ReportPageChange(int pageIndex) => LastPageChange = LastPageChange.Next(pageIndex);
+
+    /// <summary>Reloads a changed file, or offers to, depending on the user's choice. Unsaved edits are never discarded silently.</summary>
+    internal void CheckChangedFile()
+    {
+        var response = FileWatch.Check(FilePath, KeptServices.Settings.FileChangeAction, Source.HasUnsavedChanges);
+        if (response == FileChangeResponse.Ask)
+        {
+            HasPendingReload = true;
+        }
+        else if (response == FileChangeResponse.Reload)
+        {
+            Subscriptions.Add(Reload().SubscribeSafe(static _ => { }, ErrorTrace.Write));
+        }
+    }
+
+    /// <summary>Brings the annotation or layer list up to date when its panel is shown.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void ShowSidebarPane() => TabSidebarPane.Show(this);
+
+    /// <summary>Makes the page marks again from the search, the words read aloud and the selected text.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void RefreshPageMarks() => PageMarks = PageMarkLists.Build(_search, _readAloud, Selection, TryGetDocument(), Drawing);
+
+    /// <summary>Ends the shared signals kept for the tab. They are made again the next time the tab is shown.</summary>
+    internal void ReleaseKeptSignals()
+    {
+        if (_keptSignals is not { } kept)
+        {
+            return;
+        }
+
+        _keptSignals = null;
+        foreach (var signal in kept.Values)
+        {
+            signal.Connection.Dispose();
+        }
+    }
+
+    /// <summary>Ends the selected tab's work: searching stops and queued rendering is dropped.</summary>
+    internal void EndSelectedWork()
+    {
+        SelectedWorkToken = CancellationToken.None;
+        _search?.CancelForTabSwitch();
+        RenderHub.Scheduler.Invalidate(TileId);
+    }
+
+    /// <summary>Reloads the document from disk, keeping the current page.</summary>
+    /// <returns>A signal that completes once the selected tab has loaded again; a tab that is not selected loads when it is.</returns>
+    private IObservable<RxVoid> ReadFileAgain()
     {
         HasPendingReload = false;
         var page = CurrentPageIndex;
@@ -893,152 +1112,12 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
         TabTiles.DropBoth(RenderHub, Source.Id);
         Source.Reload();
-        _reading?.Reset();
+        KeptReading?.Reset();
         IsLoaded = false;
         LayoutVersion++;
         return IsSelected
-            ? EnsureLoaded().Select(_ => ShowReloaded(page)).Catch<RxVoid, OperationCanceledException>(static _ => Signal.Return(RxVoid.Default))
+            ? EnsureLoaded().Select(_ => this.ShowReloaded(page)).Catch<RxVoid, OperationCanceledException>(static _ => Signal.Return(RxVoid.Default))
             : Signal.Return(RxVoid.Default);
-    }
-
-    /// <inheritdoc/>
-    public void Dispose()
-    {
-        _subscriptions.Dispose();
-        _previewPictures?.Dispose();
-        ReleaseKeptSignals();
-        _media?.Dispose();
-    }
-
-    /// <summary>
-    /// Lets go of what the document keeps only to draw its pages faster, once the tab has gone unshown since before a moment.
-    /// The window calls it now and then for every tab, so hundreds of open tabs do not each keep the pictures recorded of their
-    /// pages. A tab shown since, or one that already let go, does nothing; a page shown later is recorded again.
-    /// </summary>
-    /// <param name="before">The tick count a tab must have been left before.</param>
-    internal void ReleaseIdleMemory(long before)
-    {
-        if (IsSelected || LeftAt == 0 || LeftAt > before)
-        {
-            return;
-        }
-
-        LeftAt = 0;
-        ReleaseIdleMemory();
-        ReleaseKeptSignals();
-    }
-
-    /// <summary>Lets go of what the document keeps only to draw its pages faster.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal void ReleaseIdleMemory() => DocumentFeature<IIdleRenderMemory>.Get(TryGetDocument())?.Release();
-
-    /// <summary>Tells the pages that a page's content was changed, so its tiles are drawn again.</summary>
-    /// <param name="pageIndex">The page changed.</param>
-    internal void ReportPageChange(int pageIndex) => LastPageChange = LastPageChange.Next(pageIndex);
-
-    /// <summary>Reloads a changed file, or offers to, depending on the user's choice. Unsaved edits are never discarded silently.</summary>
-    internal void CheckChangedFile()
-    {
-        var response = FileWatch.Check(FilePath, _services.Settings.FileChangeAction, Source.HasUnsavedChanges);
-        if (response == FileChangeResponse.Ask)
-        {
-            HasPendingReload = true;
-        }
-        else if (response == FileChangeResponse.Reload)
-        {
-            _subscriptions.Add(Reload().SubscribeSafe(static _ => { }, ErrorTrace.Write));
-        }
-    }
-
-    /// <summary>Reads the separation details with async I/O, so the page structure read that follows finds them loaded.</summary>
-    /// <param name="document">The acquired document.</param>
-    /// <returns>A cold signal giving the document once its separations are read.</returns>
-    private static IObservable<IDocument> ReadSeparations(IDocument document) =>
-        DocumentFeature<ISeparationSource>.Get(document) is { } separations
-            ? separations.ReadSeparations().Select(_ => document)
-            : Signal.Return(document);
-
-    /// <summary>Saves between the document's own will-save and did-save actions, which may change fields before the file is written.</summary>
-    /// <param name="document">The open document.</param>
-    /// <param name="editor">The document writer.</param>
-    /// <param name="path">The destination file.</param>
-    /// <returns>A cold signal giving whether the file was saved.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<bool> Write(IDocument document, IAnnotationEditor editor, string path) =>
-        Forms.RunDocumentEvent(FormDocumentEvent.WillSave)
-            .SwitchMap(_ => Pdf20SavePlan.Plan(document, Source.HasUnsavedChanges, Copies.Pdf20SaveInteraction))
-            .SwitchMap(upgrade => DocumentSave.Write(editor, Source, path, upgrade))
-            .Select(outcome => ApplySaveOutcome(outcome))
-            .SwitchMap(saved => saved ? Forms.RunDocumentEvent(FormDocumentEvent.DidSave).Select(static _ => true) : Signal.Return(false));
-
-    /// <summary>Reflects the publication result in the tab and its file watcher.</summary>
-    /// <param name="outcome">The write and replacement result.</param>
-    /// <returns>Whether the destination was saved.</returns>
-    private bool ApplySaveOutcome(in DocumentSaveOutcome outcome)
-    {
-        if (outcome.Saved)
-        {
-            FileWatch.MarkSaved();
-        }
-
-        if (outcome.Error is { } error)
-        {
-            SetNotice(LocalizedMessage.Format(UiText, "Could not save: {0}", error));
-        }
-        else if (SaveText.Notice(outcome) is { } notice)
-        {
-            SetNotice(LocalizedMessage.Literal(notice));
-            _saveNotice = outcome;
-        }
-
-        HasUnsavedChanges = Source.HasUnsavedChanges;
-        return outcome.Saved;
-    }
-
-    /// <summary>Opens a cold document, reporting ordinary open errors in the tab.</summary>
-    /// <returns>A cold signal that completes once the document is open or could not be.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<RxVoid> Load() =>
-        Source.Load(RxSchedulers.MainThreadScheduler)
-            .SwitchMap(ReadSeparations)
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Select(ShowLoaded)
-            .Catch<RxVoid, DocumentOpenException>(OpenFailed);
-
-    /// <summary>Publishes a document that opened.</summary>
-    /// <param name="document">The ready document.</param>
-    /// <returns>The completion value.</returns>
-    private RxVoid ShowLoaded(IDocument document)
-    {
-        CompleteLoad(document);
-        Sheets = new DocumentSheets(document, TileId);
-        return RxVoid.Default;
-    }
-
-    /// <summary>Shows why the document did not open.</summary>
-    /// <param name="error">The open failure.</param>
-    /// <returns>A signal that ends at once.</returns>
-    private IObservable<RxVoid> OpenFailed(DocumentOpenException error)
-    {
-        NeedsPassword = error.Error == DocumentOpenError.Password;
-        NeedsCertificate = error.Error == DocumentOpenError.Certificate;
-        SetCertificateError(NeedsCertificate ? LocalizedMessage.Literal(error.Message) : LocalizedMessage.Literal(null));
-        SetErrorMessage(NeedsPassword || NeedsCertificate ? LocalizedMessage.Literal(null) : LocalizedMessage.Literal(error.Message));
-        return Signal.Return(RxVoid.Default);
-    }
-
-    /// <summary>Goes back to the page that was shown before a reload, once the document is open again.</summary>
-    /// <param name="page">The page.</param>
-    /// <returns>The completion value.</returns>
-    private RxVoid ShowReloaded(int page)
-    {
-        if (IsLoaded)
-        {
-            GoToPage(page);
-            _search?.Refresh();
-        }
-
-        return RxVoid.Default;
     }
 
     /// <summary>Starts the selected tab's work: its token, a search the switch interrupted, and opening the document.</summary>
@@ -1048,8 +1127,8 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         // Settings a background tab kept reach its document before its first draw.
         if (PendingSettings.TryTake(out var pending))
         {
-            ApplyFormHighlight(pending.Highlight);
-            ApplyRenderSharpness(pending.Sharpness);
+            this.ApplyFormHighlight(pending.Highlight);
+            this.ApplyRenderSharpness(pending.Sharpness);
         }
 
         var work = new SelectedWork(this);
@@ -1058,141 +1137,11 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         return work;
     }
 
-    /// <summary>Ends the selected tab's work: searching stops and queued rendering is dropped.</summary>
-    private void EndSelectedWork()
-    {
-        SelectedWorkToken = CancellationToken.None;
-        _search?.CancelForTabSwitch();
-        RenderHub.Scheduler.Invalidate(TileId);
-    }
-
-    /// <summary>Publishes a successful open and loads its initial navigation state.</summary>
-    /// <param name="document">The ready document.</param>
-    private void CompleteLoad(IDocument document)
-    {
-        NeedsPassword = false;
-        NeedsCertificate = false;
-        SetCertificateError(LocalizedMessage.Literal(null));
-        SetErrorMessage(LocalizedMessage.Literal(null));
-        if (!IsLoaded)
-        {
-            ReadFirstOpen(document);
-            return;
-        }
-
-        TakeUpReopenedDocument(document);
-    }
-
-    /// <summary>
-    /// Takes up a document the pool closed while the tab was in the background and opened again. Tiles prepared from the
-    /// closed document can never draw, so they are dropped, and views draw the page again.
-    /// </summary>
-    /// <param name="document">The reopened document.</param>
-    private void TakeUpReopenedDocument(IDocument document)
-    {
-        _copies?.Refresh(document);
-        _search?.ResumeAfterTabSwitch();
-        LastPageChange = LastPageChange.Next(PageChange.AllPages);
-    }
-
-    /// <summary>Reads document structure after the first successful open.</summary>
-    /// <param name="document">The newly opened document.</param>
-    private void ReadFirstOpen(IDocument document)
-    {
-        // Requirements are checked before any action can run (ISO 32000-2 §12.11.1).
-        Notices.CheckRequirements(document);
-        ReadPageStructure(document);
-        _signatures?.Refresh();
-        Attachments.Refresh();
-        _layers?.Refresh();
-        _parts?.Refresh();
-        _media?.Refresh();
-        _copies?.Refresh(document);
-        PagesInUse?.Refresh();
-        if (!IsSecondaryView)
-        {
-            _services.RecentDocuments.Add(FilePath);
-            _subscriptions.Add(Notices.CheckContent(document, Attachments.Items.Count).SubscribeSafe(static _ => { }, ErrorTrace.Write));
-            Notices.CheckRepairs(document);
-            Notices.CheckIntegrity(Source.Metadata);
-            FileWatch.Start(FilePath);
-        }
-
-        if (Source.Metadata?.WrappedFileName is { Length: > 0 } wrappedName)
-        {
-            SetNotice(LocalizedMessage.Format(UiText, "This file contains an encrypted document named {0}. Open it from Attachments.", wrappedName));
-        }
-
-        TabOpenHints.Apply(this, _services.Settings);
-        IsLoaded = true;
-        LayoutVersion++;
-    }
-
-    /// <summary>Refreshes layout, thumbnails and navigation after page management changed the page order or geometry.</summary>
-    private void RereadPageStructure()
-    {
-        TabTiles.DropBoth(RenderHub, Source.Id);
-        Source.RefreshStructure();
-        _reading?.Reset();
-        History.Clear();
-        ReadPageStructure(Source.Acquire());
-        CurrentPageIndex = Math.Clamp(CurrentPageIndex, 0, Math.Max(0, PageCount - 1));
-        SelectedThumbnail = PageCount > 0 ? Thumbnails[CurrentPageIndex] : null;
-        HasUnsavedChanges = Source.HasUnsavedChanges;
-        AnnotationsInUse?.InvalidateItems();
-        ShowSidebarPane();
-        _signatures?.Refresh();
-        Attachments.Refresh();
-        _layers?.Refresh();
-        _parts?.Refresh();
-        _media?.Refresh();
-        _tags?.Refresh();
-        _search?.Refresh();
-        LastPageChange = LastPageChange.Next(PageChange.AllPages);
-        LayoutVersion++;
-    }
-
-    /// <summary>Reads page geometry and navigation without reopening the document or replacing its edits.</summary>
-    /// <param name="document">The open document.</param>
-    private void ReadPageStructure(IDocument document)
-    {
-        var sizes = Source.PageSizes;
-        var title = Source.Metadata?.Title;
-        Title = string.IsNullOrWhiteSpace(title) ? FileName : title;
-        WindowName = TabOpenHints.TitleOf(Source.Metadata, FileName, _services.Settings);
-        Outline = OutlineItemViewModel.Create(Source.Outline, _services.Settings.IgnoreOutlineColours);
-
-        // A separation page's thumbnail names its colourant, so it is not mistaken for a page of its own.
-        Separations.Load(DocumentFeature<ISeparationSource>.Get(document)?.GetSeparations() ?? DocumentSeparations.Empty, CurrentPageIndex);
-        var thumbnails = new ThumbnailItemViewModel[sizes.Length];
-        for (var i = 0; i < sizes.Length; i++)
-        {
-            var size = sizes[i];
-            var label = document.GetPageLabel(i) ?? (i + 1).ToString(CultureInfo.CurrentCulture);
-            var height = size.Width > 0 ? ThumbnailWidth * size.Height / size.Width : ThumbnailWidth;
-            thumbnails[i] = new(i, label, ThumbnailWidth, height) { Colorant = Separations.ColorantOf(i) };
-        }
-
-        Thumbnails = thumbnails;
-        PageCount = sizes.Length;
-        SignatureCount = DocumentFeature<HyperPdf.Core.Signatures.ISignatureSource>.Get(document)?.SignatureCount ?? 0;
-        PageEntry = GetPageDisplay(CurrentPageIndex);
-    }
-
     /// <summary>Asks where to save a copy and saves it there.</summary>
     /// <returns>A signal that ends once the copy is saved or the choice was given up.</returns>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<RxVoid> SaveAs() => AskAndSave().Select(static _ => RxVoid.Default);
-
-    /// <summary>Asks where to save a copy, suggesting a PDF name for a picture opened as a document, and saves it there.</summary>
-    /// <returns>A cold signal giving whether the file was saved.</returns>
-    private IObservable<bool> AskAndSave()
-    {
-        var suggested = PictureFiles.IsPictureFile(FileName) ? PictureFiles.SuggestedPdfName(FileName) : FileName;
-        return SaveAsInteraction.Handle(suggested).ToSignal()
-            .SwitchMap(path => string.IsNullOrEmpty(path) ? Signal.Return(false) : SaveTo(path));
-    }
+    private IObservable<RxVoid> SaveAs() => this.AskAndSave().Select(static _ => RxVoid.Default);
 
     /// <summary>Zooms in one step.</summary>
     [ReactiveCommand]
@@ -1249,22 +1198,22 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Goes to the next page, or the next pair of pages when two are shown side by side.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void NextPage() => ShowPage(PageRows.GetNextPage(CurrentPageIndex, PageCount, LayoutMode, ScrollMode));
+    private void NextPage() => this.ShowPage(PageRows.GetNextPage(CurrentPageIndex, PageCount, LayoutMode, ScrollMode));
 
     /// <summary>Goes to the previous page, or the previous pair of pages when two are shown side by side.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void PreviousPage() => ShowPage(PageRows.GetPreviousPage(CurrentPageIndex, LayoutMode, ScrollMode));
+    private void PreviousPage() => this.ShowPage(PageRows.GetPreviousPage(CurrentPageIndex, LayoutMode, ScrollMode));
 
     /// <summary>Goes to the first page.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void FirstPage() => GoToPage(0);
+    private void FirstPage() => this.GoToPage(0);
 
     /// <summary>Goes to the last page.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void LastPage() => GoToPage(PageCount - 1);
+    private void LastPage() => this.GoToPage(PageCount - 1);
 
     /// <summary>Shows or hides the sidebar.</summary>
     [ReactiveCommand]
@@ -1285,7 +1234,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <returns>A signal giving whether the file was saved.</returns>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<bool> Save() => PictureFiles.IsPictureFile(FilePath) ? AskAndSave() : SaveTo(FilePath);
+    private IObservable<bool> Save() => PictureFiles.IsPictureFile(FilePath) ? this.AskAndSave() : this.SaveTo(FilePath);
 
     /// <summary>Turns caret navigation on or off.</summary>
     [ReactiveCommand]
@@ -1295,17 +1244,17 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Starts or ends presenting.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Present() => SetPresenting(!IsPresenting);
+    private void Present() => this.SetPresenting(!IsPresenting);
 
     /// <summary>Turns read mode on or off.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ReadMode() => SetReading(!IsReading);
+    private void ReadMode() => this.SetReading(!IsReading);
 
     /// <summary>Ends presenting.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void StopPresenting() => SetPresenting(false);
+    private void StopPresenting() => this.SetPresenting(false);
 
     /// <summary>Dismisses the <see cref="Notice"/>.</summary>
     [ReactiveCommand]
@@ -1322,33 +1271,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         }
     }
 
-    /// <summary>Brings the annotation or layer list up to date when its panel is shown.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ShowSidebarPane() => TabSidebarPane.Show(this);
-
-    /// <summary>
-    /// Follows the current page: updates the page box, shows its separation and checks for repairs. Forms and layers
-    /// follow the page themselves, and the thumbnail follows once the page settles.
-    /// </summary>
-    /// <param name="pageIndex">The current page.</param>
-    private void FollowCurrentPage(int pageIndex)
-    {
-        PageEntry = GetPageDisplay(pageIndex);
-        Separations.ShowPage(pageIndex);
-        CheckRepairsOfOpenDocument();
-    }
-
-    /// <summary>
-    /// Selects the thumbnail of the page the reader has settled on. Selecting it scrolls the strip, which rebuilds the strip's
-    /// items after a long jump, so a fast scroll or scrollbar drag, which changes the page every few milliseconds, waits.
-    /// </summary>
-    /// <param name="pageIndex">The page.</param>
-    private void SelectThumbnailOf(int pageIndex)
-    {
-        SelectedThumbnail = pageIndex >= 0 && pageIndex < Thumbnails.Length ? Thumbnails[pageIndex] : null;
-        PagesInUse?.Follow(SelectedThumbnail);
-    }
-
     /// <summary>Drops the tiles a page change made stale, so they are drawn again, and notes whether the document now has unsaved changes.</summary>
     /// <param name="change">The change.</param>
     private void DropChangedTiles(PageChange change)
@@ -1359,38 +1281,43 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Returns to where the reader was before the last jump, like a web browser's Back.</summary>
     [ReactiveCommand(CanExecute = nameof(_canGoBack))]
-    private void GoBack()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void GoBack() => StepBack();
+
+    /// <summary>Returns to where the reader was before the last jump, like a web browser's Back.</summary>
+    private void StepBack()
     {
         if (History.TryGoBack(Position, out var target))
         {
             Destination = Destination.Next(target.PageIndex, null, target.OffsetFraction);
         }
 
-        UpdateHistoryState();
+        this.UpdateHistoryState();
     }
 
     /// <summary>Returns to where the reader was before going back.</summary>
     [ReactiveCommand(CanExecute = nameof(_canGoForward))]
-    private void GoForward()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void GoForward() => StepForward();
+
+    /// <summary>Returns to where the reader was before going back.</summary>
+    private void StepForward()
     {
         if (History.TryGoForward(Position, out var target))
         {
             Destination = Destination.Next(target.PageIndex, null, target.OffsetFraction);
         }
 
-        UpdateHistoryState();
-    }
-
-    /// <summary>Publishes whether Back and Forward have somewhere to go.</summary>
-    private void UpdateHistoryState()
-    {
-        CanGoBack = History.CanGoBack;
-        CanGoForward = History.CanGoForward;
+        this.UpdateHistoryState();
     }
 
     /// <summary>Jumps to the page typed in the page box, accepting page labels or numbers.</summary>
     [ReactiveCommand]
-    private void GoToPageEntry()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void GoToPageEntry() => GoToTypedPage();
+
+    /// <summary>Jumps to the page typed in the page box, accepting page labels or numbers.</summary>
+    private void GoToTypedPage()
     {
         var entry = PageEntry.Trim();
         for (var i = 0; i < Thumbnails.Length; i++)
@@ -1400,13 +1327,13 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
                 continue;
             }
 
-            GoToPage(i);
+            this.GoToPage(i);
             return;
         }
 
         if (int.TryParse(entry, NumberStyles.Integer, CultureInfo.CurrentCulture, out var number))
         {
-            GoToPage(number - 1);
+            this.GoToPage(number - 1);
         }
         else
         {
@@ -1417,7 +1344,12 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Retries opening with the typed password.</summary>
     /// <returns>A signal that ends once the open attempt is over.</returns>
     [ReactiveCommand]
-    private IObservable<RxVoid> SubmitPassword()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> SubmitPassword() => OpenWithPassword();
+
+    /// <summary>Retries opening with the typed password.</summary>
+    /// <returns>A signal that ends once the open attempt is over.</returns>
+    private IObservable<RxVoid> OpenWithPassword()
     {
         Source.Password = PasswordEntry;
         PasswordEntry = string.Empty;
@@ -1434,7 +1366,12 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Retries opening with the selected recipient certificate.</summary>
     /// <returns>A signal that ends once the open attempt is over.</returns>
     [ReactiveCommand]
-    private IObservable<RxVoid> SubmitCertificate()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> SubmitCertificate() => OpenWithCertificate();
+
+    /// <summary>Retries opening with the selected recipient certificate.</summary>
+    /// <returns>A signal that ends once the open attempt is over.</returns>
+    private IObservable<RxVoid> OpenWithCertificate()
     {
         if (string.IsNullOrWhiteSpace(CertificatePathEntry))
         {
@@ -1482,17 +1419,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         }
     }
 
-    /// <summary>Switches the sidebar panel when a toggle is checked.</summary>
-    /// <param name="isChecked">Whether the toggle is checked.</param>
-    /// <param name="mode">The panel.</param>
-    private void SetSidebarMode(bool isChecked, SidebarMode mode)
-    {
-        if (isChecked)
-        {
-            SidebarMode = mode;
-        }
-    }
-
     /// <summary>Closes the windows that save a copy, when any were opened.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void CloseCopyWindows() => _ = _copies?.CloseWindows();
@@ -1505,7 +1431,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
         where TPart : IDisposable
     {
-        _subscriptions.Add(part);
+        Subscriptions.Add(part);
         return part;
     }
 
@@ -1575,7 +1501,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     private IDisposable FollowPageStructure() =>
         this.WhenChanged(static vm => vm.PagesInUse).KeepNotNull()
             .SwitchMap(static pages => pages.WhenChanged(static p => p.StructureVersion).Skip(1))
-            .SubscribeSafe(_ => RereadPageStructure(), ErrorTrace.Write);
+            .SubscribeSafe(_ => this.RereadPageStructure(), ErrorTrace.Write);
 
     /// <summary>
     /// Makes the page marks again each time the search's highlights or the words read aloud change. Each part is followed from
@@ -1591,25 +1517,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
                 aloud.WhenChanged(static a => a.SpokenWordBounds).AsSignal())))
         .SubscribeSafe(_ => RefreshPageMarks(), ErrorTrace.Write);
 
-    /// <summary>Makes the page marks again from the search, the words read aloud and the selected text.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void RefreshPageMarks() => PageMarks = PageMarkLists.Build(_search, _readAloud, Selection, TryGetDocument(), Drawing);
-
-    /// <summary>Ends the shared signals kept for the tab. They are made again the next time the tab is shown.</summary>
-    private void ReleaseKeptSignals()
-    {
-        if (_keptSignals is not { } kept)
-        {
-            return;
-        }
-
-        _keptSignals = null;
-        foreach (var signal in kept.Values)
-        {
-            signal.Connection.Dispose();
-        }
-    }
-
     /// <summary>Lets go of the tab's tiles. Putting the second view away leaves the first view's tiles alone; closing the document drops both views'.</summary>
     private void ReleaseTiles()
     {
@@ -1624,59 +1531,250 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         _ = ThumbnailClient.Advance();
     }
 
-    /// <summary>Checks an open document again for repairs, because some damage shows only once a page is read or drawn.</summary>
-    private void CheckRepairsOfOpenDocument()
-    {
-        if (!Notices.RepairNoticeShown && IsLoaded && Source.IsOpen)
-        {
-            Notices.CheckRepairs(Source.Acquire());
-        }
-    }
-
     /// <summary>Splits the view in two, or puts the second view away.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void SplitView() => ToggleSplitView?.Invoke(this);
 
-    /// <summary>The work of a selected tab: one token for its open, search and rendering work, cancelled when it ends.</summary>
-    /// <param name="tab">The tab.</param>
-    [DebuggerDisplay("SelectedWork: {Token.IsCancellationRequested}")]
-    private sealed class SelectedWork(DocumentTabViewModel tab) : IDisposable
+    /// <summary>Writes an FDF file that can be imported into another copy of this PDF.</summary>
+    /// <returns>A signal that completes when the choice or export ends.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ExportCommentData() => this.ExportCommentDataCore(FormDataFormat.Fdf, "-comments.fdf");
+
+    /// <summary>Writes an XFDF file that can be imported into another copy of this PDF.</summary>
+    /// <returns>A signal that completes when the choice or export ends.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ExportCommentDataAsXfdf() => this.ExportCommentDataCore(FormDataFormat.Xfdf, "-comments.xfdf");
+
+    /// <summary>Adds comments and replies from a local FDF or XFDF file.</summary>
+    /// <returns>A signal that completes when the choice or import ends.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ImportCommentData() => this.ChooseCommentData();
+
+    /// <summary>Asks what to export and saves the embedded picture files.</summary>
+    /// <returns>A signal ending with the export or cancellation.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ExportEmbeddedImages() => this.ChooseEmbeddedImages();
+
+    /// <summary>Combines the chosen form responses into a local CSV file.</summary>
+    /// <returns>A signal that completes when the choice or export ends.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ExportFormResponses() => this.ChooseFormResponses();
+
+    /// <summary>Shows the document's title, author, subject and keywords to change, then writes them as one step that can be undone.</summary>
+    /// <returns>A signal that ends once the details are written or the window is closed.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> EditDocumentInfo() => this.AskDocumentInfo();
+
+    /// <summary>Asks where to save the form's answers, then writes them as FDF or XFDF.</summary>
+    /// <param name="format">The kind of file.</param>
+    /// <returns>A signal that ends once the file is written or the choice is given up.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ExportFormData(FormDataFormat format) => this.ChooseFormDataFile(format);
+
+    /// <summary>Asks which FDF or XFDF file to read, then fills the form with its answers as one step that can be undone.</summary>
+    /// <returns>A signal that ends once the answers are in or the choice is given up.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ImportFormData() => this.ChooseFormAnswers();
+
+    /// <summary>Asks where to save the document's text, then writes every page's text as plain text, Markdown or HTML.</summary>
+    /// <param name="format">The kind of file.</param>
+    /// <returns>A signal that ends once the file is written or the choice is given up.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ExportText(DocumentTextFormat format) => this.ChooseTextFile(format);
+
+    /// <summary>Opens the page ink preview.</summary>
+    /// <returns>A signal ending when the preview is dismissed.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> PreviewPageInks() => this.ShowInkProof();
+
+    /// <summary>Takes back the last change: to the page's own content while it is edited, and to the marks otherwise.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void Undo() => SelectionKeyMixins.RunForKey(IsEditingContent ? Pages.UndoCommand : Annotations.UndoCommand);
+
+    /// <summary>Makes the last change taken back again.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void Redo() => SelectionKeyMixins.RunForKey(IsEditingContent ? Pages.RedoCommand : Annotations.RedoCommand);
+
+    /// <summary>Ends a presentation or reading mode, whose bars are hidden, or else Focus Mode.</summary>
+    [ReactiveCommand(CanExecute = nameof(CanLeaveFullView))]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void LeaveFullView() => this.EndFullView();
+
+    /// <summary>Removes the picked mark or page object, or else the chosen bookmark, tag or pages of the side panel.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void RemoveSelection() => this.RemovePicked();
+
+    /// <summary>Renames the chosen bookmark.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void RenameSelection() => SelectionKeyMixins.RunForKey(SidebarVisible && SidebarMode == SidebarMode.Outline ? OutlineEditing.RenameCommand : null);
+
+    /// <summary>Moves the chosen bookmark, tag or page one place up.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void MoveSelectionUp() => this.MovePickedUp();
+
+    /// <summary>Moves the chosen bookmark, tag or page one place down.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void MoveSelectionDown() => this.MovePickedDown();
+
+    /// <summary>Puts the chosen bookmark or tag inside the one above it.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void NestSelection() => this.NestPicked();
+
+    /// <summary>Brings the chosen bookmark or tag out of the one it is inside.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void UnnestSelection() => this.UnnestPicked();
+
+    /// <inheritdoc/>
+    void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
-        /// <summary>Cancels the work when the tab stops being selected.</summary>
-        private readonly CancellationTokenSource _work = CancellationTokenSource.CreateLinkedTokenSource(tab.RenderHub.Scheduler.ShutdownToken);
-
-        /// <summary>Gets the token the work runs under.</summary>
-        internal CancellationToken Token => _work.Token;
-
-        /// <summary>Gets the opening of the document, which lasts as long as the tab is selected.</summary>
-        internal IObservable<RxVoid> Loading => tab.EnsureLoaded().Catch<RxVoid, Exception>(LoadFailed).Concat(Signal.Never<RxVoid>());
-
-        /// <inheritdoc/>
-        public void Dispose()
-        {
-            tab.EndSelectedWork();
-            _work.Cancel();
-            _work.Dispose();
-        }
-
-        /// <summary>Shows an error from loading the selected tab; a load that was cancelled because the tab was deselected is not one.</summary>
-        /// <param name="error">The failure.</param>
-        /// <returns>A signal that ends at once.</returns>
-        private static IObservable<RxVoid> LoadFailed(Exception error)
-        {
-            if (error is not OperationCanceledException)
-            {
-                ErrorTrace.Write(error);
-            }
-
-            return Signal.Return(RxVoid.Default);
-        }
+        this.RaisePropertyChanged(nameof(PreviewCaption));
+        this.RaisePropertyChanged(nameof(PageCountText));
+        this.RaisePropertyChanged(nameof(ErrorMessage));
+        this.RaisePropertyChanged(nameof(CertificateError));
+        this.RaisePropertyChanged(nameof(Notice));
+        LocalisationRefresh.RefreshCore(KeptServices, visited);
+        LocalisationRefresh.RefreshCore(FileWatch, visited);
+        LocalisationRefresh.RefreshCore(_copies, visited);
+        LocalisationRefresh.RefreshCore(_links, visited);
+        LocalisationRefresh.RefreshCore(_readAloud, visited);
+        LocalisationRefresh.RefreshCore(_focusMode, visited);
+        LocalisationRefresh.RefreshCore(_layers, visited);
+        LocalisationRefresh.RefreshCore(_tags, visited);
+        LocalisationRefresh.RefreshCore(_separations, visited);
+        LocalisationRefresh.RefreshCore(_measure, visited);
+        LocalisationRefresh.RefreshCore(AnnotationsInUse, visited);
+        LocalisationRefresh.RefreshCore(_outlineEditing, visited);
+        LocalisationRefresh.RefreshCore(KeptReading, visited);
+        LocalisationRefresh.RefreshCore(_search, visited);
+        LocalisationRefresh.RefreshCore(_media, visited);
+        LocalisationRefresh.RefreshCore(_parts, visited);
+        LocalisationRefresh.RefreshCore(_attachments, visited);
+        LocalisationRefresh.RefreshCore(_pagePresentation, visited);
+        LocalisationRefresh.RefreshCore(_signatures, visited);
+        LocalisationRefresh.RefreshCore(_forms, visited);
+        LocalisationRefresh.RefreshCore(_fillAndSign, visited);
+        LocalisationRefresh.RefreshCore(_printing, visited);
+        LocalisationRefresh.RefreshCore(Notices, visited);
+        LocalisationRefresh.RefreshCore(TextRecognitionInUse, visited);
+        LocalisationRefresh.RefreshCore(Outline, visited);
+        LocalisationRefresh.RefreshCore(PagesInUse, visited);
+        LocalisationRefresh.RefreshCore(PageTools, visited);
     }
 
-    /// <summary>A shared signal kept for the tab.</summary>
-    /// <param name="Signal">The shared signal, as the followers see it.</param>
-    /// <param name="Connection">What keeps the shared signal following the tab.</param>
-    [DebuggerDisplay("KeptSignal: {Signal}")]
-    private sealed record KeptSignal(object Signal, IDisposable Connection);
+    /// <summary>
+    /// Asks what words to find on the pages and what to put in their place, then replaces every one in the pages' own text. Each
+    /// change can be undone. Words split across two pieces of text on the page are not found.
+    /// </summary>
+    /// <returns>A signal that ends once the words are replaced or the window is closed.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> FindAndReplace() => this.AskReplacement();
+
+    /// <summary>Prepares the current page for scan cleanup.</summary>
+    /// <returns>A signal ending with the review or save.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> CleanScannedPage() => this.ReviewScannedPage();
+
+    /// <summary>Turns Focus Mode on or off.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ToggleFocusMode() => DoneSignal.Instance.InvokeCommand(FocusMode.ToggleCommand).Dispose();
+
+    /// <summary>Starts or ends marking the pages.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ToggleAnnotating() => SelectionKeyMixins.RunForKey(AnnotationsInUse is { IsAnnotating: true } marks ? marks.DoneCommand : Annotations.StartCommand);
+
+    /// <summary>Starts or ends Fill and Sign.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ToggleFillAndSign() => DoneSignal.Instance.InvokeCommand(FillAndSign.ToggleCommand).Dispose();
+
+    /// <summary>Starts or ends editing the page's own content.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ToggleContentEditing() => DoneSignal.Instance.InvokeCommand(ContentEdit.ToggleEditingCommand).Dispose();
+
+    /// <summary>Goes where a link or a bookmark points.</summary>
+    /// <param name="target">The place.</param>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void FollowLink(LinkTarget target) => this.Navigate(target);
+
+    /// <summary>
+    /// Acts on a click on a page: an annotation tool places what it makes or adds a polygon corner there, and otherwise the link
+    /// under the click is followed, if there is one.
+    /// </summary>
+    /// <param name="point">The point clicked, in page units from the page's top left corner.</param>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ClickPage(SheetPoint point) => this.PressPage(point);
+
+    /// <summary>
+    /// Acts on a drag over the pages for the tool chosen. An annotation tool draws with it. Otherwise the Select Text tool selects
+    /// the text it covers, and the Zoom to Area and Snapshot tools outline the box it covers, then zoom to it or save it as a
+    /// picture when the button is let go.
+    /// </summary>
+    /// <param name="span">The span dragged.</param>
+    /// <returns>A signal that ends once the drag is acted on.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ChooseOnPages(SheetSpan span) => this.TakeSpan(span);
+
+    /// <summary>Puts the selected text on the clipboard.</summary>
+    /// <returns>A signal that ends once the text is copied, or at once when nothing is selected.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> CopySelection()
+    {
+        var text = Selection.GetText(TryGetDocument());
+        return text.Length == 0 ? DoneSignal.Instance : CopyText(text);
+    }
+
+    /// <summary>Fills the page menu for what is under the point a right click or the Menu key asks for, before the menu opens.</summary>
+    /// <param name="point">The point, in page units from the page's top left corner, or on no page.</param>
+    [ReactiveCommand]
+    private void PreparePageMenu(SheetPoint point) =>
+        PageMenu = PointMenus.At(this, point.Sheet, new((float)point.X, (float)point.Y), CopyTextCommand);
+
+    /// <summary>Puts text on the clipboard, such as a link's address.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>A signal that ends once the text is copied.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> CopyText(string text) => CopyTextInteraction.Handle(text).ToSignal().Select(static _ => RxVoid.Default);
+
+    /// <summary>Starts or stops organising the pages. Starting shows the pages in the side panel, where they are chosen.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ToggleOrganisePages() => this.SwitchOrganising();
+
+    /// <summary>Prints the document.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void Print() => DoneSignal.Instance.InvokeCommand(Printing.PrintCommand).Dispose();
+
+    /// <summary>Opens or closes Read Aloud.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ToggleReadAloud() => DoneSignal.Instance.InvokeCommand(ReadAloud.ToggleCommand).Dispose();
 }
