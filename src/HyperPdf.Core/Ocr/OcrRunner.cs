@@ -5,7 +5,7 @@
 using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Runtime.Intrinsics;
+using HyperCodecs.Imaging;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPresentation.Core.Rendering;
@@ -33,60 +33,6 @@ public static class OcrRunner
 
     /// <summary>The bytes in a BGRA pixel.</summary>
     private const int BytesPerPixel = 4;
-
-    /// <summary>The red weight of Rec. 601 luma, out of 256.</summary>
-    private const int RedWeight = 77;
-
-    /// <summary>The green weight of Rec. 601 luma, out of 256.</summary>
-    private const int GreenWeight = 150;
-
-    /// <summary>The blue weight of Rec. 601 luma, out of 256.</summary>
-    private const int BlueWeight = 29;
-
-    /// <summary>The shift dividing the weighted sum by 256.</summary>
-    private const int WeightShift = 8;
-
-    /// <summary>The green byte of a BGRA pixel.</summary>
-    private const int GreenOffset = 1;
-
-    /// <summary>The red byte of a BGRA pixel.</summary>
-    private const int RedOffset = 2;
-
-    /// <summary>The pixels in one vector of 32 bit lanes.</summary>
-    private const int LanePixels = 8;
-
-    /// <summary>The pixels in one lane of a 128 bit vector.</summary>
-    private const int HalfLanePixels = 4;
-
-    /// <summary>The pixels converted in one step with 128 bit vectors.</summary>
-    private const int HalfBlockPixels = HalfLanePixels * 4;
-
-    /// <summary>The offset of the third lane in a block converted with 128 bit vectors.</summary>
-    private const int HalfThirdLane = HalfLanePixels * 2;
-
-    /// <summary>The offset of the fourth lane in a block converted with 128 bit vectors.</summary>
-    private const int HalfFourthLane = HalfLanePixels * 3;
-
-    /// <summary>The first pixel of the third vector in a step.</summary>
-    private const int ThirdLane = LanePixels * 2;
-
-    /// <summary>The first pixel of the fourth vector in a step.</summary>
-    private const int FourthLane = LanePixels * 3;
-
-    /// <summary>The pixels converted per vector step.</summary>
-    private const int BlockPixels = LanePixels * 4;
-
-    /// <summary>The bit offset of green in 0xAARRGGBB.</summary>
-    private const int GreenShift = 8;
-
-    /// <summary>The bit offset of red in 0xAARRGGBB.</summary>
-    private const int RedShift = 16;
-
-    /// <summary>Masks one channel in each lane.</summary>
-    private static readonly Vector256<uint> ChannelLanes = Vector256.Create(0xFFU);
-
-    /// <summary>The mask that keeps one channel of each of four pixels.</summary>
-    private static readonly Vector128<uint> ChannelLanes128 = Vector128.Create(0xFFU);
 
     /// <summary>Recognises one page and writes its words onto it.</summary>
     /// <param name="document">The document.</param>
@@ -222,63 +168,6 @@ public static class OcrRunner
         return words.Count == 0 ? OcrPageStatus.NoTextFound : OcrPageStatus.Recognized;
     }
 
-    /// <summary>Converts BGRA pixels to 8 bit luma, 32 pixels at a time where vectors are accelerated.</summary>
-    /// <param name="bgra">The pixels, four bytes each.</param>
-    /// <param name="grey">The destination, one byte per pixel.</param>
-    public static void ToGrey(ReadOnlySpan<byte> bgra, Span<byte> grey)
-    {
-        var count = Math.Min(bgra.Length / BytesPerPixel, grey.Length);
-        var i = 0;
-        if (Vector256.IsHardwareAccelerated && BitConverter.IsLittleEndian)
-        {
-            var pixels = MemoryMarshal.Cast<byte, uint>(bgra);
-            for (; i <= count - BlockPixels; i += BlockPixels)
-            {
-                var low = Vector256.Narrow(Luma(Vector256.Create(pixels.Slice(i, LanePixels))), Luma(Vector256.Create(pixels.Slice(i + LanePixels, LanePixels))));
-                var high = Vector256.Narrow(Luma(Vector256.Create(pixels.Slice(i + ThirdLane, LanePixels))), Luma(Vector256.Create(pixels.Slice(i + FourthLane, LanePixels))));
-                Vector256.Narrow(low, high).CopyTo(grey.Slice(i, BlockPixels));
-            }
-        }
-
-        if (i == 0 && Vector128.IsHardwareAccelerated && BitConverter.IsLittleEndian)
-        {
-            // Processors with 128 bit vectors only (such as ARM) take 16 pixels a step.
-            var pixels = MemoryMarshal.Cast<byte, uint>(bgra);
-            for (; i <= count - HalfBlockPixels; i += HalfBlockPixels)
-            {
-                var low = Vector128.Narrow(Luma(Vector128.Create(pixels.Slice(i, HalfLanePixels))), Luma(Vector128.Create(pixels.Slice(i + HalfLanePixels, HalfLanePixels))));
-                var high = Vector128.Narrow(
-                    Luma(Vector128.Create(pixels.Slice(i + HalfThirdLane, HalfLanePixels))),
-                    Luma(Vector128.Create(pixels.Slice(i + HalfFourthLane, HalfLanePixels))));
-                Vector128.Narrow(low, high).CopyTo(grey.Slice(i, HalfBlockPixels));
-            }
-        }
-
-        for (; i < count; i++)
-        {
-            var pixel = bgra.Slice(i * BytesPerPixel, BytesPerPixel);
-            grey[i] = (byte)(((pixel[0] * BlueWeight) + (pixel[GreenOffset] * GreenWeight) + (pixel[RedOffset] * RedWeight)) >> WeightShift);
-        }
-    }
-
-    /// <summary>Computes the luma of four little endian BGRA pixels.</summary>
-    /// <param name="pixels">The pixels as 0xAARRGGBB.</param>
-    /// <returns>The luma of each, from 0 to 255.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Vector128<uint> Luma(Vector128<uint> pixels) =>
-        (((pixels & ChannelLanes128) * BlueWeight)
-            + (((pixels >> GreenShift) & ChannelLanes128) * GreenWeight)
-            + (((pixels >> RedShift) & ChannelLanes128) * RedWeight)) >> WeightShift;
-
-    /// <summary>Computes the luma of eight little endian BGRA pixels.</summary>
-    /// <param name="pixels">The pixels as 0xAARRGGBB.</param>
-    /// <returns>The luma of each, from 0 to 255.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Vector256<uint> Luma(Vector256<uint> pixels) =>
-        (((pixels & ChannelLanes) * BlueWeight)
-            + (((pixels >> GreenShift) & ChannelLanes) * GreenWeight)
-            + (((pixels >> RedShift) & ChannelLanes) * RedWeight)) >> WeightShift;
-
     /// <summary>Gets the render scale for a page: scanning resolution, reduced for very large pages.</summary>
     /// <param name="size">The page size in points.</param>
     /// <returns>Pixels per point.</returns>
@@ -314,7 +203,7 @@ public static class OcrRunner
                     return false;
                 }
 
-                ToGrey(strip.AsSpan(0, stride * rows), grey.AsSpan(top * width, rows * width));
+                ImageLuma.FromBgra(strip.AsSpan(0, stride * rows), grey.AsSpan(top * width, rows * width));
             }
 
             return true;

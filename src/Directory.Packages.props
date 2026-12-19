@@ -7,13 +7,14 @@
   <PropertyGroup Label="Shared Version Variables">
     <TUnitVersion>1.95.3</TUnitVersion>
     <!-- Every HyperCodecs package ships from one release pipeline and always shares a version. -->
-    <HyperCodecsVersion>5.1.0</HyperCodecsVersion>
+    <HyperCodecsVersion>5.2.0</HyperCodecsVersion>
     <!-- StyleSharp.Analyzers, PerformanceSharp.Analyzers and SecuritySharp.Analyzers ship from the
          same release pipeline and always share a version. -->
     <RoslynCommonAnalyzersVersion>5.6.2</RoslynCommonAnalyzersVersion>
   </PropertyGroup>
 
   <ItemGroup Label="ReactiveUI">
+    <PackageVersion Include="HyperCodecs.Imaging" Version="$(HyperCodecsVersion)" />
     <PackageVersion Include="HyperCodecs.Managed" Version="$(HyperCodecsVersion)" />
     <PackageVersion Include="HyperCodecs.Platform.Linux" Version="$(HyperCodecsVersion)" />
     <PackageVersion Include="HyperCodecs.Platform.Mac" Version="$(HyperCodecsVersion)" />
@@ -31,7 +32,7 @@
 
   <PropertyGroup>
     <HyperPresentationVersion>6.2.1</HyperPresentationVersion>
-    <HyperPdfLibraryVersion>6.2.0</HyperPdfLibraryVersion>
+    <HyperPdfLibraryVersion>6.3.0</HyperPdfLibraryVersion>
   </PropertyGroup>
 
   <ItemGroup Label="HyperPresentation">

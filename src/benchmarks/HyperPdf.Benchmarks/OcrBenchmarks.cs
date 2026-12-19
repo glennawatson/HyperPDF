@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using BenchmarkDotNet.Attributes;
+using HyperCodecs.Imaging;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Ocr;
@@ -63,7 +64,7 @@ public class OcrBenchmarks
         var pixels = new byte[_width * _height * BytesPerPixel];
         _ = _text.Document.Render(new(0, ScanScale, PageRotation.None, 0, 0, RenderFlags.None), new(pixels, _width, _height, _width * BytesPerPixel));
         _grey = new byte[_width * _height];
-        OcrRunner.ToGrey(pixels, _grey);
+        ImageLuma.FromBgra(pixels, _grey);
         _strip = pixels[..(_width * StripRows * BytesPerPixel)];
         _greyStrip = new byte[_width * StripRows];
         _engine.Recognize(_grey, _width, _height, ScanScale, _words);
@@ -82,7 +83,7 @@ public class OcrBenchmarks
     [Benchmark]
     public byte ConvertStripToGrey()
     {
-        OcrRunner.ToGrey(_strip, _greyStrip);
+        ImageLuma.FromBgra(_strip, _greyStrip);
         return _greyStrip[0];
     }
 

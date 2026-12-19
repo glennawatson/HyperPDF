@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using HyperCodecs.Imaging;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Ocr;
@@ -147,7 +148,7 @@ public sealed class ManagedOcrEngineTests
             var pixels = new byte[width * height * BytesPerPixel];
             _ = document.Render(new(0, ScanScale, PageRotation.None, 0, 0, RenderFlags.None), new(pixels, width, height, width * BytesPerPixel));
             var grey = new byte[width * height];
-            OcrRunner.ToGrey(pixels, grey);
+            ImageLuma.FromBgra(pixels, grey);
             return grey;
         }
         finally

@@ -4,9 +4,11 @@
 
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
-using HyperPdf.Core.Forms.Detection;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Text;
+using HyperPdf.Engine;
+using HyperPdfLibrary.Drawing;
+using HyperPdfLibrary.Forms.Detection;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.Markup;
@@ -34,10 +36,10 @@ public sealed partial class AnnotationsViewModel
     private const float CellFill = 1.1F;
 
     /// <summary>Reads the places to write on pages.</summary>
-    private readonly FlatFormFinder _finder = new();
+    private readonly PdfFlatFormFinder _finder = new();
 
     /// <summary>The places found on each page.</summary>
-    private readonly Dictionary<int, FormRegion[]> _regions = [];
+    private readonly Dictionary<int, PdfFormRegion[]> _regions = [];
 
     /// <summary>The pages being read.</summary>
     private readonly HashSet<int> _readingRegions = [];
@@ -55,7 +57,7 @@ public sealed partial class AnnotationsViewModel
     /// </summary>
     /// <param name="page">The page.</param>
     /// <returns>The places, or an empty list while the page is being read.</returns>
-    public FormRegion[] RegionsOn(int page)
+    public PdfFormRegion[] RegionsOn(int page)
     {
         if (_owner.TryGetDocument() is not { } document || _owner.Forms.HasForm)
         {
@@ -87,19 +89,19 @@ public sealed partial class AnnotationsViewModel
     /// <param name="point">The point.</param>
     /// <returns>The place, or <see langword="null"/>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public FormRegion? RegionAt(int page, PagePoint point) => FormRegion.At(RegionsOn(page), point);
+    public PdfFormRegion? RegionAt(int page, PagePoint point) => PdfFormRegion.At(RegionsOn(page), new(point.X, point.Y));
 
     /// <summary>Starts typing fitted to a place to write: the text size fits it, and a comb takes one character per box.</summary>
     /// <param name="page">The page.</param>
     /// <param name="region">The place.</param>
     /// <returns><see langword="true"/> when typing started.</returns>
-    public bool BeginInRegion(int page, FormRegion region)
+    public bool BeginInRegion(int page, PdfFormRegion region)
     {
         var bounds = region.Bounds;
         var fit = region.Kind switch
         {
-            FormRegionKind.Comb => Math.Min(bounds.Height * BoxFill / LineSpacing, bounds.Width / region.Cells * CellFill),
-            FormRegionKind.Box => (bounds.Height - BothPaddings) / LineSpacing,
+            PdfFormRegionKind.Comb => Math.Min(bounds.Height * BoxFill / LineSpacing, bounds.Width / region.Cells * CellFill),
+            PdfFormRegionKind.Box => (bounds.Height - BothPaddings) / LineSpacing,
             _ => bounds.Height / LineSpacing,
         };
         var size = Math.Clamp(Math.Min(FontSize, fit), TextFormat.MinFontSize, TextFormat.MaxFontSize);
@@ -108,7 +110,7 @@ public sealed partial class AnnotationsViewModel
         try
         {
             FontSize = size;
-            CombCells = region.Kind == FormRegionKind.Comb ? region.Cells : 0;
+            CombCells = region.Kind == PdfFormRegionKind.Comb ? region.Cells : 0;
         }
         finally
         {
@@ -117,8 +119,8 @@ public sealed partial class AnnotationsViewModel
 
         return region.Kind switch
         {
-            FormRegionKind.Comb => BeginTextAt(page, new(bounds.Left, bounds.Top + ((bounds.Height - lineHeight) * Half)), bounds.Width),
-            FormRegionKind.Box => BeginTextAt(page, new(bounds.Left + BoxPadding, bounds.Top + ((bounds.Height - lineHeight) * Half)), bounds.Width - BothPaddings),
+            PdfFormRegionKind.Comb => BeginTextAt(page, new(bounds.Left, bounds.Top + ((bounds.Height - lineHeight) * Half)), bounds.Width),
+            PdfFormRegionKind.Box => BeginTextAt(page, new(bounds.Left + BoxPadding, bounds.Top + ((bounds.Height - lineHeight) * Half)), bounds.Width - BothPaddings),
             _ => BeginTextAt(page, new(bounds.Left, bounds.Bottom - lineHeight - (size * AboveLine)), bounds.Width),
         };
     }
@@ -138,10 +140,14 @@ public sealed partial class AnnotationsViewModel
     /// <param name="document">The document.</param>
     /// <param name="page">The page.</param>
     /// <returns>The places.</returns>
-    private FormRegion[] FindRegions(IDocument document, int page)
+    private PdfFormRegion[] FindRegions(IDocument document, int page)
     {
-        var output = new List<FormRegion>();
-        _finder.Find(document, page, output, _owner.LifetimeToken);
+        var output = new List<PdfFormRegion>();
+        if (document is HyperPdfDocument { Library: { } library })
+        {
+            _finder.Find(library, page, output, _owner.LifetimeToken);
+        }
+
         return output.ToArray();
     }
 
@@ -150,7 +156,7 @@ public sealed partial class AnnotationsViewModel
     /// <param name="page">The page.</param>
     /// <param name="found">The places.</param>
     /// <returns>The completion value.</returns>
-    private RxVoid RegionsRead(IDocument document, int page, FormRegion[] found)
+    private RxVoid RegionsRead(IDocument document, int page, PdfFormRegion[] found)
     {
         if (ReferenceEquals(document, _regionsDocument))
         {

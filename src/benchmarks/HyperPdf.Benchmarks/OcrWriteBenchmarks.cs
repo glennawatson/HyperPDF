@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using BenchmarkDotNet.Attributes;
+using HyperCodecs.Imaging;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Ocr;
@@ -52,7 +53,7 @@ public class OcrWriteBenchmarks
         var pixels = new byte[width * height * BytesPerPixel];
         _ = source.Document.Render(new(0, ScanScale, PageRotation.None, 0, 0, RenderFlags.None), new(pixels, width, height, width * BytesPerPixel));
         var grey = new byte[width * height];
-        OcrRunner.ToGrey(pixels, grey);
+        ImageLuma.FromBgra(pixels, grey);
         _scan = TestPdf.CreateScan(grey, width, height);
         _engine.Recognize(grey, width, height, ScanScale, _words);
         _recognized = [.. _words];

@@ -5,7 +5,6 @@
 using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
-using HyperPdf.Core.Forms.Detection;
 using HyperPdf.Core.Geometry;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.FormFilling;
@@ -24,9 +23,6 @@ public class OfflineFormToolsBenchmarks
     /// <summary>The settings and files created for the run.</summary>
     private TestServices _test = null!;
 
-    /// <summary>The form printed as drawing instructions.</summary>
-    private IDocument _flat = null!;
-
     /// <summary>The document with editable text fields.</summary>
     private IDocument _form = null!;
 
@@ -39,7 +35,6 @@ public class OfflineFormToolsBenchmarks
     public async Task Setup()
     {
         _test = new();
-        _flat = Open("flat.pdf", TestPdf.CreateFlatForm());
         _form = Open("form.pdf", TestPdf.CreateForm());
         var designer = DocumentFeature<IFormDesigner>.Get(_form)!;
         _ = await designer.CreateField(new(FormFieldKind.Text, "BenchmarkField", [new(0, FieldBounds)])).ToTask(CancellationToken.None).ConfigureAwait(false);
@@ -54,19 +49,8 @@ public class OfflineFormToolsBenchmarks
     [GlobalCleanup]
     public void Cleanup()
     {
-        _flat.Dispose();
         _form.Dispose();
         _test.Dispose();
-    }
-
-    /// <summary>Finds candidate widgets on a printed form.</summary>
-    /// <returns>The number of fields found.</returns>
-    [Benchmark]
-    public int DetectFormFields()
-    {
-        var regions = new List<FormRegion>();
-        new FlatFormFinder().Find(_flat, 0, regions, CancellationToken.None);
-        return regions.Count;
     }
 
     /// <summary>Moves the last form field before the other fields.</summary>

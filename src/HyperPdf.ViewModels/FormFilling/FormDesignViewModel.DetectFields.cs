@@ -6,8 +6,9 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
-using HyperPdf.Core.Forms.Detection;
 using HyperPdf.Core.Geometry;
+using HyperPdf.Engine;
+using HyperPdfLibrary.Forms.Detection;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.FormFilling;
@@ -16,7 +17,7 @@ namespace HyperPdf.ViewModels.FormFilling;
 public sealed partial class FormDesignViewModel
 {
     /// <summary>Reads the drawn form areas.</summary>
-    private readonly FlatFormFinder _fieldFinder = new();
+    private readonly PdfFlatFormFinder _fieldFinder = new();
 
     /// <summary>Gets the review of possible fields for the current page.</summary>
     public Interaction<DetectedFormFieldsViewModel, bool> ReviewDetectedFieldsInteraction { get; } = new();
@@ -49,9 +50,9 @@ public sealed partial class FormDesignViewModel
 
             var region = review.Regions[row];
             var name = NextDetectedName(taken, ref number);
-            designs[index] = new(FormFieldKind.Text, name, [new(review.PageIndex, region.Bounds)])
+            designs[index] = new(FormFieldKind.Text, name, [new(review.PageIndex, PageRect.FromEdges(region.Bounds.Left, region.Bounds.Top, region.Bounds.Right, region.Bounds.Bottom))])
             {
-                Flags = region.Kind == FormRegionKind.Comb ? FormDesignFlags.Comb : FormDesignFlags.None,
+                Flags = region.Kind == PdfFormRegionKind.Comb ? FormDesignFlags.Comb : FormDesignFlags.None,
                 MaxLength = region.Cells,
                 FontSize = 0,
             };
@@ -138,11 +139,15 @@ public sealed partial class FormDesignViewModel
     /// <param name="fields">The existing fields.</param>
     /// <param name="token">Stops the work.</param>
     /// <returns>The detected empty areas.</returns>
-    private List<FormRegion> FindNewAreas(IDocument document, int page, FormFieldInfo[] fields, CancellationToken token)
+    private List<PdfFormRegion> FindNewAreas(IDocument document, int page, FormFieldInfo[] fields, CancellationToken token)
     {
-        var regions = new List<FormRegion>();
-        _fieldFinder.Find(document, page, regions, token);
-        _ = regions.RemoveAll(region => OverlapsWidget(fields, page, region.Bounds));
+        var regions = new List<PdfFormRegion>();
+        if (document is HyperPdfDocument { Library: { } library })
+        {
+            _fieldFinder.Find(library, page, regions, token);
+        }
+
+        _ = regions.RemoveAll(region => OverlapsWidget(fields, page, PageRect.FromEdges(region.Bounds.Left, region.Bounds.Top, region.Bounds.Right, region.Bounds.Bottom)));
         return regions;
     }
 

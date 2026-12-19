@@ -3,8 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using HyperPdf.Core.Forms.Detection;
 using HyperPdf.ViewModels.Dialogs;
+using HyperPdfLibrary.Forms.Detection;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.FormFilling;
@@ -16,7 +16,7 @@ public sealed partial class DetectedFormFieldsViewModel : ReactiveObject
     /// <summary>Initializes a new instance of the <see cref="DetectedFormFieldsViewModel"/> class.</summary>
     /// <param name="pageIndex">The current page.</param>
     /// <param name="regions">The area suggestions.</param>
-    internal DetectedFormFieldsViewModel(int pageIndex, List<FormRegion> regions)
+    internal DetectedFormFieldsViewModel(int pageIndex, List<PdfFormRegion> regions)
     {
         PageIndex = pageIndex;
         Regions = regions;
@@ -33,7 +33,7 @@ public sealed partial class DetectedFormFieldsViewModel : ReactiveObject
     public int PageIndex { get; }
 
     /// <summary>Gets the candidates in detector order.</summary>
-    public IReadOnlyList<FormRegion> Regions { get; }
+    public IReadOnlyList<PdfFormRegion> Regions { get; }
 
     /// <summary>Gets each candidate's row in the list: its number and what kind of area it is.</summary>
     public IReadOnlyList<string> Rows { get; }
@@ -49,10 +49,10 @@ public sealed partial class DetectedFormFieldsViewModel : ReactiveObject
     /// <param name="number">The candidate's number, from 1.</param>
     /// <param name="region">The candidate.</param>
     /// <returns>The row's text.</returns>
-    private static string Describe(int number, FormRegion region) => region.Kind switch
+    private static string Describe(int number, PdfFormRegion region) => region.Kind switch
     {
-        FormRegionKind.Box => UiText.Format("{0}. A box to write in", number),
-        FormRegionKind.Comb => UiText.Format("{0}. A row of {1} boxes, one character each", number, region.Cells),
+        PdfFormRegionKind.Box => UiText.Format("{0}. A box to write in", number),
+        PdfFormRegionKind.Comb => UiText.Format("{0}. A row of {1} boxes, one character each", number, region.Cells),
         _ => UiText.Format("{0}. A line to write on", number),
     };
 

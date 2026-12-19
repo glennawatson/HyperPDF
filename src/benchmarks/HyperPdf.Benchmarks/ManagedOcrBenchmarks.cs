@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using BenchmarkDotNet.Attributes;
+using HyperCodecs.Imaging;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Ocr;
@@ -78,7 +79,7 @@ public class ManagedOcrBenchmarks
         var pixels = new byte[_width * _height * BytesPerPixel];
         _ = document.Document.Render(new(0, ScanScale, PageRotation.None, 0, 0, RenderFlags.None), new(pixels, _width, _height, _width * BytesPerPixel));
         _grey = new byte[_width * _height];
-        OcrRunner.ToGrey(pixels, _grey);
+        ImageLuma.FromBgra(pixels, _grey);
         var mask = InkMask.Build(_grey, _width, _height, _scratch);
         RunLabeller.Label(mask, _blobs, _scratch);
         var lines = new List<TextLine>();
