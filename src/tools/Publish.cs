@@ -14,6 +14,8 @@ const int Usage = 2;
 
 const string ArtifactsFolder = "artifacts";
 
+const string BundleContents = "Contents";
+
 if (args.Length == 0 || args[0] == "--help")
 {
     Console.WriteLine("dotnet run --file src/tools/Publish.cs -- <runtime identifier> [dotnet publish arguments]");
@@ -119,16 +121,16 @@ if (Directory.Exists(bundle))
         }
     }
 
-    var resources = Path.Combine(bundle, "Contents", "Resources");
+    var resources = Path.Combine(bundle, BundleContents, "Resources");
     foreach (var directory in Directory.EnumerateDirectories(resources, "*.dSYM"))
     {
         Directory.Delete(directory, true);
-        File.Delete(Path.Combine(bundle, "Contents", "MacOS", Path.GetFileName(directory)));
+        File.Delete(Path.Combine(bundle, BundleContents, "MacOS", Path.GetFileName(directory)));
     }
 
     // A file that is not a program or a library in the program's folder fails the bundle's code signature check, so the data
     // files go in Resources, which is where the app looks for them.
-    var program = Path.Combine(bundle, "Contents", "MacOS");
+    var program = Path.Combine(bundle, BundleContents, "MacOS");
     foreach (var name in new[] { "THIRD-PARTY-NOTICES.md", "tessdata" })
     {
         var from = Path.Combine(program, name);
