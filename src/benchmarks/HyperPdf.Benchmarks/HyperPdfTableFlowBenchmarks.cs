@@ -19,9 +19,6 @@ public class HyperPdfTableFlowBenchmarks
     /// <summary>The body rows.</summary>
     private const int Rows = 150;
 
-    /// <summary>The columns.</summary>
-    private const int Columns = 4;
-
     /// <summary>The lines the hand-written grid keeps room for, enough for its longest cell.</summary>
     private const int MaxLines = 8;
 
@@ -152,13 +149,7 @@ public class HyperPdfTableFlowBenchmarks
                 var height = Inset + (most * leading);
                 if (pages == 0 || top - height < options.Margin)
                 {
-                    if (pages > 0)
-                    {
-                        _ = canvas.Finish();
-                    }
-
-                    canvas.Dispose();
-                    canvas = creator.BeginPage(options.PageWidth, options.PageHeight);
+                    NextPage(creator, options, pages > 0, ref canvas);
                     pages++;
                     top = options.PageHeight - options.Margin;
                 }
@@ -205,6 +196,22 @@ public class HyperPdfTableFlowBenchmarks
         var creator = new PdfDocumentCreator(PdfDocumentCreatorOptions.Default);
         var options = new PdfFlowOptions(creator.AddBuiltInFont(AppearanceFont.Helvetica));
         return PdfTextFlow.Add(creator, _paragraphs, options, CancellationToken.None);
+    }
+
+    /// <summary>Ends the page being drawn, if there is one, and starts the next.</summary>
+    /// <param name="creator">The document.</param>
+    /// <param name="options">The flow options holding the page size.</param>
+    /// <param name="finishPrevious">Whether a page is being drawn that must be finished first.</param>
+    /// <param name="canvas">The page being drawn, replaced by the next.</param>
+    private static void NextPage(PdfDocumentCreator creator, PdfFlowOptions options, bool finishPrevious, ref PdfPageCanvas canvas)
+    {
+        if (finishPrevious)
+        {
+            _ = canvas.Finish();
+        }
+
+        canvas.Dispose();
+        canvas = creator.BeginPage(options.PageWidth, options.PageHeight);
     }
 
     /// <summary>Wraps each cell of a row and finds the most lines.</summary>

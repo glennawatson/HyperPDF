@@ -78,7 +78,7 @@ public class RenderSchedulerRequestBenchmarks
         _scheduler = new(_factory);
         _client = new();
         _ = _scheduler.Request(Create(new(BlockerDocument, 0, 1, PageRotation.None, 0, 0, 0), RenderPriority.Visible));
-        _factory.Entered.Wait();
+        _factory.Entered.Wait(_scheduler.ShutdownToken);
         _frame = new RenderRequest[FrameTiles];
         for (var page = 0; page < FrameTiles; page++)
         {

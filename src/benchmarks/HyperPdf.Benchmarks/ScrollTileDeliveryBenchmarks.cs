@@ -62,9 +62,9 @@ public class ScrollTileDeliveryBenchmarks
             "Text" => RenderSamplePages.CreateTextPage(),
             "Scan" => RenderSamplePages.CreateScanPage(),
             "Transparency" => RenderSamplePages.CreateTransparencyPage(),
-            "LocalChart" => await File.ReadAllBytesAsync(Environment.GetEnvironmentVariable("HYPERPDF_BENCHMARK_CHART")!),
-            "USGSRaster" => await File.ReadAllBytesAsync(Environment.GetEnvironmentVariable("HYPERPDF_BENCHMARK_USGS_RASTER")!),
-            "USGSLayered" => await File.ReadAllBytesAsync(Environment.GetEnvironmentVariable("HYPERPDF_BENCHMARK_USGS_LAYERED")!),
+            "LocalChart" => await File.ReadAllBytesAsync(Environment.GetEnvironmentVariable("HYPERPDF_BENCHMARK_CHART")!, CancellationToken.None),
+            "USGSRaster" => await File.ReadAllBytesAsync(Environment.GetEnvironmentVariable("HYPERPDF_BENCHMARK_USGS_RASTER")!, CancellationToken.None),
+            "USGSLayered" => await File.ReadAllBytesAsync(Environment.GetEnvironmentVariable("HYPERPDF_BENCHMARK_USGS_LAYERED")!, CancellationToken.None),
             _ => throw new InvalidOperationException($"Unknown render workload: {Workload}"),
         };
 
@@ -101,7 +101,7 @@ public class ScrollTileDeliveryBenchmarks
         {
             var generation = client.Advance();
             _ = scheduler.Request(new(key, document, info, _tileWidth, _tileHeight, RenderPriority.Visible, client, generation, PageTone.None));
-            _ = await timer.WaitForNextTickAsync();
+            _ = await timer.WaitForNextTickAsync(scheduler.ShutdownToken);
             if (!scheduler.TryTakeCompleted(out var tile))
             {
                 continue;
