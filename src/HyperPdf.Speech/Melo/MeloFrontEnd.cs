@@ -2,7 +2,6 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Buffers;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
@@ -28,9 +27,6 @@ internal sealed class MeloFrontEnd
 
     /// <summary>The marker that starts a continuing word piece.</summary>
     private const char Continuation = '#';
-
-    /// <summary>The characters g2p_en reads; it drops the rest.</summary>
-    private static readonly SearchValues<char> Readable = SearchValues.Create("abcdefghijklmnopqrstuvwxyz'.,?!-");
 
     /// <summary>The symbols.</summary>
     private readonly MeloSymbols _symbols;
@@ -112,43 +108,6 @@ internal sealed class MeloFrontEnd
         Fill(input);
     }
 
-    /// <summary>Adds a phone and the blank after it.</summary>
-    /// <param name="input">The input.</param>
-    /// <param name="phone">The packed phone.</param>
-    private static void AddPhone(MeloInput input, int phone)
-    {
-        input.Phones.Add(MeloSymbols.IdOf(phone));
-        input.Tones.Add(MeloSymbols.ToneOf(phone) + MeloSymbols.EnglishToneStart);
-        input.Languages.Add(MeloSymbols.English);
-        input.Phones.Add(MeloSymbols.Blank);
-        input.Tones.Add(0);
-        input.Languages.Add(0);
-    }
-
-    /// <summary>Keeps the characters g2p_en reads: lower-case letters and . , ? ! ' -.</summary>
-    /// <param name="word">The word.</param>
-    /// <param name="kept">Receives the kept characters.</param>
-    /// <param name="letters">Whether any letter was kept.</param>
-    /// <returns>How many were kept.</returns>
-    private static int Keep(ReadOnlySpan<char> word, Span<char> kept, out bool letters)
-    {
-        var length = 0;
-        letters = false;
-        foreach (var c in word)
-        {
-            if (!Readable.Contains(c) || length >= kept.Length)
-            {
-                continue;
-            }
-
-            kept[length] = c;
-            length++;
-            letters |= char.IsAsciiLetterLower(c);
-        }
-
-        return length;
-    }
-
     /// <summary>Finds where the word starting at a piece ends: after its continuing pieces.</summary>
     /// <param name="start">The word's first piece.</param>
     /// <returns>The index after its last piece.</returns>
@@ -210,7 +169,7 @@ internal sealed class MeloFrontEnd
 
         // g2p_en keeps only letters, spaces and . , ? ! ' -, then reads punctuation as itself.
         Span<char> kept = stackalloc char[MaxWordLength];
-        var spelling = kept[..Keep(word, kept, out var letters)];
+        var spelling = kept[..MeloPhones.Keep(word, kept, out var letters)];
         if (spelling.IsEmpty)
         {
             return;
@@ -218,7 +177,7 @@ internal sealed class MeloFrontEnd
 
         if (!letters)
         {
-            _phones.Add(MeloSymbols.Pack(_symbols.Symbol(spelling), 0));
+            _phones.Add(MeloSymbolTables.Pack(_symbols.Symbol(spelling), 0));
         }
         else if (_lexicon.TryGet(spelling, out known))
         {
@@ -263,13 +222,13 @@ internal sealed class MeloFrontEnd
         input.Phones.Add(MeloSymbols.Blank);
         input.Tones.Add(0);
         input.Languages.Add(0);
-        AddPhone(input, MeloSymbols.Pack((int)MeloSymbols.Blank, 0));
+        MeloPhones.AddPhone(input, MeloSymbolTables.Pack((int)MeloSymbols.Blank, 0));
         foreach (var phone in CollectionsMarshal.AsSpan(_phones))
         {
-            AddPhone(input, phone);
+            MeloPhones.AddPhone(input, phone);
         }
 
-        AddPhone(input, MeloSymbols.Pack((int)MeloSymbols.Blank, 0));
+        MeloPhones.AddPhone(input, MeloSymbolTables.Pack((int)MeloSymbols.Blank, 0));
 
         // Each piece covers its phones and their blanks; the first also covers the leading blank.
         input.Tokens.Add(WordPieceTokenizer.Start);

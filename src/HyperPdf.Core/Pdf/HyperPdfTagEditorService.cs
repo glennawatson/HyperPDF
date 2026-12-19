@@ -51,7 +51,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
 
         while (pending.TryPop(out var element))
         {
-            tags.Add(ToTag(element));
+            tags.Add(TagEdits.ToTag(element));
             var kids = element.Kids;
             for (var i = kids.Count - 1; i >= 0; i--)
             {
@@ -124,7 +124,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
     public string[] GetTypeChoices(int id)
     {
         ObjectDisposedException.ThrowIf(_owner.IsDisposed, _owner);
-        return Find(_owner.Document, id) is { } element ? PdfDocumentStructureEditing.GetTypeChoices(_owner.Document, element) : [];
+        return TagEdits.Find(_owner.Document, id) is { } element ? PdfDocumentStructureEditing.GetTypeChoices(_owner.Document, element) : [];
     }
 
     /// <inheritdoc/>
@@ -134,7 +134,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
             _owner,
             new TypeStep(id, type),
             HyperPdfEditPrefetch.TagsAsync,
-            static (document, step) => PdfDocumentStructureEditing.SetType(document, Require(document, step.Id), step.Type),
+            static (document, step) => PdfDocumentStructureEditing.SetType(document, TagEdits.Require(document, step.Id), step.Type),
             token).AsTask());
 
     /// <inheritdoc/>
@@ -144,7 +144,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
             _owner,
             new TextStep(id, field, text),
             HyperPdfEditPrefetch.TagsAsync,
-            static (document, step) => PdfDocumentStructureEditing.SetText(document, Require(document, step.Id), Map(step.Field), step.Text),
+            static (document, step) => PdfDocumentStructureEditing.SetText(document, TagEdits.Require(document, step.Id), TagEdits.Map(step.Field), step.Text),
             token).AsTask());
 
     /// <inheritdoc/>
@@ -154,7 +154,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
             _owner,
             new ScopeStep(id, scope),
             HyperPdfEditPrefetch.TagsAsync,
-            static (document, step) => PdfDocumentStructureEditing.SetTableScope(document, Require(document, step.Id), (PdfTableScope)step.Scope),
+            static (document, step) => PdfDocumentStructureEditing.SetTableScope(document, TagEdits.Require(document, step.Id), (PdfTableScope)step.Scope),
             token).AsTask());
 
     /// <inheritdoc/>
@@ -166,7 +166,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
             HyperPdfEditPrefetch.TagsAsync,
             static (document, step) =>
             {
-                if (!PdfDocumentStructureEditing.Move(document, Require(document, step.Id), step.Offset))
+                if (!PdfDocumentStructureEditing.Move(document, TagEdits.Require(document, step.Id), step.Offset))
                 {
                     throw new InvalidOperationException("The tag is already at the end of its group.");
                 }
@@ -180,7 +180,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
             _owner,
             new IdStep(id),
             HyperPdfEditPrefetch.TagsAsync,
-            static (document, step) => PdfDocumentStructureEditing.Nest(document, Require(document, step.Id)),
+            static (document, step) => PdfDocumentStructureEditing.Nest(document, TagEdits.Require(document, step.Id)),
             token).AsTask());
 
     /// <inheritdoc/>
@@ -190,7 +190,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
             _owner,
             new SpanStep(id, rows, columns),
             HyperPdfEditPrefetch.TagsAsync,
-            static (document, step) => PdfDocumentStructureEditing.SetCellSpans(document, Require(document, step.Id), step.Rows, step.Columns),
+            static (document, step) => PdfDocumentStructureEditing.SetCellSpans(document, TagEdits.Require(document, step.Id), step.Rows, step.Columns),
             token).AsTask());
 
     /// <inheritdoc/>
@@ -200,7 +200,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
             _owner,
             new NumberingStep(id, numbering),
             HyperPdfEditPrefetch.TagsAsync,
-            static (document, step) => PdfDocumentStructureEditing.SetListNumbering(document, Require(document, step.Id), step.Numbering),
+            static (document, step) => PdfDocumentStructureEditing.SetListNumbering(document, TagEdits.Require(document, step.Id), step.Numbering),
             token).AsTask());
 
     /// <inheritdoc/>
@@ -210,7 +210,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
             _owner,
             new PlacementStep(id, placement),
             HyperPdfEditPrefetch.TagsAsync,
-            static (document, step) => PdfDocumentStructureEditing.SetPlacement(document, Require(document, step.Id), step.Placement),
+            static (document, step) => PdfDocumentStructureEditing.SetPlacement(document, TagEdits.Require(document, step.Id), step.Placement),
             token).AsTask());
 
     /// <inheritdoc/>
@@ -220,7 +220,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
             _owner,
             new MoveIntoStep(id, newParentId),
             HyperPdfEditPrefetch.TagsAsync,
-            static (document, step) => PdfDocumentStructureEditing.MoveInto(document, Require(document, step.Id), Require(document, step.NewParentId)),
+            static (document, step) => PdfDocumentStructureEditing.MoveInto(document, TagEdits.Require(document, step.Id), TagEdits.Require(document, step.NewParentId)),
             token).AsTask());
 
     /// <inheritdoc/>
@@ -230,7 +230,7 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
             _owner,
             new IdStep(id),
             HyperPdfEditPrefetch.TagsAsync,
-            static (document, step) => PdfDocumentStructureEditing.Unnest(document, Require(document, step.Id)),
+            static (document, step) => PdfDocumentStructureEditing.Unnest(document, TagEdits.Require(document, step.Id)),
             token).AsTask());
 
     /// <inheritdoc/>
@@ -240,97 +240,8 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
             _owner,
             new IdStep(id),
             HyperPdfEditPrefetch.TagsAsync,
-            static (document, step) => PdfDocumentStructureEditing.Remove(document, Require(document, step.Id)),
+            static (document, step) => PdfDocumentStructureEditing.Remove(document, TagEdits.Require(document, step.Id)),
             token).AsTask());
-
-    /// <summary>Describes an element for the app.</summary>
-    /// <param name="element">The element.</param>
-    /// <returns>The tag.</returns>
-    private static DocumentTag ToTag(PdfStructureElement element)
-    {
-        var children = 0;
-        foreach (var kid in element.Kids)
-        {
-            if (kid.Element is not null)
-            {
-                children++;
-            }
-        }
-
-        return new(
-            element.Id.Number,
-            element.RawType,
-            element.Depth,
-            element.PageIndex,
-            element.AlternateText,
-            element.ActualText,
-            element.Expansion,
-            element.Title,
-            element.Dictionary.GetText(HyperPdfLibrary.Objects.KnownName.Lang),
-            element.Kids.Count - children,
-            children,
-            string.Equals(element.MappedType, "TH", StringComparison.Ordinal),
-            (DocumentTableScope)element.Attributes.Scope,
-            element.MappedType is "TH" or "TD",
-            element.Attributes.RowSpan,
-            element.Attributes.ColumnSpan,
-            string.Equals(element.MappedType, "L", StringComparison.Ordinal),
-            element.Attributes.ListNumbering,
-            element.Attributes.Placement);
-    }
-
-    /// <summary>Maps the app's text field to the library's.</summary>
-    /// <param name="field">The app's field.</param>
-    /// <returns>The library's field.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">The field is not a known text.</exception>
-    private static PdfStructureTextField Map(DocumentTagField field) => field switch
-    {
-        DocumentTagField.AlternateText => PdfStructureTextField.AlternateText,
-        DocumentTagField.ActualText => PdfStructureTextField.ActualText,
-        DocumentTagField.Expansion => PdfStructureTextField.Expansion,
-        DocumentTagField.Title => PdfStructureTextField.Title,
-        DocumentTagField.Language => PdfStructureTextField.Language,
-        _ => throw new ArgumentOutOfRangeException(nameof(field), field, "Not a known text."),
-    };
-
-    /// <summary>Finds the element with an object number, which a refusal reports when it is gone.</summary>
-    /// <param name="document">The library document.</param>
-    /// <param name="number">The object number.</param>
-    /// <returns>The element.</returns>
-    /// <exception cref="ArgumentException">The document has no such tag.</exception>
-    private static PdfStructureElement Require(PdfDocument document, int number) =>
-        Find(document, number) ?? throw new ArgumentException("That tag is no longer in the document.", nameof(number));
-
-    /// <summary>Finds the element with an object number.</summary>
-    /// <param name="document">The library document.</param>
-    /// <param name="number">The object number.</param>
-    /// <returns>The element, or <see langword="null"/>.</returns>
-    private static PdfStructureElement? Find(PdfDocument document, int number)
-    {
-        if (number <= 0 || PdfDocumentTagged.GetStructureTree(document) is not { } tree)
-        {
-            return null;
-        }
-
-        var pending = new Stack<PdfStructureElement>(tree.Roots);
-        while (pending.TryPop(out var element))
-        {
-            if (element.Id.Number == number)
-            {
-                return element;
-            }
-
-            foreach (var kid in element.Kids)
-            {
-                if (kid.Element is { } child)
-                {
-                    pending.Push(child);
-                }
-            }
-        }
-
-        return null;
-    }
 
     /// <summary>The arguments of an edit that names one tag.</summary>
     /// <param name="Id">The tag.</param>

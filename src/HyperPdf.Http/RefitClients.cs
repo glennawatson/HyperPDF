@@ -46,7 +46,7 @@ public static class RefitClients
     public static IAzureSpeechApi CreateAzureSpeechApi(HttpClient httpClient, string region)
     {
         ArgumentNullException.ThrowIfNull(httpClient);
-        httpClient.BaseAddress ??= AzureSpeechEngine.EndpointFor(region);
+        httpClient.BaseAddress ??= AzureSpeechReplies.EndpointFor(region);
         return RestService.ForGenerated<IAzureSpeechApi>(httpClient, HttpJsonContext.Default);
     }
 

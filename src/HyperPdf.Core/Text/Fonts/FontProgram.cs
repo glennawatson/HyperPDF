@@ -15,6 +15,12 @@ namespace HyperPdf.Core.Text.Fonts;
 [DebuggerDisplay("FontProgram: {Face.Family} {Face.Style}")]
 public sealed class FontProgram
 {
+    /// <summary>The horizontal header's bytes.</summary>
+    internal const int HheaBytes = 36;
+
+    /// <summary>The bits a glyph index takes in a kerning key.</summary>
+    internal const int GlyphBits = 16;
+
     /// <summary>The offset of the units per em in the font header.</summary>
     private const int HeadUnitsPerEm = 18;
 
@@ -33,20 +39,11 @@ public sealed class FontProgram
     /// <summary>The offset of the line gap in the horizontal header.</summary>
     private const int HheaLineGap = 8;
 
-    /// <summary>The offset of the metric count in the horizontal header.</summary>
-    private const int HheaMetricCount = 34;
-
-    /// <summary>The horizontal header's bytes.</summary>
-    private const int HheaBytes = 36;
-
     /// <summary>The offset of the glyph count in the maximum profile.</summary>
     private const int MaxpGlyphs = 4;
 
     /// <summary>The maximum profile's bytes up to and including the glyph count.</summary>
     private const int MaxpBytes = 6;
-
-    /// <summary>The bytes of one long horizontal metric.</summary>
-    private const int MetricBytes = 4;
 
     /// <summary>The offset of the underline position in the PostScript table.</summary>
     private const int PostUnderlinePosition = 8;
@@ -56,45 +53,6 @@ public sealed class FontProgram
 
     /// <summary>The PostScript table's bytes up to and including the underline thickness.</summary>
     private const int PostBytes = 12;
-
-    /// <summary>The bytes of the kerning table header.</summary>
-    private const int KernHeaderBytes = 4;
-
-    /// <summary>The bytes of a kerning subtable header.</summary>
-    private const int KernSubtableBytes = 6;
-
-    /// <summary>The bytes before a format 0 subtable's pairs.</summary>
-    private const int KernPairsOffset = 14;
-
-    /// <summary>The bytes of one kerning pair.</summary>
-    private const int KernPairBytes = 6;
-
-    /// <summary>The offset of a subtable's length.</summary>
-    private const int KernLength = 2;
-
-    /// <summary>The offset of a subtable's coverage.</summary>
-    private const int KernCoverage = 4;
-
-    /// <summary>The offset of a format 0 subtable's pair count.</summary>
-    private const int KernPairCount = 6;
-
-    /// <summary>The offset of a pair's value.</summary>
-    private const int KernValue = 4;
-
-    /// <summary>The horizontal bit of a kerning subtable's coverage.</summary>
-    private const int KernHorizontal = 1;
-
-    /// <summary>The coverage bits other than the format that a plain horizontal kerning subtable leaves clear.</summary>
-    private const int KernOtherFlags = 0x0E;
-
-    /// <summary>The bits of a kerning subtable's format in its coverage.</summary>
-    private const int KernFormatShift = 8;
-
-    /// <summary>The bits a glyph index takes in a kerning key.</summary>
-    private const int GlyphBits = 16;
-
-    /// <summary>The bytes of a 16-bit value.</summary>
-    private const int Int16Bytes = 2;
 
     /// <summary>The units per em assumed when a header is damaged.</summary>
     private const int DefaultUnitsPerEm = 1000;
@@ -134,8 +92,8 @@ public sealed class FontProgram
         GlyphCount = maxp.Length >= MaxpBytes ? BinaryPrimitives.ReadUInt16BigEndian(maxp[MaxpGlyphs..]) : 0;
         ReadVerticalMetrics(hhea);
         ReadUnderline(directory.Table(data, SfntTag.Post));
-        _advances = ReadAdvances(directory.Table(data, SfntTag.Hmtx), hhea, GlyphCount);
-        _kerning = ReadKerning(directory.Table(data, SfntTag.Kern));
+        _advances = FontTables.ReadAdvances(directory.Table(data, SfntTag.Hmtx), hhea, GlyphCount);
+        _kerning = FontTables.ReadKerning(directory.Table(data, SfntTag.Kern));
         _ = directory.TryFind(SfntTag.Cmap, out var cmapOffset, out var cmapLength);
         CharacterMap = new(data, cmapOffset, cmapLength);
     }
@@ -237,76 +195,6 @@ public sealed class FontProgram
     /// <param name="right">The right glyph.</param>
     /// <returns>The adjustment; negative pulls the glyphs together.</returns>
     public int Kerning(ushort left, ushort right) => _kerning.Count == 0 ? 0 : _kerning.GetValueOrDefault(((uint)left << GlyphBits) | right);
-
-    /// <summary>Reads every glyph's advance, repeating the last for glyphs past the long metrics.</summary>
-    /// <param name="hmtx">The metrics table.</param>
-    /// <param name="hhea">The horizontal header.</param>
-    /// <param name="glyphs">The glyph count.</param>
-    /// <returns>The advances.</returns>
-    private static ushort[] ReadAdvances(ReadOnlySpan<byte> hmtx, ReadOnlySpan<byte> hhea, int glyphs)
-    {
-        var advances = new ushort[glyphs];
-        var metrics = hhea.Length >= HheaBytes ? Math.Min(BinaryPrimitives.ReadUInt16BigEndian(hhea[HheaMetricCount..]), hmtx.Length / MetricBytes) : 0;
-        ushort last = 0;
-        for (var glyph = 0; glyph < glyphs; glyph++)
-        {
-            if (glyph < metrics)
-            {
-                last = BinaryPrimitives.ReadUInt16BigEndian(hmtx[(glyph * MetricBytes)..]);
-            }
-
-            advances[glyph] = last;
-        }
-
-        return advances;
-    }
-
-    /// <summary>Reads the horizontal pairs of a version 0 kerning table.</summary>
-    /// <param name="kern">The table.</param>
-    /// <returns>The pairs.</returns>
-    private static Dictionary<uint, short> ReadKerning(ReadOnlySpan<byte> kern)
-    {
-        var pairs = new Dictionary<uint, short>();
-        if (kern.Length < KernHeaderBytes || BinaryPrimitives.ReadUInt16BigEndian(kern) != 0)
-        {
-            return pairs;
-        }
-
-        var tables = BinaryPrimitives.ReadUInt16BigEndian(kern[Int16Bytes..]);
-        var at = KernHeaderBytes;
-        for (var i = 0; i < tables && at + KernSubtableBytes <= kern.Length; i++)
-        {
-            var length = BinaryPrimitives.ReadUInt16BigEndian(kern[(at + KernLength)..]);
-            var coverage = BinaryPrimitives.ReadUInt16BigEndian(kern[(at + KernCoverage)..]);
-            if ((coverage & KernHorizontal) != 0 && (coverage & KernOtherFlags) == 0 && coverage >> KernFormatShift == 0)
-            {
-                ReadPairs(kern[at..], pairs);
-            }
-
-            at += Math.Max((int)length, KernSubtableBytes);
-        }
-
-        return pairs;
-    }
-
-    /// <summary>Reads the pairs of a format 0 kerning subtable.</summary>
-    /// <param name="subtable">The subtable.</param>
-    /// <param name="pairs">Receives the pairs.</param>
-    private static void ReadPairs(ReadOnlySpan<byte> subtable, Dictionary<uint, short> pairs)
-    {
-        if (subtable.Length < KernPairsOffset)
-        {
-            return;
-        }
-
-        var count = BinaryPrimitives.ReadUInt16BigEndian(subtable[KernPairCount..]);
-        for (var p = 0; p < count && KernPairsOffset + ((p + 1) * KernPairBytes) <= subtable.Length; p++)
-        {
-            var pair = subtable.Slice(KernPairsOffset + (p * KernPairBytes), KernPairBytes);
-            var key = ((uint)BinaryPrimitives.ReadUInt16BigEndian(pair) << GlyphBits) | BinaryPrimitives.ReadUInt16BigEndian(pair[Int16Bytes..]);
-            pairs[key] = BinaryPrimitives.ReadInt16BigEndian(pair[KernValue..]);
-        }
-    }
 
     /// <summary>Reads the ascent, descent and line gap from the horizontal header.</summary>
     /// <param name="hhea">The horizontal header.</param>

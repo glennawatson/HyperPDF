@@ -4,7 +4,6 @@
 
 using System.Diagnostics;
 using System.Globalization;
-using System.Runtime.InteropServices;
 using HyperPdf.Core.Spelling;
 
 namespace HyperPdf.Platform.Windows.Spelling;
@@ -13,11 +12,11 @@ namespace HyperPdf.Platform.Windows.Spelling;
 [DebuggerDisplay("WindowsSpellChecker: {Language}")]
 public sealed unsafe class WindowsSpellChecker : ISpellChecker, IDisposable
 {
-    /// <summary>The IUnknown::Release slot.</summary>
-    private const int ReleaseSlot = 2;
+    /// <summary>The IEnumSpellingError::Next and IEnumString::Next slot.</summary>
+    internal const int NextSlot = 3;
 
-    /// <summary>The ISpellCheckerFactory::IsSupported slot.</summary>
-    private const int IsSupportedSlot = 4;
+    /// <summary>S_OK, which Next returns when it found something.</summary>
+    internal const int Found = 0;
 
     /// <summary>The ISpellCheckerFactory::CreateSpellChecker slot.</summary>
     private const int CreateSpellCheckerSlot = 5;
@@ -28,20 +27,11 @@ public sealed unsafe class WindowsSpellChecker : ISpellChecker, IDisposable
     /// <summary>The ISpellChecker::Suggest slot.</summary>
     private const int SuggestSlot = 5;
 
-    /// <summary>The IEnumSpellingError::Next and IEnumString::Next slot.</summary>
-    private const int NextSlot = 3;
-
     /// <summary>The in-process server context, CLSCTX_INPROC_SERVER.</summary>
     private const uint InProcess = 1;
 
-    /// <summary>S_OK, which Next returns when it found something.</summary>
-    private const int Found = 0;
-
     /// <summary>The longest word checked; longer runs of letters are not words to check.</summary>
     private const int MaxStackWord = 128;
-
-    /// <summary>The most suggestions offered.</summary>
-    private const int MaxSuggestions = 5;
 
     /// <summary>The major version of Windows 8, which brought the spell checker.</summary>
     private const int WindowsEightMajor = 6;
@@ -77,7 +67,7 @@ public sealed unsafe class WindowsSpellChecker : ISpellChecker, IDisposable
             return;
         }
 
-        var factory = (void*)Read(&created);
+        var factory = (void*)SpellCheckerCalls.Read(&created);
         if (factory is null)
         {
             return;
@@ -85,12 +75,12 @@ public sealed unsafe class WindowsSpellChecker : ISpellChecker, IDisposable
 
         try
         {
-            Language = Supported(factory, CultureInfo.CurrentUICulture.Name) ? CultureInfo.CurrentUICulture.Name : FallbackLanguage;
-            _checker = Invoke(factory, CreateSpellCheckerSlot, Language);
+            Language = SpellCheckerCalls.Supported(factory, CultureInfo.CurrentUICulture.Name) ? CultureInfo.CurrentUICulture.Name : FallbackLanguage;
+            _checker = SpellCheckerCalls.Invoke(factory, CreateSpellCheckerSlot, Language);
         }
         finally
         {
-            Release(factory);
+            SpellCheckerCalls.Release(factory);
         }
     }
 
@@ -118,7 +108,7 @@ public sealed unsafe class WindowsSpellChecker : ISpellChecker, IDisposable
         void* errors;
         fixed (char* value = text)
         {
-            errors = Invoke(_checker, CheckSlot, value);
+            errors = SpellCheckerCalls.Invoke(_checker, CheckSlot, value);
         }
 
         if (errors is null)
@@ -129,13 +119,13 @@ public sealed unsafe class WindowsSpellChecker : ISpellChecker, IDisposable
         try
         {
             void* error = null;
-            var found = ((delegate* unmanaged[Stdcall]<void*, void**, int>)Slot(errors, NextSlot))(errors, &error) == Found;
-            Release(error);
+            var found = ((delegate* unmanaged[Stdcall]<void*, void**, int>)SpellCheckerCalls.Slot(errors, NextSlot))(errors, &error) == Found;
+            SpellCheckerCalls.Release(error);
             return !found;
         }
         finally
         {
-            Release(errors);
+            SpellCheckerCalls.Release(errors);
         }
     }
 
@@ -149,7 +139,7 @@ public sealed unsafe class WindowsSpellChecker : ISpellChecker, IDisposable
             return;
         }
 
-        var strings = Invoke(_checker, SuggestSlot, word);
+        var strings = SpellCheckerCalls.Invoke(_checker, SuggestSlot, word);
         if (strings is null)
         {
             return;
@@ -157,11 +147,11 @@ public sealed unsafe class WindowsSpellChecker : ISpellChecker, IDisposable
 
         try
         {
-            ReadStrings(strings, suggestions);
+            SpellCheckerCalls.ReadStrings(strings, suggestions);
         }
         finally
         {
-            Release(strings);
+            SpellCheckerCalls.Release(strings);
         }
     }
 
@@ -172,91 +162,10 @@ public sealed unsafe class WindowsSpellChecker : ISpellChecker, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Gets a function from an object's interface table.</summary>
-    /// <param name="instance">The object.</param>
-    /// <param name="slot">The slot.</param>
-    /// <returns>The function.</returns>
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    private static void* Slot(void* instance, int slot) => (*(void***)instance)[slot];
-
-    /// <summary>Releases a COM object.</summary>
-    /// <param name="instance">The object, or null.</param>
-    private static void Release(void* instance)
-    {
-        if (instance is not null)
-        {
-            _ = ((delegate* unmanaged[Stdcall]<void*, uint>)Slot(instance, ReleaseSlot))(instance);
-        }
-    }
-
-    /// <summary>Calls a method that takes a string and hands back an object.</summary>
-    /// <param name="instance">The object called.</param>
-    /// <param name="slot">The method's slot.</param>
-    /// <param name="text">The string.</param>
-    /// <returns>The object handed back, or null on failure.</returns>
-    private static void* Invoke(void* instance, int slot, string text)
-    {
-        fixed (char* value = text)
-        {
-            return Invoke(instance, slot, value);
-        }
-    }
-
-    /// <summary>Calls a method that takes a null-terminated string and hands back an object.</summary>
-    /// <param name="instance">The object called.</param>
-    /// <param name="slot">The method's slot.</param>
-    /// <param name="text">The null-terminated string.</param>
-    /// <returns>The object handed back, or null on failure.</returns>
-    private static void* Invoke(void* instance, int slot, char* text)
-    {
-        nint result = 0;
-        return ((delegate* unmanaged[Stdcall]<void*, char*, nint*, int>)Slot(instance, slot))(instance, text, &result) < 0 ? null : (void*)Read(&result);
-    }
-
-    /// <summary>Reads a value a native call wrote.</summary>
-    /// <typeparam name="T">The value's type.</typeparam>
-    /// <param name="value">Where it was written.</param>
-    /// <returns>The value.</returns>
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    private static T Read<T>(T* value)
-        where T : unmanaged => *value;
-
-    /// <summary>Determines whether Windows has a dictionary for a language.</summary>
-    /// <param name="factory">The spell checker factory.</param>
-    /// <param name="language">The language tag.</param>
-    /// <returns><see langword="true"/> when supported.</returns>
-    private static bool Supported(void* factory, string language)
-    {
-        var supported = 0;
-        fixed (char* tag = language)
-        {
-            return ((delegate* unmanaged[Stdcall]<void*, char*, int*, int>)Slot(factory, IsSupportedSlot))(factory, tag, &supported) >= 0 && Read(&supported) != 0;
-        }
-    }
-
-    /// <summary>Reads up to the most suggestions offered from an IEnumString, freeing each string.</summary>
-    /// <param name="strings">The enumeration.</param>
-    /// <param name="output">The list the strings are added to.</param>
-    private static void ReadStrings(void* strings, List<string> output)
-    {
-        for (var read = 0; read < MaxSuggestions; read++)
-        {
-            char* value = null;
-            uint fetched = 0;
-            if (((delegate* unmanaged[Stdcall]<void*, uint, char**, uint*, int>)Slot(strings, NextSlot))(strings, 1, &value, &fetched) != Found || Read(&fetched) == 0)
-            {
-                break;
-            }
-
-            output.Add(new(value));
-            Marshal.FreeCoTaskMem((nint)value);
-        }
-    }
-
     /// <summary>Releases the checker once.</summary>
     private void ReleaseChecker()
     {
-        Release(_checker);
+        SpellCheckerCalls.Release(_checker);
         _checker = null;
     }
 }

@@ -55,7 +55,7 @@ public sealed class WindowsPrintServiceTests
     {
         var options = new PrintJobOptions("printer", 1, true, twoSided, PaperSize.A4) { Binding = binding };
 
-        await Assert.That(WindowsPrintService.GetDuplex(options)).IsEqualTo(expected);
+        await Assert.That(WindowsPrinting.GetDuplex(options)).IsEqualTo(expected);
     }
 
     /// <summary>Verifies that a printer saved as landscape is set upright, so the chosen duplex edge stays the sheet's own edge.</summary>
@@ -70,7 +70,7 @@ public sealed class WindowsPrintServiceTests
         var devMode = new byte[DevModeSize];
         _ = BitConverter.TryWriteBytes(devMode.AsSpan(OrientationOffset), Landscape);
         PrintJobOptions options = new("printer", 1, true, true, PaperSize.A4) { Binding = binding };
-        WindowsPrintService.ApplyChoices(devMode, options);
+        WindowsPrinting.ApplyChoices(devMode, options);
 
         await Assert.That(BitConverter.ToUInt32(devMode, FieldsOffset) & OrientationAndDuplexFields).IsEqualTo(OrientationAndDuplexFields);
         await Assert.That(BitConverter.ToInt16(devMode, OrientationOffset)).IsEqualTo(Portrait);
@@ -89,5 +89,5 @@ public sealed class WindowsPrintServiceTests
     [Arguments(PaperSize.A4, (short)9)]
     [Arguments(PaperSize.A5, (short)11)]
     public async Task NamesEveryPaper(PaperSize paper, short expected) =>
-        await Assert.That(WindowsPrintService.GetPaper(paper)).IsEqualTo(expected);
+        await Assert.That(WindowsPrinting.GetPaper(paper)).IsEqualTo(expected);
 }

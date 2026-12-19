@@ -3,8 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Globalization;
-using System.Net;
 
 namespace HyperPdf.Http.Remote;
 
@@ -20,9 +18,6 @@ namespace HyperPdf.Http.Remote;
 [DebuggerDisplay("HttpRangeStream: {_address} at {_position} of {Length}")]
 public sealed class HttpRangeStream : Stream
 {
-    /// <summary>The unit of a range request.</summary>
-    private const string RangeUnit = "bytes";
-
     /// <summary>The client, which this stream owns.</summary>
     private readonly HttpClient _client;
 
@@ -80,10 +75,10 @@ public sealed class HttpRangeStream : Stream
         HttpRangeStream? opened = null;
         try
         {
-            using var request = CreateRequest(address, 0, 0);
+            using var request = RangeReplies.CreateRequest(address, 0, 0);
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
             _ = response.EnsureSuccessStatusCode();
-            var length = ReadTotalLength(response);
+            var length = RangeReplies.ReadTotalLength(response);
             if (length > 0)
             {
                 opened = new(client, address, length);
@@ -123,9 +118,9 @@ public sealed class HttpRangeStream : Stream
             return 0;
         }
 
-        using var request = CreateRequest(_address, _position, _position + count - 1);
+        using var request = RangeReplies.CreateRequest(_address, _position, _position + count - 1);
         using var response = _client.Send(request, HttpCompletionOption.ResponseHeadersRead);
-        var content = CheckAnswer(response, _position);
+        var content = RangeReplies.CheckAnswer(response, _position);
         using var body = content.ReadAsStream();
         var read = body.ReadAtLeast(buffer[..count], count, false);
         _position += read;
@@ -148,9 +143,9 @@ public sealed class HttpRangeStream : Stream
             return 0;
         }
 
-        using var request = CreateRequest(_address, _position, _position + count - 1);
+        using var request = RangeReplies.CreateRequest(_address, _position, _position + count - 1);
         using var response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
-        var content = CheckAnswer(response, _position);
+        var content = RangeReplies.CheckAnswer(response, _position);
         var body = await content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
         await using (body.ConfigureAwait(false))
         {
@@ -190,37 +185,5 @@ public sealed class HttpRangeStream : Stream
         }
 
         base.Dispose(disposing);
-    }
-
-    /// <summary>Makes a request for part of a document.</summary>
-    /// <param name="address">The document's address.</param>
-    /// <param name="first">The offset of the first byte.</param>
-    /// <param name="last">The offset of the last byte.</param>
-    /// <returns>The request.</returns>
-    private static HttpRequestMessage CreateRequest(Uri address, long first, long last)
-    {
-        var request = new HttpRequestMessage(HttpMethod.Get, address);
-        request.Headers.Range = new(first, last) { Unit = RangeUnit };
-        request.Headers.UserAgent.ParseAdd("HyperPDF");
-        return request;
-    }
-
-    /// <summary>Reads the length of the whole document from an answer to a range request.</summary>
-    /// <param name="response">The answer.</param>
-    /// <returns>The length, or 0 when the server ignored the range and sent the whole document or did not say how long it is.</returns>
-    private static long ReadTotalLength(HttpResponseMessage response) =>
-        response.StatusCode == HttpStatusCode.PartialContent && response.Content.Headers.ContentRange is { Length: { } total } ? total : 0;
-
-    /// <summary>Checks that an answer holds the bytes that were asked for.</summary>
-    /// <param name="response">The answer.</param>
-    /// <param name="first">The offset of the first byte asked for.</param>
-    /// <returns>The content to read.</returns>
-    /// <exception cref="IOException">The server did not send the range that was asked for.</exception>
-    private static HttpContent CheckAnswer(HttpResponseMessage response, long first)
-    {
-        _ = response.EnsureSuccessStatusCode();
-        return response.StatusCode == HttpStatusCode.PartialContent && response.Content.Headers.ContentRange?.From == first
-            ? response.Content
-            : throw new IOException(string.Create(CultureInfo.InvariantCulture, $"The server did not send the bytes that start at {first}."));
     }
 }

@@ -313,66 +313,22 @@ public sealed class RenderScheduler : IDisposable
         _shutdown.Dispose();
     }
 
-    /// <summary>Renders a request into a surface.</summary>
-    /// <param name="target">The locked surface.</param>
-    /// <param name="job">The request and the scheduler that tells whether its result is still wanted.</param>
-    /// <returns><see langword="true"/> when rendered.</returns>
-    private static bool RenderInto(RenderTarget target, in RenderJob job)
+    /// <summary>Checks whether the render of a key would be discarded when it finishes, so its pixels need no finishing work.</summary>
+    /// <param name="key">The tile key.</param>
+    /// <returns>Whether the latest request for the key is cancelled or from an older generation, or the key is no longer pending.</returns>
+    internal bool IsResultUnwanted(in TileKey key)
     {
-        var request = job.Request;
-        request.CancellationToken.ThrowIfCancellationRequested();
-        if (!request.Document.Render(request.Info, target))
+        lock (_gate)
         {
-            return false;
+            if (!_pending.TryGetValue(key, out var pending))
+            {
+                return true;
+            }
+
+            var latest = pending.Latest;
+            return IsWorkCancelled(latest) || latest.Generation != latest.Client.Generation;
         }
-
-        request.CancellationToken.ThrowIfCancellationRequested();
-
-        // A tile the client no longer wants is dropped when it is taken, so toning its pixels would be wasted work.
-        if (!job.Scheduler.IsResultUnwanted(request.Key))
-        {
-            request.Tone.Apply(target);
-        }
-
-        return true;
     }
-
-    /// <summary>Checks whether a request asks for exactly what the pending tile already holds.</summary>
-    /// <param name="latest">The pending tile's latest request.</param>
-    /// <param name="request">The new request.</param>
-    /// <returns>Whether storing the new request would change nothing.</returns>
-    private static bool IsUnchanged(in RenderRequest latest, in RenderRequest request) =>
-        latest.Generation == request.Generation
-        && latest.Priority == request.Priority
-        && latest.CancellationToken == request.CancellationToken
-        && ReferenceEquals(latest.Client, request.Client)
-        && ReferenceEquals(latest.Document, request.Document)
-        && ReferenceEquals(latest.Tone, request.Tone)
-        && latest.Width == request.Width
-        && latest.Height == request.Height
-        && latest.Info == request.Info;
-
-    /// <summary>Checks whether a request for a pending tile needs a new queue entry rather than a merge into the pending one.</summary>
-    /// <param name="pending">The pending tile.</param>
-    /// <param name="request">The new request.</param>
-    /// <returns>Whether a new entry is needed.</returns>
-    private static bool NeedsNewEntry(in PendingTile pending, in RenderRequest request)
-    {
-        // A queued tile asked for again at a different priority gets a fresh queue entry, so its rank follows the
-        // latest request: a promotion does not wait behind prefetch work, and a demotion does not keep its old rank.
-        // For a started tile, the key fixes the page, scale, rotation, tone and tile, so a running render for the same
-        // client and document already makes the pixels a newer generation wants. Restarting it would discard every
-        // tile that takes longer than a frame while the view keeps scrolling.
-        return pending.Started
-            ? !ReferenceEquals(request.Client, pending.Latest.Client) || !ReferenceEquals(request.Document, pending.Latest.Document)
-            : request.Priority != pending.Latest.Priority;
-    }
-
-    /// <summary>Determines whether an exception from rendering one tile may be dropped with that tile.</summary>
-    /// <param name="exception">The exception.</param>
-    /// <returns><see langword="false"/> for exceptions that mean the process is failing.</returns>
-    private static bool IsRecoverable(Exception exception) =>
-        exception is not (OutOfMemoryException or AccessViolationException);
 
     /// <summary>Applies the change of a pending tile's latest priority to the count of visible tiles; call with the gate held.</summary>
     /// <param name="before">The priority before the change, or <see langword="null"/> when the tile was not pending.</param>
@@ -410,23 +366,6 @@ public sealed class RenderScheduler : IDisposable
         }
     }
 
-    /// <summary>Checks whether the render of a key would be discarded when it finishes, so its pixels need no finishing work.</summary>
-    /// <param name="key">The tile key.</param>
-    /// <returns>Whether the latest request for the key is cancelled or from an older generation, or the key is no longer pending.</returns>
-    private bool IsResultUnwanted(in TileKey key)
-    {
-        lock (_gate)
-        {
-            if (!_pending.TryGetValue(key, out var pending))
-            {
-                return true;
-            }
-
-            var latest = pending.Latest;
-            return IsWorkCancelled(latest) || latest.Generation != latest.Client.Generation;
-        }
-    }
-
     /// <summary>Queues an active request, preserving latest-client coalescing.</summary>
     /// <param name="request">The active request.</param>
     /// <returns>Whether a queue entry was added.</returns>
@@ -453,14 +392,14 @@ public sealed class RenderScheduler : IDisposable
             return true;
         }
 
-        if (IsUnchanged(pending.Latest, request))
+        if (RenderWork.IsUnchanged(pending.Latest, request))
         {
             // The common repaint asks again for what is already pending; there is nothing to record.
             return false;
         }
 
         var oldPriority = pending.Latest.Priority;
-        if (NeedsNewEntry(pending, request))
+        if (RenderWork.NeedsNewEntry(pending, request))
         {
             QueueNewEntry(ref pending, request, oldPriority);
             return true;
@@ -652,7 +591,7 @@ public sealed class RenderScheduler : IDisposable
     /// <returns>A signal that ends, or fails with the same error when it must not be hidden.</returns>
     private IObservable<RxVoid> PreparationFailed(Exception exception, TileKey key, long epoch)
     {
-        if (!IsRecoverable(exception))
+        if (!RenderWork.IsRecoverable(exception))
         {
             return Signal.Throw<RxVoid>(exception);
         }
@@ -739,7 +678,7 @@ public sealed class RenderScheduler : IDisposable
             surface = _surfaceFactory.Create(request.Width, request.Height);
             var completed = surface is IRenderPreparationSurface preparation
                 ? preparation.Prepare(request, WorkToken(request))
-                : surface.Write(new RenderJob(request, this), RenderInto);
+                : surface.Write(new RenderJob(request, this), RenderWork.RenderInto);
             if (!completed)
             {
                 surface.Dispose();
@@ -756,7 +695,7 @@ public sealed class RenderScheduler : IDisposable
             surface?.Dispose();
             return false;
         }
-        catch (Exception ex) when (IsRecoverable(ex))
+        catch (Exception ex) when (RenderWork.IsRecoverable(ex))
         {
             // A damaged file or a failed read must lose its tile, not the render thread and the process.
             AppLog.Warning(ex, $"Render failed for {request.Key}.");
@@ -797,22 +736,4 @@ public sealed class RenderScheduler : IDisposable
             }
         }
     }
-
-    /// <summary>The latest request for a pending tile.</summary>
-    /// <param name="Latest">The most recent request.</param>
-    /// <param name="Started">Whether the render thread has taken it.</param>
-    /// <param name="Epoch">The invalidation epoch when the render started.</param>
-    /// <param name="Stamp">The queue stamp of the live entry for this tile; entries with another stamp are stale.</param>
-    private readonly record struct PendingTile(RenderRequest Latest, bool Started, long Epoch, long Stamp);
-
-    /// <summary>A request and the scheduler that judges whether its result is still wanted, passed to the surface writer.</summary>
-    /// <param name="Request">The request.</param>
-    /// <param name="Scheduler">The scheduler.</param>
-    private readonly record struct RenderJob(RenderRequest Request, RenderScheduler Scheduler);
-
-    /// <summary>A finished render with the invalidation epoch it started under.</summary>
-    /// <param name="Tile">The tile.</param>
-    /// <param name="Epoch">The epoch.</param>
-    /// <param name="Request">The request that produced the surface.</param>
-    private readonly record struct FinishedTile(RenderedTile Tile, long Epoch, RenderRequest Request);
 }

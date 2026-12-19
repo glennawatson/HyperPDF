@@ -5,7 +5,6 @@
 using System.Diagnostics;
 using System.IO.Pipes;
 using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
 using System.Text;
 using HyperPdf.Core.Diagnostics;
 using HyperPdf.Core.Reactive;
@@ -24,21 +23,6 @@ namespace HyperPdf.Core.Platform;
 [DebuggerDisplay("PipeSingleInstance: {_name}")]
 public sealed class PipeSingleInstance : ISingleInstance
 {
-    /// <summary>The longest path a Unix domain socket takes on macOS, the shortest limit of the Unix platforms.</summary>
-    private const int MaxSocketPath = 104;
-
-    /// <summary>The prefix .NET puts before a pipe's name to make its socket file in the temporary folder.</summary>
-    private const string SocketPrefix = "CoreFxPipe_";
-
-    /// <summary>The prefix of a shortened pipe name.</summary>
-    private const string ShortPrefix = "pvl-";
-
-    /// <summary>How many bytes of the name's hash a shortened pipe name keeps.</summary>
-    private const int ShortHashBytes = 8;
-
-    /// <summary>How long a forwarding launch waits for the running instance.</summary>
-    private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(2);
-
     /// <summary>The pipe and mutex name.</summary>
     private readonly string _name;
 
@@ -63,7 +47,7 @@ public sealed class PipeSingleInstance : ISingleInstance
         _claim = claim;
 
         // The first pipe exists before the claim is returned, so a launch straight after finds it.
-        var first = CreateServer(name);
+        var first = InstancePipe.CreateServer(name);
         _listening = Listen(first).SubscribeSafe(static _ => { }, static error => AppLog.Warning(error, "Single instance listener failed."));
         OpenRequests = new(_openRequests);
     }
@@ -87,43 +71,6 @@ public sealed class PipeSingleInstance : ISingleInstance
         return builder.ToString();
     }
 
-    /// <summary>Encodes a request as the message sent down the pipe.</summary>
-    /// <param name="request">The request.</param>
-    /// <returns>The message.</returns>
-    public static string Encode(OpenRequest request)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        var builder = new StringBuilder().Append(request.ActivationToken).Append('\n');
-        foreach (var uri in request.Uris)
-        {
-            if (uri.AsSpan().IndexOfAny('\r', '\n') < 0)
-            {
-                _ = builder.Append(uri).Append('\n');
-            }
-        }
-
-        return builder.ToString();
-    }
-
-    /// <summary>Decodes a message received from the pipe.</summary>
-    /// <param name="message">The message.</param>
-    /// <returns>The request.</returns>
-    public static OpenRequest Decode(string message)
-    {
-        ArgumentNullException.ThrowIfNull(message);
-        var lines = message.Split('\n');
-        var uris = new List<string>(Math.Max(0, lines.Length - 1));
-        for (var i = 1; i < lines.Length; i++)
-        {
-            if (lines[i].Length > 0)
-            {
-                uris.Add(lines[i]);
-            }
-        }
-
-        return new([..uris], lines[0].Length > 0 ? lines[0] : null);
-    }
-
     /// <summary>Sends a request to the running instance.</summary>
     /// <param name="name">The pipe name, from <see cref="NameFor"/>.</param>
     /// <param name="request">The documents and activation token.</param>
@@ -133,7 +80,7 @@ public sealed class PipeSingleInstance : ISingleInstance
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(request);
 
-        return Signal.Start(() => Send(name, request), TaskPoolSequencer.Default)
+        return Signal.Start(() => InstancePipe.Send(name, request), TaskPoolSequencer.Default)
             .Catch<bool, Exception>(static error => error is TimeoutException or IOException or UnauthorizedAccessException
                 ? Signal.Return(false)
                 : Signal.Throw<bool>(error));
@@ -180,62 +127,13 @@ public sealed class PipeSingleInstance : ISingleInstance
         _openRequests.Dispose();
     }
 
-    /// <summary>
-    /// Gets the pipe name for a claim name. On Unix the pipe is a socket file in the temporary folder, whose path
-    /// macOS limits to 104 characters and whose folder there is already long, so a name that would not fit is
-    /// replaced by a short one made from its hash; both launches compute the same name.
-    /// </summary>
-    /// <param name="name">The claim name.</param>
-    /// <returns>The pipe name.</returns>
-    internal static string PipeNameFor(string name)
-    {
-        if (OperatingSystem.IsWindows() || Path.GetTempPath().Length + SocketPrefix.Length + name.Length <= MaxSocketPath)
-        {
-            return name;
-        }
-
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(name));
-        return ShortPrefix + Convert.ToHexStringLower(hash.AsSpan(0, ShortHashBytes));
-    }
-
-    /// <summary>Creates a pipe ready for the next launch.</summary>
-    /// <param name="name">The claim name.</param>
-    /// <returns>The pipe.</returns>
-    private static NamedPipeServerStream CreateServer(string name) =>
-        new(PipeNameFor(name), PipeDirection.In, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-
-    /// <summary>Writes a request down the pipe of the running instance.</summary>
-    /// <param name="name">The pipe name.</param>
-    /// <param name="request">The documents and activation token.</param>
-    /// <returns><see langword="true"/> once the request is written.</returns>
-    private static bool Send(string name, OpenRequest request)
-    {
-        using var client = new NamedPipeClientStream(".", PipeNameFor(name), PipeDirection.Out, PipeOptions.CurrentUserOnly);
-        client.Connect((int)ConnectTimeout.TotalMilliseconds);
-        client.Write(Encoding.UTF8.GetBytes(Encode(request)));
-        client.Flush();
-        return true;
-    }
-
-    /// <summary>Waits for a launch to connect and reads the message it writes.</summary>
-    /// <param name="server">The pipe.</param>
-    /// <param name="token">Stops the wait, which closes the pipe so the blocked call ends.</param>
-    /// <returns>The message.</returns>
-    private static string ReadMessage(NamedPipeServerStream server, CancellationToken token)
-    {
-        using var stop = token.UnsafeRegister(static state => ((NamedPipeServerStream)Required.Value(state)).Dispose(), server);
-        server.WaitForConnection();
-        using var reader = new StreamReader(server, Encoding.UTF8);
-        return reader.ReadToEnd();
-    }
-
     /// <summary>Accepts one connection after another; the repeat ends when the subscription is disposed.</summary>
     /// <param name="first">The first pipe, already created, so a launch straight after the claim finds it.</param>
     /// <returns>A signal that serves one launch after another.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> Listen(NamedPipeServerStream first) =>
         Accept(first)
-            .Concat(Signal.Defer(() => Accept(CreateServer(_name))).Repeat())
+            .Concat(Signal.Defer(() => Accept(InstancePipe.CreateServer(_name))).Repeat())
             .Catch<RxVoid, Exception>(static error =>
             {
                 if (error is not (IOException or ObjectDisposedException or OperationCanceledException))
@@ -256,7 +154,7 @@ public sealed class PipeSingleInstance : ISingleInstance
         // Waiting for a launch blocks, so it gets a thread of its own, which unsubscribing ends.
         Signal.Using(
             () => server,
-            pipe => DedicatedThread.Run("HyperPdf single instance", token => ReadMessage(pipe, token))
-                .Do(message => _openRequests.OnNext(Decode(message)))
+            pipe => DedicatedThread.Run("HyperPdf single instance", token => InstancePipe.ReadMessage(pipe, token))
+                .Do(message => _openRequests.OnNext(InstancePipe.Decode(message)))
                 .Select(static _ => RxVoid.Default));
 }

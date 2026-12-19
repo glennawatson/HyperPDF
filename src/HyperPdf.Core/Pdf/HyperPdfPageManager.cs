@@ -9,7 +9,6 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdfLibrary.Document;
 using HyperPdfLibrary.Editing;
-using HyperPdfLibrary.Objects;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 
@@ -19,12 +18,6 @@ namespace HyperPdf.Engine;
 [DebuggerDisplay("HyperPdfPageManager: {UndoLabel}")]
 internal sealed class HyperPdfPageManager : IPageManager, IDisposable
 {
-    /// <summary>The degrees of a half turn. A page turned by anything else than a multiple of it lies on its side.</summary>
-    private const int HalfTurn = 180;
-
-    /// <summary>The pages of a pair when pages are shuffled in: one of the document's and one of the file's.</summary>
-    private const int PairSize = 2;
-
     /// <summary>The document whose caches and saved state follow each edit.</summary>
     private readonly HyperPdfDocument _owner;
 
@@ -185,21 +178,6 @@ internal sealed class HyperPdfPageManager : IPageManager, IDisposable
         }
     }
 
-    /// <summary>Gets the history label of a supported edit.</summary>
-    /// <param name="kind">The requested operation.</param>
-    /// <returns>The undo description.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">The operation is unsupported.</exception>
-    private static string LabelFor(PageEditKind kind) => kind switch
-    {
-        PageEditKind.Delete => "Delete pages",
-        PageEditKind.Rotate => "Rotate pages",
-        PageEditKind.Move => "Move pages",
-        PageEditKind.Duplicate => "Duplicate pages",
-        PageEditKind.InsertBlank => "Insert blank page",
-        PageEditKind.Reverse => "Reverse pages",
-        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
-    };
-
     /// <summary>Applies a page edit inside the caller's transaction.</summary>
     /// <param name="document">The document being edited.</param>
     /// <param name="request">The operation, its frozen page selection and its turn or destination index.</param>
@@ -237,174 +215,16 @@ internal sealed class HyperPdfPageManager : IPageManager, IDisposable
 
             case PageEditKind.InsertBlank:
                 {
-                    InsertBlank(document, pages[0], value);
+                    PageOperations.InsertBlank(document, pages[0], value);
                     break;
                 }
 
             case PageEditKind.Reverse:
                 {
-                    Reverse(document, pages);
+                    PageOperations.Reverse(document, pages);
                     break;
                 }
         }
-    }
-
-    /// <summary>Makes the order that puts each added page after the document's page with the same number.</summary>
-    /// <param name="own">The document's pages, which come first in the old order.</param>
-    /// <param name="added">The added pages, which follow them in the old order.</param>
-    /// <returns>For each new place, the old index of the page that goes there.</returns>
-    private static int[] InterleavedOrder(int own, int added)
-    {
-        var order = new int[own + added];
-        var pairs = Math.Min(own, added);
-        for (var index = 0; index < pairs; index++)
-        {
-            order[index * PairSize] = index;
-            order[(index * PairSize) + 1] = own + index;
-        }
-
-        // The pages of the longer one that have no partner keep their order at the end.
-        var place = pairs * PairSize;
-        for (var index = pairs; index < own; index++)
-        {
-            order[place] = index;
-            place++;
-        }
-
-        for (var index = pairs; index < added; index++)
-        {
-            order[place] = own + index;
-            place++;
-        }
-
-        return order;
-    }
-
-    /// <summary>Adds a page with nothing on it, as big as another page looks: its visible box, turned as the page is turned.</summary>
-    /// <param name="document">The document being edited.</param>
-    /// <param name="like">The page that gives the new page its size.</param>
-    /// <param name="index">The index the new page takes.</param>
-    private static void InsertBlank(PdfDocument document, int like, int index)
-    {
-        var page = PdfDocumentPages.GetPage(document, like);
-        var box = page.CropBox;
-        var sideways = page.Rotation % HalfTurn != 0;
-        PdfBlankPages.InsertPage(document, index, sideways ? box.Height : box.Width, sideways ? box.Width : box.Height);
-    }
-
-    /// <summary>Puts the selected pages in the opposite order. Every other page stays where it is.</summary>
-    /// <param name="document">The document being edited.</param>
-    /// <param name="pages">The selected page indexes, lowest first.</param>
-    private static void Reverse(PdfDocument document, ReadOnlySpan<int> pages)
-    {
-        var order = new int[document.PageCount];
-        for (var index = 0; index < order.Length; index++)
-        {
-            order[index] = index;
-        }
-
-        for (var index = 0; index < pages.Length; index++)
-        {
-            order[pages[index]] = pages[pages.Length - 1 - index];
-        }
-
-        PdfDocumentPageOperations.ReorderPages(document, order);
-    }
-
-    /// <summary>Loads selected pages and the catalog structures that page operations carry or prune.</summary>
-    /// <param name="document">The source document.</param>
-    /// <param name="pages">The selected page indexes.</param>
-    /// <param name="cancellationToken">Cancels loading.</param>
-    /// <returns>A task completing when resources are ready.</returns>
-    private static async ValueTask PrefetchAsync(PdfDocument document, ReadOnlyMemory<int> pages, CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        await PdfPrefetcher.PrefetchAsync(document.Objects, document.Catalog, PdfPrefetchKind.Page, cancellationToken).ConfigureAwait(false);
-        await HyperPdfEditPrefetch.OutlineAsync(document, cancellationToken).ConfigureAwait(false);
-        await PrefetchFormsAsync(document, cancellationToken).ConfigureAwait(false);
-        _ = await PdfDocumentSeparations.GetSeparationsAsync(document, cancellationToken).ConfigureAwait(false);
-        for (var index = 0; index < pages.Length; index++)
-        {
-            _ = await PdfDocumentPages.GetPageAsync(document, pages.Span[index], cancellationToken).ConfigureAwait(false);
-        }
-    }
-
-    /// <summary>Loads every form-field subtree, including trees deeper than the page prefetch limit.</summary>
-    /// <param name="document">The source document.</param>
-    /// <param name="cancellationToken">Cancels loading.</param>
-    /// <returns>A task completing when the field tree has been visited.</returns>
-    private static async ValueTask PrefetchFormsAsync(PdfDocument document, CancellationToken cancellationToken)
-    {
-        var fields = document.Catalog.GetDictionary(KnownName.AcroForm)?.GetArray(KnownName.Fields);
-        if (fields is null)
-        {
-            return;
-        }
-
-        var pending = new List<PdfArray> { fields };
-        var visited = new HashSet<PdfDictionary>(ReferenceEqualityComparer.Instance);
-        for (var index = 0; index < pending.Count; index++)
-        {
-            var children = pending[index];
-            for (var child = 0; child < children.Count; child++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (children.GetDictionary(child) is not { } field || !visited.Add(field))
-                {
-                    continue;
-                }
-
-                await PdfPrefetcher.PrefetchAsync(document.Objects, field, PdfPrefetchKind.Page, cancellationToken).ConfigureAwait(false);
-                if (field.GetArray(KnownName.Kids) is { } kids)
-                {
-                    pending.Add(kids);
-                }
-            }
-        }
-    }
-
-    /// <summary>Opens and preloads one file, transferring ownership to the pending import list.</summary>
-    /// <param name="path">The PDF path.</param>
-    /// <param name="pending">The owned sources prepared so far.</param>
-    /// <param name="cancellationToken">Cancels opening and resource loading.</param>
-    /// <returns>A task completing after the source is ready.</returns>
-    private static async ValueTask PrepareImportAsync(string path, List<ImportDocument> pending, CancellationToken cancellationToken)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        var source = await PdfDocumentReader.OpenAsync(path, null, cancellationToken).ConfigureAwait(false);
-        try
-        {
-            ArgumentOutOfRangeException.ThrowIfZero(source.PageCount, nameof(path));
-            var pages = new int[source.PageCount];
-            for (var index = 0; index < pages.Length; index++)
-            {
-                pages[index] = index;
-            }
-
-            await PrefetchAsync(source, pages, cancellationToken).ConfigureAwait(false);
-            pending.Add(new(source, pages));
-        }
-        catch
-        {
-            source.Dispose();
-            throw;
-        }
-    }
-
-    /// <summary>Makes a PDF with a page for each picture and opens it as an import covering every page.</summary>
-    /// <param name="images">The pictures.</param>
-    /// <param name="cancellationToken">Cancels building the pages.</param>
-    /// <returns>The import, owned by the caller.</returns>
-    private static ImportDocument BuildImageImport(PageImageSource[] images, CancellationToken cancellationToken)
-    {
-        var source = PdfDocumentReader.Open(HyperPdfPictureDocuments.Create(images, cancellationToken), null);
-        var pages = new int[source.PageCount];
-        for (var index = 0; index < pages.Length; index++)
-        {
-            pages[index] = index;
-        }
-
-        return new(source, pages);
     }
 
     /// <summary>Commits every prepared source as one edit and retains its objects for saving and redo.</summary>
@@ -473,10 +293,10 @@ internal sealed class HyperPdfPageManager : IPageManager, IDisposable
         {
             foreach (var path in paths)
             {
-                await PrepareImportAsync(path, pending, cancellationToken).ConfigureAwait(false);
+                await PageOperations.PrepareImportAsync(path, pending, cancellationToken).ConfigureAwait(false);
             }
 
-            await PrefetchAsync(_document, ReadOnlyMemory<int>.Empty, cancellationToken).ConfigureAwait(false);
+            await PageOperations.PrefetchAsync(_document, ReadOnlyMemory<int>.Empty, cancellationToken).ConfigureAwait(false);
             lock (_gate)
             {
                 ValidateRevision(revision, cancellationToken);
@@ -506,8 +326,8 @@ internal sealed class HyperPdfPageManager : IPageManager, IDisposable
         var pending = new List<ImportDocument>(1);
         try
         {
-            await PrepareImportAsync(file, pending, cancellationToken).ConfigureAwait(false);
-            await PrefetchAsync(_document, ReadOnlyMemory<int>.Empty, cancellationToken).ConfigureAwait(false);
+            await PageOperations.PrepareImportAsync(file, pending, cancellationToken).ConfigureAwait(false);
+            await PageOperations.PrefetchAsync(_document, ReadOnlyMemory<int>.Empty, cancellationToken).ConfigureAwait(false);
             lock (_gate)
             {
                 ValidateRevision(revision, cancellationToken);
@@ -537,7 +357,7 @@ internal sealed class HyperPdfPageManager : IPageManager, IDisposable
         using var transaction = HyperPdfEditTransactions.Begin(_document, "Interleave pages");
         PdfDocumentPageOperations.InsertPages(_document, own, pending[0].Document, pending[0].Pages, report, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        PdfDocumentPageOperations.ReorderPages(_document, InterleavedOrder(own, added));
+        PdfDocumentPageOperations.ReorderPages(_document, PageOperations.InterleavedOrder(own, added));
         transaction.Commit();
         _imports.Add(pending[0].Document);
         pending.Clear();
@@ -566,12 +386,12 @@ internal sealed class HyperPdfPageManager : IPageManager, IDisposable
             return;
         }
 
-        var import = BuildImageImport(pictures, cancellationToken);
+        var import = PageOperations.BuildImageImport(pictures, cancellationToken);
         var pending = new List<ImportDocument>(1) { import };
         try
         {
-            await PrefetchAsync(import.Document, import.Pages, cancellationToken).ConfigureAwait(false);
-            await PrefetchAsync(_document, ReadOnlyMemory<int>.Empty, cancellationToken).ConfigureAwait(false);
+            await PageOperations.PrefetchAsync(import.Document, import.Pages, cancellationToken).ConfigureAwait(false);
+            await PageOperations.PrefetchAsync(_document, ReadOnlyMemory<int>.Empty, cancellationToken).ConfigureAwait(false);
             lock (_gate)
             {
                 ValidateRevision(revision, cancellationToken);
@@ -594,7 +414,7 @@ internal sealed class HyperPdfPageManager : IPageManager, IDisposable
     /// <returns>A task completing after the document has changed.</returns>
     private async ValueTask ApplyCoreAsync(PageEditRequest request, PageEditReport? report, CancellationToken cancellationToken)
     {
-        var label = LabelFor(request.Kind);
+        var label = PageOperations.LabelFor(request.Kind);
         ArgumentOutOfRangeException.ThrowIfZero(request.Pages.Length, nameof(request));
 
         // The selection is copied into a pooled array, so the caller's memory can change while pages are read.
@@ -604,7 +424,7 @@ internal sealed class HyperPdfPageManager : IPageManager, IDisposable
             request.Pages.Span.CopyTo(rented);
             var pages = rented.AsMemory(0, request.Pages.Length);
             var revision = Snapshot(cancellationToken);
-            await PrefetchAsync(_document, pages, cancellationToken).ConfigureAwait(false);
+            await PageOperations.PrefetchAsync(_document, pages, cancellationToken).ConfigureAwait(false);
             var changes = report is null ? null : new PdfPageEditReport();
             lock (_gate)
             {
@@ -642,7 +462,7 @@ internal sealed class HyperPdfPageManager : IPageManager, IDisposable
             pages.Span.CopyTo(rented);
             var selected = rented.AsMemory(0, pages.Length);
             var revision = Snapshot(cancellationToken);
-            await PrefetchAsync(_document, selected, cancellationToken).ConfigureAwait(false);
+            await PageOperations.PrefetchAsync(_document, selected, cancellationToken).ConfigureAwait(false);
             var changes = report is null ? null : new PdfPageEditReport();
             byte[] bytes;
             lock (_gate)
@@ -741,16 +561,4 @@ internal sealed class HyperPdfPageManager : IPageManager, IDisposable
     /// <summary>Rejects operations after either owner has been disposed.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed || _owner.IsDisposed, this);
-
-    /// <summary>A prepared source whose lifetime transfers when insertion commits.</summary>
-    /// <param name="Document">The source kept open for its imported objects.</param>
-    /// <param name="Pages">Its pages in insertion order.</param>
-    [DebuggerDisplay("ImportDocument: {Pages.Length} pages")]
-    private sealed record ImportDocument(PdfDocument Document, int[] Pages);
-
-    /// <summary>The page sizes before and after a page edit; published arrays are never written to, so they can be published again.</summary>
-    /// <param name="Before">The sizes before the edit, which its undo puts back.</param>
-    /// <param name="After">The sizes after it, which its redo puts back.</param>
-    [DebuggerDisplay("PageSizesAround: {Before.Length} to {After.Length} pages")]
-    private sealed record PageSizesAround(PageSize[] Before, PageSize[] After);
 }

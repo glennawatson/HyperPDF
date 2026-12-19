@@ -39,7 +39,7 @@ public sealed class BundledScriptFontsTests
 
         await Assert.That(face).IsNotNull();
         await Assert.That(face!.Source.FamilyName).IsEqualTo(family);
-        await Assert.That(BundledScriptFonts.FamilyOf(BundledScriptFonts.IndexOf(codePoint))).IsEqualTo(family);
+        await Assert.That(ScriptFontCoverage.FamilyOf(ScriptFontCoverage.IndexOf(codePoint))).IsEqualTo(family);
     }
 
     /// <summary>A character of a script with no bundled font, and a Latin letter, find no bundled font.</summary>
@@ -51,7 +51,7 @@ public sealed class BundledScriptFontsTests
 
         await Assert.That(fonts.Open('A')).IsNull();
         await Assert.That(fonts.Open(0x4E2D)).IsNull();
-        await Assert.That(BundledScriptFonts.IndexOf(0x4E2D)).IsEqualTo(-1);
+        await Assert.That(ScriptFontCoverage.IndexOf(0x4E2D)).IsEqualTo(-1);
     }
 
     /// <summary>A font is opened once and shared by every later call.</summary>

@@ -100,7 +100,7 @@ public class SpeechBenchmarks
     /// <summary>Prepares written text for Melo using the buffers owned by its engine.</summary>
     /// <returns>The prepared character count.</returns>
     [Benchmark]
-    public int NormalizeMelo() => MeloEngine.Normalize(Written, false, _meloNormalizing).Length;
+    public int NormalizeMelo() => MeloPieces.Normalize(Written, false, _meloNormalizing).Length;
 
     /// <summary>Turns a sentence into phonemes.</summary>
     /// <returns>The phoneme count.</returns>
@@ -129,5 +129,5 @@ public class SpeechBenchmarks
     /// <summary>Converts a second of Azure's PCM into samples.</summary>
     /// <returns>The sample count.</returns>
     [Benchmark]
-    public int ConvertPcm() => AzureSpeechEngine.ToSamples(_pcm).Length;
+    public int ConvertPcm() => AzureSpeechReplies.ToSamples(_pcm).Length;
 }

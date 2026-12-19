@@ -48,7 +48,7 @@ public sealed class KdePlatform : IDesktopPlatform
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public string? GetLaunchActivationToken() => SingleInstanceHost.GetLaunchActivationToken();
+    public string? GetLaunchActivationToken() => InstanceBus.GetLaunchActivationToken();
 
     /// <inheritdoc/>
     public IObservable<bool> TryForward(OpenRequest request)

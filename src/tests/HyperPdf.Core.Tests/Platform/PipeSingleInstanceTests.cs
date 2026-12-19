@@ -61,10 +61,10 @@ public sealed class PipeSingleInstanceTests
     public async Task KeepsSocketPathsShort()
     {
         var name = new string('n', LongName);
-        var pipe = PipeSingleInstance.PipeNameFor(name);
+        var pipe = InstancePipe.PipeNameFor(name);
 
-        await Assert.That(pipe).IsEqualTo(PipeSingleInstance.PipeNameFor(name));
-        await Assert.That(PipeSingleInstance.PipeNameFor("App-me")).IsEqualTo("App-me");
+        await Assert.That(pipe).IsEqualTo(InstancePipe.PipeNameFor(name));
+        await Assert.That(InstancePipe.PipeNameFor("App-me")).IsEqualTo("App-me");
     }
 
     /// <summary>Messages round trip, dropping anything with a line break and an empty token.</summary>
@@ -72,7 +72,7 @@ public sealed class PipeSingleInstanceTests
     [Test]
     public async Task EncodesRequests()
     {
-        var decoded = PipeSingleInstance.Decode(PipeSingleInstance.Encode(new(["a.pdf", "bad\nname.pdf", "c d.pdf"], null)));
+        var decoded = InstancePipe.Decode(InstancePipe.Encode(new(["a.pdf", "bad\nname.pdf", "c d.pdf"], null)));
 
         await Assert.That(decoded.Uris).IsEquivalentTo(["a.pdf", "c d.pdf"]);
         await Assert.That(decoded.ActivationToken).IsNull();

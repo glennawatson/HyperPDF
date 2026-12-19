@@ -96,7 +96,7 @@ public sealed class MatrixKernelsTests
         var random = new LehmerRandom(Seed);
         var first = CreateMatrix(random, JoinFirstOutputs, JoinInputs, out var firstRows);
         var second = CreateMatrix(random, JoinSecondOutputs, JoinInputs, out var secondRows);
-        var joined = WeightMatrix.Join([first, second]);
+        var joined = WeightReading.Join([first, second]);
         var input = RandomValues(random, JoinInputs);
         var output = new float[joined.Outputs];
 

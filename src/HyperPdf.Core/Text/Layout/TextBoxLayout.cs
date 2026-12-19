@@ -17,16 +17,7 @@ namespace HyperPdf.Core.Text.Layout;
 public sealed class TextBoxLayout
 {
     /// <summary>Halves a length.</summary>
-    private const float Half = 0.5F;
-
-    /// <summary>The first code point of the CJK radicals, where any character may start a line.</summary>
-    private const int CjkStart = 0x2E80;
-
-    /// <summary>The last code point of the CJK compatibility ideographs.</summary>
-    private const int CjkEnd = 0xFAFF;
-
-    /// <summary>The length of a carriage return and line feed.</summary>
-    private const int CrLfLength = 2;
+    internal const float Half = 0.5F;
 
     /// <summary>The glyphs of the paragraph being laid out.</summary>
     private readonly List<ShapedGlyph> _shaped = [];
@@ -61,21 +52,6 @@ public sealed class TextBoxLayout
     /// <summary>Gets the line height, in points.</summary>
     public float LineHeight { get; private set; }
 
-    /// <summary>
-    /// Gets how far below the box's top the first baseline sits, in points. Each line is a box of the line height with
-    /// the font's extent centred in it, as in CSS.
-    /// </summary>
-    /// <param name="format">How the text looks.</param>
-    /// <param name="shaper">The font's shaper.</param>
-    /// <returns>The baseline's depth.</returns>
-    public static float FirstBaseline(TextFormat format, ITextShaper shaper)
-    {
-        ArgumentNullException.ThrowIfNull(format);
-        ArgumentNullException.ThrowIfNull(shaper);
-        var size = format.FontSize;
-        return (((size * format.LineSpacing) - ((shaper.Ascent - shaper.Descent) * size)) * Half) + (shaper.Ascent * size);
-    }
-
     /// <summary>Lays text out.</summary>
     /// <param name="text">The text; line breaks start new paragraphs.</param>
     /// <param name="format">How the text looks.</param>
@@ -92,7 +68,7 @@ public sealed class TextBoxLayout
         UnderlineOffset = -shaper.UnderlinePosition * size;
         UnderlineThickness = shaper.UnderlineThickness * size;
 
-        var context = new LineContext(format, FirstBaseline(format, shaper), Math.Max(wrapWidth, 0));
+        var context = new LineContext(format, TextBoxBreaks.FirstBaseline(format, shaper), Math.Max(wrapWidth, 0));
         if (format.CombCells > 0 && wrapWidth > 0)
         {
             LayoutComb(text, format, shaper, context);
@@ -116,17 +92,6 @@ public sealed class TextBoxLayout
         }
     }
 
-    /// <summary>Determines whether a line may break before or after a character anywhere, as in Chinese and Japanese.</summary>
-    /// <param name="c">The character.</param>
-    /// <returns><see langword="true"/> for CJK characters.</returns>
-    private static bool BreaksAnywhere(char c) => c is >= (char)CjkStart and <= (char)CjkEnd;
-
-    /// <summary>Gets the length of the line break at an index: two for a carriage return and line feed.</summary>
-    /// <param name="text">The text.</param>
-    /// <param name="at">The break's first character.</param>
-    /// <returns>The break's length.</returns>
-    private static int BreakLength(ReadOnlySpan<char> text, int at) => text[at..].StartsWith("\r\n") ? CrLfLength : 1;
-
     /// <summary>Lays each paragraph out in turn.</summary>
     /// <param name="text">The text.</param>
     /// <param name="shaper">The shaper.</param>
@@ -143,7 +108,7 @@ public sealed class TextBoxLayout
             more = end >= 0;
             if (more)
             {
-                start += length + BreakLength(text, start + length);
+                start += length + TextBoxBreaks.BreakLength(text, start + length);
             }
         }
     }
@@ -242,7 +207,7 @@ public sealed class TextBoxLayout
 
         var c = paragraph[_shaped[index].Cluster];
         var next = index + 1 < _shaped.Count ? paragraph[_shaped[index + 1].Cluster] : ' ';
-        return char.IsWhiteSpace(c) || c == '-' || BreaksAnywhere(c) || BreaksAnywhere(next);
+        return char.IsWhiteSpace(c) || c == '-' || TextBoxBreaks.BreaksAnywhere(c) || TextBoxBreaks.BreaksAnywhere(next);
     }
 
     /// <summary>Determines whether a glyph shows white space.</summary>
@@ -370,11 +335,4 @@ public sealed class TextBoxLayout
             _lines[l] = line with { Left = line.Left + shift };
         }
     }
-
-    /// <summary>The settings every line of one layout shares.</summary>
-    /// <param name="Format">The format.</param>
-    /// <param name="Ascent">The first baseline's depth below the top, in points.</param>
-    /// <param name="WrapWidth">The wrap width, or 0.</param>
-    [StructLayout(LayoutKind.Auto)]
-    private readonly record struct LineContext(TextFormat Format, float Ascent, float WrapWidth);
 }

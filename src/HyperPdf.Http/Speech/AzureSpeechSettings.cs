@@ -13,7 +13,7 @@ namespace HyperPdf.Http.Speech;
 public sealed record AzureSpeechSettings(string Key, string Region)
 {
     /// <summary>Gets a value indicating whether a key and a valid region are set.</summary>
-    public bool IsComplete => !string.IsNullOrWhiteSpace(Key) && AzureSpeechEngine.IsValidRegion(Region);
+    public bool IsComplete => !string.IsNullOrWhiteSpace(Key) && AzureSpeechReplies.IsValidRegion(Region);
 
     /// <summary>Keeps the key out of logs and debugger views.</summary>
     /// <returns>The region only.</returns>

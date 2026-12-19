@@ -148,7 +148,7 @@ internal static class HyperPdfAnnotationTextBoxes
             HyperPdfAnnotationReading.GetFontCatalog(annotationState),
             clamped,
             text);
-        return font is not null ? TextBoxLayout.FirstBaseline(clamped, font.Shaper) : float.NaN;
+        return font is not null ? TextBoxBreaks.FirstBaseline(clamped, font.Shaper) : float.NaN;
     }
 
     /// <summary>Reads free text written by another program from its contents and its default appearance and style.</summary>

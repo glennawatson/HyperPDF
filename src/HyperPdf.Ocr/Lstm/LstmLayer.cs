@@ -65,7 +65,7 @@ public sealed class LstmLayer : NetworkLayer
             }
         }
 
-        _gates = WeightMatrix.Join(gates);
+        _gates = WeightReading.Join(gates);
         _summary = summary;
     }
 

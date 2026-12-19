@@ -21,7 +21,7 @@ public sealed class PipeSocketPathTests
     public async Task KeepsSocketPathsShort()
     {
         var name = new string('n', LongName);
-        var pipe = PipeSingleInstance.PipeNameFor(name);
+        var pipe = InstancePipe.PipeNameFor(name);
 
         await Assert.That(Path.GetTempPath().Length + "CoreFxPipe_".Length + pipe.Length).IsLessThanOrEqualTo(MaxSocketPath);
     }
