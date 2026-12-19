@@ -15,9 +15,11 @@ public sealed class AppDataFolderTests
     [Arguments("/Applications/Hyper PDF Viewer.app/Contents/MacOS/")]
     public async Task Resolve_ProgramInABundle_IsTheResourcesFolder(string programDirectory)
     {
-        var expected = Path.Combine("/Applications/Hyper PDF Viewer.app/Contents", "Resources");
+        // Path separators differ between systems, so the result is checked by its last two folders.
+        var resolved = AppDataFolder.Resolve(programDirectory);
 
-        await Assert.That(AppDataFolder.Resolve(programDirectory)).IsEqualTo(expected);
+        await Assert.That(resolved).EndsWith(Path.Combine("Contents", "Resources"));
+        await Assert.That(resolved).DoesNotContain("MacOS");
     }
 
     /// <summary>A program anywhere else finds its data beside it.</summary>
