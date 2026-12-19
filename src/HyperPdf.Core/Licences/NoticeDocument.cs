@@ -73,20 +73,6 @@ public sealed class NoticeDocument
         return rows.Length == 0 ? Empty : new(text, rows);
     }
 
-    /// <summary>Gets every component of every group.</summary>
-    /// <returns>The components.</returns>
-    public List<NoticeEntry> AllEntries()
-    {
-        var all = new List<NoticeEntry>(_rows.Length);
-        var groups = Groups;
-        for (var i = 0; i < groups.Length; i++)
-        {
-            all.AddRange(groups[i].Entries);
-        }
-
-        return all;
-    }
-
     /// <summary>Makes the groups and keeps them.</summary>
     /// <returns>The groups.</returns>
     private NoticeGroup[] ReadGroups()

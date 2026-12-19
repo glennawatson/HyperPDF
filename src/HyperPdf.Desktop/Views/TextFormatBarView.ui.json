@@ -21,34 +21,25 @@
     "name": "textFormatBar",
     "isVisible": { "bind": "IsTextFormatShown" },
     "children": [
-      {
-        "type": "MenuButton",
-        "name": "textSize",
-        "text": { "bind": "AnnotationsInUse.FontSizeName" },
-        "iconName": "TextSize",
-        "children": [
-          { "type": "MenuItem", "text": "Small", "clicked": { "command": "AnnotationsInUse.SetFontSizeCommand", "parameter": "Small" } },
-          { "type": "MenuItem", "text": "Medium", "clicked": { "command": "AnnotationsInUse.SetFontSizeCommand", "parameter": "Medium" } },
-          { "type": "MenuItem", "text": "Large", "clicked": { "command": "AnnotationsInUse.SetFontSizeCommand", "parameter": "Large" } },
-          { "type": "MenuItem", "text": "Extra large", "clicked": { "command": "AnnotationsInUse.SetFontSizeCommand", "parameter": "Extra large" } }
-        ]
-      },
-      { "type": "ToolButton", "name": "larger", "text": "Larger", "showText": false, "iconName": "Increase", "toolTip": "Make the text larger", "clicked": { "command": "AnnotationsInUse.GrowTextCommand" } },
-      { "type": "ToolButton", "name": "smaller", "text": "Smaller", "showText": false, "iconName": "Decrease", "toolTip": "Make the text smaller", "clicked": { "command": "AnnotationsInUse.ShrinkTextCommand" } },
+      { "type": "ComboBox", "name": "fontFamily", "accessibleName": "Font", "toolTip": "Choose the typeface for the text.", "items": { "bind": "AnnotationsInUse.FontFamilies" }, "selectedIndex": { "bind": "AnnotationsInUse.FontFamilyIndex", "mode": "twoWay" } },
+      { "type": "NumberBox", "name": "textSize", "accessibleName": "Text size", "toolTip": "Choose or type the text size in points.", "minimum": 1, "maximum": 400, "step": 1, "decimals": 1, "value": { "bind": "AnnotationsInUse.TextPoints", "mode": "twoWay" } },
+      { "type": "ToolButton", "name": "larger", "text": "Larger", "showText": false, "iconName": "Increase", "toolTip": "Make the text one point larger.", "clicked": { "command": "AnnotationsInUse.GrowTextCommand" } },
+      { "type": "ToolButton", "name": "smaller", "text": "Smaller", "showText": false, "iconName": "Decrease", "toolTip": "Make the text one point smaller.", "clicked": { "command": "AnnotationsInUse.ShrinkTextCommand" } },
       { "type": "Separator" },
-      { "type": "ToolButton", "name": "bold", "text": "Bold", "showText": false, "iconName": "Bold", "toolTip": "Bold", "isChecked": { "bind": "AnnotationsInUse.IsBold" }, "clicked": { "command": "AnnotationsInUse.ToggleBoldCommand" } },
-      { "type": "ToolButton", "name": "italic", "text": "Italic", "showText": false, "iconName": "Italic", "toolTip": "Italic", "isChecked": { "bind": "AnnotationsInUse.IsItalic" }, "clicked": { "command": "AnnotationsInUse.ToggleItalicCommand" } },
-      { "type": "ToolButton", "name": "underline", "text": "Underline", "showText": false, "iconName": "Underline", "toolTip": "Underline", "isChecked": { "bind": "AnnotationsInUse.IsUnderline" }, "clicked": { "command": "AnnotationsInUse.ToggleUnderlineCommand" } },
+      { "type": "ToolButton", "name": "bold", "text": "Bold", "showText": false, "iconName": "Bold", "toolTip": "Make the text bold, or not. Shortcut: Ctrl+B while typing.", "isChecked": { "bind": "AnnotationsInUse.IsBold" }, "clicked": { "command": "AnnotationsInUse.ToggleBoldCommand" } },
+      { "type": "ToolButton", "name": "italic", "text": "Italic", "showText": false, "iconName": "Italic", "toolTip": "Make the text italic, or not. Shortcut: Ctrl+I while typing.", "isChecked": { "bind": "AnnotationsInUse.IsItalic" }, "clicked": { "command": "AnnotationsInUse.ToggleItalicCommand" } },
+      { "type": "ToolButton", "name": "underline", "text": "Underline", "showText": false, "iconName": "Underline", "toolTip": "Underline the text, or not. Shortcut: Ctrl+U while typing.", "isChecked": { "bind": "AnnotationsInUse.IsUnderline" }, "clicked": { "command": "AnnotationsInUse.ToggleUnderlineCommand" } },
       { "type": "Separator" },
-      { "type": "ToolButton", "name": "alignLeft", "text": "Align left", "showText": false, "iconName": "AlignLeft", "toolTip": "Align left", "isChecked": { "bind": "AnnotationsInUse.TextAlignment", "equals": "Left" }, "clicked": { "command": "AnnotationsInUse.SetAlignmentCommand", "parameter": "Left" } },
-      { "type": "ToolButton", "name": "alignCentre", "text": "Align centre", "showText": false, "iconName": "AlignCentre", "toolTip": "Align centre", "isChecked": { "bind": "AnnotationsInUse.TextAlignment", "equals": "Center" }, "clicked": { "command": "AnnotationsInUse.SetAlignmentCommand", "parameter": "Center" } },
-      { "type": "ToolButton", "name": "alignRight", "text": "Align right", "showText": false, "iconName": "AlignRight", "toolTip": "Align right", "isChecked": { "bind": "AnnotationsInUse.TextAlignment", "equals": "Right" }, "clicked": { "command": "AnnotationsInUse.SetAlignmentCommand", "parameter": "Right" } },
+      { "type": "ToolButton", "name": "alignLeft", "text": "Align left", "showText": false, "iconName": "AlignLeft", "toolTip": "Start each line at the left of the text box.", "isChecked": { "bind": "AnnotationsInUse.TextAlignment", "equals": "Left" }, "clicked": { "command": "AnnotationsInUse.SetAlignmentCommand", "parameter": "Left" } },
+      { "type": "ToolButton", "name": "alignCentre", "text": "Align centre", "showText": false, "iconName": "AlignCentre", "toolTip": "Centre each line in the text box.", "isChecked": { "bind": "AnnotationsInUse.TextAlignment", "equals": "Center" }, "clicked": { "command": "AnnotationsInUse.SetAlignmentCommand", "parameter": "Center" } },
+      { "type": "ToolButton", "name": "alignRight", "text": "Align right", "showText": false, "iconName": "AlignRight", "toolTip": "End each line at the right of the text box.", "isChecked": { "bind": "AnnotationsInUse.TextAlignment", "equals": "Right" }, "clicked": { "command": "AnnotationsInUse.SetAlignmentCommand", "parameter": "Right" } },
       { "type": "Separator" },
       {
         "type": "MenuButton",
         "name": "textColor",
         "text": { "bind": "AnnotationsInUse.TextColorName" },
         "iconName": "Text",
+        "toolTip": "Choose the colour of the text you type, or of the text you picked.",
         "children": [
           { "type": "MenuItem", "text": "Black", "swatch": "#000000", "clicked": { "command": "AnnotationsInUse.SetTextColorCommand", "parameter": "Black" } },
           { "type": "MenuItem", "text": "Dark blue", "swatch": "#23324A", "clicked": { "command": "AnnotationsInUse.SetTextColorCommand", "parameter": "Dark blue" } },
@@ -62,6 +53,7 @@
         "name": "spacing",
         "text": "Spacing",
         "iconName": "LineWidth",
+        "toolTip": "Choose the space between lines and between letters.",
         "children": [
           { "type": "MenuItem", "text": "Line Spacing: Single", "clicked": { "command": "AnnotationsInUse.SetLineSpacingCommand", "parameter": "Single" } },
           { "type": "MenuItem", "text": "Line Spacing: Normal", "clicked": { "command": "AnnotationsInUse.SetLineSpacingCommand", "parameter": "Normal" } },
@@ -74,8 +66,8 @@
           { "type": "MenuItem", "text": "Letter Spacing: Wider", "clicked": { "command": "AnnotationsInUse.SetCharacterSpacingCommand", "parameter": "Wider" } }
         ]
       },
-      { "type": "ToolButton", "name": "properties", "text": "Text properties…", "showText": true, "iconName": "TextSize", "clicked": { "command": "AnnotationsInUse.EditTextPropertiesCommand" } },
-      { "type": "ToolButton", "name": "finish", "text": "Finish text", "showText": true, "iconName": "Done", "clicked": { "command": "AnnotationsInUse.FinishTextCommand" } }
+      { "type": "ToolButton", "name": "properties", "text": "Text properties…", "showText": true, "iconName": "TextSize", "toolTip": "Set every text setting with exact numbers, including comb boxes and the wrap width.", "clicked": { "command": "AnnotationsInUse.EditTextPropertiesCommand" } },
+      { "type": "ToolButton", "name": "finish", "text": "Finish text", "showText": true, "iconName": "Done", "toolTip": "Keep the text you are typing. Shortcut: Ctrl+Enter.", "clicked": { "command": "AnnotationsInUse.FinishTextCommand" } }
     ]
   }
 }

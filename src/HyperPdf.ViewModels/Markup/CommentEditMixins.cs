@@ -115,21 +115,6 @@ internal static class CommentEditMixins
             return comments.EditorForChange() is { } editor && comments.Added(annotation.PageIndex, editor.AddReply(annotation.PageIndex, annotation.Index, string.Empty, state));
         }
 
-        /// <summary>Applies the new note text, and records the change.</summary>
-        /// <param name="annotation">The annotation.</param>
-        /// <param name="text">The text typed, or <see langword="null"/> when the question was given up.</param>
-        /// <returns>The completion value.</returns>
-        internal RxVoid NoteEdited(PageAnnotation annotation, string? text)
-        {
-            if (text is not null && !string.Equals(text, annotation.Contents, StringComparison.Ordinal)
-                && comments.EditorForChange()?.SetContents(annotation.PageIndex, annotation.Index, text) == true)
-            {
-                comments.Record(new AnnotationContentsChanged(annotation.PageIndex, annotation.Index, annotation.Contents, text));
-            }
-
-            return RxVoid.Default;
-        }
-
         /// <summary>Adds the reply typed.</summary>
         /// <param name="annotation">The comment.</param>
         /// <param name="text">The reply typed, or <see langword="null"/> when the question was given up.</param>

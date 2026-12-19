@@ -41,7 +41,7 @@ internal static class CharacterMapTables
     /// <param name="codePoint">The character.</param>
     /// <param name="arrays">Where the start codes, deltas and range offsets start.</param>
     /// <returns>The glyph.</returns>
-    internal static ushort SegmentGlyph(ReadOnlySpan<byte> table, int segment, int codePoint, (int Starts, int Deltas, int Ranges) arrays)
+    internal static ushort SegmentGlyph(ReadOnlySpan<byte> table, int segment, int codePoint, SegmentArrays arrays)
     {
         var start = BinaryPrimitives.ReadUInt16BigEndian(table[(arrays.Starts + (segment * CharacterMap.Int16Bytes))..]);
         if (codePoint < start)

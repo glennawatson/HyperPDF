@@ -52,7 +52,8 @@ public sealed class TimestampAuthorityClient : ISignatureTimestamper
     /// <param name="digest">The digest that made the hash.</param>
     /// <returns>
     /// A cold signal giving the DER-encoded token once; unsubscribing stops waiting for the authority. It fails with
-    /// <see cref="CryptographicException"/> when the authority refused the request or answered with something other than a matching token.
+    /// <see cref="CryptographicException"/> when the authority refused the request or answered with something other than a matching token, and with
+    /// <see cref="HttpRequestException"/> when it could not be reached.
     /// </returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IObservable<byte[]> Timestamp(ReadOnlyMemory<byte> hash, SigningDigest digest) =>
@@ -65,6 +66,7 @@ public sealed class TimestampAuthorityClient : ISignatureTimestamper
                 {
                     content.Headers.ContentType = new(PdfTimestampRequest.RequestMediaType);
                     return _api.Stamp(_address.PathAndQuery.TrimStart('/'), content)
+                        .WithHttpFailures()
                         .SwitchMap(response => Signal.Using(() => response, reply => TimestampReplies.ReadToken(reply, request)));
                 });
         });

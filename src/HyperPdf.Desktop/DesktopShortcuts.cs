@@ -23,6 +23,18 @@ public static class DesktopShortcuts
     /// <summary>Gets the action id of going to the match before.</summary>
     public static string FindPrevious { get; } = "edit.findPrevious";
 
+    /// <summary>Gets the action id of typing a page number to go to.</summary>
+    public static string GoToPage { get; } = "go.page";
+
+    /// <summary>Gets the action id of making the text being typed bold, or not.</summary>
+    public static string Bold { get; } = "format.bold";
+
+    /// <summary>Gets the action id of making the text being typed italic, or not.</summary>
+    public static string Italic { get; } = "format.italic";
+
+    /// <summary>Gets the action id of underlining the text being typed, or not.</summary>
+    public static string Underline { get; } = "format.underline";
+
     /// <summary>Makes the key table a window reads, with every key of each action.</summary>
     /// <returns>The table.</returns>
     public static KeyBindingRegistry Create()
@@ -33,6 +45,10 @@ public static class DesktopShortcuts
             KeyAction.ForApp(Redo, "Redo", Category, new KeyChord(Key.Y, KeyModifiers.Control), new KeyChord(Key.Z, KeyModifiers.Control | KeyModifiers.Shift)),
             KeyAction.ForApp(FindNext, "Find Next", Category, new KeyChord(Key.F3, KeyModifiers.None), new KeyChord(Key.G, KeyModifiers.Control)),
             KeyAction.ForApp(FindPrevious, "Find Previous", Category, new KeyChord(Key.F3, KeyModifiers.Shift), new KeyChord(Key.G, KeyModifiers.Control | KeyModifiers.Shift)),
+            KeyAction.ForApp(GoToPage, "Go to Page", Category, new KeyChord(Key.L, KeyModifiers.Control)),
+            KeyAction.ForApp(Bold, "Bold", Category, new KeyChord(Key.B, KeyModifiers.Control)),
+            KeyAction.ForApp(Italic, "Italic", Category, new KeyChord(Key.I, KeyModifiers.Control)),
+            KeyAction.ForApp(Underline, "Underline", Category, new KeyChord(Key.U, KeyModifiers.Control)),
         ]);
         return keys;
     }

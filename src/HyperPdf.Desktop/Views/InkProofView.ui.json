@@ -19,7 +19,7 @@
               { "type": "Button", "name": "update", "text": "Update preview", "clicked": { "command": "UpdatePreviewCommand" } }
             ]
           },
-          { "type": "Label", "name": "status", "text": { "bind": "Status" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "Status" } },
           {
             "type": "DialogButtons",
             "children": [

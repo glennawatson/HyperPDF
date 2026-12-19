@@ -27,7 +27,7 @@ public abstract partial class ProtectionRunViewModel : ReactiveObject, ICopyWind
     private readonly string _sourcePath;
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (ProtectionResult Report, string Path, LocalizedMessage Action)? _resultDescription;
+    private ProtectedCopyReport? _resultDescription;
 
     /// <summary>The resource identity of the displayed StatusText.</summary>
     private LocalizedMessage _localizedStatusText = LocalizedMessage.Literal(string.Empty);
@@ -227,7 +227,7 @@ public abstract partial class ProtectionRunViewModel : ReactiveObject, ICopyWind
         SavedPath = result.Written ? path : null;
         ProgressPercent = result.Written ? FullBar : 0;
         SetStatusText(result.Written ? LocalizedMessage.Get(UiText, "Done. The copy is saved.") : LocalizedMessage.Get(UiText, "The copy could not be made. See the reason below."));
-        _resultDescription = (result, path, action);
+        _resultDescription = new(result, path, action);
         RefreshResultText();
         return RxVoid.Default;
     }

@@ -21,18 +21,19 @@
         "name": "quickFormat",
         "accessibleName": "Text format",
         "children": [
-          { "type": "ToolButton", "name": "larger", "text": "Larger", "showText": false, "iconName": "Increase", "toolTip": "Make the text larger", "clicked": { "command": "AnnotationsInUse.GrowTextCommand" } },
-          { "type": "ToolButton", "name": "smaller", "text": "Smaller", "showText": false, "iconName": "Decrease", "toolTip": "Make the text smaller", "clicked": { "command": "AnnotationsInUse.ShrinkTextCommand" } },
+          { "type": "ToolButton", "name": "larger", "text": "Larger", "showText": false, "iconName": "Increase", "toolTip": "Make the text one point larger.", "clicked": { "command": "AnnotationsInUse.GrowTextCommand" } },
+          { "type": "ToolButton", "name": "smaller", "text": "Smaller", "showText": false, "iconName": "Decrease", "toolTip": "Make the text one point smaller.", "clicked": { "command": "AnnotationsInUse.ShrinkTextCommand" } },
           { "type": "Separator" },
-          { "type": "ToolButton", "name": "bold", "text": "Bold", "showText": false, "iconName": "Bold", "toolTip": "Bold", "isChecked": { "bind": "AnnotationsInUse.IsBold" }, "clicked": { "command": "AnnotationsInUse.ToggleBoldCommand" } },
-          { "type": "ToolButton", "name": "italic", "text": "Italic", "showText": false, "iconName": "Italic", "toolTip": "Italic", "isChecked": { "bind": "AnnotationsInUse.IsItalic" }, "clicked": { "command": "AnnotationsInUse.ToggleItalicCommand" } },
-          { "type": "ToolButton", "name": "underline", "text": "Underline", "showText": false, "iconName": "Underline", "toolTip": "Underline", "isChecked": { "bind": "AnnotationsInUse.IsUnderline" }, "clicked": { "command": "AnnotationsInUse.ToggleUnderlineCommand" } },
+          { "type": "ToolButton", "name": "bold", "text": "Bold", "showText": false, "iconName": "Bold", "toolTip": "Make the text bold, or not. Shortcut: Ctrl+B while typing.", "isChecked": { "bind": "AnnotationsInUse.IsBold" }, "clicked": { "command": "AnnotationsInUse.ToggleBoldCommand" } },
+          { "type": "ToolButton", "name": "italic", "text": "Italic", "showText": false, "iconName": "Italic", "toolTip": "Make the text italic, or not. Shortcut: Ctrl+I while typing.", "isChecked": { "bind": "AnnotationsInUse.IsItalic" }, "clicked": { "command": "AnnotationsInUse.ToggleItalicCommand" } },
+          { "type": "ToolButton", "name": "underline", "text": "Underline", "showText": false, "iconName": "Underline", "toolTip": "Underline the text, or not. Shortcut: Ctrl+U while typing.", "isChecked": { "bind": "AnnotationsInUse.IsUnderline" }, "clicked": { "command": "AnnotationsInUse.ToggleUnderlineCommand" } },
           { "type": "Separator" },
           {
             "type": "MenuButton",
             "name": "textColor",
             "text": { "bind": "AnnotationsInUse.TextColorName" },
             "iconName": "Text",
+            "toolTip": "Choose the colour of the text you type, or of the text you picked.",
             "children": [
               { "type": "MenuItem", "text": "Black", "swatch": "#000000", "clicked": { "command": "AnnotationsInUse.SetTextColorCommand", "parameter": "Black" } },
               { "type": "MenuItem", "text": "Dark blue", "swatch": "#23324A", "clicked": { "command": "AnnotationsInUse.SetTextColorCommand", "parameter": "Dark blue" } },
@@ -43,11 +44,11 @@
           }
         ]
       },
-      { "type": "TextField", "name": "editor", "accessibleName": "Text on the page", "kind": "multiLine", "rows": 4, "placeholder": "Type the text to write on the page", "text": { "bind": "AnnotationsInUse.EditingText", "mode": "twoWay" } },
+      { "type": "TextField", "name": "editor", "accessibleName": "Text on the page", "kind": "multiLine", "rows": 4, "placeholder": "Type the text to write on the page", "text": { "bind": "AnnotationsInUse.EditingText", "mode": "twoWay" }, "toolTip": "Type here. Enter starts a new line, a click elsewhere keeps the text and Escape cancels. Shortcut: Ctrl+Enter" },
       {
         "type": "WrapPanel",
         "children": [
-          { "type": "Button", "name": "done", "text": "Done", "isDefault": true, "clicked": { "command": "AnnotationsInUse.FinishTextCommand" } },
+          { "type": "Button", "name": "done", "text": "Done", "toolTip": "Keep the text you are typing. Shortcut: Ctrl+Enter.", "isDefault": true, "clicked": { "command": "AnnotationsInUse.FinishTextCommand" } },
           { "type": "Button", "name": "cancel", "text": "Cancel", "clicked": { "command": "AnnotationsInUse.DropTextCommand" } }
         ]
       },

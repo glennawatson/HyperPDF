@@ -21,19 +21,16 @@ namespace HyperPdf.ViewModels.Signing;
 /// A tab's digital signatures. Signatures are only checked when the user asks, because checking trust may look up
 /// certificate revocation online; the check runs off the UI thread.
 /// </summary>
+/// <param name="owner">The owning tab.</param>
+/// <param name="services">The application services.</param>
 [DebuggerDisplay("SignaturesViewModel: {SignatureCount} signatures")]
-public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationChildren
+public sealed partial class SignaturesViewModel(DocumentTabViewModel owner, AppServices services) : ReactiveObject, ILocalisationChildren
 {
     /// <summary>The owning tab.</summary>
-    private readonly DocumentTabViewModel _owner;
+    private readonly DocumentTabViewModel _owner = owner;
 
     /// <summary>The application services.</summary>
-    private readonly AppServices _services;
-
-    /// <summary>Initializes a new instance of the <see cref="SignaturesViewModel"/> class.</summary>
-    /// <param name="owner">The owning tab.</param>
-    /// <param name="services">The application services.</param>
-    public SignaturesViewModel(DocumentTabViewModel owner, AppServices services) => (_owner, _services) = (owner, services);
+    private readonly AppServices _services = services;
 
     /// <summary>Gets the interaction showing the "Sign with Certificate" window; the output says whether to sign.</summary>
     public Interaction<CertificateSignViewModel, bool> CertificateSignInteraction { get; } = new();

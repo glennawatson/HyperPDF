@@ -19,7 +19,7 @@
         "children": [
           { "type": "Label", "name": "progressText", "text": { "bind": "ProgressText" } },
           { "type": "ProgressBar", "name": "progress", "width": 160, "value": { "bind": "Progress" } },
-          { "type": "ToolButton", "name": "stop", "text": "Stop", "showText": true, "iconName": "Stop", "clicked": { "command": "StopCommand" } }
+          { "type": "ToolButton", "name": "stop", "text": "Stop", "showText": true, "iconName": "Stop", "toolTip": "Stop finding the words in scanned pages.", "clicked": { "command": "StopCommand" } }
         ]
       },
       {
@@ -28,12 +28,12 @@
         "isVisible": { "bind": "IsLanguageBarOpen" },
         "children": [
           { "type": "Label", "name": "languageBarText", "text": { "bind": "LanguageBarText" } },
-          { "type": "ComboBox", "name": "language", "toolTip": "Language", "items": { "bind": "LanguageNames", "mode": "oneTime" }, "selectedIndex": { "bind": "LanguageIndex", "mode": "twoWay" } },
-          { "type": "ToolButton", "name": "confirmLanguage", "text": { "bind": "LanguageActionText" }, "showText": true, "iconName": "Done", "clicked": { "command": "ConfirmLanguageCommand" } },
+          { "type": "ComboBox", "name": "language", "toolTip": "Choose the language the scanned pages are written in.", "items": { "bind": "LanguageNames", "mode": "oneTime" }, "selectedIndex": { "bind": "LanguageIndex", "mode": "twoWay" } },
+          { "type": "ToolButton", "name": "confirmLanguage", "text": { "bind": "LanguageActionText" }, "showText": true, "iconName": "Done", "toolTip": "Find the words in this document in the chosen language. A language not on this computer downloads first and stays for next time.", "clicked": { "command": "ConfirmLanguageCommand" } },
           { "type": "ProgressBar", "name": "download", "width": 160, "isVisible": { "bind": "IsDownloading" }, "value": { "bind": "DownloadProgress" } },
           { "type": "ToolButton", "name": "manageLanguages", "text": "Manage languages…", "showText": true, "iconName": "Choose", "clicked": { "command": "ManageLanguagesCommand" } },
           { "type": "Spacer", "grow": 1 },
-          { "type": "ToolButton", "name": "closeLanguageBar", "text": "Close", "showText": false, "iconName": "Close", "toolTip": "Close", "clicked": { "command": "CloseLanguageBarCommand" } }
+          { "type": "ToolButton", "name": "closeLanguageBar", "text": "Close", "showText": false, "iconName": "Close", "toolTip": "Hide this bar. Nothing on the pages has been changed, and any download in progress stops.", "clicked": { "command": "CloseLanguageBarCommand" } }
         ]
       }
     ]

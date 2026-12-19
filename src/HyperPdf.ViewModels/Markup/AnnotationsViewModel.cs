@@ -68,17 +68,11 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     /// <summary>The thick line width in points.</summary>
     private const float ThickLine = 4;
 
-    /// <summary>The small text size in points.</summary>
-    private const float SmallText = 10;
+    /// <summary>How close two text sizes are when the size box, which has one decimal, shows them as the same.</summary>
+    private const float SizeTolerance = 0.05F;
 
     /// <summary>The medium text size in points, the default.</summary>
     private const float MediumText = 12;
-
-    /// <summary>The large text size in points.</summary>
-    private const float LargeText = 16;
-
-    /// <summary>The extra large text size in points.</summary>
-    private const float ExtraLargeText = 24;
 
     /// <summary>The step the size buttons change text by, in points.</summary>
     private const float SizeStep = 1;
@@ -126,17 +120,8 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
         Subscriptions.Add(this.LoadFontFamilies().SubscribeSafe(static _ => { }, ErrorTrace.Write));
     }
 
-    /// <summary>Gets the stamps offered, in menu order.</summary>
-    public static string[] Stamps { get; } = ["APPROVED", "REVIEWED", "DRAFT", "CONFIDENTIAL", "FINAL", "NOT APPROVED"];
-
     /// <summary>Gets the line widths offered, by name, in menu order.</summary>
     public static AnnotationValueOption[] LineWidths { get; } = [new("Thin", ThinLine), new("Medium", MediumLine), new("Thick", ThickLine)];
-
-    /// <summary>Gets the text sizes offered, by name, in menu order.</summary>
-    public static AnnotationValueOption[] FontSizes { get; } = [new("Small", SmallText), new("Medium", MediumText), new("Large", LargeText), new("Extra large", ExtraLargeText)];
-
-    /// <summary>Gets the author filter choice that shows everyone's comments.</summary>
-    public static string Everyone => EveryoneName;
 
     /// <summary>Gets the type filter choices; the index is <see cref="FilterType"/>.</summary>
     public static IReadOnlyList<string> TypeFilterOptions { get; } = UiText.CreateChoices(
@@ -165,9 +150,6 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets the choices for filtering a note's latest review status.</summary>
     public static IReadOnlyList<string> ReviewFilterOptions { get; } = UiText.CreateChoices(
         ["Any review status", "No review status", "Accepted", "Rejected", "Cancelled", "Completed"]);
-
-    /// <summary>Gets the text sizes offered in the size box, in points.</summary>
-    public static float[] TextSizes { get; } = [6, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72];
 
     /// <summary>Gets the text colours offered, by name.</summary>
     public static TextColorOption[] TextColors { get; } =
@@ -203,85 +185,8 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     public partial PageChange LastPageChange { get; private set; }
 
     /// <summary>Gets or sets the active tool.</summary>
-    [Reactive(
-        nameof(IsSelectTool),
-        nameof(IsHighlightTool),
-        nameof(IsUnderlineTool),
-        nameof(IsStrikeOutTool),
-        nameof(IsDrawTool),
-        nameof(IsNoteTool),
-        nameof(IsTextTool),
-        nameof(IsCaretTool),
-        nameof(IsFreehandHighlightTool),
-        nameof(ShapeLabel),
-        nameof(StampButtonLabel))]
+    [Reactive(nameof(StampButtonLabel))]
     public partial AnnotationTool Tool { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether the select tool is active.</summary>
-    public bool IsSelectTool
-    {
-        get => Tool == AnnotationTool.Select;
-        set => SelectTool(value, AnnotationTool.Select);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the highlight tool is active.</summary>
-    public bool IsHighlightTool
-    {
-        get => Tool == AnnotationTool.Highlight;
-        set => SelectTool(value, AnnotationTool.Highlight);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the underline tool is active.</summary>
-    public bool IsUnderlineTool
-    {
-        get => Tool == AnnotationTool.Underline;
-        set => SelectTool(value, AnnotationTool.Underline);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the strikeout tool is active.</summary>
-    public bool IsStrikeOutTool
-    {
-        get => Tool == AnnotationTool.StrikeOut;
-        set => SelectTool(value, AnnotationTool.StrikeOut);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the draw tool is active.</summary>
-    public bool IsDrawTool
-    {
-        get => Tool == AnnotationTool.Draw;
-        set => SelectTool(value, AnnotationTool.Draw);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the note tool is active.</summary>
-    public bool IsNoteTool
-    {
-        get => Tool == AnnotationTool.Note;
-        set => SelectTool(value, AnnotationTool.Note);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the text tool is active.</summary>
-    public bool IsTextTool
-    {
-        get => Tool == AnnotationTool.Text;
-        set => SelectTool(value, AnnotationTool.Text);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the caret tool is active.</summary>
-    public bool IsCaretTool
-    {
-        get => Tool == AnnotationTool.Caret;
-        set => SelectTool(value, AnnotationTool.Caret);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the freehand highlighter tool is active.</summary>
-    public bool IsFreehandHighlightTool
-    {
-        get => Tool == AnnotationTool.FreehandHighlight;
-        set => SelectTool(value, AnnotationTool.FreehandHighlight);
-    }
-
-    /// <summary>Gets the shape button's label: the shape being drawn, or "Shape".</summary>
-    public string ShapeLabel => (AnnotationToolKinds.GetShapeKind(Tool) ?? AnnotationToolKinds.GetPolygonKind(Tool)) is { } kind ? AnnotationNames.Get(kind) : UiText.Get("Shape");
 
     /// <summary>Gets or sets the word on the stamp placed by the stamp tool.</summary>
     [Reactive(nameof(StampButtonLabel))]
@@ -305,11 +210,25 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     public string LineWidthName => UiText.Format("Line: {0}", CommentChoiceNames.NameOf(LineWidths, LineWidth));
 
     /// <summary>Gets or sets the text size of new text boxes and callouts, in points.</summary>
-    [Reactive(nameof(FontSizeName), nameof(CurrentTextFormat))]
+    [Reactive(nameof(TextPoints), nameof(CurrentTextFormat))]
     public partial float FontSize { get; set; } = MediumText;
 
-    /// <summary>Gets the text size's name, shown on its button.</summary>
-    public string FontSizeName => UiText.Format("Text: {0}", CommentChoiceNames.NameOf(FontSizes, FontSize));
+    /// <summary>Gets or sets the size of new and picked text as the size box shows it, in points.</summary>
+    public double TextPoints
+    {
+        get => FontSize;
+        set
+        {
+            var size = (float)Math.Clamp(value, TextFormat.MinFontSize, TextFormat.MaxFontSize);
+            if (Math.Abs(size - FontSize) < SizeTolerance)
+            {
+                return;
+            }
+
+            FontSize = size;
+            _ = Selected is { } selected && this.Resize(selected, size);
+        }
+    }
 
     /// <summary>Gets the annotation picked with the select tool, outlined on the page.</summary>
     [Reactive]
@@ -394,10 +313,6 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     [Reactive]
     public partial int SortOrder { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether the list's filters and sort order are shown.</summary>
-    [Reactive]
-    public partial bool ShowFilters { get; set; }
-
     /// <summary>Gets a value indicating whether the document was read and has no annotations to list.</summary>
     [Reactive]
     public partial bool HasNoItems { get; internal set; }
@@ -420,7 +335,7 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     public Interaction<TextPropertiesViewModel, bool> TextPropertiesInteraction { get; } = new();
 
     /// <summary>Gets or sets the font family of new and picked text.</summary>
-    [Reactive(nameof(CurrentTextFormat))]
+    [Reactive(nameof(FontFamilyIndex), nameof(CurrentTextFormat))]
     public partial string FontFamily { get; set; } = StandardFontFamilies.Sans;
 
     /// <summary>Gets or sets a value indicating whether text is bold.</summary>
@@ -456,8 +371,21 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     public partial uint TextColor { get; set; } = Black;
 
     /// <summary>Gets the families text can be written in: the built in three, then installed fonts once they are read.</summary>
-    [Reactive]
+    [Reactive(nameof(FontFamilyIndex))]
     public partial string[] FontFamilies { get; internal set; } = StandardFontFamilies.All;
+
+    /// <summary>Gets or sets the place of the font family in <see cref="FontFamilies"/>, or -1 when it is not one of them.</summary>
+    public int FontFamilyIndex
+    {
+        get => Array.IndexOf(FontFamilies, FontFamily);
+        set
+        {
+            if ((uint)value < (uint)FontFamilies.Length)
+            {
+                FontFamily = FontFamilies[value];
+            }
+        }
+    }
 
     /// <summary>Gets the text being typed on the page, or <see langword="null"/>.</summary>
     [Reactive(nameof(IsEditingText))]
@@ -717,20 +645,6 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
         this.Record(new AnnotationDeleted(annotation.PageIndex, annotation.Index));
     }
 
-    /// <summary>Asks for new note text for an annotation.</summary>
-    /// <param name="annotation">The annotation.</param>
-    /// <returns>A cold signal that ends once the note is changed or the question was given up.</returns>
-    public IObservable<RxVoid> EditNote(PageAnnotation? annotation) =>
-        annotation is null
-            ? Signal.Return(RxVoid.Default)
-            : PromptInteraction.Handle(new(
-                LocalizedMessage.Get(UiText, "Edit Note"),
-                LocalizedMessage.Get(UiText, "Note"),
-                annotation.Contents,
-                LocalizedMessage.Get(UiText, "Save Note"),
-                true)).ToSignal()
-                .Select(text => this.NoteEdited(annotation, text));
-
     /// <summary>Asks for a reply to a comment and adds it.</summary>
     /// <param name="annotation">The comment.</param>
     /// <returns>A cold signal that ends once the reply is added or the question was given up.</returns>
@@ -776,30 +690,13 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     /// <inheritdoc/>
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
-        this.RaisePropertyChanged(nameof(ShapeLabel));
         this.RaisePropertyChanged(nameof(StampButtonLabel));
         this.RaisePropertyChanged(nameof(LineWidthName));
-        this.RaisePropertyChanged(nameof(FontSizeName));
         this.RefreshAuthorCaption();
         this.RaisePropertyChanged(nameof(TextColorName));
         this.RaisePropertyChanged(nameof(SpacingName));
         LocalisationRefresh.RefreshCore(Items, visited);
         LocalisationRefresh.RefreshCore(Owner, visited);
-    }
-
-    /// <summary>Turns a tool on, or back to selecting when it is turned off.</summary>
-    /// <param name="on">Whether the tool is being turned on.</param>
-    /// <param name="tool">The tool.</param>
-    private void SelectTool(bool on, AnnotationTool tool)
-    {
-        if (on)
-        {
-            Tool = tool;
-        }
-        else if (Tool == tool)
-        {
-            Tool = AnnotationTool.Select;
-        }
     }
 
     /// <summary>Chooses a tool, or goes back to selecting when it is already the active one.</summary>
@@ -895,20 +792,6 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private bool MarkSelection(MarkSelectionRequest request) => this.MarkText(request.Kind, request.Lines, request.Color);
 
-    /// <summary>Asks for a note and adds it where the page was clicked.</summary>
-    /// <param name="location">The page and point.</param>
-    /// <returns>A signal that ends once the note is added or the question was given up.</returns>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<RxVoid> AddNoteHere(PageLocation location) => this.AddNote(location.Page, location.Point);
-
-    /// <summary>Asks for text and writes it where the page was clicked.</summary>
-    /// <param name="location">The page and point.</param>
-    /// <returns>A signal that ends once the text is added or the question was given up.</returns>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<RxVoid> AddTextHere(PageLocation location) => this.AddText(location.Page, location.Point);
-
     /// <summary>Scrolls to an annotation and picks it.</summary>
     /// <param name="item">The sidebar item.</param>
     [ReactiveCommand]
@@ -971,13 +854,6 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Delete(AnnotationItemViewModel? item) => Delete(item?.Annotation ?? Selected);
 
-    /// <summary>Edits an annotation's note; null edits the selected one.</summary>
-    /// <param name="item">The sidebar item.</param>
-    /// <returns>A signal that ends once the note is changed or the question was given up.</returns>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<RxVoid> EditNote(AnnotationItemViewModel? item) => EditNote(item?.Annotation ?? Selected);
-
     /// <summary>Asks for a reply to an annotation; null replies to the selected one.</summary>
     /// <param name="item">The sidebar item.</param>
     /// <returns>A signal that ends once the reply is added or the question was given up.</returns>
@@ -1036,24 +912,6 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
 
             LineWidth = width;
             _ = Selected is { } selected && this.Restyle(selected, width);
-            return;
-        }
-    }
-
-    /// <summary>Chooses a text size by its name, such as "Large", and gives it to the picked text box or callout.</summary>
-    /// <param name="name">The name.</param>
-    [ReactiveCommand]
-    private void SetFontSize(string name)
-    {
-        foreach (var (sizeName, size) in FontSizes)
-        {
-            if (!string.Equals(sizeName, name, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            FontSize = size;
-            _ = Selected is { } selected && this.Resize(selected, size);
             return;
         }
     }

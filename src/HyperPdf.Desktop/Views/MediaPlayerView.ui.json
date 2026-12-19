@@ -13,25 +13,26 @@
             "type": "ImageView",
             "name": "picture",
             "height": 360,
+            "grow": 1,
             "description": "The video playing",
             "isVisible": { "bind": "HasPicture" },
             "frames": { "bind": "Frames", "mode": "oneTime" },
             "frameVersion": { "bind": "FrameVersion" }
           },
-          { "type": "Label", "name": "caption", "text": { "bind": "Caption" }, "isVisible": { "bind": "Caption", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
-          { "type": "Slider", "name": "position", "minimum": 0, "maximum": { "bind": "DurationSeconds" }, "value": { "bind": "PositionSeconds" }, "valueChanged": { "command": "SeekToCommand" } },
-          { "type": "Label", "name": "clock", "text": { "bind": "Clock" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "caption", "text": { "bind": "Caption" }, "isVisible": { "bind": "Caption", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "Slider", "name": "position", "toolTip": "Drag to move to another place in the sound or video. With the keyboard, the arrow keys move five seconds and Page Up or Page Down move thirty.", "minimum": 0, "maximum": { "bind": "DurationSeconds" }, "value": { "bind": "PositionSeconds" }, "valueChanged": { "command": "SeekToCommand" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "clock", "text": { "bind": "Clock" } },
           {
             "type": "Row",
             "children": [
-              { "type": "Button", "name": "skipBack", "text": "Back 10 seconds", "clicked": { "command": "SkipBackCommand" } },
-              { "type": "Button", "name": "play", "text": "Play", "isDefault": true, "clicked": { "command": "PlayCommand" } },
-              { "type": "Button", "name": "pause", "text": "Pause", "clicked": { "command": "PauseCommand" } },
-              { "type": "Button", "name": "stop", "text": "Stop", "clicked": { "command": "StopCommand" } },
-              { "type": "Button", "name": "skipForward", "text": "Forward 10 seconds", "clicked": { "command": "SkipForwardCommand" } }
+              { "type": "Button", "name": "skipBack", "text": "Back 10 seconds", "toolTip": "Go back ten seconds.", "clicked": { "command": "SkipBackCommand" } },
+              { "type": "Button", "name": "play", "text": "Play", "toolTip": "Play the chosen sound or video here. It starts only when you press this.", "isDefault": true, "clicked": { "command": "PlayCommand" } },
+              { "type": "Button", "name": "pause", "text": "Pause", "toolTip": "Pause the sound or video where it is.", "clicked": { "command": "PauseCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "toolTip": "Stop the sound or video and go back to the start.", "clicked": { "command": "StopCommand" } },
+              { "type": "Button", "name": "skipForward", "text": "Forward 10 seconds", "toolTip": "Go forward ten seconds.", "clicked": { "command": "SkipForwardCommand" } }
             ]
           },
-          { "type": "Label", "name": "status", "text": { "bind": "Status" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "Status" } },
           {
             "type": "DialogButtons",
             "children": [

@@ -161,8 +161,8 @@
             "message": "This file has changed on disk.",
             "isVisible": { "bind": "HasPendingReload" },
             "children": [
-              { "type": "Button", "name": "reload", "text": "Reload", "clicked": { "command": "ReloadCommand" } },
-              { "type": "Button", "name": "keepVersion", "text": "Keep this version", "clicked": { "command": "DismissReloadCommand" } }
+              { "type": "Button", "name": "reload", "text": "Reload", "toolTip": "Load the changed file from the disk.", "clicked": { "command": "ReloadCommand" } },
+              { "type": "Button", "name": "keepVersion", "text": "Keep this version", "toolTip": "Keep what is on screen now and hide this message.", "clicked": { "command": "DismissReloadCommand" } }
             ]
           },
           {
@@ -253,6 +253,7 @@
                     "header": "Bookmarks",
                     "iconName": "Outline",
                     "showText": false,
+                    "toolTip": "Show the document's headings. Choose one to go to it.",
                     "padding": 0,
                     "spacing": 0,
                     "children": [
@@ -260,14 +261,14 @@
                         "type": "ToolBar",
                         "name": "outlineTools",
                         "children": [
-                          { "type": "ToolButton", "name": "addBookmark", "text": "Add a bookmark here", "showText": false, "iconName": "Add", "toolTip": "Add a bookmark here", "clicked": { "command": "OutlineEditing.AddCommand" } },
-                          { "type": "ToolButton", "name": "renameBookmark", "text": "Rename the bookmark", "showText": false, "iconName": "Text", "toolTip": "Rename the bookmark", "clicked": { "command": "OutlineEditing.RenameCommand" } },
-                          { "type": "ToolButton", "name": "removeBookmark", "text": "Remove the bookmark", "showText": false, "iconName": "Close", "toolTip": "Remove the bookmark", "clicked": { "command": "OutlineEditing.RemoveCommand" } },
+                          { "type": "ToolButton", "name": "addBookmark", "text": "Add a bookmark here", "showText": false, "iconName": "Add", "toolTip": "Add a bookmark that goes to the page you are on. It goes below the chosen bookmark, or at the top when none is chosen.", "clicked": { "command": "OutlineEditing.AddCommand" } },
+                          { "type": "ToolButton", "name": "renameBookmark", "text": "Rename the bookmark", "showText": false, "iconName": "Text", "toolTip": "Change the title of the chosen bookmark.", "clicked": { "command": "OutlineEditing.RenameCommand" } },
+                          { "type": "ToolButton", "name": "removeBookmark", "text": "Remove the bookmark", "showText": false, "iconName": "Close", "toolTip": "Remove the chosen bookmark and the bookmarks below it. Undo puts them back.", "clicked": { "command": "OutlineEditing.RemoveCommand" } },
                           { "type": "Separator" },
-                          { "type": "ToolButton", "name": "bookmarkUp", "text": "Move up", "showText": false, "iconName": "PageUp", "toolTip": "Move up", "clicked": { "command": "OutlineEditing.MoveUpCommand" } },
-                          { "type": "ToolButton", "name": "bookmarkDown", "text": "Move down", "showText": false, "iconName": "PageDown", "toolTip": "Move down", "clicked": { "command": "OutlineEditing.MoveDownCommand" } },
-                          { "type": "ToolButton", "name": "bookmarkIn", "text": "Move in", "showText": false, "iconName": "Indent", "toolTip": "Put it inside the one above", "clicked": { "command": "OutlineEditing.IndentCommand" } },
-                          { "type": "ToolButton", "name": "bookmarkOut", "text": "Move out", "showText": false, "iconName": "Outdent", "toolTip": "Bring it out one level", "clicked": { "command": "OutlineEditing.OutdentCommand" } }
+                          { "type": "ToolButton", "name": "bookmarkUp", "text": "Move up", "showText": false, "iconName": "PageUp", "toolTip": "Move the chosen bookmark above the one before it.", "clicked": { "command": "OutlineEditing.MoveUpCommand" } },
+                          { "type": "ToolButton", "name": "bookmarkDown", "text": "Move down", "showText": false, "iconName": "PageDown", "toolTip": "Move the chosen bookmark below the one after it.", "clicked": { "command": "OutlineEditing.MoveDownCommand" } },
+                          { "type": "ToolButton", "name": "bookmarkIn", "text": "Move in", "showText": false, "iconName": "Indent", "toolTip": "Make the chosen bookmark a child of the bookmark above it.", "clicked": { "command": "OutlineEditing.IndentCommand" } },
+                          { "type": "ToolButton", "name": "bookmarkOut", "text": "Move out", "showText": false, "iconName": "Outdent", "toolTip": "Move the chosen bookmark out of its parent, to just after the parent.", "clicked": { "command": "OutlineEditing.OutdentCommand" } }
                         ]
                       },
                       { "type": "Row", "padding": 6, "isVisible": { "bind": "HasOutline", "invert": true }, "children": [ { "type": "Label", "kind": "hint", "text": "This document has no bookmarks." } ] },
@@ -280,6 +281,7 @@
                     "header": "Search",
                     "iconName": "Search",
                     "showText": false,
+                    "toolTip": "Show every place your search found. Choose one to go to it.",
                     "padding": 0,
                     "spacing": 0,
                     "children": [
@@ -287,7 +289,7 @@
                         "type": "ToolBar",
                         "name": "searchTools",
                         "children": [
-                          { "type": "TextField", "name": "searchQuery", "grow": 1, "kind": "search", "placeholder": "Find in this document", "text": { "bind": "Search.Query", "mode": "twoWay" } },
+                          { "type": "TextField", "name": "searchQuery", "grow": 1, "kind": "search", "placeholder": "Find in this document", "text": { "bind": "Search.Query", "mode": "twoWay" }, "toolTip": "Type the words to find. Press Enter for the next result or Shift+Enter for the one before." },
                           { "type": "ToolButton", "name": "searchOptions", "text": "Search options", "showText": false, "iconName": "Filter", "toolTip": "Choose what the search matches and where it looks", "clicked": { "command": "Search.ShowOptionsCommand" } }
                         ]
                       },
@@ -309,6 +311,7 @@
                     "header": "Comments",
                     "iconName": "Annotations",
                     "showText": false,
+                    "toolTip": "Show the highlights, notes and other annotations in this document.",
                     "padding": 0,
                     "spacing": 0,
                     "children": [
@@ -316,7 +319,7 @@
                         "type": "ToolBar",
                         "name": "commentTools",
                         "children": [
-                          { "type": "TextField", "name": "commentFilter", "grow": 1, "kind": "search", "placeholder": "Filter comments", "text": { "bind": "Annotations.FilterText", "mode": "twoWay" } },
+                          { "type": "TextField", "name": "commentFilter", "grow": 1, "kind": "search", "placeholder": "Filter comments", "text": { "bind": "Annotations.FilterText", "mode": "twoWay" }, "toolTip": "Type words to show only the comments that contain them." },
                           { "type": "ToolButton", "name": "commentOptions", "text": "Filter and sort", "showText": false, "iconName": "Filter", "toolTip": "Filter and sort the comments", "clicked": { "command": "Annotations.ShowFilterCommand" } }
                         ]
                       },
@@ -338,6 +341,7 @@
                     "header": "Attachments",
                     "iconName": "Attachment",
                     "showText": false,
+                    "toolTip": "Show the files attached to this document.",
                     "padding": 0,
                     "spacing": 0,
                     "children": [
@@ -345,8 +349,8 @@
                         "type": "ToolBar",
                         "name": "attachmentTools",
                         "children": [
-                          { "type": "ToolButton", "name": "openAttachment", "text": "Open", "showText": true, "iconName": "Open", "clicked": { "command": "Attachments.OpenSelectedCommand" } },
-                          { "type": "ToolButton", "name": "saveAttachment", "text": "Save a copy", "showText": false, "iconName": "Save", "toolTip": "Save a copy", "clicked": { "command": "Attachments.SaveCommand" } },
+                          { "type": "ToolButton", "name": "openAttachment", "text": "Open", "showText": true, "iconName": "Open", "toolTip": "Open the chosen attached file. A PDF opens in a new tab; other files open in their own app after you agree. Programs are never started.", "clicked": { "command": "Attachments.OpenSelectedCommand" } },
+                          { "type": "ToolButton", "name": "saveAttachment", "text": "Save a copy", "showText": false, "iconName": "Save", "toolTip": "Save the chosen attachment as a file.", "clicked": { "command": "Attachments.SaveCommand" } },
                           { "type": "ToolButton", "name": "attachFiles", "text": "Attach files", "showText": false, "iconName": "Add", "toolTip": "Attach files", "clicked": { "command": "Attachments.AttachFilesCommand" } },
                           { "type": "ToolButton", "name": "removeAttachment", "text": "Take it out", "showText": false, "iconName": "Close", "toolTip": "Take it out of the document", "clicked": { "command": "Attachments.RemoveSelectedCommand" } }
                         ]
@@ -363,6 +367,7 @@
                     "isVisible": { "bind": "Layers.HasLayers" },
                     "iconName": "Layers",
                     "showText": false,
+                    "toolTip": "Show the document's layers so you can hide or show them.",
                     "padding": 0,
                     "spacing": 0,
                     "children": [
@@ -370,12 +375,12 @@
                         "type": "ToolBar",
                         "name": "layerTools",
                         "children": [
-                          { "type": "ToolButton", "name": "toggleLayer", "text": "Show or hide", "showText": true, "iconName": "Layers", "clicked": { "command": "Layers.ToggleLayerCommand", "parameter": { "bind": "Layers.SelectedLayer" } } },
+                          { "type": "ToolButton", "name": "toggleLayer", "text": "Show or hide", "showText": true, "iconName": "Layers", "toolTip": "Show or hide this layer on screen. The file does not change.", "clicked": { "command": "Layers.ToggleLayerCommand", "parameter": { "bind": "Layers.SelectedLayer" } } },
                           { "type": "ToolButton", "name": "onlyLayer", "text": "Show only this", "showText": false, "iconName": "Focus", "toolTip": "Show only this layer", "clicked": { "command": "Layers.ShowOnlyCommand", "parameter": { "bind": "Layers.SelectedLayer" } } },
-                          { "type": "ToolButton", "name": "resetLayers", "text": "Reset", "showText": false, "iconName": "Undo", "toolTip": "Show every layer as the document sets it", "clicked": { "command": "Layers.ResetCommand" } }
+                          { "type": "ToolButton", "name": "resetLayers", "text": "Reset", "showText": false, "iconName": "Undo", "toolTip": "Put every layer back to how the file sets it. The file does not change.", "clicked": { "command": "Layers.ResetCommand" } }
                         ]
                       },
-                      { "type": "ComboBox", "name": "layerConfiguration", "toolTip": "Layer set", "items": { "bind": "Layers.ConfigurationNames" }, "selectedIndex": { "bind": "Layers.SelectedConfigurationIndex", "mode": "twoWay" }, "isVisible": { "bind": "Layers.HasConfigurations" } },
+                      { "type": "ComboBox", "name": "layerConfiguration", "toolTip": "Choose one of the layer arrangements the file offers. This sets every layer to that arrangement.", "items": { "bind": "Layers.ConfigurationNames" }, "selectedIndex": { "bind": "Layers.SelectedConfigurationIndex", "mode": "twoWay" }, "isVisible": { "bind": "Layers.HasConfigurations" } },
                       { "type": "TreeView", "name": "layers", "accessibleName": "Layers", "grow": 1, "itemTree": { "bind": "Layers.Items", "text": "SpokenName", "children": "Children", "selected": "Layers.SelectedLayer" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }
                     ]
                   },
@@ -385,6 +390,7 @@
                     "header": "Tags",
                     "iconName": "Tags",
                     "showText": false,
+                    "toolTip": "Show the tags that tell a screen reader how this document reads, and fix them.",
                     "padding": 0,
                     "spacing": 0,
                     "children": [
@@ -392,14 +398,14 @@
                         "type": "ToolBar",
                         "name": "tagTools",
                         "children": [
-                          { "type": "ToolButton", "name": "checkTags", "text": "Check", "showText": true, "iconName": "Done", "toolTip": "Check the accessibility tags", "clicked": { "command": "Tags.CheckCommand" } },
+                          { "type": "ToolButton", "name": "checkTags", "text": "Check", "showText": true, "iconName": "Done", "toolTip": "Look for things a screen reader would struggle with, such as a picture with no description.", "clicked": { "command": "Tags.CheckCommand" } },
                           { "type": "ToolButton", "name": "editTag", "text": "Edit the tag", "showText": false, "iconName": "Text", "toolTip": "Edit the tag", "clicked": { "command": "Tags.EditCommand" } },
-                          { "type": "ToolButton", "name": "removeTag", "text": "Remove the tag", "showText": false, "iconName": "Close", "toolTip": "Remove the tag", "clicked": { "command": "Tags.RemoveCommand" } },
+                          { "type": "ToolButton", "name": "removeTag", "text": "Remove the tag", "showText": false, "iconName": "Close", "toolTip": "Remove the chosen tag when it holds no page content. The tags inside it stay. Undo puts it back.", "clicked": { "command": "Tags.RemoveCommand" } },
                           { "type": "Separator" },
-                          { "type": "ToolButton", "name": "tagUp", "text": "Move up", "showText": false, "iconName": "PageUp", "toolTip": "Move up", "clicked": { "command": "Tags.MoveUpCommand" } },
-                          { "type": "ToolButton", "name": "tagDown", "text": "Move down", "showText": false, "iconName": "PageDown", "toolTip": "Move down", "clicked": { "command": "Tags.MoveDownCommand" } },
-                          { "type": "ToolButton", "name": "tagIn", "text": "Move in", "showText": false, "iconName": "Indent", "toolTip": "Put it inside the one above", "clicked": { "command": "Tags.NestCommand" } },
-                          { "type": "ToolButton", "name": "tagOut", "text": "Move out", "showText": false, "iconName": "Outdent", "toolTip": "Bring it out one level", "clicked": { "command": "Tags.UnnestCommand" } }
+                          { "type": "ToolButton", "name": "tagUp", "text": "Move up", "showText": false, "iconName": "PageUp", "toolTip": "Make a screen reader read the chosen tag earlier. The page does not change.", "clicked": { "command": "Tags.MoveUpCommand" } },
+                          { "type": "ToolButton", "name": "tagDown", "text": "Move down", "showText": false, "iconName": "PageDown", "toolTip": "Make a screen reader read the chosen tag later. The page does not change.", "clicked": { "command": "Tags.MoveDownCommand" } },
+                          { "type": "ToolButton", "name": "tagIn", "text": "Move in", "showText": false, "iconName": "Indent", "toolTip": "Put the chosen tag inside the tag above it, so a screen reader reads it as part of that tag.", "clicked": { "command": "Tags.NestCommand" } },
+                          { "type": "ToolButton", "name": "tagOut", "text": "Move out", "showText": false, "iconName": "Outdent", "toolTip": "Move the chosen tag out of the tag it is inside, to just after it.", "clicked": { "command": "Tags.UnnestCommand" } }
                         ]
                       },
                       { "type": "ListView", "name": "tagProblems", "accessibleName": "Problems found in the tags", "isVisible": { "bind": "Tags.HasProblems" }, "itemList": { "bind": "Tags.Problems", "text": "Text", "selected": "Tags.SelectedProblem" } },
@@ -414,18 +420,19 @@
                     "isVisible": { "bind": "Parts.HasStructure" },
                     "iconName": "Parts",
                     "showText": false,
+                    "toolTip": "Show the document's parts and article threads, if it has any.",
                     "padding": 0,
                     "spacing": 0,
                     "children": [
-                      { "type": "TreeView", "name": "parts", "accessibleName": "Document parts", "grow": 1, "itemTree": { "bind": "Parts.Parts", "text": "Name", "children": "Children", "selected": "Parts.SelectedPart" } },
+                      { "type": "TreeView", "name": "parts", "accessibleName": "Document parts", "grow": 1, "itemTree": { "bind": "Parts.Parts", "text": "SpokenName", "children": "Children", "selected": "Parts.SelectedPart" } },
                       { "type": "ListView", "name": "threads", "accessibleName": "Article threads", "isVisible": { "bind": "Parts.HasThreads" }, "itemList": { "bind": "Parts.Threads", "text": "Title", "selected": "Parts.SelectedThread" } },
                       {
                         "type": "ToolBar",
                         "name": "partTools",
                         "isVisible": { "bind": "Parts.HasThreads" },
                         "children": [
-                          { "type": "ToolButton", "name": "previousPlace", "text": "Previous place in the article", "showText": false, "iconName": "PageUp", "toolTip": "Previous place in the article", "clicked": { "command": "Parts.PreviousPlaceCommand" } },
-                          { "type": "ToolButton", "name": "nextPlace", "text": "Next place in the article", "showText": false, "iconName": "PageDown", "toolTip": "Next place in the article", "clicked": { "command": "Parts.NextPlaceCommand" } },
+                          { "type": "ToolButton", "name": "previousPlace", "text": "Previous place in the article", "showText": false, "iconName": "PageUp", "toolTip": "Go back to the place before this one in the chosen article.", "clicked": { "command": "Parts.PreviousPlaceCommand" } },
+                          { "type": "ToolButton", "name": "nextPlace", "text": "Next place in the article", "showText": false, "iconName": "PageDown", "toolTip": "Go to the next place in the chosen article, in the order the file gives.", "clicked": { "command": "Parts.NextPlaceCommand" } },
                           { "type": "Label", "name": "partPlace", "kind": "hint", "text": { "bind": "Parts.PlaceText" } }
                         ]
                       }
@@ -438,6 +445,7 @@
                     "isVisible": { "bind": "Media.HasMedia" },
                     "iconName": "Media",
                     "showText": false,
+                    "toolTip": "Show the sound and video in this document. They never play by themselves.",
                     "padding": 0,
                     "spacing": 0,
                     "children": [
@@ -445,9 +453,9 @@
                         "type": "ToolBar",
                         "name": "mediaTools",
                         "children": [
-                          { "type": "ToolButton", "name": "playMedia", "text": "Play here", "showText": true, "iconName": "Play", "clicked": { "command": "Media.ShowPlayerCommand" } },
-                          { "type": "ToolButton", "name": "openMedia", "text": "Open with another app", "showText": false, "iconName": "Open", "toolTip": "Open with another app", "clicked": { "command": "Media.OpenSelectedCommand" } },
-                          { "type": "ToolButton", "name": "saveMedia", "text": "Save a copy", "showText": false, "iconName": "Save", "toolTip": "Save a copy", "clicked": { "command": "Media.SaveCommand" } }
+                          { "type": "ToolButton", "name": "playMedia", "text": "Play here", "showText": true, "iconName": "Play", "toolTip": "Play the chosen sound or video here. It starts only when you press this.", "clicked": { "command": "Media.ShowPlayerCommand" } },
+                          { "type": "ToolButton", "name": "openMedia", "text": "Open with another app", "showText": false, "iconName": "Open", "toolTip": "Open the chosen sound or video with your system's player, after you agree. Nothing plays until you choose it.", "clicked": { "command": "Media.OpenSelectedCommand" } },
+                          { "type": "ToolButton", "name": "saveMedia", "text": "Save a copy", "showText": false, "iconName": "Save", "toolTip": "Save the chosen sound or video as a file.", "clicked": { "command": "Media.SaveCommand" } }
                         ]
                       },
                       { "type": "ListView", "name": "media", "accessibleName": "Media", "grow": 1, "itemList": { "bind": "Media.Items", "text": "Name", "selected": "Media.Selected" }, "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } } }

@@ -224,9 +224,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         Subscriptions.Add(FileWatch.Changes.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(_ => CheckChangedFile(), ErrorTrace.Write));
     }
 
-    /// <summary>Gets the width of the hover preview of a tab.</summary>
-    public static double PreviewWidth => PreviewSize;
-
     /// <summary>Gets a value indicating whether the text format row is shown: while the Annotate or Fill &amp; Sign tools work on text.</summary>
     [ObservableAsProperty]
     public partial bool IsTextFormatShown { get; }
@@ -301,10 +298,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets the page shown in the hover preview: the page the tab was on when the preview was prepared.</summary>
     [Reactive]
     public partial int PreviewPageIndex { get; private set; }
-
-    /// <summary>Gets the height of the hover preview, following the page's shape.</summary>
-    [Reactive]
-    public partial double PreviewHeight { get; private set; }
 
     /// <summary>Gets the hover preview caption, for example "Page 3 of 40".</summary>
     public string PreviewCaption { get => _localizedPreviewCaption.Value ?? string.Empty; private set => SetPreviewCaption(LocalizedMessage.Literal(value)); }
@@ -1503,12 +1496,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> ExportCommentData() => this.ExportCommentDataCore(FormDataFormat.Fdf, "-comments.fdf");
-
-    /// <summary>Writes an XFDF file that can be imported into another copy of this PDF.</summary>
-    /// <returns>A signal that completes when the choice or export ends.</returns>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<RxVoid> ExportCommentDataAsXfdf() => this.ExportCommentDataCore(FormDataFormat.Xfdf, "-comments.xfdf");
 
     /// <summary>Adds comments and replies from a local FDF or XFDF file.</summary>
     /// <returns>A signal that completes when the choice or import ends.</returns>

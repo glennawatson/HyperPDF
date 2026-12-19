@@ -8,7 +8,9 @@ using HyperPdf.Desktop.Views;
 using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Controls.Sheets;
+using HyperPresentation.Core.Input;
 using HyperPresentation.Rendering.Cpu;
+using HyperPresentation.Windowing.Windows;
 using Microsoft.Extensions.Logging.Abstractions;
 using ReactiveUI.Primitives;
 
@@ -19,6 +21,9 @@ public sealed class FieldPopupTests
 {
     /// <summary>The text typed into a field.</summary>
     private const string Typed = "Hello";
+
+    /// <summary>A place in the window outside every editor, over the pages.</summary>
+    private const int Outside = 8;
 
     /// <summary>Divides a side to find its middle.</summary>
     private const int Halves = 2;
@@ -58,6 +63,47 @@ public sealed class FieldPopupTests
                 await Assert.That(opened).IsTypeOf<Popover>();
                 await Assert.That(closed).IsNull();
                 await Assert.That(written.Value).IsEqualTo(Typed);
+            },
+            cancellationToken);
+
+    /// <summary>Verifies that a press outside the editor keeps what was typed, and Escape drops it.</summary>
+    /// <param name="escapes">Whether the editor is closed with Escape.</param>
+    /// <param name="kept">What the field then holds.</param>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(true, "")]
+    [Arguments(false, Typed)]
+    public Task ClosingTheEditor_KeepsOrDropsTheText(bool escapes, string kept, CancellationToken cancellationToken) =>
+        ToolBarViewsTests.WithTabAsync(
+            async (tab, token) =>
+            {
+                _ = await tab.FormDesign.AddTextFieldCommand.Execute().ToTask(token);
+                var field = await FieldAsync(tab, FormFieldKind.Text);
+                using var backend = new CpuRenderBackend(static (_, _, _) => { });
+                backend.Resize(new(ViewPictures.Width, ViewPictures.Height));
+                var view = new DocumentTabView();
+                using var bindings = view.Bind(tab, NullLogger.Instance);
+
+                await ViewPictures.DrawAsync(
+                    backend,
+                    view.Content,
+                    escapes ? "field-escape.png" : "field-outside.png",
+                    host =>
+                    {
+                        Click(tab, field);
+                        tab.Forms.EditText = Typed;
+                        _ = ElementInput.Handle(
+                            host,
+                            escapes
+                                ? new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Escape, (uint)KeyModifiers.None)
+                                : new(WindowEventKind.PointerDown, ViewPictures.Width - Outside, ViewPictures.Height - Outside, (uint)PointerButtons.Left, 0));
+                    },
+                    token);
+
+                var written = await FieldAsync(tab, FormFieldKind.Text);
+                await Assert.That(tab.Forms.IsFieldOpen).IsFalse();
+                await Assert.That(written.Value).IsEqualTo(kept);
             },
             cancellationToken);
 

@@ -29,18 +29,6 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
     /// <summary>The bar's value once a copy is saved.</summary>
     private const double FullBar = 100;
 
-    /// <summary>The index of the Optimized format in <see cref="Formats"/>.</summary>
-    private const int OptimizedIndex = 1;
-
-    /// <summary>The index of the Archive format in <see cref="Formats"/>.</summary>
-    private const int ArchiveIndex = 2;
-
-    /// <summary>The index of the Pdf20 format in <see cref="Formats"/>.</summary>
-    private const int Pdf20Index = 3;
-
-    /// <summary>The index of the Flattened format in <see cref="Formats"/>.</summary>
-    private const int FlattenedIndex = 4;
-
     /// <summary>The ready status resource key.</summary>
     private const string ReadyStatusKey = "Ready. Choose a format and settings, then Save Copy.";
 
@@ -75,7 +63,7 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
     private LocalizedMessage _standardError;
 
     /// <summary>The summary text of the standard copy.</summary>
-    private (string Path, DocumentSaveOutcome Outcome)? _standardDescription;
+    private SavedCopyReport<DocumentSaveOutcome>? _standardDescription;
 
     /// <summary>The saved path of the standard copy, or <see langword="null"/>.</summary>
     private string? _standardSavedPath;
@@ -231,7 +219,7 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
     private partial CancellationDisposable? Run { get; set; }
 
     /// <summary>Gets the completed summary in the current language.</summary>
-    private string StandardResultText => _standardDescription is { } description ? CopyResults.BuildStandardResult(description.Path, description.Outcome) : string.Empty;
+    private string StandardResultText => _standardDescription is { } description ? CopyResults.BuildStandardResult(description.Path, description.Report) : string.Empty;
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -519,7 +507,7 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
         _standardSavedPath = path;
         _standardProgress = FullBar;
         _standardStatus = LocalizedMessage.Get(UiText, "Done. The copy is saved.");
-        _standardDescription = (path, outcome);
+        _standardDescription = new(outcome, path);
         return RxVoid.Default;
     }
 }

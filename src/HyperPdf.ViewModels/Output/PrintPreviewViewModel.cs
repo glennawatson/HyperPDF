@@ -134,9 +134,6 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
         Answered = Signal.Merge(ConfirmCommand, SystemDialogCommand, CancelCommand);
     }
 
-    /// <summary>Gets the most copies offered.</summary>
-    public static int MostCopies => MaxCopies;
-
     /// <summary>Gets the layout choices: pages in order, a booklet, or posters of 2, 3 or 4 sheets across.</summary>
     public static IReadOnlyList<string> LayoutChoices { get; } =
     UiText.CreateChoices(["Pages in order", "Booklet (fold in half)", "Poster, 2 × 2 sheets a page", "Poster, 3 × 3 sheets a page", "Poster, 4 × 4 sheets a page"]);
@@ -153,7 +150,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
     /// <summary>Gets the edges to turn two-sided sheets on, in the order of <see cref="DuplexBinding"/>.</summary>
     public static IReadOnlyList<string> BindingChoices { get; } = UiText.CreateChoices(["Turn on the long edge", "Turn on the short edge"]);
 
-    /// <summary>Gets the pages per sheet as text, in the order of <see cref="PagesPerSheetChoices"/>.</summary>
+    /// <summary>Gets the pages per sheet as text, in the order of <see cref="SheetGrid.Choices"/>.</summary>
     public static IReadOnlyList<string> PagesPerSheetLabels { get; } = Array.ConvertAll(SheetGrid.Choices, static pages => UiText.Format("{0} per sheet", pages));
 
     /// <summary>Gets the sheets that will print, as a sheet view shows them, or <see langword="null"/> before one is built.</summary>
@@ -203,7 +200,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
     [Reactive]
     public partial string CustomPages { get; set; } = string.Empty;
 
-    /// <summary>Gets or sets the index into <see cref="PagesPerSheetChoices"/>.</summary>
+    /// <summary>Gets or sets the index into <see cref="PagesPerSheetLabels"/>.</summary>
     [Reactive(nameof(ShowsPaper), nameof(ShowsScaling), nameof(ShowsScalePercent))]
     public partial int PagesPerSheetIndex { get; set; }
 
@@ -213,9 +210,6 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
 
     /// <summary>Gets a value indicating whether the paper size matters: for a printer, several pages per sheet, a booklet or a poster.</summary>
     public bool ShowsPaper => PagesPerSheetIndex > 0 || LayoutIndex > 0 || Destination == PrintDestination.Printer;
-
-    /// <summary>Gets the choices for pages per sheet.</summary>
-    public int[] PagesPerSheetChoices => SheetGrid.Choices;
 
     /// <summary>Gets or sets the paper used when several pages share a sheet.</summary>
     [Reactive]
@@ -266,9 +260,6 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
     /// <summary>Gets or sets the chosen sheet, kept in place when the preview is rebuilt; -1 when none is chosen.</summary>
     [Reactive]
     public partial int SelectedSheetIndex { get; set; } = -1;
-
-    /// <summary>Gets the file that will print, once built.</summary>
-    public string? PreviewPath => Preview?.Path;
 
     /// <summary>Gets the answer, which closes the window: <see langword="true"/> to print.</summary>
     public IObservable<bool> Answered { get; }

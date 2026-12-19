@@ -1,0 +1,130 @@
+// Copyright (c) Glenn Watson and Contributors. All rights reserved.
+// Glenn Watson and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Windows.Input;
+using HyperPdf.Core.Settings;
+using HyperPdf.ViewModels.Preferences;
+
+namespace HyperPdf.ViewModels.Tests;
+
+/// <summary>Puts every setting back to its default, then brings the reader's own settings back.</summary>
+public sealed class PreferenceDefaultsTests
+{
+    /// <summary>A name the reader typed.</summary>
+    private const string Author = "A Reader";
+
+    /// <summary>Verifies that the defaults replace every choice, keep what was typed, and can be undone.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ResetAll_PutsEveryChoiceBack_AndCanBeUndone()
+    {
+        using var services = new TestServices();
+        using var preferences = new PreferencesViewModel(services.Services) { CommentAuthor = Author };
+        ((ICommand)preferences.BringBackCommand).Execute(null);
+        var normal = Choices(preferences);
+        ChangeEvery(preferences);
+        var changed = Choices(preferences);
+
+        ((ICommand)preferences.ResetAllCommand).Execute(null);
+        var reset = Choices(preferences);
+        var offered = preferences.CanBringBack;
+        ((ICommand)preferences.BringBackCommand).Execute(null);
+
+        await Assert.That(changed.Where((value, i) => value == normal[i])).IsEmpty();
+        await Assert.That(reset).IsEquivalentTo(normal);
+        await Assert.That(offered).IsTrue();
+        await Assert.That(Choices(preferences)).IsEquivalentTo(changed);
+        await Assert.That(preferences.CanBringBack).IsFalse();
+        await Assert.That(preferences.CommentAuthor).IsEqualTo(Author);
+        await Assert.That(services.Services.Settings.Motion).IsEqualTo((MotionPreference)preferences.Motion);
+    }
+
+    /// <summary>Gives every choice another value.</summary>
+    /// <param name="preferences">The preferences.</param>
+    private static void ChangeEvery(PreferencesViewModel preferences)
+    {
+        preferences.InterfaceLanguage++;
+        preferences.SpeechEngine++;
+        preferences.OpeningZoom = Other(preferences.OpeningZoom);
+        preferences.FileChange = Other(preferences.FileChange);
+        preferences.ReopenAtLastPage = !preferences.ReopenAtLastPage;
+        preferences.FollowOpenAction = !preferences.FollowOpenAction;
+        preferences.FollowPageMode = !preferences.FollowPageMode;
+        preferences.FollowPageLayout = !preferences.FollowPageLayout;
+        preferences.FollowDisplayDocTitle = !preferences.FollowDisplayDocTitle;
+        preferences.FollowPrintDefaults = !preferences.FollowPrintDefaults;
+        preferences.IgnoreOutlineColours = !preferences.IgnoreOutlineColours;
+        preferences.FollowPageTransitions = !preferences.FollowPageTransitions;
+        preferences.FollowPageTimings = !preferences.FollowPageTimings;
+        preferences.CheckSpelling = !preferences.CheckSpelling;
+        preferences.KeepKeyboardCursor = !preferences.KeepKeyboardCursor;
+        preferences.ShowPreviewOnlyFonts = !preferences.ShowPreviewOnlyFonts;
+        preferences.ColorScheme = Other(preferences.ColorScheme);
+        preferences.PageTone = Other(preferences.PageTone);
+        preferences.CustomPaper = "123456";
+        preferences.CustomInk = "654321";
+        preferences.Toolbar = Other(preferences.Toolbar);
+        preferences.Motion = Other(preferences.Motion);
+        preferences.Caret = Other(preferences.Caret);
+        preferences.FontSize = Other(preferences.FontSize);
+        preferences.FormHighlightColor = Other(preferences.FormHighlightColor);
+        preferences.FormHighlightOpacity = Other(preferences.FormHighlightOpacity);
+        preferences.Sharpness.TextEdges = Other(preferences.Sharpness.TextEdges);
+        preferences.Sharpness.SmoothGraphics = !preferences.Sharpness.SmoothGraphics;
+        preferences.Sharpness.SmoothImages = !preferences.Sharpness.SmoothImages;
+        preferences.Sharpness.StrokeAdjustment = Other(preferences.Sharpness.StrokeAdjustment);
+        preferences.Sharpness.MinimumLineWidth = Other(preferences.Sharpness.MinimumLineWidth);
+        preferences.Sharpness.AreaImageReduction = !preferences.Sharpness.AreaImageReduction;
+        preferences.Sharpness.SmallTextMasks = !preferences.Sharpness.SmallTextMasks;
+        preferences.Sharpness.TextHinting = Other(preferences.Sharpness.TextHinting);
+        preferences.Sharpness.TextContrast = Other(preferences.Sharpness.TextContrast);
+    }
+
+    /// <summary>Gets another place in a list.</summary>
+    /// <param name="index">The place.</param>
+    /// <returns>The first place, or the second for the first.</returns>
+    private static int Other(int index) => index == 0 ? 1 : 0;
+
+    /// <summary>Reads every choice, each with its name so two lists can be compared.</summary>
+    /// <param name="preferences">The preferences.</param>
+    /// <returns>The choices.</returns>
+    private static string[] Choices(PreferencesViewModel preferences) =>
+    [
+        $"language {preferences.InterfaceLanguage}",
+        $"speech {preferences.SpeechEngine}",
+        $"zoom {preferences.OpeningZoom}",
+        $"file change {preferences.FileChange}",
+        $"reopen {preferences.ReopenAtLastPage}",
+        $"open action {preferences.FollowOpenAction}",
+        $"page mode {preferences.FollowPageMode}",
+        $"page layout {preferences.FollowPageLayout}",
+        $"title {preferences.FollowDisplayDocTitle}",
+        $"print {preferences.FollowPrintDefaults}",
+        $"outline {preferences.IgnoreOutlineColours}",
+        $"transitions {preferences.FollowPageTransitions}",
+        $"timings {preferences.FollowPageTimings}",
+        $"spelling {preferences.CheckSpelling}",
+        $"cursor {preferences.KeepKeyboardCursor}",
+        $"fonts {preferences.ShowPreviewOnlyFonts}",
+        $"scheme {preferences.ColorScheme}",
+        $"tone {preferences.PageTone}",
+        $"paper {preferences.CustomPaper}",
+        $"ink {preferences.CustomInk}",
+        $"tool bar {preferences.Toolbar}",
+        $"motion {preferences.Motion}",
+        $"caret {preferences.Caret}",
+        $"text size {preferences.FontSize}",
+        $"form colour {preferences.FormHighlightColor}",
+        $"form strength {preferences.FormHighlightOpacity}",
+        $"edges {preferences.Sharpness.TextEdges}",
+        $"smooth graphics {preferences.Sharpness.SmoothGraphics}",
+        $"smooth images {preferences.Sharpness.SmoothImages}",
+        $"strokes {preferences.Sharpness.StrokeAdjustment}",
+        $"lines {preferences.Sharpness.MinimumLineWidth}",
+        $"averaging {preferences.Sharpness.AreaImageReduction}",
+        $"masks {preferences.Sharpness.SmallTextMasks}",
+        $"hinting {preferences.Sharpness.TextHinting}",
+        $"contrast {preferences.Sharpness.TextContrast}",
+    ];
+}

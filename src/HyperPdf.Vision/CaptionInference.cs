@@ -63,6 +63,11 @@ internal static class CaptionInference
             ids.Add(next);
         }
 
+        if (ids.Count == 1)
+        {
+            return null;
+        }
+
         var text = model.Vocabulary.Decode(CollectionsMarshal.AsSpan(ids)[1..]).Trim();
         return text.Length == 0 ? null : string.Concat(text[..1].ToUpper(CultureInfo.InvariantCulture), text.AsSpan(1));
     }

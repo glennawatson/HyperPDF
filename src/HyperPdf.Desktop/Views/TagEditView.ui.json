@@ -9,113 +9,124 @@
       {
         "type": "Column",
         "children": [
-          { "type": "Label", "name": "tag", "kind": "heading", "text": { "bind": "SelectedItem.Row" } },
           {
-            "type": "Grid",
-            "columns": 2,
-            "children": [
-              { "type": "Label", "text": "Kind of content" },
-              { "type": "ComboBox", "name": "type", "isEnabled": { "bind": "CanChange" }, "itemList": { "bind": "TypeChoices", "selected": "SelectedType" } },
-              { "type": "Label", "text": "Description of a picture", "toolTip": "Read out instead of a picture or figure" },
-              { "type": "TextField", "name": "alternateText", "columns": 40, "isEnabled": { "bind": "CanChange" }, "text": { "bind": "AlternateText", "mode": "twoWay" } },
-              { "type": "Label", "text": "Text read out", "toolTip": "Read out instead of what is drawn, such as a word split over two lines" },
-              { "type": "TextField", "name": "actualText", "columns": 40, "isEnabled": { "bind": "CanChange" }, "text": { "bind": "ActualText", "mode": "twoWay" } },
-              { "type": "Label", "text": "Language", "toolTip": "A language tag such as en-AU, when this part differs from the document" },
-              { "type": "TextField", "name": "language", "columns": 12, "isEnabled": { "bind": "CanChange" }, "text": { "bind": "Language", "mode": "twoWay" } },
-              { "type": "Label", "text": "Title" },
-              { "type": "TextField", "name": "title", "columns": 40, "isEnabled": { "bind": "CanChange" }, "text": { "bind": "Title", "mode": "twoWay" } }
-            ]
-          },
-          {
-            "type": "Row",
-            "isVisible": { "bind": "CanChangePlacement" },
-            "children": [
-              { "type": "Label", "text": "Placement" },
-              { "type": "ComboBox", "name": "placement", "itemList": { "bind": "PlacementChoices", "selected": "SelectedPlacement" } }
-            ]
-          },
-          {
-            "type": "Row",
-            "isVisible": { "bind": "IsList" },
-            "children": [
-              { "type": "Label", "text": "List numbering" },
-              { "type": "ComboBox", "name": "numbering", "itemList": { "bind": "ListNumberingChoices", "selected": "SelectedListNumbering" } }
-            ]
-          },
-          {
-            "type": "Row",
-            "isVisible": { "bind": "IsCell" },
-            "children": [
-              { "type": "Label", "text": "Rows covered" },
-              { "type": "TextField", "name": "rowSpan", "columns": 4, "text": { "bind": "RowSpanText", "mode": "twoWay" } },
-              { "type": "Label", "text": "Columns covered" },
-              { "type": "TextField", "name": "columnSpan", "columns": 4, "text": { "bind": "ColumnSpanText", "mode": "twoWay" } }
-            ]
-          },
-          {
-            "type": "Row",
-            "isVisible": { "bind": "IsHeaderCell" },
-            "children": [
-              { "type": "Label", "text": "Heading of" },
-              { "type": "ComboBox", "name": "scope", "itemList": { "bind": "ScopeChoices", "selected": "SelectedScope" } }
-            ]
-          },
-          {
-            "type": "Group",
-            "title": "Place in the tag tree",
+            "type": "ScrollView",
+            "grow": 1,
             "children": [
               {
                 "type": "Column",
                 "children": [
+                  { "type": "Label", "name": "tag", "kind": "heading", "text": { "bind": "SelectedItem.Row" } },
                   {
-                    "type": "Row",
+                    "type": "Grid",
+                    "columns": 2,
                     "children": [
-                      { "type": "Button", "name": "moveUp", "text": "Move up", "isEnabled": { "bind": "CanMoveUp" }, "clicked": { "command": "MoveUpCommand" } },
-                      { "type": "Button", "name": "moveDown", "text": "Move down", "isEnabled": { "bind": "CanMoveDown" }, "clicked": { "command": "MoveDownCommand" } },
-                      { "type": "Button", "name": "nest", "text": "Put inside the one above", "isEnabled": { "bind": "CanNest" }, "clicked": { "command": "NestCommand" } },
-                      { "type": "Button", "name": "unnest", "text": "Take out of its parent", "isEnabled": { "bind": "CanUnnest" }, "clicked": { "command": "UnnestCommand" } },
-                      { "type": "Button", "name": "remove", "text": "Remove the tag", "isEnabled": { "bind": "CanRemove" }, "clicked": { "command": "RemoveCommand" } }
+                      { "type": "Label", "text": "Kind of content" },
+                      { "type": "ComboBox", "name": "type", "toolTip": "What the chosen tag is, such as a heading or a paragraph. Only types the file may use are listed.", "isEnabled": { "bind": "CanChange" }, "itemList": { "bind": "TypeChoices", "selected": "SelectedType" } },
+                      { "type": "Label", "text": "Description of a picture", "toolTip": "Read out instead of a picture or figure" },
+                      { "type": "TextField", "name": "alternateText", "columns": 40, "isEnabled": { "bind": "CanChange" }, "text": { "bind": "AlternateText", "mode": "twoWay" }, "toolTip": "What a screen reader says in place of the content, for example what a picture shows." },
+                      { "type": "Label", "text": "Text read out", "toolTip": "Read out instead of what is drawn, such as a word split over two lines" },
+                      { "type": "TextField", "name": "actualText", "columns": 40, "isEnabled": { "bind": "CanChange" }, "text": { "bind": "ActualText", "mode": "twoWay" }, "toolTip": "Text that stands in for the content when it is read aloud or copied. Leave it empty when the page text reads well." },
+                      { "type": "Label", "text": "Language", "toolTip": "A language tag such as en-AU, when this part differs from the document" },
+                      { "type": "TextField", "name": "language", "columns": 12, "isEnabled": { "bind": "CanChange" }, "text": { "bind": "Language", "mode": "twoWay" }, "toolTip": "The language of this tag's content, such as en-AU, so a screen reader uses the right voice. Leave it empty to use the document's language." },
+                      { "type": "Label", "text": "Title" },
+                      { "type": "TextField", "name": "title", "columns": 40, "isEnabled": { "bind": "CanChange" }, "text": { "bind": "Title", "mode": "twoWay" }, "toolTip": "A short title for the chosen tag." }
                     ]
                   },
                   {
                     "type": "Row",
+                    "isVisible": { "bind": "CanChangePlacement" },
                     "children": [
-                      { "type": "Label", "text": "Move into" },
-                      { "type": "ComboBox", "name": "moveTarget", "items": { "bind": "MoveTargets" }, "selectedIndex": { "bind": "MoveTargetIndex", "mode": "twoWay" } },
-                      { "type": "Button", "name": "moveInto", "text": "Move", "isEnabled": { "bind": "CanMoveInto" }, "clicked": { "command": "MoveIntoCommand" } }
+                      { "type": "Label", "text": "Placement" },
+                      { "type": "ComboBox", "name": "placement", "toolTip": "Whether this tag is its own block (Block), runs inside a line (Inline), or sits before, at the start or at the end of its text.", "itemList": { "bind": "PlacementChoices", "selected": "SelectedPlacement" } }
                     ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "Group",
-            "title": "Own tag names and the standard kinds they stand for",
-            "children": [
-              {
-                "type": "Column",
-                "children": [
-                  { "type": "ListView", "name": "roleMappings", "accessibleName": "Role names", "height": 120, "items": { "bind": "RoleMappings" }, "selectedIndex": { "bind": "RoleMappingIndex", "mode": "twoWay" } },
+                  },
                   {
                     "type": "Row",
+                    "isVisible": { "bind": "IsList" },
                     "children": [
-                      { "type": "TextField", "name": "newRoleType", "columns": 16, "placeholder": "Own name", "text": { "bind": "NewRoleType", "mode": "twoWay" } },
-                      { "type": "ComboBox", "name": "newRoleTarget", "itemList": { "bind": "StandardTypes", "selected": "NewRoleTarget" } },
-                      { "type": "Button", "name": "addRoleMapping", "text": "Add", "clicked": { "command": "AddRoleMappingCommand" } },
-                      { "type": "Button", "name": "removeRoleMapping", "text": "Remove", "clicked": { "command": "RemoveRoleMappingCommand" } }
+                      { "type": "Label", "text": "List numbering" },
+                      { "type": "ComboBox", "name": "numbering", "toolTip": "How this list labels its items, such as bullets or numbers. Screen readers use it to say what kind of list it is.", "itemList": { "bind": "ListNumberingChoices", "selected": "SelectedListNumbering" } }
+                    ]
+                  },
+                  {
+                    "type": "Row",
+                    "isVisible": { "bind": "IsCell" },
+                    "children": [
+                      { "type": "Label", "text": "Rows covered" },
+                      { "type": "TextField", "name": "rowSpan", "columns": 4, "text": { "bind": "RowSpanText", "mode": "twoWay" }, "toolTip": "How many rows or columns this table cell stretches across. Leave it at 1 for a normal cell." },
+                      { "type": "Label", "text": "Columns covered" },
+                      { "type": "TextField", "name": "columnSpan", "columns": 4, "text": { "bind": "ColumnSpanText", "mode": "twoWay" }, "toolTip": "How many rows or columns this table cell stretches across. Leave it at 1 for a normal cell." }
+                    ]
+                  },
+                  {
+                    "type": "Row",
+                    "isVisible": { "bind": "IsHeaderCell" },
+                    "children": [
+                      { "type": "Label", "text": "Heading of" },
+                      { "type": "ComboBox", "name": "scope", "toolTip": "Which cells this table header labels: the cells in its row, in its column, or both. Screen readers use it to say which header goes with a cell.", "itemList": { "bind": "ScopeChoices", "selected": "SelectedScope" } }
+                    ]
+                  },
+                  {
+                    "type": "Group",
+                    "title": "Place in the tag tree",
+                    "children": [
+                      {
+                        "type": "Column",
+                        "children": [
+                          {
+                            "type": "Row",
+                            "children": [
+                              { "type": "Button", "name": "moveUp", "text": "Move up", "toolTip": "Make a screen reader read the chosen tag earlier. The page does not change.", "isEnabled": { "bind": "CanMoveUp" }, "clicked": { "command": "MoveUpCommand" } },
+                              { "type": "Button", "name": "moveDown", "text": "Move down", "toolTip": "Make a screen reader read the chosen tag later. The page does not change.", "isEnabled": { "bind": "CanMoveDown" }, "clicked": { "command": "MoveDownCommand" } },
+                              { "type": "Button", "name": "nest", "text": "Put inside the one above", "toolTip": "Put the chosen tag inside the tag above it, so a screen reader reads it as part of that tag.", "isEnabled": { "bind": "CanNest" }, "clicked": { "command": "NestCommand" } },
+                              { "type": "Button", "name": "unnest", "text": "Take out of its parent", "toolTip": "Move the chosen tag out of the tag it is inside, to just after it.", "isEnabled": { "bind": "CanUnnest" }, "clicked": { "command": "UnnestCommand" } },
+                              { "type": "Button", "name": "remove", "text": "Remove the tag", "toolTip": "Remove the chosen tag when it holds no page content. The tags inside it stay. Undo puts it back.", "isEnabled": { "bind": "CanRemove" }, "clicked": { "command": "RemoveCommand" } }
+                            ]
+                          },
+                          {
+                            "type": "Row",
+                            "children": [
+                              { "type": "Label", "text": "Move into" },
+                              { "type": "ComboBox", "name": "moveTarget", "items": { "bind": "MoveTargets" }, "selectedIndex": { "bind": "MoveTargetIndex", "mode": "twoWay" } },
+                              { "type": "Button", "name": "moveInto", "text": "Move", "toolTip": "Choose another tag, then move the chosen tag inside it, as its last item. A move that would break the document's structure is refused.", "isEnabled": { "bind": "CanMoveInto" }, "clicked": { "command": "MoveIntoCommand" } }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Group",
+                    "title": "Own tag names and the standard kinds they stand for",
+                    "children": [
+                      {
+                        "type": "Column",
+                        "children": [
+                          { "type": "ListView", "name": "roleMappings", "accessibleName": "Role names", "height": 120, "items": { "bind": "RoleMappings" }, "selectedIndex": { "bind": "RoleMappingIndex", "mode": "twoWay" } },
+                          {
+                            "type": "Row",
+                            "children": [
+                              { "type": "TextField", "name": "newRoleType", "columns": 16, "placeholder": "Own name", "text": { "bind": "NewRoleType", "mode": "twoWay" } },
+                              { "type": "ComboBox", "name": "newRoleTarget", "itemList": { "bind": "StandardTypes", "selected": "NewRoleTarget" } },
+                              { "type": "Button", "name": "addRoleMapping", "text": "Add", "toolTip": "Name a custom tag type this document uses and choose the standard tag it stands for, so screen readers know what it means.", "clicked": { "command": "AddRoleMappingCommand" } },
+                              { "type": "Button", "name": "removeRoleMapping", "text": "Remove", "toolTip": "Take away the chosen custom tag type's meaning. It is refused while any tag still uses the type.", "clicked": { "command": "RemoveRoleMappingCommand" } }
+                            ]
+                          }
+                        ]
+                      }
                     ]
                   }
                 ]
               }
             ]
           },
-          { "type": "Label", "name": "status", "text": { "bind": "Status" }, "isVisible": { "bind": "Status", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "Status" }, "isVisible": { "bind": "Status", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "apply", "text": "Write the changes to the document", "clicked": { "command": "ApplyCommand" } },
-              { "type": "Button", "name": "undo", "text": "Undo", "clicked": { "command": "UndoCommand" } },
+              { "type": "Button", "name": "apply", "text": "Write the changes to the document", "toolTip": "Save the type and text above to the chosen tag. Undo takes the change back.", "clicked": { "command": "ApplyCommand" } },
+              { "type": "Button", "name": "undo", "text": "Undo", "toolTip": "Take back the latest change to the document, including a tag change.", "clicked": { "command": "UndoCommand" } },
               { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "cancel" }
             ]
           }

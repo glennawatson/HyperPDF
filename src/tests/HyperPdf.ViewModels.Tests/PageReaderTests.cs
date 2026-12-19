@@ -58,6 +58,41 @@ public sealed class PageReaderTests
         await Assert.That(items[^1].SetSize).IsEqualTo(items.Length);
     }
 
+    /// <summary>Verifies cells, captions and notes say what they are, and text in another language names it.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task Notes_SayWhatRolesDoNot()
+    {
+        using var open = await OpenPages.OpenAsync(MiniPdf.Build(
+            "<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot 6 0 R /Lang (en-GB) >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 400] /Resources 5 0 R /Contents 4 0 R /StructParents 0 >>",
+            MiniPdf.Stream(
+                string.Empty,
+                """
+                /TD << /MCID 0 >> BDC BT /F1 12 Tf 50 300 Td (Nine) Tj ET EMC
+                /Caption << /MCID 1 >> BDC BT /F1 12 Tf 50 200 Td (Sales) Tj ET EMC
+                /Note << /MCID 2 >> BDC BT /F1 12 Tf 50 100 Td (Voir) Tj ET EMC
+                """),
+            "<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >>",
+            "<< /Type /StructTreeRoot /K [7 0 R] /ParentTree << /Nums [0 [10 0 R 11 0 R 12 0 R]] >> /ParentTreeNextKey 1 >>",
+            "<< /Type /StructElem /S /Document /P 6 0 R /K [8 0 R 11 0 R 12 0 R] >>",
+            "<< /Type /StructElem /S /Table /P 7 0 R /K [9 0 R] >>",
+            "<< /Type /StructElem /S /TR /P 8 0 R /K [10 0 R] >>",
+            "<< /Type /StructElem /S /TD /P 9 0 R /Pg 3 0 R /K 0 >>",
+            "<< /Type /StructElem /S /Caption /P 7 0 R /Pg 3 0 R /K 1 >>",
+            "<< /Type /StructElem /S /Note /P 7 0 R /Pg 3 0 R /K 2 /Lang (fr) >>"));
+
+        var parts = open.Surface.Reader.Read(0)!.Parts.ToDictionary(static part => part.Name, static part => $"{part.Role}: {part.Description}");
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(parts["Nine"]).IsEqualTo("TableCell: Table cell, row 1, column 1");
+            await Assert.That(parts["Sales"]).IsEqualTo("Label: Caption");
+            await Assert.That(parts["Voir"]).IsEqualTo("Paragraph: Footnote, language fr");
+        }
+    }
+
     /// <summary>Verifies the caret goes where a reader puts it, and that the selection is told where it is in the text.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

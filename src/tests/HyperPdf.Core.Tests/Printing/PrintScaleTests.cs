@@ -75,8 +75,8 @@ public sealed class PrintScaleTests
     [Arguments(PaperSize.Tabloid)]
     public async Task SizesEveryPaper(PaperSize paper)
     {
-        SheetGrid.GetSheetSize(paper, false, out var width, out var height);
-        SheetGrid.GetSheetSize(paper, true, out var sideWidth, out var sideHeight);
+        var (width, height) = SheetGrid.GetSheetSize(paper, false);
+        var (sideWidth, sideHeight) = SheetGrid.GetSheetSize(paper, true);
 
         await Assert.That(width).IsLessThan(height);
         await Assert.That(sideWidth).IsEqualTo(height);

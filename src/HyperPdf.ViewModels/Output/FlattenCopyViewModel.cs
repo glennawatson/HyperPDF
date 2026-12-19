@@ -46,7 +46,7 @@ public sealed partial class FlattenCopyViewModel : ReactiveObject, ICopyWindowRe
     private readonly MultipleDisposable _subscriptions = [];
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (FlattenCopyResult Report, string Path)? _resultDescription;
+    private SavedCopyReport<FlattenCopyResult>? _resultDescription;
 
     /// <summary>The resource identity of the displayed StatusText.</summary>
     private LocalizedMessage _localizedStatusText = LocalizedMessage.Get(UiText, "Ready. Choose what to flatten, then Save Copy.");
@@ -268,7 +268,7 @@ public sealed partial class FlattenCopyViewModel : ReactiveObject, ICopyWindowRe
         SavedPath = result.Flattened ? path : null;
         ProgressPercent = result.Flattened ? FullBar : 0;
         SetStatusText(result.Flattened ? LocalizedMessage.Get(UiText, "Done. The copy is saved.") : LocalizedMessage.Get(UiText, "The copy could not be made. See the reasons below."));
-        _resultDescription = (result, path);
+        _resultDescription = new(result, path);
         RefreshResultText();
         return RxVoid.Default;
     }

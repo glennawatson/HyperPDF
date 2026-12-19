@@ -5,17 +5,11 @@
 using HyperPdf.Core.Forms;
 using HyperPdfLibrary.Document;
 using HyperPdfLibrary.Forms;
-using HyperPdfLibrary.Objects;
 namespace HyperPdf.Engine;
 
 /// <summary>Implements Forms over the document's owned state.</summary>
 internal static class HyperPdfForms
 {
-    /// <summary>Gets HasManagedEdits.</summary>
-    /// <param name="self">The owning document.</param>
-    /// <returns>The current value.</returns>
-    internal static bool GetHasManagedEdits(HyperPdfDocument self) => !self.IsDisposed && StoreEditing.HasEdits(self.Document.Objects);
-
     /// <summary>Converts a library widget to the viewer's field.</summary>
     /// <param name="widget">The widget.</param>
     /// <param name="page">The page the widget is on; its bounds and font size are converted to physical points.</param>

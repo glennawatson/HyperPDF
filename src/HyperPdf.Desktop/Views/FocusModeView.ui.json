@@ -23,11 +23,11 @@
           { "type": "Label", "name": "place", "text": { "bind": "ColumnLabel" } },
           { "type": "ToolButton", "name": "next", "text": "Next page", "toolTip": "Next page", "showText": false, "iconName": "PageDown", "clicked": { "command": "NextTextPageCommand" } },
           { "type": "Separator" },
-          { "type": "ToolButton", "name": "smaller", "text": "Smaller", "showText": true, "iconName": "Decrease", "clicked": { "command": "SmallerCommand" } },
-          { "type": "ToolButton", "name": "larger", "text": "Larger", "showText": true, "iconName": "Increase", "clicked": { "command": "LargerCommand" } },
-          { "type": "ToolButton", "name": "settings", "text": "Text settings", "showText": true, "iconName": "TextSize", "clicked": { "command": "ShowSettingsCommand" } },
+          { "type": "ToolButton", "name": "smaller", "text": "Smaller", "showText": true, "iconName": "Decrease", "toolTip": "Make the text smaller.", "clicked": { "command": "SmallerCommand" } },
+          { "type": "ToolButton", "name": "larger", "text": "Larger", "showText": true, "iconName": "Increase", "toolTip": "Make the text larger.", "clicked": { "command": "LargerCommand" } },
+          { "type": "ToolButton", "name": "settings", "text": "Text settings", "showText": true, "iconName": "TextSize", "toolTip": "Change the text size, spacing, width, colour and typeface.", "clicked": { "command": "ShowSettingsCommand" } },
           { "type": "Separator" },
-          { "type": "ToolButton", "name": "leave", "text": "Back to the pages", "showText": true, "iconName": "Done", "clicked": { "command": "ToggleCommand" } }
+          { "type": "ToolButton", "name": "leave", "text": "Back to the pages", "showText": true, "iconName": "Done", "toolTip": "Leave Focus Mode and show the pages again. Shortcut: Ctrl+4", "clicked": { "command": "ToggleCommand" } }
         ]
       },
       { "type": "Label", "name": "empty", "text": "This page has no text.", "isVisible": { "bind": "IsColumnEmpty" } },

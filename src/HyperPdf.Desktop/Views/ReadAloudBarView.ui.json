@@ -19,22 +19,22 @@
     "name": "readAloudBar",
     "isVisible": { "bind": "IsOpen" },
     "children": [
-      { "type": "ToolButton", "name": "previous", "text": "Sentence before", "showText": false, "iconName": "PreviousSentence", "toolTip": "Sentence before", "clicked": { "command": "PreviousCommand" } },
+      { "type": "ToolButton", "name": "previous", "text": "Sentence before", "showText": false, "iconName": "PreviousSentence", "toolTip": "Go back one sentence and read it again. Shortcut: Ctrl+Shift+Comma", "clicked": { "command": "PreviousCommand" } },
       { "type": "ToolButton", "name": "playPause", "text": { "bind": "PlayPauseText" }, "showText": true, "iconName": { "bind": "IsPlaying", "convert": "HyperPdf.Desktop.Views.TextValues.PlayIcon" }, "clicked": { "command": "PlayPauseCommand" } },
-      { "type": "ToolButton", "name": "next", "text": "Next sentence", "showText": false, "iconName": "NextSentence", "toolTip": "Next sentence", "clicked": { "command": "NextCommand" } },
+      { "type": "ToolButton", "name": "next", "text": "Next sentence", "showText": false, "iconName": "NextSentence", "toolTip": "Skip to the next sentence. Shortcut: Ctrl+Shift+Period", "clicked": { "command": "NextCommand" } },
       { "type": "Separator" },
       { "type": "ToolButton", "name": "readPage", "text": "Read this page", "showText": true, "iconName": "Document", "clicked": { "command": "ReadThisPageCommand" } },
       { "type": "ToolButton", "name": "readOn", "text": "Read to the end", "showText": true, "iconName": "PageDown", "clicked": { "command": "ReadToEndCommand" } },
       { "type": "Separator" },
-      { "type": "ComboBox", "name": "voice", "toolTip": "Voice", "items": { "bind": "VoiceNames", "mode": "oneTime" }, "selectedIndex": { "bind": "VoiceIndex", "mode": "twoWay" } },
-      { "type": "ComboBox", "name": "speed", "toolTip": "Speed", "items": { "bind": "SpeedNames", "mode": "oneTime" }, "selectedIndex": { "bind": "SpeedIndex", "mode": "twoWay" } },
-      { "type": "ToolButton", "name": "dimRest", "text": "Dim the rest", "showText": true, "iconName": "Focus", "toolTip": "Fade the text that is not being read", "isChecked": { "bind": "DimRest" }, "clicked": { "command": "ToggleDimRestCommand" } },
-      { "type": "ToolButton", "name": "settings", "text": "Read Aloud settings", "showText": false, "iconName": "Speaker", "toolTip": "Read Aloud settings", "clicked": { "command": "ShowSettingsCommand" } },
-      { "type": "ToolButton", "name": "downloadVoice", "text": "Get this voice", "showText": true, "iconName": "Save", "isVisible": { "bind": "CanDownloadVoice" }, "clicked": { "command": "DownloadVoiceCommand" } },
+      { "type": "ComboBox", "name": "voice", "toolTip": "Choose the voice that reads aloud.", "items": { "bind": "VoiceNames", "mode": "oneTime" }, "selectedIndex": { "bind": "VoiceIndex", "mode": "twoWay" } },
+      { "type": "ComboBox", "name": "speed", "toolTip": "Choose how fast the voice reads.", "items": { "bind": "SpeedNames", "mode": "oneTime" }, "selectedIndex": { "bind": "SpeedIndex", "mode": "twoWay" } },
+      { "type": "ToolButton", "name": "dimRest", "text": "Dim the rest", "showText": true, "iconName": "Focus", "toolTip": "Dim the text away from the part being read aloud.", "isChecked": { "bind": "DimRest" }, "clicked": { "command": "ToggleDimRestCommand" } },
+      { "type": "ToolButton", "name": "settings", "text": "Read Aloud settings", "showText": false, "iconName": "Speaker", "toolTip": "Choose how the text being read is marked on the page.", "clicked": { "command": "ShowSettingsCommand" } },
+      { "type": "ToolButton", "name": "downloadVoice", "text": "Get this voice", "showText": true, "iconName": "Save", "toolTip": "Download this voice so it can read aloud on this computer.", "isVisible": { "bind": "CanDownloadVoice" }, "clicked": { "command": "DownloadVoiceCommand" } },
       { "type": "ProgressBar", "name": "progress", "width": 160, "isVisible": { "bind": "IsDownloading" }, "value": { "bind": "DownloadProgress" } },
       { "type": "Label", "name": "status", "kind": "hint", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
       { "type": "Spacer", "grow": 1 },
-      { "type": "ToolButton", "name": "close", "text": "Close", "showText": false, "iconName": "Close", "toolTip": "Close Read Aloud", "clicked": { "command": "CloseCommand" } }
+      { "type": "ToolButton", "name": "close", "text": "Close", "showText": false, "iconName": "Close", "toolTip": "Stop reading and close the Read Aloud bar. Shortcut: Ctrl+Shift+E", "clicked": { "command": "CloseCommand" } }
     ]
   }
 }

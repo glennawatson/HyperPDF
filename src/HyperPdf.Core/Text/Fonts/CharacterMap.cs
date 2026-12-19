@@ -107,10 +107,15 @@ internal sealed class CharacterMap
             var format = BinaryPrimitives.ReadUInt16BigEndian(table[subtable..]);
             var symbol = BinaryPrimitives.ReadUInt16BigEndian(record) == WindowsPlatform && BinaryPrimitives.ReadUInt16BigEndian(record[Int16Bytes..]) == SymbolEncoding;
             var rank = CharacterMapTables.Rank(BinaryPrimitives.ReadUInt16BigEndian(record), format, symbol);
-            if (rank < bestRank)
+            if (rank >= bestRank)
             {
-                (bestRank, _offset, _format, _symbol) = (rank, tableOffset + subtable, format, symbol);
+                continue;
             }
+
+            bestRank = rank;
+            _offset = tableOffset + subtable;
+            _format = format;
+            _symbol = symbol;
         }
     }
 
@@ -133,22 +138,6 @@ internal sealed class CharacterMap
             GroupFormat => LookupGroup(codePoint),
             _ => 0,
         };
-    }
-
-    /// <summary>Appends every mapped character in a range with its glyph.</summary>
-    /// <param name="first">The first code point.</param>
-    /// <param name="last">The last code point.</param>
-    /// <param name="output">Receives the characters and glyphs.</param>
-    internal void Map(int first, int last, List<(int CodePoint, ushort Glyph)> output)
-    {
-        for (var codePoint = first; codePoint <= last; codePoint++)
-        {
-            var glyph = Lookup(codePoint);
-            if (glyph != 0)
-            {
-                output.Add((codePoint, glyph));
-            }
-        }
     }
 
     /// <summary>Looks a character up in a segment map.</summary>
@@ -182,7 +171,7 @@ internal sealed class CharacterMap
             }
         }
 
-        return low >= segments ? (ushort)0 : CharacterMapTables.SegmentGlyph(table, low, codePoint, (starts, deltas, ranges));
+        return low >= segments ? (ushort)0 : CharacterMapTables.SegmentGlyph(table, low, codePoint, new(starts, deltas, ranges));
     }
 
     /// <summary>Looks a character up in a full Unicode map.</summary>

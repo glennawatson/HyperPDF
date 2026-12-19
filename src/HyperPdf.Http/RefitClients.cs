@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
-using HyperPdf.Http.GitHub;
 using HyperPdf.Http.Remote;
 using HyperPdf.Http.Signatures;
 using HyperPdf.Http.Speech;
@@ -17,19 +16,6 @@ namespace HyperPdf.Http;
 /// </summary>
 public static class RefitClients
 {
-    /// <summary>Gets the GitHub API base address.</summary>
-    public static Uri GitHubApiAddress { get; } = new("https://api.github.com");
-
-    /// <summary>Creates a GitHub releases client.</summary>
-    /// <param name="httpClient">The HTTP client; its base address defaults to the GitHub API.</param>
-    /// <returns>The client.</returns>
-    public static IGitHubReleasesApi CreateGitHubReleasesApi(HttpClient httpClient)
-    {
-        ArgumentNullException.ThrowIfNull(httpClient);
-        httpClient.BaseAddress ??= GitHubApiAddress;
-        return RestService.ForGenerated<IGitHubReleasesApi>(httpClient, HttpJsonContext.Default);
-    }
-
     /// <summary>Creates a client that downloads documents from the HTTP client's base address.</summary>
     /// <param name="httpClient">The HTTP client with its base address set to the document host.</param>
     /// <returns>The client.</returns>

@@ -9,7 +9,7 @@
       {
         "type": "Column",
         "children": [
-          { "type": "Label", "text": "The Tab key moves through the fields in this order. Choose a field, then move it earlier or later." },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "text": "The Tab key moves through the fields in this order. Choose a field, then move it earlier or later." },
           {
             "type": "Row",
             "grow": 1,

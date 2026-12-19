@@ -50,9 +50,6 @@ public sealed record TextFormat(string FontFamily, float FontSize, uint Color)
     /// <summary>Gets the largest font size, in points.</summary>
     public static float MaxFontSize => MaxSize;
 
-    /// <summary>Gets the most comb cells a text box takes.</summary>
-    public static int MaxCombCells => MaxCells;
-
     /// <summary>Gets the format new text starts with: Helvetica, 12 points, in ink.</summary>
     public static TextFormat Default { get; } = new(StandardFontFamilies.Sans, DefaultSize, AnnotationColors.Ink);
 
@@ -87,7 +84,7 @@ public sealed record TextFormat(string FontFamily, float FontSize, uint Color)
         var spacing = float.IsFinite(CharacterSpacing) ? Math.Clamp(CharacterSpacing, size * TightestSpacing, size * WidestSpacing) : 0;
         var alignment = Alignment is TextBoxAlignment.Left or TextBoxAlignment.Center or TextBoxAlignment.Right ? Alignment : TextBoxAlignment.Left;
         var cells = Math.Clamp(CombCells, 0, MaxCells);
-        return IsSame(family, (size, line, spacing), alignment, cells)
+        return IsSame(family, new(size, line, spacing), alignment, cells)
             ? this
             : this with { FontFamily = family, FontSize = size, LineSpacing = line, CharacterSpacing = spacing, Alignment = alignment, CombCells = cells, Color = Color & 0xFFFFFFU };
     }
@@ -98,7 +95,7 @@ public sealed record TextFormat(string FontFamily, float FontSize, uint Color)
     /// <param name="alignment">The alignment.</param>
     /// <param name="cells">The comb's character boxes.</param>
     /// <returns><see langword="true"/> when nothing changed.</returns>
-    private bool IsSame(string family, (float Size, float Line, float Spacing) sizes, TextBoxAlignment alignment, int cells) =>
+    private bool IsSame(string family, TextMeasures sizes, TextBoxAlignment alignment, int cells) =>
         ReferenceEquals(family, FontFamily)
         && TextFormatValues.SameBits(sizes.Size, FontSize)
         && TextFormatValues.SameBits(sizes.Line, LineSpacing)

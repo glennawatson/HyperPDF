@@ -14,8 +14,4 @@ namespace HyperPdf.ViewModels.Markup;
 /// <param name="WrapWidth">The width lines wrap at, in points, or 0 for a box that grows as text is typed.</param>
 /// <param name="Replacing">The text box being edited again, or <see langword="null"/> for new text.</param>
 [DebuggerDisplay("TextEditSession: page {Page} at {Location}")]
-public sealed record TextEditSession(int Page, PagePoint Location, float WrapWidth, PageAnnotation? Replacing)
-{
-    /// <summary>Gets a value indicating whether the session writes new text rather than editing a text box.</summary>
-    public bool IsNew => Replacing is null;
-}
+public sealed record TextEditSession(int Page, PagePoint Location, float WrapWidth, PageAnnotation? Replacing);

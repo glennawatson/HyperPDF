@@ -15,26 +15,26 @@
           {
             "type": "Row",
             "children": [
-              { "type": "TextField", "name": "folder", "grow": 1, "placeholder": "Folder", "text": { "bind": "Folder", "mode": "twoWay" } },
-              { "type": "Button", "name": "chooseFolder", "text": "Choose…", "clicked": { "command": "ChooseFolderCommand" } }
+              { "type": "TextField", "name": "folder", "grow": 1, "placeholder": "Folder", "text": { "bind": "Folder", "mode": "twoWay" }, "toolTip": "Type the folder to search." },
+              { "type": "Button", "name": "chooseFolder", "text": "Choose…", "toolTip": "Choose the folder to search.", "clicked": { "command": "ChooseFolderCommand" } }
             ]
           },
           {
             "type": "Row",
             "children": [
               { "type": "TextField", "name": "query", "kind": "search", "grow": 1, "placeholder": "Words to find", "text": { "bind": "Query", "mode": "twoWay" } },
-              { "type": "Button", "name": "search", "text": "Search", "isDefault": true, "clicked": { "command": "SearchCommand" } },
-              { "type": "Button", "name": "stop", "text": "Stop", "clicked": { "command": "StopCommand" } }
+              { "type": "Button", "name": "search", "text": "Search", "toolTip": "Search every PDF in the folder for the words.", "isDefault": true, "clicked": { "command": "SearchCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "toolTip": "Stop searching the folder.", "clicked": { "command": "StopCommand" } }
             ]
           },
           {
             "type": "Row",
             "children": [
-              { "type": "CheckBox", "name": "matchCase", "text": "Match case", "isChecked": { "bind": "MatchCase", "mode": "twoWay" } },
-              { "type": "CheckBox", "name": "wholeWord", "text": "Whole words", "isChecked": { "bind": "WholeWord", "mode": "twoWay" } },
-              { "type": "CheckBox", "name": "ignoreDiacritics", "text": "Ignore accents", "isChecked": { "bind": "IgnoreDiacritics", "mode": "twoWay" } },
-              { "type": "CheckBox", "name": "foldCompatibility", "text": "Match similar characters", "isChecked": { "bind": "FoldCompatibility", "mode": "twoWay" } },
-              { "type": "CheckBox", "name": "subfolders", "text": "Include subfolders", "isChecked": { "bind": "IncludeSubfolders", "mode": "twoWay" } }
+              { "type": "CheckBox", "name": "matchCase", "text": "Match case", "toolTip": "Only find text with the same capital and small letters.", "isChecked": { "bind": "MatchCase", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "wholeWord", "text": "Whole words", "toolTip": "Only find whole words, not parts of longer words.", "isChecked": { "bind": "WholeWord", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "ignoreDiacritics", "text": "Ignore accents", "toolTip": "Find letters with or without accents, so resume also finds résumé.", "isChecked": { "bind": "IgnoreDiacritics", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "foldCompatibility", "text": "Match similar characters", "toolTip": "Treat look-alike characters as the same: curly and straight quotes, dashes, and full-width letters.", "isChecked": { "bind": "FoldCompatibility", "mode": "twoWay" } },
+              { "type": "CheckBox", "name": "subfolders", "text": "Include subfolders", "toolTip": "Also search the folders inside this folder.", "isChecked": { "bind": "IncludeSubfolders", "mode": "twoWay" } }
             ]
           },
           { "type": "BusyIndicator", "name": "busy", "isVisible": { "bind": "IsSearching" } },
@@ -46,7 +46,7 @@
             "visibleRows": 14,
             "itemList": { "bind": "Results", "text": "SpokenText", "activated": "OpenCommand" }
           },
-          { "type": "Label", "name": "status", "text": { "bind": "Status" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "Status" } },
           {
             "type": "DialogButtons",
             "children": [

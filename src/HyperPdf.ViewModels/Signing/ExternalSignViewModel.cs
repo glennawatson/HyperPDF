@@ -55,7 +55,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
     private readonly IObservable<bool> _canCancel;
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (SigningOutcome Report, string Path)? _resultDescription;
+    private SavedCopyReport<SigningOutcome>? _resultDescription;
 
     /// <summary>The signer's certificates, once chosen.</summary>
     private LoadedSigner? _loaded;
@@ -509,7 +509,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
         SavedPath = path;
         ProgressPercent = FullBar;
         SetStatusText(LocalizedMessage.Get(UiText, "Done. The signed copy is saved."));
-        _resultDescription = (outcome, path);
+        _resultDescription = new(outcome, path);
         RefreshResultText();
         Discard();
         _openCopy?.Invoke(path);

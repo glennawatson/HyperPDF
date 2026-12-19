@@ -16,12 +16,12 @@ internal static class PageArrangements
     /// <param name="scroll">The way of scrolling.</param>
     /// <returns>The arrangement.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static SheetArrangement Of(PageLayoutMode layout, ScrollMode scroll) => (scroll, layout) switch
+    internal static SheetArrangement Of(PageLayoutMode layout, ScrollMode scroll) => scroll switch
     {
-        (ScrollMode.Horizontal, _) => SheetArrangement.Row,
-        (ScrollMode.Wrapped, _) => SheetArrangement.Wrapped,
-        (_, PageLayoutMode.Dual) => SheetArrangement.Spread,
-        (_, PageLayoutMode.DualCover) => SheetArrangement.CoveredSpread,
+        ScrollMode.Horizontal => SheetArrangement.Row,
+        ScrollMode.Wrapped => SheetArrangement.Wrapped,
+        _ when layout == PageLayoutMode.Dual => SheetArrangement.Spread,
+        _ when layout == PageLayoutMode.DualCover => SheetArrangement.CoveredSpread,
         _ => SheetArrangement.Column,
     };
 }

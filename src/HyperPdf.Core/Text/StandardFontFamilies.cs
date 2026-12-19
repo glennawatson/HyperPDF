@@ -30,34 +30,6 @@ public static class StandardFontFamilies
         || string.Equals(family, Serif, StringComparison.OrdinalIgnoreCase)
         || string.Equals(family, Mono, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Gets the PDF base font name of a standard family in a style, such as "Times-BoldItalic".</summary>
-    /// <param name="family">The standard family; anything else is treated as Helvetica.</param>
-    /// <param name="bold">Whether bold.</param>
-    /// <param name="italic">Whether italic.</param>
-    /// <returns>The base font name.</returns>
-    public static string BaseFontName(string family, bool bold, bool italic)
-    {
-        if (string.Equals(family, Serif, StringComparison.OrdinalIgnoreCase))
-        {
-            return (bold, italic) switch
-            {
-                (true, true) => "Times-BoldItalic",
-                (true, false) => "Times-Bold",
-                (false, true) => "Times-Italic",
-                _ => "Times-Roman",
-            };
-        }
-
-        var name = string.Equals(family, Mono, StringComparison.OrdinalIgnoreCase) ? Mono : Sans;
-        return (bold, italic) switch
-        {
-            (true, true) => $"{name}-BoldOblique",
-            (true, false) => $"{name}-Bold",
-            (false, true) => $"{name}-Oblique",
-            _ => name,
-        };
-    }
-
     /// <summary>Picks the built in family closest to an installed one, by its name.</summary>
     /// <param name="family">The installed family.</param>
     /// <param name="isSerif">Whether the font is known to have serifs.</param>

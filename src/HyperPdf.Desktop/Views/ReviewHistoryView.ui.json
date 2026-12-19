@@ -10,8 +10,8 @@
         "type": "Column",
         "children": [
           { "type": "Label", "name": "heading", "kind": "heading", "text": { "bind": "Heading", "mode": "oneTime" } },
-          { "type": "Label", "name": "summary", "text": { "bind": "Summary", "mode": "oneTime" } },
-          { "type": "Label", "name": "details", "text": { "bind": "Details", "mode": "oneTime" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "summary", "text": { "bind": "Summary", "mode": "oneTime" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "details", "text": { "bind": "Details", "mode": "oneTime" } },
           { "type": "Label", "text": "Replies and status changes, oldest first" },
           { "type": "ListView", "name": "replies", "visibleRows": 8, "itemList": { "bind": "Replies", "text": "HyperPdf.ViewModels.Markup.ReviewHistoryText.Describe" } },
           {

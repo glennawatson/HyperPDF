@@ -19,18 +19,24 @@
                 "header": "General",
                 "children": [
                   {
-                    "type": "Column",
+                    "type": "ScrollView",
+                    "grow": 1,
                     "children": [
-                      { "type": "Label", "text": "Language" },
-                      { "type": "ComboBox", "name": "language", "items": { "bind": "InterfaceLanguageOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "InterfaceLanguage", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Zoom when a document opens" },
-                      { "type": "ComboBox", "name": "openingZoom", "items": { "bind": "OpeningZoomOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "OpeningZoom", "mode": "twoWay" } },
-                      { "type": "Label", "text": "When a document changes on disk" },
-                      { "type": "ComboBox", "name": "fileChange", "items": { "bind": "FileChangeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FileChange", "mode": "twoWay" } },
-                      { "type": "CheckBox", "name": "reopenAtLastPage", "text": "Reopen documents at the last page read", "isChecked": { "bind": "ReopenAtLastPage", "mode": "twoWay" } },
-                      { "type": "CheckBox", "name": "checkSpelling", "text": "Check spelling in form fields and notes", "isChecked": { "bind": "CheckSpelling", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Your name on comments" },
-                      { "type": "TextField", "name": "commentAuthor", "text": { "bind": "CommentAuthor", "mode": "twoWay" } }
+                      {
+                        "type": "Column",
+                        "children": [
+                          { "type": "Label", "text": "Language" },
+                          { "type": "ComboBox", "name": "language", "toolTip": "Choose the interface language. Changes apply immediately.", "items": { "bind": "InterfaceLanguageOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "InterfaceLanguage", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Zoom when a document opens" },
+                          { "type": "ComboBox", "name": "openingZoom", "toolTip": "Choose the zoom for new documents. Fit page shows the whole page. Fit width fills the width.", "items": { "bind": "OpeningZoomOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "OpeningZoom", "mode": "twoWay" } },
+                          { "type": "Label", "text": "When a document changes on disk" },
+                          { "type": "ComboBox", "name": "fileChange", "toolTip": "Choose what happens when an open file is changed by another program.", "items": { "bind": "FileChangeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FileChange", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "reopenAtLastPage", "text": "Reopen documents at the last page read", "toolTip": "When ticked, a document you open again starts at the page you last read in it.", "isChecked": { "bind": "ReopenAtLastPage", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "checkSpelling", "text": "Check spelling in form fields and notes", "toolTip": "When ticked, misspelled words in form fields are underlined. Right-click one for corrections, from this computer's own dictionary.", "isChecked": { "bind": "CheckSpelling", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Your name on comments" },
+                          { "type": "TextField", "name": "commentAuthor", "text": { "bind": "CommentAuthor", "mode": "twoWay" }, "toolTip": "Type the name shown as the author of your notes, replies and other annotations. Leave it empty to use your user name." }
+                        ]
+                      }
                     ]
                   }
                 ]
@@ -40,30 +46,36 @@
                 "header": "Appearance",
                 "children": [
                   {
-                    "type": "Column",
+                    "type": "ScrollView",
+                    "grow": 1,
                     "children": [
-                      { "type": "Label", "text": "Colours" },
-                      { "type": "ComboBox", "name": "colorScheme", "items": { "bind": "ColorSchemeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "ColorScheme", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Page tone" },
-                      { "type": "ComboBox", "name": "pageTone", "items": { "bind": "PageToneOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "PageTone", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Custom paper colour" },
-                      { "type": "TextField", "name": "customPaper", "text": { "bind": "CustomPaper", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Custom ink colour" },
-                      { "type": "TextField", "name": "customInk", "text": { "bind": "CustomInk", "mode": "twoWay" } },
-                      { "type": "Label", "name": "customToneContrast", "text": { "bind": "CustomToneContrast" } },
-                      { "type": "Label", "text": "Text size" },
-                      { "type": "ComboBox", "name": "fontSize", "items": { "bind": "FontSizeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FontSize", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Toolbar" },
-                      { "type": "ComboBox", "name": "toolbar", "items": { "bind": "ToolbarOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Toolbar", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Motion" },
-                      { "type": "ComboBox", "name": "motion", "items": { "bind": "MotionOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Motion", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Text cursor" },
-                      { "type": "ComboBox", "name": "caret", "items": { "bind": "CaretOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Caret", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Form field highlight" },
-                      { "type": "ComboBox", "name": "formHighlightColor", "items": { "bind": "FormHighlightColorOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FormHighlightColor", "mode": "twoWay" } },
-                      { "type": "ComboBox", "name": "formHighlightOpacity", "items": { "bind": "FormHighlightOpacityOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FormHighlightOpacity", "mode": "twoWay" } },
-                      { "type": "CheckBox", "name": "ignoreOutlineColours", "text": "Ignore colours in the outline", "isChecked": { "bind": "IgnoreOutlineColours", "mode": "twoWay" } },
-                      { "type": "CheckBox", "name": "keepKeyboardCursor", "text": "Keep the keyboard cursor on the page", "isChecked": { "bind": "KeepKeyboardCursor", "mode": "twoWay" } }
+                      {
+                        "type": "Column",
+                        "children": [
+                          { "type": "Label", "text": "Colours" },
+                          { "type": "ComboBox", "name": "colorScheme", "toolTip": "Choose the colours of the app, such as Calm, Dark or High contrast.", "items": { "bind": "ColorSchemeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "ColorScheme", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Page tone" },
+                          { "type": "ComboBox", "name": "pageTone", "toolTip": "Choose the colour of the pages on screen, including high-contrast pairs or your own colours. Printed pages keep their own colours.", "items": { "bind": "PageToneOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "PageTone", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Custom paper colour" },
+                          { "type": "TextField", "name": "customPaper", "text": { "bind": "CustomPaper", "mode": "twoWay" }, "toolTip": "The colour of the page background, as six hex digits such as 000000 for black." },
+                          { "type": "Label", "text": "Custom ink colour" },
+                          { "type": "TextField", "name": "customInk", "text": { "bind": "CustomInk", "mode": "twoWay" }, "toolTip": "The colour of the text and lines, as six hex digits such as FFFF00 for yellow." },
+                          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "customToneContrast", "text": { "bind": "CustomToneContrast" } },
+                          { "type": "Label", "text": "Text size" },
+                          { "type": "ComboBox", "name": "fontSize", "toolTip": "Choose the size of the text in the app's buttons, menus and lists.", "items": { "bind": "FontSizeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FontSize", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Toolbar" },
+                          { "type": "ComboBox", "name": "toolbar", "toolTip": "Choose whether tool bar buttons show their names beside their icons.", "items": { "bind": "ToolbarOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Toolbar", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Motion" },
+                          { "type": "ComboBox", "name": "motion", "toolTip": "Choose whether the app uses movement, such as smooth scrolling.", "items": { "bind": "MotionOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Motion", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Text cursor" },
+                          { "type": "ComboBox", "name": "caret", "toolTip": "Choose whether the text cursor stays steady or blinks.", "items": { "bind": "CaretOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Caret", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Form field highlight" },
+                          { "type": "ComboBox", "name": "formHighlightColor", "toolTip": "Choose the colour that marks the form fields you can fill in. It shows on top of each field.", "items": { "bind": "FormHighlightColorOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FormHighlightColor", "mode": "twoWay" } },
+                          { "type": "ComboBox", "name": "formHighlightOpacity", "toolTip": "Choose how strong the form field colour is. Off removes it, and a higher number makes it stronger.", "items": { "bind": "FormHighlightOpacityOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FormHighlightOpacity", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "ignoreOutlineColours", "text": "Ignore colours in the outline", "toolTip": "When ticked, every bookmark uses the colour of your theme, so none is hard to read. Bold and italic bookmarks stay bold and italic.", "isChecked": { "bind": "IgnoreOutlineColours", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "keepKeyboardCursor", "text": "Keep the keyboard cursor on the page", "toolTip": "When ticked, documents open with a text cursor on the page, so the arrow keys move through the words and a screen reader can follow. ", "isChecked": { "bind": "KeepKeyboardCursor", "mode": "twoWay" } }
+                        ]
+                      }
                     ]
                   }
                 ]
@@ -73,18 +85,24 @@
                 "header": "Documents",
                 "children": [
                   {
-                    "type": "Column",
+                    "type": "ScrollView",
+                    "grow": 1,
                     "children": [
-                      { "type": "CheckBox", "name": "followOpenAction", "text": "Go where the document asks when it opens", "isChecked": { "bind": "FollowOpenAction", "mode": "twoWay" } },
-                      { "type": "CheckBox", "name": "followPageMode", "text": "Show the panels the document asks for", "isChecked": { "bind": "FollowPageMode", "mode": "twoWay" } },
-                      { "type": "CheckBox", "name": "followPageLayout", "text": "Use the page layout the document asks for", "isChecked": { "bind": "FollowPageLayout", "mode": "twoWay" } },
-                      { "type": "CheckBox", "name": "followDisplayDocTitle", "text": "Show the document's title instead of its file name", "isChecked": { "bind": "FollowDisplayDocTitle", "mode": "twoWay" } },
-                      { "type": "CheckBox", "name": "followPrintDefaults", "text": "Use the document's print settings", "isChecked": { "bind": "FollowPrintDefaults", "mode": "twoWay" } },
-                      { "type": "CheckBox", "name": "followPageTransitions", "text": "Play page transitions in presentations", "isChecked": { "bind": "FollowPageTransitions", "mode": "twoWay" } },
-                      { "type": "CheckBox", "name": "followPageTimings", "text": "Turn pages on the document's timings", "isChecked": { "bind": "FollowPageTimings", "mode": "twoWay" } },
-                      { "type": "CheckBox", "name": "showPreviewOnlyFonts", "text": "Show fonts that can only preview", "isChecked": { "bind": "ShowPreviewOnlyFonts", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Signature timestamp server" },
-                      { "type": "TextField", "name": "timestampServer", "text": { "bind": "TimestampServer", "mode": "twoWay" } }
+                      {
+                        "type": "Column",
+                        "children": [
+                          { "type": "CheckBox", "name": "followOpenAction", "text": "Go where the document asks when it opens", "toolTip": "When ticked, a document that names a page to open at starts there. The page you last read always comes first.", "isChecked": { "bind": "FollowOpenAction", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "followPageMode", "text": "Show the panels the document asks for", "toolTip": "When ticked, a document that asks for its bookmarks, thumbnails, attachments or layers shows that panel when it opens.", "isChecked": { "bind": "FollowPageMode", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "followPageLayout", "text": "Use the page layout the document asks for", "toolTip": "When ticked, a document that asks for two pages side by side, or for right to left pages, opens that way. The View menu still changes it.", "isChecked": { "bind": "FollowPageLayout", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "followDisplayDocTitle", "text": "Show the document's title instead of its file name", "toolTip": "When ticked, a document that asks for its title to be shown is named by that title in its tab. Otherwise the tab shows the file name.", "isChecked": { "bind": "FollowDisplayDocTitle", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "followPrintDefaults", "text": "Use the document's print settings", "toolTip": "When ticked, the print window starts with the copies, two-sided choice and scaling the document asks for. You can change them.", "isChecked": { "bind": "FollowPrintDefaults", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "followPageTransitions", "text": "Play page transitions in presentations", "toolTip": "When ticked, presenting shows the effect a page asks for as it appears, such as a fade or a wipe. Off by default. Reduced motion turns it off.", "isChecked": { "bind": "FollowPageTransitions", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "followPageTimings", "text": "Turn pages on the document's timings", "toolTip": "When ticked, presenting moves to the next page after the time the page asks for. Off by default, so pages change only when you ask. ", "isChecked": { "bind": "FollowPageTimings", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "showPreviewOnlyFonts", "text": "Show fonts that can only preview", "toolTip": "Some fonts' licences forbid copying them into documents. When this is on, you can type in them on screen; the saved PDF uses the closest built in font, so the font is never copied.", "isChecked": { "bind": "ShowPreviewOnlyFonts", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Signature timestamp server" },
+                          { "type": "TextField", "name": "timestampServer", "text": { "bind": "TimestampServer", "mode": "twoWay" }, "toolTip": "Optional. Type the address of a server that records a trusted time when you sign." }
+                        ]
+                      }
                     ]
                   }
                 ]
@@ -94,14 +112,20 @@
                 "header": "Speech",
                 "children": [
                   {
-                    "type": "Column",
+                    "type": "ScrollView",
+                    "grow": 1,
                     "children": [
-                      { "type": "Label", "text": "Voice" },
-                      { "type": "ComboBox", "name": "speechEngine", "items": { "bind": "SpeechEngineOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "SpeechEngine", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Azure key", "isVisible": { "bind": "UsesAzure" } },
-                      { "type": "TextField", "name": "azureKey", "kind": "password", "isVisible": { "bind": "UsesAzure" }, "text": { "bind": "AzureKey", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Azure region", "isVisible": { "bind": "UsesAzure" } },
-                      { "type": "TextField", "name": "azureRegion", "isVisible": { "bind": "UsesAzure" }, "text": { "bind": "AzureRegion", "mode": "twoWay" } }
+                      {
+                        "type": "Column",
+                        "children": [
+                          { "type": "Label", "text": "Voice" },
+                          { "type": "ComboBox", "name": "speechEngine", "toolTip": "Choose which voice service reads aloud.", "items": { "bind": "SpeechEngineOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "SpeechEngine", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Azure key", "isVisible": { "bind": "UsesAzure" } },
+                          { "type": "TextField", "name": "azureKey", "kind": "password", "isVisible": { "bind": "UsesAzure" }, "text": { "bind": "AzureKey", "mode": "twoWay" }, "toolTip": "Type a key from your Azure Speech resource. Azure voices need it." },
+                          { "type": "Label", "text": "Azure region", "isVisible": { "bind": "UsesAzure" } },
+                          { "type": "TextField", "name": "azureRegion", "isVisible": { "bind": "UsesAzure" }, "text": { "bind": "AzureRegion", "mode": "twoWay" }, "toolTip": "Type the region of your Azure Speech resource, such as uksouth." }
+                        ]
+                      }
                     ]
                   }
                 ]
@@ -111,12 +135,18 @@
                 "header": "Display",
                 "children": [
                   {
-                    "type": "Column",
+                    "type": "ScrollView",
+                    "grow": 1,
                     "children": [
-                      { "type": "Label", "text": "Graphics" },
-                      { "type": "ComboBox", "name": "renderBackend", "items": { "bind": "RenderBackendOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "RenderBackend", "mode": "twoWay" } },
-                      { "type": "Label", "text": "Sharpness" },
-                      { "type": "Column", "name": "sharpness", "contentView": { "bind": "Sharpness", "view": "HyperPdf.Desktop.Views.SharpnessView" } }
+                      {
+                        "type": "Column",
+                        "children": [
+                          { "type": "Label", "text": "Graphics" },
+                          { "type": "ComboBox", "name": "renderBackend", "items": { "bind": "RenderBackendOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "RenderBackend", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Sharpness" },
+                          { "type": "Column", "name": "sharpness", "contentView": { "bind": "Sharpness", "view": "HyperPdf.Desktop.Views.SharpnessView" } }
+                        ]
+                      }
                     ]
                   }
                 ]
@@ -126,7 +156,9 @@
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "accept" }
+              { "type": "Button", "name": "close", "text": "Close", "toolTip": "Close Preferences. Your changes are already kept. Shortcut: Esc", "isDefault": true, "dialogAction": "accept" },
+              { "type": "Button", "name": "bringBack", "text": "Bring my settings back from before that", "isVisible": { "bind": "CanBringBack" }, "clicked": { "command": "BringBackCommand" } },
+              { "type": "Button", "name": "resetAll", "text": "Put every setting back to its default", "clicked": { "command": "ResetAllCommand" } }
             ]
           }
         ]

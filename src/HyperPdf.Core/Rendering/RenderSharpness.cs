@@ -44,9 +44,6 @@ public sealed record RenderSharpness(
     /// <summary>Gets the thickest minimum line width in device pixels.</summary>
     public static int MaxMinimumLineWidth => LineWidthLimit;
 
-    /// <summary>Gets the highest text darkness level.</summary>
-    public static int MaxTextDarkness => ContrastLimit;
-
     /// <summary>Brings every value into its range, so a hand-edited or older settings file still gives a working choice.</summary>
     /// <returns>The choices with each value inside its range.</returns>
     public RenderSharpness Normalize() => this with

@@ -5,10 +5,10 @@
   "root": {
     "type": "Row",
     "children": [
-      { "type": "CheckBox", "name": "use", "grow": 1, "text": { "bind": "Name" }, "isChecked": { "bind": "IsSelected", "mode": "twoWay" } },
+      { "type": "CheckBox", "name": "use", "grow": 1, "text": { "bind": "Name" }, "toolTip": "Tick to find words in this language. Tick more than one for documents that mix languages.", "isChecked": { "bind": "IsSelected", "mode": "twoWay" } },
       { "type": "Label", "name": "status", "text": { "bind": "StatusText" } },
-      { "type": "Button", "name": "download", "text": "Download", "isVisible": { "bind": "CanDownload" }, "clicked": { "command": "DownloadCommand" } },
-      { "type": "Button", "name": "remove", "text": "Remove", "isVisible": { "bind": "CanRemove" }, "clicked": { "command": "RemoveCommand" } }
+      { "type": "Button", "name": "download", "text": "Download", "toolTip": "Download this language and keep it on this computer, so words in it can be found.", "isVisible": { "bind": "CanDownload" }, "clicked": { "command": "DownloadCommand" } },
+      { "type": "Button", "name": "remove", "text": "Remove", "toolTip": "Delete this language from this computer to free space. You can download it again later.", "isVisible": { "bind": "CanRemove" }, "clicked": { "command": "RemoveCommand" } }
     ]
   }
 }

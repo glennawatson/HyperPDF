@@ -14,9 +14,6 @@ namespace HyperPdf.Core.Exporting;
 [DebuggerDisplay("PageFileExportResult: written {Written}, skipped {Skipped}, approximated {Approximated}")]
 public sealed record PageFileExportResult(bool Written, int Skipped, int Approximated, string? Problem)
 {
-    /// <summary>Gets a value indicating whether the file was written and matches the page exactly.</summary>
-    public bool IsExact => Written && Skipped == 0 && Approximated == 0;
-
     /// <summary>Makes the result of a file that was written exactly.</summary>
     /// <returns>The result.</returns>
     public static PageFileExportResult Exact() => new(true, 0, 0, null);

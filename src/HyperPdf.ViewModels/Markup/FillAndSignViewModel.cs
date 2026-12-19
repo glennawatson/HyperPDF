@@ -44,7 +44,8 @@ public sealed partial class FillAndSignViewModel : ReactiveObject, ILocalisation
     /// <param name="services">The services.</param>
     public FillAndSignViewModel(DocumentTabViewModel owner, AppServices services)
     {
-        (_owner, _services) = (owner, services);
+        _owner = owner;
+        _services = services;
         _isPlacing = this.WhenChanged(static vm => vm.Placement).Select(static placement => placement is not null);
         _canChangePlaced = this.WhenChanged(static vm => vm.HasPlacedMark, static vm => vm.Placement, static (placed, placement) => placed && placement is null);
         RefreshSavedMarks();

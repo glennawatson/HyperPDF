@@ -11,15 +11,15 @@
         "columns": 2,
         "children": [
           { "type": "Label", "text": "Voice" },
-          { "type": "ComboBox", "name": "voice", "items": { "bind": "VoiceNames", "mode": "oneTime" }, "selectedIndex": { "bind": "VoiceIndex", "mode": "twoWay" } },
+          { "type": "ComboBox", "name": "voice", "toolTip": "Choose the voice that reads aloud.", "items": { "bind": "VoiceNames", "mode": "oneTime" }, "selectedIndex": { "bind": "VoiceIndex", "mode": "twoWay" } },
           { "type": "Label", "text": "Speed" },
-          { "type": "ComboBox", "name": "speed", "items": { "bind": "SpeedNames", "mode": "oneTime" }, "selectedIndex": { "bind": "SpeedIndex", "mode": "twoWay" } }
+          { "type": "ComboBox", "name": "speed", "toolTip": "Choose how fast the voice reads.", "items": { "bind": "SpeedNames", "mode": "oneTime" }, "selectedIndex": { "bind": "SpeedIndex", "mode": "twoWay" } }
         ]
       },
-      { "type": "CheckBox", "name": "dimRest", "text": "Dim the page away from the sentence being read", "isChecked": { "bind": "DimRest", "mode": "twoWay" } },
-      { "type": "Button", "name": "downloadVoice", "text": "Download a voice", "isVisible": { "bind": "CanDownloadVoice" }, "clicked": { "command": "DownloadVoiceCommand" } },
+      { "type": "CheckBox", "name": "dimRest", "text": "Dim the page away from the sentence being read", "toolTip": "Dim the text away from the part being read aloud.", "isChecked": { "bind": "DimRest", "mode": "twoWay" } },
+      { "type": "Button", "name": "downloadVoice", "text": "Download a voice", "toolTip": "Download this voice so it can read aloud on this computer.", "isVisible": { "bind": "CanDownloadVoice" }, "clicked": { "command": "DownloadVoiceCommand" } },
       { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsDownloading" }, "value": { "bind": "DownloadProgress" } },
-      { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+      { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
       {
         "type": "DialogButtons",
         "children": [

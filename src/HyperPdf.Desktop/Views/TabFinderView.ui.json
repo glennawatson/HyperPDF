@@ -7,7 +7,7 @@
     "title": "Go to a document",
     "dialogResult": { "bind": "Answered" },
     "children": [
-      { "type": "TextField", "name": "query", "kind": "search", "columns": 48, "placeholder": "Words in the name or the folder", "text": { "bind": "Query", "mode": "twoWay" } },
+      { "type": "TextField", "name": "query", "kind": "search", "columns": 48, "placeholder": "Words in the name or the folder", "text": { "bind": "Query", "mode": "twoWay" }, "toolTip": "Type part of a name, title or folder. Press Enter to go to the first tab found." },
       {
         "type": "ListView",
         "name": "documents",

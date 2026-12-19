@@ -340,11 +340,6 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         return had;
     }
 
-    /// <summary>Commits the editor and opens the next text field, in page order, as Tab does.</summary>
-    /// <returns>The next field, or <see langword="null"/> when there is none.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public FormField? CommitAndMoveNext() => CommitAndMove(false);
-
     /// <summary>
     /// Commits the editor and moves to the next or previous fillable field in page order, as Tab and Shift+Tab do: a
     /// text field opens its editor, other fields take the keyboard focus. Past the last field nothing is focused, so

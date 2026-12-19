@@ -48,19 +48,7 @@ internal static class DocumentOpening
         {
             bytes = await File.ReadAllBytesAsync(certificatePath, cancellationToken).ConfigureAwait(false);
         }
-        catch (IOException)
-        {
-            throw CertificateFileError(certificatePath);
-        }
-        catch (UnauthorizedAccessException)
-        {
-            throw CertificateFileError(certificatePath);
-        }
-        catch (ArgumentException)
-        {
-            throw CertificateFileError(certificatePath);
-        }
-        catch (NotSupportedException)
+        catch (Exception error) when (IsUnreadable(error))
         {
             throw CertificateFileError(certificatePath);
         }
@@ -151,19 +139,7 @@ internal static class DocumentOpening
         {
             return File.ReadAllBytes(path);
         }
-        catch (IOException)
-        {
-            throw CertificateFileError(path);
-        }
-        catch (UnauthorizedAccessException)
-        {
-            throw CertificateFileError(path);
-        }
-        catch (ArgumentException)
-        {
-            throw CertificateFileError(path);
-        }
-        catch (NotSupportedException)
+        catch (Exception error) when (IsUnreadable(error))
         {
             throw CertificateFileError(path);
         }
@@ -338,6 +314,11 @@ internal static class DocumentOpening
             throw;
         }
     }
+
+    /// <summary>Tells whether a failure means a certificate file could not be read.</summary>
+    /// <param name="error">The failure.</param>
+    /// <returns><see langword="true"/> when the path or the file is at fault.</returns>
+    private static bool IsUnreadable(Exception error) => error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException;
 
     /// <summary>Creates the viewer error for an unreadable certificate file.</summary>
     /// <param name="path">The file path.</param>

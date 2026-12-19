@@ -52,6 +52,9 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     /// <summary>The choices of a new install, made the first time they are asked for.</summary>
     private PreferencesViewModel? _defaults;
 
+    /// <summary>The choices from before every setting was put back, until they are brought back.</summary>
+    private PreferencesViewModel? _before;
+
     /// <summary>Initializes a new instance of the <see cref="PreferencesViewModel"/> class.</summary>
     /// <param name="services">The application services.</param>
     public PreferencesViewModel(AppServices services)
@@ -139,6 +142,10 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     /// Changing it changes nothing: it is only read.
     /// </summary>
     public PreferencesViewModel Defaults => _defaults ??= new(this, new());
+
+    /// <summary>Gets a value indicating whether the choices from before every one was put back can be brought back.</summary>
+    [Reactive]
+    public partial bool CanBringBack { get; private set; }
 
     /// <summary>Gets or sets the Read Aloud engine index.</summary>
     [Reactive(nameof(UsesAzure))]
@@ -293,6 +300,7 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     /// <inheritdoc/>
     public void Dispose()
     {
+        _before?.Dispose();
         _defaults?.Dispose();
         _subscriptions.Dispose();
     }
@@ -311,6 +319,31 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         LocalisationRefresh.RefreshCore(_services, visited);
         LocalisationRefresh.RefreshCore(OcrLanguages, visited);
         LocalisationRefresh.RefreshCore(Sharpness, visited);
+    }
+
+    /// <summary>Puts every choice back to what a new install has, and remembers what each was so that can be undone.</summary>
+    [ReactiveCommand]
+    private void ResetAll()
+    {
+        _before?.Dispose();
+        _before = new(this, _services.Settings);
+        PreferenceValues.Copy(this, Defaults);
+        CanBringBack = true;
+    }
+
+    /// <summary>Brings the choices back to what they were before every one was put back.</summary>
+    [ReactiveCommand]
+    private void BringBack()
+    {
+        if (_before is not { } before)
+        {
+            return;
+        }
+
+        PreferenceValues.Copy(this, before);
+        before.Dispose();
+        _before = null;
+        CanBringBack = false;
     }
 
     /// <summary>Loads each choice from settings.</summary>

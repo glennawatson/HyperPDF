@@ -135,7 +135,7 @@ public sealed class TextBoxLayout
         while (lineStart < _shaped.Count)
         {
             var lineEnd = context.WrapWidth > 0 ? FindBreak(paragraph, lineStart, context.WrapWidth) : _shaped.Count;
-            EmitLine(paragraph, (lineStart, lineEnd), start, rightToLeft, context);
+            EmitLine(paragraph, new(lineStart, lineEnd), start, rightToLeft, context);
             lineStart = lineEnd;
         }
     }
@@ -223,7 +223,7 @@ public sealed class TextBoxLayout
     /// <param name="paragraphStart">The paragraph's first character in the whole text.</param>
     /// <param name="rightToLeft">Whether the paragraph reads right to left.</param>
     /// <param name="context">The layout settings.</param>
-    private void EmitLine(ReadOnlySpan<char> paragraph, (int Start, int End) range, int paragraphStart, bool rightToLeft, in LineContext context)
+    private void EmitLine(ReadOnlySpan<char> paragraph, GlyphSpan range, int paragraphStart, bool rightToLeft, in LineContext context)
     {
         var width = MeasureLine(paragraph, range, context.Format.CharacterSpacing);
         var baseline = Baseline(context);
@@ -248,7 +248,7 @@ public sealed class TextBoxLayout
     /// <param name="range">The line's first glyph and the glyph after its last.</param>
     /// <param name="spacing">The character spacing.</param>
     /// <returns>The width in points.</returns>
-    private float MeasureLine(ReadOnlySpan<char> paragraph, (int Start, int End) range, float spacing)
+    private float MeasureLine(ReadOnlySpan<char> paragraph, GlyphSpan range, float spacing)
     {
         var inked = range.End;
         while (inked > range.Start && IsWhitespace(paragraph, inked - 1))

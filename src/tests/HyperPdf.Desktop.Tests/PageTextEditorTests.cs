@@ -171,8 +171,14 @@ public sealed class PageTextEditorTests
                     {
                         var words = (host.Popup as Popover)?.Children.OfType<TextField>().First().Text;
                         editing.ContentEdit.DropTextCommand.Execute().Subscribe(static _ => { }).Dispose();
+                        var afterCancel = host.Popup;
+                        editing.ContentEdit.EditPickedTextCommand.Execute().Subscribe(static _ => { }).Dispose();
+                        var again = host.Popup;
+                        _ = ElementInput.Handle(host, new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Escape, (uint)KeyModifiers.None));
 
                         await Assert.That(words).IsEqualTo(text.Text);
+                        await Assert.That(afterCancel).IsNull();
+                        await Assert.That(again).IsTypeOf<Popover>();
                         await Assert.That(host.Popup).IsNull();
                         await Assert.That(editing.ContentEdit.TextEdit).IsNull();
                     },

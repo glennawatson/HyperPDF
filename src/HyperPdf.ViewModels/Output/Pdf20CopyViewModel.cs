@@ -42,7 +42,7 @@ public sealed partial class Pdf20CopyViewModel : ReactiveObject, ICopyWindowRequ
     private readonly MultipleDisposable _subscriptions = [];
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (Pdf20CopyResult Report, string Path)? _resultDescription;
+    private SavedCopyReport<Pdf20CopyResult>? _resultDescription;
 
     /// <summary>The resource identity of the displayed StatusText.</summary>
     private LocalizedMessage _localizedStatusText = LocalizedMessage.Get(UiText, "Ready. Choose Save Copy to make a PDF 2.0 file.");
@@ -217,7 +217,7 @@ public sealed partial class Pdf20CopyViewModel : ReactiveObject, ICopyWindowRequ
         SavedPath = result.Converted ? path : null;
         ProgressPercent = result.Converted ? FullBar : 0;
         SetStatusText(result.Converted ? LocalizedMessage.Get(UiText, "Done. The copy is saved.") : LocalizedMessage.Get(UiText, "The copy could not be made. See the reasons below."));
-        _resultDescription = (result, path);
+        _resultDescription = new(result, path);
         RefreshResultText();
         return RxVoid.Default;
     }

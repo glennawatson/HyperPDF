@@ -4,6 +4,7 @@
 
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
+using HyperPdf.TestAssets;
 using HyperPdfLibrary.Security;
 
 namespace HyperPdf.Engine.Tests;

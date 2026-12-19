@@ -136,5 +136,5 @@ internal static unsafe class WindowsThemeColors
     /// <returns>The changes.</returns>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     internal static AsObservableSignal<RxVoid> WatchChanges() =>
-        new(Signal.Using(static () => new RegistryWatcher([(ThemesKey, true), (AccentKey, false)]), static watcher => watcher.Changes));
+        new(Signal.Using(static () => new RegistryWatcher([new(ThemesKey, true), new(AccentKey, false)]), static watcher => watcher.Changes));
 }

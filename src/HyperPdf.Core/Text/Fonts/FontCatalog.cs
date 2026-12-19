@@ -149,12 +149,6 @@ public sealed class FontCatalog
     /// <returns><see langword="true"/> for the built in families and installed embeddable ones.</returns>
     public bool Contains(string family) => StandardFontFamilies.IsStandard(family) || _byFamily.ContainsKey(family);
 
-    /// <summary>Determines whether a family is installed but can only be shown on screen, not saved.</summary>
-    /// <param name="family">The family.</param>
-    /// <returns><see langword="true"/> for preview only families.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool IsPreviewOnly(string family) => _previewOnly.ContainsKey(family);
-
     /// <summary>Gets a face of a preview only family, which says whether it has serifs or fixed widths.</summary>
     /// <param name="family">The family.</param>
     /// <returns>The face, or <see langword="null"/>.</returns>
@@ -179,10 +173,13 @@ public sealed class FontCatalog
         foreach (var face in faces)
         {
             var score = Math.Abs(face.Weight - target) + (face.IsItalic == italic ? 0 : SlantPenalty);
-            if (score < bestScore)
+            if (score >= bestScore)
             {
-                (best, bestScore) = (face, score);
+                continue;
             }
+
+            best = face;
+            bestScore = score;
         }
 
         return best is null ? null : new(best, bold && !best.IsBold, italic && !best.IsItalic);

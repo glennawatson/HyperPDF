@@ -42,6 +42,7 @@ internal static class VerifiedDownload
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static IObservable<long> Download(IRemoteDocumentApi api, string requestPath, DownloadFile file, string sha256, DownloadHashes hashes, DownloadProgress progress) =>
         api.Download(requestPath)
+            .WithHttpFailures()
 
             // Copying the body to disk blocks on the network and the disk for as long as the file takes, so it gets a thread of its own.
             .SelectMany(message => DedicatedThread.Run("HyperPdf download", token => Receive(message, file, sha256, hashes, progress, token)));

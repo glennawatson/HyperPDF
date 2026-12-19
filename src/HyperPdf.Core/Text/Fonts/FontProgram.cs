@@ -178,13 +178,6 @@ public sealed class FontProgram
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ushort GlyphFor(int codePoint) => CharacterMap.Lookup(codePoint);
 
-    /// <summary>Appends every character in a range the font has, with its glyph.</summary>
-    /// <param name="first">The first code point.</param>
-    /// <param name="last">The last code point.</param>
-    /// <param name="output">Receives the characters and glyphs.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void MapCharacters(int first, int last, List<(int CodePoint, ushort Glyph)> output) => CharacterMap.Map(first, last, output);
-
     /// <summary>Gets a glyph's advance in font units.</summary>
     /// <param name="glyph">The glyph.</param>
     /// <returns>The advance.</returns>

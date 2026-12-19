@@ -31,25 +31,26 @@
     "name": "annotateBar",
     "isVisible": { "bind": "IsAnnotating" },
     "children": [
-      { "type": "ToolButton", "name": "select", "text": "Select", "showText": false, "iconName": "Cursor", "toolTip": "Pick, move or remove a mark", "isChecked": { "bind": "Tool", "equals": "Select" }, "clicked": { "command": "SetToolCommand", "parameter": "Select" } },
+      { "type": "ToolButton", "name": "select", "text": "Select", "showText": false, "iconName": "Cursor", "toolTip": "Select text, or click an annotation to pick it. Drag a picked annotation or its corner squares to move or resize it; arrow keys nudge it.", "isChecked": { "bind": "Tool", "equals": "Select" }, "clicked": { "command": "SetToolCommand", "parameter": "Select" } },
       { "type": "Separator" },
-      { "type": "ToolButton", "name": "highlight", "text": "Highlight", "showText": true, "iconName": "Highlight", "isChecked": { "bind": "Tool", "equals": "Highlight" }, "clicked": { "command": "SetToolCommand", "parameter": "Highlight" } },
-      { "type": "ToolButton", "name": "underline", "text": "Underline", "showText": false, "iconName": "Underline", "toolTip": "Underline", "isChecked": { "bind": "Tool", "equals": "Underline" }, "clicked": { "command": "SetToolCommand", "parameter": "Underline" } },
-      { "type": "ToolButton", "name": "strikeOut", "text": "Strike out", "showText": false, "iconName": "Strike", "toolTip": "Strike out", "isChecked": { "bind": "Tool", "equals": "StrikeOut" }, "clicked": { "command": "SetToolCommand", "parameter": "StrikeOut" } },
+      { "type": "ToolButton", "name": "highlight", "text": "Highlight", "showText": true, "iconName": "Highlight", "toolTip": "Select text to highlight it.", "isChecked": { "bind": "Tool", "equals": "Highlight" }, "clicked": { "command": "SetToolCommand", "parameter": "Highlight" } },
+      { "type": "ToolButton", "name": "underline", "text": "Underline", "showText": false, "iconName": "Underline", "toolTip": "Select text to underline it.", "isChecked": { "bind": "Tool", "equals": "Underline" }, "clicked": { "command": "SetToolCommand", "parameter": "Underline" } },
+      { "type": "ToolButton", "name": "strikeOut", "text": "Strike out", "showText": false, "iconName": "Strike", "toolTip": "Select text to draw a line through it.", "isChecked": { "bind": "Tool", "equals": "StrikeOut" }, "clicked": { "command": "SetToolCommand", "parameter": "StrikeOut" } },
       { "type": "Separator" },
-      { "type": "ToolButton", "name": "note", "text": "Note", "showText": true, "iconName": "Note", "isChecked": { "bind": "Tool", "equals": "Note" }, "clicked": { "command": "SetToolCommand", "parameter": "Note" } },
-      { "type": "ToolButton", "name": "addText", "text": "Text", "showText": true, "iconName": "Text", "isChecked": { "bind": "Tool", "equals": "Text" }, "clicked": { "command": "SetToolCommand", "parameter": "Text" } },
-      { "type": "ToolButton", "name": "draw", "text": "Draw", "showText": true, "iconName": "Draw", "isChecked": { "bind": "Tool", "equals": "Draw" }, "clicked": { "command": "SetToolCommand", "parameter": "Draw" } },
+      { "type": "ToolButton", "name": "note", "text": "Note", "showText": true, "iconName": "Note", "toolTip": "Click on the page to add a sticky note.", "isChecked": { "bind": "Tool", "equals": "Note" }, "clicked": { "command": "SetToolCommand", "parameter": "Note" } },
+      { "type": "ToolButton", "name": "addText", "text": "Text", "showText": true, "iconName": "Text", "toolTip": "Click on the page and type. Click or double-click text to change it.", "isChecked": { "bind": "Tool", "equals": "Text" }, "clicked": { "command": "SetToolCommand", "parameter": "Text" } },
+      { "type": "ToolButton", "name": "draw", "text": "Draw", "showText": true, "iconName": "Draw", "toolTip": "Drag on the page to draw freehand.", "isChecked": { "bind": "Tool", "equals": "Draw" }, "clicked": { "command": "SetToolCommand", "parameter": "Draw" } },
       { "type": "Separator" },
-      { "type": "ToolButton", "name": "box", "text": "Box", "showText": false, "iconName": "Box", "toolTip": "Box", "isChecked": { "bind": "Tool", "equals": "Rectangle" }, "clicked": { "command": "SetToolCommand", "parameter": "Rectangle" } },
-      { "type": "ToolButton", "name": "oval", "text": "Oval", "showText": false, "iconName": "Oval", "toolTip": "Oval", "isChecked": { "bind": "Tool", "equals": "Ellipse" }, "clicked": { "command": "SetToolCommand", "parameter": "Ellipse" } },
-      { "type": "ToolButton", "name": "arrow", "text": "Arrow", "showText": false, "iconName": "Arrow", "toolTip": "Arrow", "isChecked": { "bind": "Tool", "equals": "Arrow" }, "clicked": { "command": "SetToolCommand", "parameter": "Arrow" } },
-      { "type": "ToolButton", "name": "line", "text": "Line", "showText": false, "iconName": "Line", "toolTip": "Line", "isChecked": { "bind": "Tool", "equals": "Line" }, "clicked": { "command": "SetToolCommand", "parameter": "Line" } },
+      { "type": "ToolButton", "name": "box", "text": "Box", "showText": false, "iconName": "Box", "toolTip": "Draw rectangles. Drag on the page to draw one.", "isChecked": { "bind": "Tool", "equals": "Rectangle" }, "clicked": { "command": "SetToolCommand", "parameter": "Rectangle" } },
+      { "type": "ToolButton", "name": "oval", "text": "Oval", "showText": false, "iconName": "Oval", "toolTip": "Draw ovals and circles. Drag on the page to draw one.", "isChecked": { "bind": "Tool", "equals": "Ellipse" }, "clicked": { "command": "SetToolCommand", "parameter": "Ellipse" } },
+      { "type": "ToolButton", "name": "arrow", "text": "Arrow", "showText": false, "iconName": "Arrow", "toolTip": "Draw arrows. Drag on the page from the tail to the point.", "isChecked": { "bind": "Tool", "equals": "Arrow" }, "clicked": { "command": "SetToolCommand", "parameter": "Arrow" } },
+      { "type": "ToolButton", "name": "line", "text": "Line", "showText": false, "iconName": "Line", "toolTip": "Draw straight lines. Drag on the page to draw one.", "isChecked": { "bind": "Tool", "equals": "Line" }, "clicked": { "command": "SetToolCommand", "parameter": "Line" } },
       {
         "type": "MenuButton",
         "name": "stamp",
         "text": { "bind": "StampButtonLabel" },
         "iconName": "Stamp",
+        "toolTip": "Choose a stamp, then click on the page to place it.",
         "children": [
           { "type": "MenuItem", "text": "Approved", "isCheckable": true, "group": "stamp", "isChecked": { "bind": "StampLabel", "equals": "APPROVED" }, "clicked": { "command": "SetStampCommand", "parameter": "APPROVED" } },
           { "type": "MenuItem", "text": "Reviewed", "isCheckable": true, "group": "stamp", "isChecked": { "bind": "StampLabel", "equals": "REVIEWED" }, "clicked": { "command": "SetStampCommand", "parameter": "REVIEWED" } },
@@ -85,7 +86,7 @@
         "name": "color",
         "text": { "bind": "ColorName" },
         "iconName": "Shape",
-        "toolTip": "The colour of new marks",
+        "toolTip": "Choose the colour for new annotations, drawings and text, and for the annotation you picked.",
         "children": [
           { "type": "MenuItem", "text": "Yellow", "swatch": "#F0DC96", "isCheckable": true, "group": "color", "isChecked": { "bind": "Color", "equals": "#00F0DC96" }, "clicked": { "command": "SetColorCommand", "parameter": "Yellow" } },
           { "type": "MenuItem", "text": "Green", "swatch": "#BCDCB0", "isCheckable": true, "group": "color", "isChecked": { "bind": "Color", "equals": "#00BCDCB0" }, "clicked": { "command": "SetColorCommand", "parameter": "Green" } },
@@ -102,7 +103,7 @@
         "name": "lineWidth",
         "text": { "bind": "LineWidthName" },
         "iconName": "LineWidth",
-        "toolTip": "How thick new lines are",
+        "toolTip": "Choose how thick new drawings, lines and shapes are, and the one you picked.",
         "children": [
           { "type": "MenuItem", "text": "Thin", "clicked": { "command": "SetLineWidthCommand", "parameter": "Thin" } },
           { "type": "MenuItem", "text": "Medium", "clicked": { "command": "SetLineWidthCommand", "parameter": "Medium" } },
@@ -110,11 +111,11 @@
         ]
       },
       { "type": "Separator" },
-      { "type": "ToolButton", "name": "undo", "text": "Undo", "showText": false, "iconName": "Undo", "toolTip": "Undo", "clicked": { "command": "UndoCommand" } },
-      { "type": "ToolButton", "name": "redo", "text": "Redo", "showText": false, "iconName": "Redo", "toolTip": "Redo", "clicked": { "command": "RedoCommand" } },
+      { "type": "ToolButton", "name": "undo", "text": "Undo", "showText": false, "iconName": "Undo", "toolTip": "Undo your last annotation change: adding, deleting, moving, colour, style, note or reply. Shortcut: Ctrl+Z", "clicked": { "command": "UndoCommand" } },
+      { "type": "ToolButton", "name": "redo", "text": "Redo", "showText": false, "iconName": "Redo", "toolTip": "Make the annotation change you undid again. Shortcut: Ctrl+Y or Ctrl+Shift+Z", "clicked": { "command": "RedoCommand" } },
       { "type": "ToolButton", "name": "remove", "text": "Remove the picked mark", "showText": false, "iconName": "Close", "toolTip": "Remove the picked mark", "clicked": { "command": "DeleteCommand" } },
       { "type": "Separator" },
-      { "type": "ToolButton", "name": "done", "text": "Done", "showText": true, "iconName": "Done", "toolTip": "Finish marking the pages", "clicked": { "command": "DoneCommand" } }
+      { "type": "ToolButton", "name": "done", "text": "Done", "showText": true, "iconName": "Done", "toolTip": "Put the annotation tools away.", "clicked": { "command": "DoneCommand" } }
     ]
   }
 }

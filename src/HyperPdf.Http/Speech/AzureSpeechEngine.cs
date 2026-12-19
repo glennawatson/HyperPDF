@@ -105,7 +105,7 @@ public sealed class AzureSpeechEngine : ISpeechEngine
                     content =>
                     {
                         content.Headers.ContentType = new("application/ssml+xml");
-                        return api.Synthesize(_settings.Key, content)
+                        return api.Synthesize(_settings.Key, content).WithHttpFailures()
                             .SelectMany(static response => Signal.Start(() => AzureSpeechReplies.ReadAudio(response), TaskPoolSequencer.Default));
                     }));
         });

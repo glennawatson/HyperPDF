@@ -43,15 +43,6 @@ public sealed class TextSelection
         Focus = position;
     }
 
-    /// <summary>Selects a run of characters on one page.</summary>
-    /// <param name="page">The page.</param>
-    /// <param name="characterCount">How many characters the page has.</param>
-    public void SelectPage(int page, int characterCount)
-    {
-        Begin(new(page, 0));
-        Focus = new(page, characterCount - 1);
-    }
-
     /// <summary>Moves the caret, extending the selection from where the caret was when asked, and otherwise dropping it.</summary>
     /// <param name="caret">Where the caret is now.</param>
     /// <param name="next">Where the caret goes.</param>

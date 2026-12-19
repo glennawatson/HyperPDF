@@ -157,7 +157,7 @@ internal static class HyperPdfPageExport
     /// <returns>The size.</returns>
     internal static Vector2 GetSheetSize(PaperSize paper, bool landscape)
     {
-        SheetGrid.GetSheetSize(paper, landscape, out var width, out var height);
+        var (width, height) = SheetGrid.GetSheetSize(paper, landscape);
         return new(width, height);
     }
 
@@ -274,7 +274,7 @@ internal static class HyperPdfPageExport
     /// <returns>The number of sheets added.</returns>
     internal static int ComposeGrid(HyperPdfDocument self, PdfDocumentBuilder builder, PdfPageImporter importer, ReadOnlySpan<int> pages, in SheetLayout layout, PdfAnnotationFilter filter)
     {
-        SheetGrid.GetGrid(layout.PagesPerSheet, out var columns, out var rows, out var landscape);
+        var (columns, rows, landscape) = SheetGrid.GetGrid(layout.PagesPerSheet);
         if (columns == 1 && rows == 1)
         {
             // A one by one grid keeps each page at its own size rather than resizing it to the paper.

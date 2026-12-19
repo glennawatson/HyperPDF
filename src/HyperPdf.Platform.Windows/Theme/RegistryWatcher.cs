@@ -18,7 +18,7 @@ internal sealed class RegistryWatcher : IDisposable
     private const uint ChangeFilter = 0x1 | 0x4;
 
     /// <summary>The keys and whether their subkeys are watched too.</summary>
-    private readonly (string Path, bool Subtree)[] _keys;
+    private readonly WatchedKey[] _keys;
 
     /// <summary>Signalled to stop.</summary>
     private readonly ManualResetEvent _stop = new(false);
@@ -31,7 +31,7 @@ internal sealed class RegistryWatcher : IDisposable
 
     /// <summary>Initializes a new instance of the <see cref="RegistryWatcher"/> class and starts watching.</summary>
     /// <param name="keys">The keys and whether their subkeys are watched too.</param>
-    internal RegistryWatcher((string Path, bool Subtree)[] keys)
+    internal RegistryWatcher(WatchedKey[] keys)
     {
         _keys = keys;
         _thread = new(Watch) { IsBackground = true, Name = "Registry changes" };

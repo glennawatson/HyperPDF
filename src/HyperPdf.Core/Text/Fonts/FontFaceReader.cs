@@ -169,7 +169,7 @@ internal static class FontFaceReader
     /// <param name="post">The PostScript table, or empty.</param>
     /// <param name="location">The file and face index.</param>
     /// <returns>The face, or <see langword="null"/> when it has no family name.</returns>
-    internal static FontFace? Describe(ReadOnlySpan<byte> name, ReadOnlySpan<byte> os2, ReadOnlySpan<byte> head, ReadOnlySpan<byte> post, (string Path, int FaceIndex) location)
+    internal static FontFace? Describe(ReadOnlySpan<byte> name, ReadOnlySpan<byte> os2, ReadOnlySpan<byte> head, ReadOnlySpan<byte> post, FontLocation location)
     {
         var family = PreferredName(name, TypographicFamilyId, FamilyId);
         if (family.Length == 0)
@@ -214,10 +214,13 @@ internal static class FontFaceReader
             }
 
             var rank = Rank(BinaryPrimitives.ReadUInt16BigEndian(record), BinaryPrimitives.ReadUInt16BigEndian(record[RecordLanguage..]));
-            if (rank < bestRank)
+            if (rank >= bestRank)
             {
-                (best, bestRank) = (i, rank);
+                continue;
             }
+
+            best = i;
+            bestRank = rank;
         }
 
         return best < 0 ? string.Empty : Decode(table, NameHeaderBytes + (best * NameRecordBytes), storage);
@@ -328,7 +331,7 @@ internal static class FontFaceReader
         var os2 = ReadTable(file, directory, SfntTag.Os2, Os2Bytes);
         var head = ReadTable(file, directory, SfntTag.Head, HeadStyleBytes);
         var post = ReadTable(file, directory, SfntTag.Post, PostBytes);
-        var face = Describe(name, os2, head, post, (path, faceIndex));
+        var face = Describe(name, os2, head, post, new(path, faceIndex));
         return face is null ? null : face with { HasEmbeddableOutlines = HasEmbeddableOutlines(directory) };
     }
 

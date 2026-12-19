@@ -65,7 +65,7 @@ public sealed class AppServicesHeadTests
 
         var document = notices.Load();
 
-        await Assert.That(document.AllEntries().ToList().Count).IsEqualTo(0);
+        await Assert.That(document.Groups).IsEmpty();
         await Assert.That(notices.Load()).IsSameReferenceAs(document);
     }
 

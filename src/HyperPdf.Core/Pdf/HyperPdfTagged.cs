@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core;
-using HyperPdf.Core.Ocr;
 using HyperPdf.Core.Reading;
 using HyperPdfLibrary.Document;
 using HyperPdfLibrary.Structure.Tagged;
@@ -26,23 +25,6 @@ internal static class HyperPdfTagged
     /// <summary>The block walker this thread reuses.</summary>
     [ThreadStatic]
     private static TaggedBlockWalker? _walker;
-
-    /// <summary>Builds a page's reading nodes from recognised words, for a page that is only an image.</summary>
-    /// <param name="pageIndex">The zero based page index.</param>
-    /// <param name="words">The words, in page space.</param>
-    /// <returns>The page's nodes, each labelled as text recognition.</returns>
-    /// <exception cref="System.ArgumentNullException"><paramref name="words"/> is <see langword="null"/>.</exception>
-    internal static PdfSemanticPage ReadRecognisedWords(int pageIndex, ReadOnlySpan<OcrWord> words)
-    {
-        var converted = new PdfOcrWord[words.Length];
-        for (var i = 0; i < converted.Length; i++)
-        {
-            var (text, bounds, confidence) = words[i];
-            converted[i] = new(text, new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom), confidence);
-        }
-
-        return PdfReadingStructure.FromOcrWords(pageIndex, converted);
-    }
 
     /// <summary>
     /// Gets a page's block-level elements in logical order from the managed structure reader, as

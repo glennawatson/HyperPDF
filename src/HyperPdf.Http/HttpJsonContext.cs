@@ -3,10 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Text.Json.Serialization;
-using HyperPdf.Http.GitHub;
 
 namespace HyperPdf.Http;
 
 /// <summary>Source generated JSON metadata for HTTP payloads, keeping Refit reflection free under Native AOT.</summary>
-[JsonSerializable(typeof(GitHubRelease))]
+[JsonSerializable(typeof(string))]
 internal sealed partial class HttpJsonContext : JsonSerializerContext;

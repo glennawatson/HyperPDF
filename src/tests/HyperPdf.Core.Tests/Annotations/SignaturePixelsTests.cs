@@ -24,39 +24,8 @@ public sealed class SignaturePixelsTests
     /// <summary>The expected transparent paper and black ink pixels.</summary>
     private static readonly byte[] SoftBlackInk = [0, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 127];
 
-    /// <summary>Premultiplied pixels as a decoder gives them: half-transparent colour, clear, and solid colour.</summary>
-    private static readonly byte[] Premultiplied = [64, 32, 16, 128, 0, 0, 0, 0, 10, 20, 30, 255];
-
-    /// <summary>The same pixels with straight alpha.</summary>
-    private static readonly byte[] Straight = [128, 64, 32, 128, 0, 0, 0, 0, 10, 20, 30, 255];
-
     /// <summary>The expected blue ink pixel after removing white paper.</summary>
     private static readonly byte[] SoftBlueInk = [255, 0, 0, 127];
-
-    /// <summary>Unpremultiplying gives the rounded division for every alpha and channel value, and leaves clear and solid pixels alone.</summary>
-    /// <returns>A task.</returns>
-    [Test]
-    public async Task UnpremultiplyGivesTheRoundedDivisionForEveryAlphaAndValue()
-    {
-        var pixels = new byte[Values * Values * Channels];
-        var expected = new byte[pixels.Length];
-        for (var alpha = 0; alpha < Values; alpha++)
-        {
-            for (var value = 0; value < Values; value++)
-            {
-                var offset = ((alpha * Values) + value) * Channels;
-                pixels.AsSpan(offset, Channels - 1).Fill((byte)value);
-                pixels[offset + Channels - 1] = (byte)alpha;
-                var straight = alpha is 0 or Opaque ? value : Math.Min(Opaque, ((value * Opaque) + (alpha >> 1)) / alpha);
-                expected.AsSpan(offset, Channels - 1).Fill((byte)straight);
-                expected[offset + Channels - 1] = (byte)alpha;
-            }
-        }
-
-        SignaturePixels.Unpremultiply(pixels);
-
-        await Assert.That(pixels.AsSpan().SequenceEqual(expected)).IsTrue();
-    }
 
     /// <summary>Removing paper gives the scaled distance above the paper for every pair of paper and ink values.</summary>
     /// <returns>A task.</returns>
@@ -95,17 +64,6 @@ public sealed class SignaturePixelsTests
         SignaturePixels.RemoveWhitePaper(pixels);
 
         await Assert.That(pixels.AsSpan().SequenceEqual(expected)).IsTrue();
-    }
-
-    /// <summary>Verifies premultiplied pixels from an image decoder become straight alpha, leaving clear and solid pixels alone.</summary>
-    /// <returns>A task.</returns>
-    [Test]
-    public async Task UnpremultipliesDecodedPixels()
-    {
-        var pixels = Premultiplied.ToArray();
-        SignaturePixels.Unpremultiply(pixels);
-        await Assert.That(pixels.SequenceEqual(Straight)).IsTrue();
-        await Assert.That(static () => SignaturePixels.Unpremultiply(new byte[3])).Throws<ArgumentException>();
     }
 
     /// <summary>Verifies white paper disappears while grey edge pixels become translucent black.</summary>

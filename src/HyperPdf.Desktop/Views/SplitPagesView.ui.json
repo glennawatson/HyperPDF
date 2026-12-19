@@ -14,15 +14,15 @@
         "type": "ToolBar",
         "name": "splitTools",
         "children": [
-          { "type": "ToolButton", "name": "previousPage", "text": "Previous page", "showText": false, "iconName": "PageUp", "toolTip": "Previous page", "clicked": { "command": "PreviousPageCommand" } },
-          { "type": "TextField", "name": "page", "columns": 4, "placeholder": "Page", "toolTip": "Type a page number, then press Enter", "text": { "bind": "PageEntry", "mode": "twoWay" }, "submitted": { "command": "GoToPageEntryCommand" } },
+          { "type": "ToolButton", "name": "previousPage", "text": "Previous page", "showText": false, "iconName": "PageUp", "toolTip": "Go to the previous page. Shortcut: Page Up", "clicked": { "command": "PreviousPageCommand" } },
+          { "type": "TextField", "name": "page", "columns": 4, "placeholder": "Page", "toolTip": "Type a page number, then press Enter to go to that page. Shortcut: Ctrl+L", "text": { "bind": "PageEntry", "mode": "twoWay" }, "submitted": { "command": "GoToPageEntryCommand" } },
           { "type": "Label", "name": "pageCount", "text": { "bind": "PageCountText" } },
-          { "type": "ToolButton", "name": "nextPage", "text": "Next page", "showText": false, "iconName": "PageDown", "toolTip": "Next page", "clicked": { "command": "NextPageCommand" } },
+          { "type": "ToolButton", "name": "nextPage", "text": "Next page", "showText": false, "iconName": "PageDown", "toolTip": "Go to the next page. Shortcut: Page Down", "clicked": { "command": "NextPageCommand" } },
           { "type": "Separator" },
-          { "type": "ToolButton", "name": "zoomOut", "text": "Zoom out", "showText": false, "iconName": "ZoomOut", "toolTip": "Zoom out", "clicked": { "command": "ZoomOutCommand" } },
-          { "type": "ToolButton", "name": "zoomIn", "text": "Zoom in", "showText": false, "iconName": "ZoomIn", "toolTip": "Zoom in", "clicked": { "command": "ZoomInCommand" } },
-          { "type": "ToolButton", "name": "fitWidth", "text": "Fit width", "showText": false, "iconName": "FitWidth", "toolTip": "Fit the page to the window's width", "isChecked": { "bind": "ZoomMode", "equals": "FitWidth" }, "clicked": { "command": "FitWidthCommand" } },
-          { "type": "ToolButton", "name": "fitPage", "text": "Fit page", "showText": false, "iconName": "FitPage", "toolTip": "Fit the whole page in the window", "isChecked": { "bind": "ZoomMode", "equals": "FitPage" }, "clicked": { "command": "FitPageCommand" } },
+          { "type": "ToolButton", "name": "zoomOut", "text": "Zoom out", "showText": false, "iconName": "ZoomOut", "toolTip": "Make the pages smaller. Shortcut: Ctrl+Minus", "clicked": { "command": "ZoomOutCommand" } },
+          { "type": "ToolButton", "name": "zoomIn", "text": "Zoom in", "showText": false, "iconName": "ZoomIn", "toolTip": "Make the pages bigger. Shortcut: Ctrl+Plus", "clicked": { "command": "ZoomInCommand" } },
+          { "type": "ToolButton", "name": "fitWidth", "text": "Fit width", "showText": false, "iconName": "FitWidth", "toolTip": "Make the page fill the width of the window. Shortcut: Ctrl+2", "isChecked": { "bind": "ZoomMode", "equals": "FitWidth" }, "clicked": { "command": "FitWidthCommand" } },
+          { "type": "ToolButton", "name": "fitPage", "text": "Fit page", "showText": false, "iconName": "FitPage", "toolTip": "Make the whole page fit in the window. Shortcut: Ctrl+1", "isChecked": { "bind": "ZoomMode", "equals": "FitPage" }, "clicked": { "command": "FitPageCommand" } },
           { "type": "Separator" },
           { "type": "ToolButton", "name": "closeSplit", "text": "Close the second view", "showText": false, "iconName": "Close", "toolTip": "Close the second view", "clicked": { "command": "SplitViewCommand" } }
         ]

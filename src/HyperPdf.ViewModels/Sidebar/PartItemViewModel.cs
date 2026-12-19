@@ -33,9 +33,6 @@ public sealed class PartItemViewModel : ReactiveObject, ILocalisationChildren
     /// <summary>Gets the part's metadata as "key: value" pairs, or an empty string.</summary>
     public string Details { get; }
 
-    /// <summary>Gets a value indicating whether the part has metadata to show.</summary>
-    public bool HasDetails => Details.Length > 0;
-
     /// <summary>Gets the pages the part covers in words, such as "Pages 2 to 3", or an empty string for a part that only groups others.</summary>
     public string PagesText { get; }
 

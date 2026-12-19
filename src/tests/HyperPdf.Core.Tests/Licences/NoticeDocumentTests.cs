@@ -76,7 +76,7 @@ public sealed class NoticeDocumentTests
         await Assert.That(avalonia.Version).IsEqualTo("12.0.0");
         await Assert.That(avalonia.Link).IsEqualTo("https://avaloniaui.net");
         await Assert.That(document.Groups[1].Entries[0].Origin).IsEqualTo("Downloaded when you turn this on");
-        await Assert.That(document.AllEntries().Count).IsEqualTo(EntryCount);
+        await Assert.That(document.Groups.Sum(static group => group.Entries.Length)).IsEqualTo(EntryCount);
     }
 
     /// <summary>Text with no components reads as an empty document.</summary>
@@ -95,22 +95,6 @@ public sealed class NoticeDocumentTests
         var document = NoticeDocument.Parse(Sample.ReplaceLineEndings(lineEnding));
 
         await Assert.That(document.Groups[0].Entries[0].Text).IsEqualTo("MIT License\n\n## not a heading");
-        await Assert.That(document.AllEntries().Count).IsEqualTo(EntryCount);
+        await Assert.That(document.Groups.Sum(static group => group.Entries.Length)).IsEqualTo(EntryCount);
     }
-
-    /// <summary>Expressions pass only when every licence in them is on the allow list.</summary>
-    /// <param name="expression">The SPDX expression.</param>
-    /// <param name="allowed">Whether it passes.</param>
-    /// <returns>A task.</returns>
-    [Test]
-    [Arguments("MIT", true)]
-    [Arguments("BSD-3-Clause", true)]
-    [Arguments("Apache-2.0", true)]
-    [Arguments("MIT AND Apache-2.0", true)]
-    [Arguments("(MIT OR Apache-2.0)", true)]
-    [Arguments("CC-BY-4.0", true)]
-    [Arguments("GPL-3.0-only", false)]
-    [Arguments("MIT AND LGPL-2.1-only", false)]
-    [Arguments("", false)]
-    public async Task AllowListChecksEveryLicence(string expression, bool allowed) => await Assert.That(LicenceAllowList.IsAllowed(expression)).IsEqualTo(allowed);
 }

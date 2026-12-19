@@ -99,19 +99,6 @@ public sealed class TextSelectionTests
         await Assert.That(selection.GetText(null)).IsEqualTo(string.Empty);
     }
 
-    /// <summary>Selecting a page selects every character on it.</summary>
-    /// <returns>A task.</returns>
-    [Test]
-    public async Task SelectingAPageSelectsAllItsText()
-    {
-        using var document = Create();
-        var selection = new TextSelection();
-
-        selection.SelectPage(0, document.GetCharacterCount(0));
-
-        await Assert.That(selection.GetText(document)).IsEqualTo(PageText);
-    }
-
     /// <summary>The rectangles of a page are worked out once and then kept.</summary>
     /// <returns>A task.</returns>
     [Test]

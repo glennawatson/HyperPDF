@@ -14,11 +14,11 @@
         "children": [
           { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
           { "type": "Label", "text": "What to add" },
-          { "type": "ComboBox", "name": "action", "itemList": { "bind": "Actions", "text": "Name", "selected": "SelectedAction" } },
-          { "type": "Label", "name": "actionAbout", "text": { "bind": "SelectedAction.Description" } },
-          { "type": "CheckBox", "name": "includeVri", "text": "Give each signature its own record", "isChecked": { "bind": "IncludeVri", "mode": "twoWay" } },
+          { "type": "ComboBox", "name": "action", "toolTip": "Choose to add validation data or a document timestamp. Use the arrow keys to move between the choices.", "itemList": { "bind": "Actions", "text": "Name", "selected": "SelectedAction" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "actionAbout", "text": { "bind": "SelectedAction.Description" } },
+          { "type": "CheckBox", "name": "includeVri", "text": "Give each signature its own record", "toolTip": "Also add a separate record for each signature, so a checker can find the data that belongs to it.", "isChecked": { "bind": "IncludeVri", "mode": "twoWay" } },
           { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsRunning" }, "value": { "bind": "ProgressPercent", "convert": "HyperPdf.Desktop.Views.PercentValues.Fraction" } },
-          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "error", "kind": "error", "message": { "bind": "Error" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "result", "kind": "success", "message": { "bind": "ResultText" } },
           {

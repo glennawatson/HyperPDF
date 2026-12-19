@@ -40,7 +40,7 @@ public sealed partial class RedactionViewModel : ReactiveObject, ICopyWindowRequ
     private readonly MultipleDisposable _subscriptions = [];
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (RedactionReport Report, string Path)? _resultDescription;
+    private SavedCopyReport<RedactionReport>? _resultDescription;
 
     /// <summary>The resource identity of the displayed StatusText.</summary>
     private LocalizedMessage _localizedStatusText = LocalizedMessage.Get(UiText, "Ready. Tick the box to confirm, then Apply and Save As.");
@@ -309,7 +309,7 @@ public sealed partial class RedactionViewModel : ReactiveObject, ICopyWindowRequ
         Report = report;
         SavedPath = path;
         SetStatusText(LocalizedMessage.Get(UiText, "Done. The redacted copy is saved."));
-        _resultDescription = (report, path);
+        _resultDescription = new(report, path);
         RefreshResultText();
         return RxVoid.Default;
     }

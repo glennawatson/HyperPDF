@@ -192,48 +192,6 @@ internal static class CommentAddMixins
             return added;
         }
 
-        /// <summary>Asks for a note and adds it at a point.</summary>
-        /// <param name="page">The page.</param>
-        /// <param name="location">Where the note icon goes.</param>
-        /// <returns>A cold signal that ends once the note is added or the question was given up.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal IObservable<RxVoid> AddNote(int page, PagePoint location) =>
-            comments.Ask(
-                new(
-                    LocalizedMessage.Get(UiText, "Add Note"),
-                    LocalizedMessage.Get(UiText, "Note"),
-                    string.Empty,
-                    LocalizedMessage.Get(UiText, "Add Note"),
-                    true),
-                text =>
-                {
-                    if (comments.EditorForChange() is { } editor)
-                    {
-                        _ = comments.Added(page, editor.AddNote(page, location, text, comments.Color));
-                    }
-                });
-
-        /// <summary>Asks for text and writes it at a point, at the chosen size, in the deeper tone of the chosen colour.</summary>
-        /// <param name="page">The page.</param>
-        /// <param name="location">The top-left corner of the text.</param>
-        /// <returns>A cold signal that ends once the text is added or the question was given up.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal IObservable<RxVoid> AddText(int page, PagePoint location) =>
-            comments.Ask(
-                new(
-                    LocalizedMessage.Get(UiText, "Add Text"),
-                    LocalizedMessage.Get(UiText, "Text to write on the page"),
-                    string.Empty,
-                    LocalizedMessage.Get(UiText, "Add Text"),
-                    true),
-                text =>
-                {
-                    if (comments.EditorForChange() is { } editor)
-                    {
-                        _ = comments.Added(page, editor.AddText(page, location, text, comments.FontSize, AnnotationColors.Deep(comments.Color), AnnotationKind.TextBox));
-                    }
-                });
-
         /// <summary>Asks for text and writes it as a callout pointing at a point.</summary>
         /// <param name="page">The page.</param>
         /// <param name="target">What the callout points at.</param>

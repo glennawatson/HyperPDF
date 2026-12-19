@@ -183,9 +183,6 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     /// <summary>Gets the full name of the voice chosen, as the list of voices words it.</summary>
     public string VoiceName => (uint)VoiceIndex < (uint)VoiceNames.Length ? VoiceNames[VoiceIndex] : string.Empty;
 
-    /// <summary>Gets the short name of the voice chosen, such as "Kokoro: Heart", for the button that opens the list of voices.</summary>
-    public string VoiceShortName => (uint)VoiceIndex < (uint)Offered.Length ? $"{Offered[VoiceIndex].EngineName}: {Offered[VoiceIndex].Voice.Name}" : string.Empty;
-
     /// <summary>Gets the name of the speed chosen, for the button that opens the list of speeds.</summary>
     public string SpeedName => (uint)SpeedIndex < (uint)SpeedNames.Length ? SpeedNames[SpeedIndex] : string.Empty;
 
@@ -437,18 +434,6 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Previous() => Step(-1);
-
-    /// <summary>Chooses a voice by its name in <see cref="VoiceNames"/>, as a list of voices does.</summary>
-    /// <param name="name">The voice's name.</param>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ChooseVoice(string name) => VoiceIndex = Math.Max(0, Array.IndexOf(VoiceNames, name));
-
-    /// <summary>Chooses a speed by its name in <see cref="SpeedNames"/>, as a list of speeds does.</summary>
-    /// <param name="name">The speed's name.</param>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ChooseSpeed(string name) => SpeedIndex = Math.Max(0, Array.IndexOf(SpeedNames, name));
 
     /// <summary>Turns the dimming of the page away from the sentence being read on or off.</summary>
     [ReactiveCommand]

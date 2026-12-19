@@ -45,6 +45,36 @@ public sealed record DocumentSignature(int Index, string SignerName, string Issu
     /// <summary>Gets the PAdES baseline signature level reached by the stored signature evidence.</summary>
     public SignaturePadesLevel PadesLevel { get; init; }
 
+    /// <summary>Gets who signed, or who stamped the document.</summary>
+    public string Heading
+    {
+        get
+        {
+            var who = SignerName.Length > 0 ? SignerName : UiText.Get("Unknown signer");
+            return IsDocumentTimestamp ? UiText.Format("Document timestamp by {0}", who) : who;
+        }
+    }
+
+    /// <summary>Gets when and why it was signed, who issued the certificate, its timestamp and what the check found, each on a line of its own.</summary>
+    public string Facts
+    {
+        get
+        {
+            var lines = new List<string>();
+            if (SigningTime is { } time)
+            {
+                lines.Add(UiText.Format("Signed {0:f}", time.ToLocalTime()));
+            }
+
+            AddFact(lines, Reason.Length > 0 ? UiText.Format("Reason: {0}", Reason) : string.Empty);
+            AddFact(lines, Issuer.Length > 0 ? UiText.Format("Certificate issued by {0}", Issuer) : string.Empty);
+            AddFact(lines, TimestampSummary);
+            AddFact(lines, PadesSummary);
+            AddFact(lines, Detail);
+            return string.Join('\n', lines);
+        }
+    }
+
     /// <summary>Gets a short label for the signature's PAdES baseline level, or an empty string when none is reached.</summary>
     public string PadesSummary => PadesLevel switch
     {
@@ -88,4 +118,15 @@ public sealed record DocumentSignature(int Index, string SignerName, string Issu
         SignatureIntegrity.DigestMismatch => UiText.Get("The signature is not valid: it hashes the signed attributes with a different digest from the content, which PDF does not allow."),
         _ => UiText.Get("This signature could not be checked."),
     };
+
+    /// <summary>Adds a line when there is something to say.</summary>
+    /// <param name="lines">The lines so far.</param>
+    /// <param name="text">The line, or an empty string.</param>
+    private static void AddFact(List<string> lines, string text)
+    {
+        if (text.Length > 0)
+        {
+            lines.Add(text);
+        }
+    }
 }

@@ -43,7 +43,7 @@ public sealed partial class OptimizeCopyViewModel : ReactiveObject, ICopyWindowR
     private readonly MultipleDisposable _lifetime = [];
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (OptimizeReport Report, string Path)? _resultDescription;
+    private SavedCopyReport<OptimizeReport>? _resultDescription;
 
     /// <summary>Stops the run in progress; <see langword="null"/> when none is.</summary>
     private CancellationTokenSource? _cancel;
@@ -347,7 +347,7 @@ public sealed partial class OptimizeCopyViewModel : ReactiveObject, ICopyWindowR
         SavedPath = path;
         ProgressPercent = OptimizeReportText.OverallPercent(new(OptimizeStep.Done, 0, 0));
         SetStatusText(LocalizedMessage.Get(UiText, "Done. The copy is saved."));
-        _resultDescription = (report, path);
+        _resultDescription = new(report, path);
         this.RaisePropertyChanged(nameof(PictureDescriptionNote));
         RefreshResultText();
         return RxVoid.Default;

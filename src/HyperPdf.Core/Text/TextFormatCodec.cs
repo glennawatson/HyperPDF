@@ -34,21 +34,6 @@ public static class TextFormatCodec
     /// <summary>The characters around a hexadecimal text string: the brackets and the byte order mark.</summary>
     private const int HexFrameChars = 6;
 
-    /// <summary>The bits one hexadecimal digit holds; also the shift to the third digit of a code unit.</summary>
-    private const int HexDigitBits = 4;
-
-    /// <summary>The shift to the first, highest, digit of a code unit.</summary>
-    private const int FirstDigitShift = 12;
-
-    /// <summary>The end of a hexadecimal text string.</summary>
-    private const char HexEnd = '>';
-
-    /// <summary>The start of a hexadecimal text string: the bracket and the UTF-16 byte order mark.</summary>
-    private const string HexStart = "<FEFF";
-
-    /// <summary>The upper case hexadecimal digits.</summary>
-    private const string HexDigits = "0123456789ABCDEF";
-
     /// <summary>The setting each key of the record changes.</summary>
     private static readonly Dictionary<string, FormatSetter> Setters = new(StringComparer.Ordinal)
     {
@@ -140,63 +125,12 @@ public static class TextFormatCodec
         return true;
     }
 
-    /// <summary>Encodes text as a PDF text string in hexadecimal UTF-16, which is plain ASCII.</summary>
-    /// <param name="text">The text.</param>
-    /// <returns>The string, such as <c>&lt;FEFF0041&gt;</c>.</returns>
-    public static string HexTextString(string text)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        return string.Create(HexTextStringLength(text.Length), text, static (destination, value) => WriteHex(value, destination));
-    }
-
-    /// <summary>Gets the length of the hexadecimal text string of text.</summary>
-    /// <param name="textLength">The text's length.</param>
-    /// <returns>The characters the string takes.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int HexTextStringLength(int textLength) => (textLength * HexUnitChars) + HexFrameChars;
-
-    /// <summary>Writes text as a PDF text string in hexadecimal UTF-16 into a span, with no string in between.</summary>
-    /// <param name="text">The text.</param>
-    /// <param name="destination">The span, at least <see cref="HexTextStringLength"/> long.</param>
-    /// <returns>The characters written.</returns>
-    public static int WriteHexTextString(ReadOnlySpan<char> text, Span<char> destination)
-    {
-        var length = HexTextStringLength(text.Length);
-        WriteHex(text, destination[..length]);
-        return length;
-    }
-
     /// <summary>Parses a number, or returns a fallback.</summary>
     /// <param name="value">The text.</param>
     /// <param name="fallback">The fallback.</param>
     /// <returns>The number.</returns>
     internal static float Number(ReadOnlySpan<char> value, float fallback) =>
         float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && float.IsFinite(number) ? number : fallback;
-
-    /// <summary>Writes the hexadecimal text string of text into a span of exactly its length.</summary>
-    /// <param name="text">The text.</param>
-    /// <param name="destination">The span.</param>
-    private static void WriteHex(ReadOnlySpan<char> text, Span<char> destination)
-    {
-        HexStart.CopyTo(destination);
-        var at = HexStart.Length;
-        foreach (var c in text)
-        {
-            for (var shift = FirstDigitShift; shift >= 0; shift -= HexDigitBits)
-            {
-                destination[at] = HexDigit(c >> shift);
-                at++;
-            }
-        }
-
-        destination[at] = HexEnd;
-    }
-
-    /// <summary>Gets the upper case hexadecimal digit of the lowest four bits of a value.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The digit.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static char HexDigit(int value) => HexDigits[value & 0xF];
 
     /// <summary>Writes a setting that is on or off.</summary>
     /// <param name="value">The setting.</param>

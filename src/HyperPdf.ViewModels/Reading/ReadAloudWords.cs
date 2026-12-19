@@ -46,12 +46,12 @@ internal static class ReadAloudWords
     /// <param name="reading">The reading order, if available.</param>
     /// <param name="page">The page.</param>
     /// <returns>The text and the page character index of each of its characters.</returns>
-    internal static (string Text, int[] Map) LoadText(IDocument document, ReadingDocument? reading, int page)
+    internal static ReadingText LoadText(IDocument document, ReadingDocument? reading, int page)
     {
         if (reading is not null)
         {
             var flattened = ReadingDocument.Flatten(reading.GetPage(page), out var map);
-            return (flattened, map);
+            return new(flattened, map);
         }
 
         var text = document.GetText(page, 0, document.GetCharacterCount(page));
@@ -61,7 +61,7 @@ internal static class ReadAloudWords
             identity[i] = i;
         }
 
-        return (text, identity);
+        return new(text, identity);
     }
 
     /// <summary>Finds where a page character is in the reading text: the same character, or the nearest one read.</summary>

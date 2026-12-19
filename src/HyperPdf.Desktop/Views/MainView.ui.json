@@ -258,7 +258,7 @@
                 ]
               },
               { "type": "MenuItem", "text": "_Side Panel", "iconName": "Sidebar", "shortcutKey": "f9", "shortcutModifiers": "none", "isCheckable": true, "isChecked": { "bind": "SelectedTab.SidebarVisible" }, "clicked": { "command": "SelectedTab.ToggleSidebarCommand" } },
-              { "type": "MenuItem", "text": "Page _Tone", "iconName": "Night", "shortcutKey": "i", "shortcutModifiers": "control", "isCheckable": true, "isChecked": { "bind": "PageToneEnabled" }, "clicked": { "command": "TogglePageToneCommand" } },
+              { "type": "MenuItem", "text": "Page _Tone", "iconName": "Night", "shortcutKey": "i", "shortcutModifiers": "control", "isEnabled": { "bind": "SelectedTab.AnnotationsInUse.IsEditingText", "invert": true }, "isCheckable": true, "isChecked": { "bind": "PageToneEnabled" }, "clicked": { "command": "TogglePageToneCommand" } },
               { "type": "Separator" },
               { "type": "MenuItem", "text": "_Focus Mode", "iconName": "Focus", "shortcutKey": "digit4", "shortcutModifiers": "control", "isCheckable": true, "isChecked": { "bind": "SelectedTab.FocusModeIfMade.IsOn" }, "clicked": { "command": "SelectedTab.ToggleFocusModeCommand" } },
               {
@@ -454,26 +454,26 @@
         "name": "tools",
         "isVisible": { "bind": "ShowsToolBars" },
         "children": [
-          { "type": "ToolButton", "name": "sidebar", "text": "Side panel", "showText": false, "iconName": "Sidebar", "toolTip": "Show or hide the side panel", "isChecked": { "bind": "SelectedTab.SidebarVisible" }, "clicked": { "command": "SelectedTab.ToggleSidebarCommand" } },
-          { "type": "ToolButton", "name": "open", "text": "Open", "iconName": "Open", "showText": true, "toolTip": "Open documents", "clicked": { "command": "OpenCommand" } },
-          { "type": "ToolButton", "name": "save", "text": "Save", "iconName": "Save", "showText": true, "toolTip": "Save your changes to the file", "clicked": { "command": "SelectedTab.SaveCommand" } },
-          { "type": "ToolButton", "name": "print", "text": "Print", "showText": false, "iconName": "Print", "toolTip": "Choose the pages and settings, then print", "clicked": { "command": "SelectedTab.PrintCommand" } },
+          { "type": "ToolButton", "name": "sidebar", "text": "Side panel", "showText": false, "iconName": "Sidebar", "toolTip": "Show or hide the sidebar with page pictures, the outline and search results. Shortcut: F9", "isChecked": { "bind": "SelectedTab.SidebarVisible" }, "clicked": { "command": "SelectedTab.ToggleSidebarCommand" } },
+          { "type": "ToolButton", "name": "open", "text": "Open", "iconName": "Open", "showText": true, "toolTip": "Choose PDF files to open. Shortcut: Ctrl+O", "clicked": { "command": "OpenCommand" } },
+          { "type": "ToolButton", "name": "save", "text": "Save", "iconName": "Save", "showText": true, "toolTip": "Save your annotations and form entries to the file. Shortcut: Ctrl+S", "clicked": { "command": "SelectedTab.SaveCommand" } },
+          { "type": "ToolButton", "name": "print", "text": "Print", "showText": false, "iconName": "Print", "toolTip": "Choose the pages and settings, then print. Shortcut: Ctrl+P", "clicked": { "command": "SelectedTab.PrintCommand" } },
           { "type": "Separator" },
-          { "type": "ToolButton", "name": "back", "text": "Back", "showText": false, "iconName": "Back", "toolTip": "Go back to where you were", "clicked": { "command": "SelectedTab.GoBackCommand" } },
-          { "type": "ToolButton", "name": "forward", "text": "Forward", "showText": false, "iconName": "Forward", "toolTip": "Go forward again", "clicked": { "command": "SelectedTab.GoForwardCommand" } },
+          { "type": "ToolButton", "name": "back", "text": "Back", "showText": false, "iconName": "Back", "toolTip": "Go back to where you were before a jump, like Back in a web browser. Jumps come from links, the outline, search results and page numbers. Shortcut: Alt+Left", "clicked": { "command": "SelectedTab.GoBackCommand" } },
+          { "type": "ToolButton", "name": "forward", "text": "Forward", "showText": false, "iconName": "Forward", "toolTip": "Go forward again after going Back, like Forward in a web browser. Shortcut: Alt+Right", "clicked": { "command": "SelectedTab.GoForwardCommand" } },
           { "type": "Separator" },
-          { "type": "ToolButton", "name": "previousPage", "text": "Previous page", "showText": false, "iconName": "PageUp", "toolTip": "Previous page", "clicked": { "command": "SelectedTab.PreviousPageCommand" } },
-          { "type": "TextField", "name": "page", "columns": 5, "placeholder": "Page", "isEnabled": { "bind": "SelectedTab.IsLoaded" }, "toolTip": "Type a page number, then press Enter", "text": { "bind": "SelectedTab.PageEntry", "mode": "twoWay" }, "submitted": { "command": "SelectedTab.GoToPageEntryCommand" } },
+          { "type": "ToolButton", "name": "previousPage", "text": "Previous page", "showText": false, "iconName": "PageUp", "toolTip": "Go to the previous page. Shortcut: Page Up", "clicked": { "command": "SelectedTab.PreviousPageCommand" } },
+          { "type": "TextField", "name": "page", "columns": 5, "placeholder": "Page", "isEnabled": { "bind": "SelectedTab.IsLoaded" }, "toolTip": "Type a page number, then press Enter to go to that page. Shortcut: Ctrl+L", "text": { "bind": "SelectedTab.PageEntry", "mode": "twoWay" }, "submitted": { "command": "SelectedTab.GoToPageEntryCommand" } },
           { "type": "Label", "name": "pageCount", "text": { "bind": "SelectedTab.PageCountText" } },
-          { "type": "ToolButton", "name": "nextPage", "text": "Next page", "showText": false, "iconName": "PageDown", "toolTip": "Next page", "clicked": { "command": "SelectedTab.NextPageCommand" } },
+          { "type": "ToolButton", "name": "nextPage", "text": "Next page", "showText": false, "iconName": "PageDown", "toolTip": "Go to the next page. Shortcut: Page Down", "clicked": { "command": "SelectedTab.NextPageCommand" } },
           { "type": "Separator" },
-          { "type": "ToolButton", "name": "zoomOut", "text": "Zoom out", "showText": false, "iconName": "ZoomOut", "toolTip": "Zoom out", "clicked": { "command": "SelectedTab.ZoomOutCommand" } },
+          { "type": "ToolButton", "name": "zoomOut", "text": "Zoom out", "showText": false, "iconName": "ZoomOut", "toolTip": "Make the pages smaller. Shortcut: Ctrl+Minus", "clicked": { "command": "SelectedTab.ZoomOutCommand" } },
           {
             "type": "MenuButton",
             "name": "zoom",
             "isEnabled": { "bind": "SelectedTab.IsLoaded" },
             "text": { "bind": "SelectedTab.ZoomText" },
-            "toolTip": "Choose how big the pages are",
+            "toolTip": "Shows the current zoom. Choose to fit the width, fit the whole page or pick a set size.",
             "children": [
               { "type": "MenuItem", "text": "Fit _Width", "iconName": "FitWidth", "isCheckable": true, "group": "zoom", "isChecked": { "bind": "SelectedTab.ZoomMode", "equals": "FitWidth" }, "clicked": { "command": "SelectedTab.FitWidthCommand" } },
               { "type": "MenuItem", "text": "Fit _Page", "iconName": "FitPage", "isCheckable": true, "group": "zoom", "isChecked": { "bind": "SelectedTab.ZoomMode", "equals": "FitPage" }, "clicked": { "command": "SelectedTab.FitPageCommand" } },
@@ -487,18 +487,18 @@
               { "type": "MenuItem", "text": "400%", "clicked": { "command": "SelectedTab.SetZoomCommand", "parameter": "400" } }
             ]
           },
-          { "type": "ToolButton", "name": "zoomIn", "text": "Zoom in", "showText": false, "iconName": "ZoomIn", "toolTip": "Zoom in", "clicked": { "command": "SelectedTab.ZoomInCommand" } },
-          { "type": "ToolButton", "name": "fitWidth", "text": "Fit width", "showText": false, "iconName": "FitWidth", "toolTip": "Fit the page to the window's width", "isChecked": { "bind": "SelectedTab.ZoomMode", "equals": "FitWidth" }, "clicked": { "command": "SelectedTab.FitWidthCommand" } },
-          { "type": "ToolButton", "name": "fitPage", "text": "Fit page", "showText": false, "iconName": "FitPage", "toolTip": "Fit the whole page in the window", "isChecked": { "bind": "SelectedTab.ZoomMode", "equals": "FitPage" }, "clicked": { "command": "SelectedTab.FitPageCommand" } },
+          { "type": "ToolButton", "name": "zoomIn", "text": "Zoom in", "showText": false, "iconName": "ZoomIn", "toolTip": "Make the pages bigger. Shortcut: Ctrl+Plus", "clicked": { "command": "SelectedTab.ZoomInCommand" } },
+          { "type": "ToolButton", "name": "fitWidth", "text": "Fit width", "showText": false, "iconName": "FitWidth", "toolTip": "Make the page fill the width of the window. Shortcut: Ctrl+2", "isChecked": { "bind": "SelectedTab.ZoomMode", "equals": "FitWidth" }, "clicked": { "command": "SelectedTab.FitWidthCommand" } },
+          { "type": "ToolButton", "name": "fitPage", "text": "Fit page", "showText": false, "iconName": "FitPage", "toolTip": "Make the whole page fit in the window. Shortcut: Ctrl+1", "isChecked": { "bind": "SelectedTab.ZoomMode", "equals": "FitPage" }, "clicked": { "command": "SelectedTab.FitPageCommand" } },
           { "type": "Separator" },
-          { "type": "ToolButton", "name": "annotate", "text": "Annotate", "iconName": "Highlight", "showText": true, "toolTip": "Show the tools to highlight, draw, and add notes and text", "isChecked": { "bind": "SelectedTab.AnnotationsInUse.IsAnnotating" }, "clicked": { "command": "SelectedTab.ToggleAnnotatingCommand" } },
-          { "type": "ToolButton", "name": "fillAndSign", "text": "Fill & Sign", "iconName": "FillSign", "showText": true, "toolTip": "Show the tools to fill in forms and sign", "isChecked": { "bind": "SelectedTab.FillAndSignIfMade.IsActive" }, "clicked": { "command": "SelectedTab.ToggleFillAndSignCommand" } },
-          { "type": "ToolButton", "name": "edit", "text": "Edit", "iconName": "Cursor", "showText": true, "toolTip": "Show the tools to change the page's own text and pictures", "isChecked": { "bind": "SelectedTab.ContentEditIfMade.IsEditing" }, "clicked": { "command": "SelectedTab.ToggleContentEditingCommand" } },
+          { "type": "ToolButton", "name": "annotate", "text": "Annotate", "iconName": "Highlight", "showText": true, "toolTip": "Show the tools to highlight, underline, draw, and add notes and text.", "isChecked": { "bind": "SelectedTab.AnnotationsInUse.IsAnnotating" }, "clicked": { "command": "SelectedTab.ToggleAnnotatingCommand" } },
+          { "type": "ToolButton", "name": "fillAndSign", "text": "Fill & Sign", "iconName": "FillSign", "showText": true, "toolTip": "Show the tools to fill in forms and sign the document.", "isChecked": { "bind": "SelectedTab.FillAndSignIfMade.IsActive" }, "clicked": { "command": "SelectedTab.ToggleFillAndSignCommand" } },
+          { "type": "ToolButton", "name": "edit", "text": "Edit", "iconName": "Cursor", "showText": true, "toolTip": "Change the page itself. Click text, a picture or a drawing to pick it, then retype, move or remove it. Shortcut: Ctrl+E", "isChecked": { "bind": "SelectedTab.ContentEditIfMade.IsEditing" }, "clicked": { "command": "SelectedTab.ToggleContentEditingCommand" } },
           { "type": "ToolButton", "name": "organise", "text": "Organise", "iconName": "Thumbnails", "showText": true, "toolTip": "Show the tools to move, turn, add and remove pages", "isChecked": { "bind": "SelectedTab.PagesInUse.IsOrganising" }, "clicked": { "command": "SelectedTab.ToggleOrganisePagesCommand" } },
           { "type": "Separator" },
-          { "type": "ToolButton", "name": "find", "text": "Find", "iconName": "Search", "showText": true, "toolTip": "Search for words in this document", "isChecked": { "bind": "SelectedTab.SearchIfMade.IsOpen" }, "clicked": { "command": "SelectedTab.FindCommand" } },
-          { "type": "ToolButton", "name": "readAloud", "text": "Read aloud", "iconName": "Speaker", "showText": true, "toolTip": "Read the document aloud, starting from this page", "isChecked": { "bind": "SelectedTab.ReadAloudIfMade.IsOpen" }, "clicked": { "command": "SelectedTab.ToggleReadAloudCommand" } },
-          { "type": "ToolButton", "name": "focus", "text": "Focus", "iconName": "Focus", "showText": true, "toolTip": "Show only the text, in one calm column", "isChecked": { "bind": "SelectedTab.FocusModeIfMade.IsOn" }, "clicked": { "command": "SelectedTab.ToggleFocusModeCommand" } }
+          { "type": "ToolButton", "name": "find", "text": "Find", "iconName": "Search", "showText": true, "toolTip": "Search for words in this document. Shortcut: Ctrl+F", "isChecked": { "bind": "SelectedTab.SearchIfMade.IsOpen" }, "clicked": { "command": "SelectedTab.FindCommand" } },
+          { "type": "ToolButton", "name": "readAloud", "text": "Read aloud", "iconName": "Speaker", "showText": true, "toolTip": "Read the document aloud, starting from this page. Shortcut: Ctrl+Shift+Y", "isChecked": { "bind": "SelectedTab.ReadAloudIfMade.IsOpen" }, "clicked": { "command": "SelectedTab.ToggleReadAloudCommand" } },
+          { "type": "ToolButton", "name": "focus", "text": "Focus", "iconName": "Focus", "showText": true, "toolTip": "Show only the text, in one calm column, without the page layout. Shortcut: Ctrl+4", "isChecked": { "bind": "SelectedTab.FocusModeIfMade.IsOn" }, "clicked": { "command": "SelectedTab.ToggleFocusModeCommand" } }
         ]
       },
       {
@@ -508,7 +508,7 @@
         "children": [
           { "type": "Label", "name": "readingName", "text": { "bind": "SelectedTab.WindowName" } },
           { "type": "Spacer", "grow": 1 },
-          { "type": "ToolButton", "name": "leaveReading", "text": "Leave Reading Mode", "iconName": "Restore", "showText": true, "clicked": { "command": "SelectedTab.LeaveFullViewCommand" } }
+          { "type": "ToolButton", "name": "leaveReading", "text": "Leave Reading Mode", "iconName": "Restore", "showText": true, "toolTip": "Bring back the tool bars and sidebar. Shortcut: Esc or Ctrl+H", "clicked": { "command": "SelectedTab.LeaveFullViewCommand" } }
         ]
       },
       {
@@ -537,7 +537,7 @@
         "isVisible": { "bind": "HasTabs", "invert": true },
         "children": [
           { "type": "EmptyState", "title": "No document is open", "message": "Drop PDF files here, or choose them from a folder." },
-          { "type": "Button", "name": "startOpen", "text": "Open a document…", "iconName": "Open", "clicked": { "command": "OpenCommand" } },
+          { "type": "Button", "name": "startOpen", "text": "Open a document…", "iconName": "Open", "toolTip": "Choose PDF files to open. Shortcut: Ctrl+O", "clicked": { "command": "OpenCommand" } },
           {
             "type": "Column",
             "name": "recentFiles",
@@ -545,7 +545,7 @@
             "isVisible": { "bind": "HasRecentDocuments" },
             "children": [
               { "type": "Label", "text": "Opened lately", "kind": "heading" },
-              { "type": "ListView", "name": "recent", "grow": 1, "itemList": { "bind": "RecentDocuments", "text": "FileName", "selected": "SelectedRecent", "activated": "OpenRecentCommand" } },
+              { "type": "ListView", "name": "recent", "toolTip": "Open a document you had open recently. It opens at the page you left it on.", "grow": 1, "itemList": { "bind": "RecentDocuments", "text": "FileName", "selected": "SelectedRecent", "activated": "OpenRecentCommand" } },
               {
                 "type": "Row",
                 "children": [
@@ -597,7 +597,7 @@
         "isVisible": { "bind": "StatusMessage", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" },
         "children": [
           { "type": "Label", "name": "status", "text": { "bind": "StatusMessage" } },
-          { "type": "Button", "name": "dismissStatus", "text": "Dismiss", "clicked": { "command": "DismissStatusCommand" } }
+          { "type": "Button", "name": "dismissStatus", "text": "Dismiss", "toolTip": "Hide this message.", "clicked": { "command": "DismissStatusCommand" } }
         ]
       }
     ]

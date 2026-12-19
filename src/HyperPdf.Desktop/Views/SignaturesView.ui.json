@@ -10,14 +10,21 @@
         "type": "Column",
         "children": [
           { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
-          { "type": "Label", "name": "summary", "text": { "bind": "StatusSummary" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "summary", "text": { "bind": "StatusSummary" } },
           { "type": "BusyIndicator", "name": "checking", "isVisible": { "bind": "IsChecking" } },
-          { "type": "ListView", "name": "signatures", "accessibleName": "Signatures", "grow": 1, "visibleRows": 8, "itemList": { "bind": "Signatures", "text": "Summary" } },
+          {
+            "type": "ScrollView",
+            "name": "signaturesScroll",
+            "height": 320,
+            "children": [
+              { "type": "Column", "name": "signatures", "spacing": 12, "itemViews": "Signatures" }
+            ]
+          },
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "check", "text": "Check again", "clicked": { "command": "CheckCommand" } },
-              { "type": "Button", "name": "sign", "text": "Sign with a certificate…", "clicked": { "command": "SignWithCertificateCommand" } },
+              { "type": "Button", "name": "check", "text": "Check again", "toolTip": "Check who signed this document and whether it changed after signing. This may go online.", "clicked": { "command": "CheckCommand" } },
+              { "type": "Button", "name": "sign", "text": "Sign with a certificate…", "toolTip": "Sign a copy of the document with your digital certificate, a .p12 or .pfx file.", "clicked": { "command": "SignWithCertificateCommand" } },
               { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "cancel" }
             ]
           }

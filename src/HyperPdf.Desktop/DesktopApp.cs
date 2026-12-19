@@ -48,6 +48,8 @@ public static class DesktopApp
 
         // The tree is in the window before it binds, so the layout's title reaches the window.
         subscriptions.Add(session.View.Bind(main, NullLogger.Instance));
+        subscriptions.Add(WindowClosing.AskFirst(ui.CloseRequested, main, ui.Close));
+        subscriptions.Add(WindowKeys.Follow(session.Keys, ui.Host, session.View.Page, main));
         subscriptions.Add(OpenRequests(instance.Requests, main, ui.Platform));
         subscriptions.Add(CommandFailures.ShowIn(main.ReportFailure));
         if (services.ThemeSource is { } desktop)

@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.TestAssets;
-using ReactiveUI.Primitives;
 
 namespace HyperPdf.ViewModels.Tests;
 
@@ -21,13 +20,14 @@ public sealed class PageSeparationInkTests
         using var test = new TestServices();
         using var main = new MainViewModel(test.Services);
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("inks.pdf", SeparationPdf.CreatePreseparated())]);
-        var inks = main.SelectedTab!.Separations;
+        var tab = main.SelectedTab!;
+        var inks = tab.Separations;
 
         await Assert.That(inks.HasSeparations).IsTrue();
         await Assert.That(inks.Colorants.Count).IsGreaterThan(SecondInk);
 
-        _ = await inks.ShowInkCommand.Execute(SecondInk).ToTask();
+        inks.SelectedIndex = SecondInk;
 
-        await Assert.That(inks.SelectedIndex).IsEqualTo(SecondInk);
+        await Assert.That(await TestWait.UntilAsync(() => tab.CurrentPageIndex == SecondInk)).IsTrue();
     }
 }

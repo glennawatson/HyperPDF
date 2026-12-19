@@ -12,9 +12,9 @@
     "isVisible": { "bind": "IsAutoScrolling" },
     "children": [
       { "type": "Label", "name": "speed", "text": { "bind": "AutoScrollText" } },
-      { "type": "ToolButton", "name": "slower", "text": "Slower", "showText": true, "iconName": "Decrease", "clicked": { "command": "SlowerAutoScrollCommand" } },
-      { "type": "ToolButton", "name": "faster", "text": "Faster", "showText": true, "iconName": "Increase", "clicked": { "command": "FasterAutoScrollCommand" } },
-      { "type": "ToolButton", "name": "stop", "text": "Stop", "showText": true, "iconName": "Stop", "clicked": { "command": "StopAutoScrollCommand" } }
+      { "type": "ToolButton", "name": "slower", "text": "Slower", "showText": true, "iconName": "Decrease", "toolTip": "Make auto-scroll slower. The Down arrow does the same.", "clicked": { "command": "SlowerAutoScrollCommand" } },
+      { "type": "ToolButton", "name": "faster", "text": "Faster", "showText": true, "iconName": "Increase", "toolTip": "Make auto-scroll faster. The Up arrow does the same.", "clicked": { "command": "FasterAutoScrollCommand" } },
+      { "type": "ToolButton", "name": "stop", "text": "Stop", "showText": true, "iconName": "Stop", "toolTip": "Stop scrolling by itself. Esc or a click on the pages does the same.", "clicked": { "command": "StopAutoScrollCommand" } }
     ]
   }
 }

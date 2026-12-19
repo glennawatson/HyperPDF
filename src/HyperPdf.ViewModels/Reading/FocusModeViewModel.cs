@@ -158,12 +158,6 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
     /// <summary>Gets the typeface choices.</summary>
     public static IReadOnlyList<string> FontOptions { get; } = UiText.CreateChoices(["Sans serif", "Serif"]);
 
-    /// <summary>Gets a signal for each change to what is marked as read aloud: the sentence, the word and whether the text away from them is dimmed.</summary>
-    public IObservable<RxVoid> MarksChanged => Signal.Merge(
-        _owner.ReadAloud.WhenChanged(static reader => reader.MarksVersion).AsSignal(),
-        this.WhenChanged(static x => x.FocusBand).AsSignal(),
-        this.WhenChanged(static x => x.WordHighlight).AsSignal());
-
     /// <summary>Gets the question that shows the window of the text settings, which the window answers when it is closed.</summary>
     public Interaction<FocusModeViewModel, RxVoid> ShowSettingsInteraction { get; } = new();
 

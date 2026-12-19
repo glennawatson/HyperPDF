@@ -56,52 +56,6 @@ public static class FolderSearch
         return files;
     }
 
-    /// <summary>Searches one file.</summary>
-    /// <param name="engine">The engine that opens it.</param>
-    /// <param name="path">The file.</param>
-    /// <param name="query">The words to find.</param>
-    /// <param name="options">Match case and whole words.</param>
-    /// <param name="maxMatches">The most matches kept for the file.</param>
-    /// <param name="cancellationToken">Stops between pages.</param>
-    /// <returns>What was found.</returns>
-    public static FolderSearchFile SearchFile(IDocumentEngine engine, string path, string query, SearchOptions options, int maxMatches, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(engine);
-        ArgumentException.ThrowIfNullOrEmpty(query);
-        IDocument document;
-        try
-        {
-            document = engine.Open(path, null);
-        }
-        catch (DocumentOpenException ex)
-        {
-            return new(path, [], ex.Error == DocumentOpenError.Password ? "needs a password" : "could not be opened", false);
-        }
-
-        using (document)
-        {
-            var found = new List<FolderSearchMatch>();
-            var hits = new List<TextMatch>();
-            for (var page = 0; page < document.PageCount; page++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                hits.Clear();
-                document.Find(page, query, options, hits);
-                foreach (var hit in hits)
-                {
-                    if (found.Count == maxMatches)
-                    {
-                        return new(path, [..found], null, true);
-                    }
-
-                    found.Add(Snippet(document, hit));
-                }
-            }
-
-            return new(path, [..found], null, false);
-        }
-    }
-
     /// <summary>Searches a file after preparing each requested page's font data.</summary>
     /// <param name="engine">The engine that opens it.</param>
     /// <param name="path">The file.</param>

@@ -15,17 +15,17 @@
     "name": "measureBar",
     "isVisible": { "bind": "IsOn" },
     "children": [
-      { "type": "ToolButton", "name": "distance", "text": "Distance", "iconName": "Ruler", "showText": true, "isChecked": { "bind": "Mode", "equals": "Distance" }, "clicked": { "command": "SetModeCommand", "parameter": "Distance" } },
-      { "type": "ToolButton", "name": "perimeter", "text": "Perimeter", "iconName": "Perimeter", "showText": true, "isChecked": { "bind": "Mode", "equals": "Perimeter" }, "clicked": { "command": "SetModeCommand", "parameter": "Perimeter" } },
-      { "type": "ToolButton", "name": "area", "text": "Area", "iconName": "Area", "showText": true, "isChecked": { "bind": "Mode", "equals": "Area" }, "clicked": { "command": "SetModeCommand", "parameter": "Area" } },
+      { "type": "ToolButton", "name": "distance", "text": "Distance", "iconName": "Ruler", "showText": true, "toolTip": "Click two points on the page to measure the distance between them.", "isChecked": { "bind": "Mode", "equals": "Distance" }, "clicked": { "command": "SetModeCommand", "parameter": "Distance" } },
+      { "type": "ToolButton", "name": "perimeter", "text": "Perimeter", "iconName": "Perimeter", "showText": true, "toolTip": "Click points along a path to measure its length. Double-click to finish.", "isChecked": { "bind": "Mode", "equals": "Perimeter" }, "clicked": { "command": "SetModeCommand", "parameter": "Perimeter" } },
+      { "type": "ToolButton", "name": "area", "text": "Area", "iconName": "Area", "showText": true, "toolTip": "Click the corners of a shape to measure its area. Double-click to finish.", "isChecked": { "bind": "Mode", "equals": "Area" }, "clicked": { "command": "SetModeCommand", "parameter": "Area" } },
       { "type": "Separator" },
       { "type": "Label", "text": "Scale" },
-      { "type": "TextField", "name": "scale", "columns": 14, "placeholder": "Scale", "text": { "bind": "ScaleText", "mode": "twoWay" }, "error": { "bind": "ScaleError" } },
+      { "type": "TextField", "name": "scale", "columns": 14, "placeholder": "Scale", "text": { "bind": "ScaleText", "mode": "twoWay" }, "toolTip": "Type how the page relates to real size, such as 1 cm = 2 m or 1:100.", "error": { "bind": "ScaleError" } },
       { "type": "Separator" },
-      { "type": "ToolButton", "name": "keep", "text": "Keep as a mark", "showText": true, "iconName": "Add", "clicked": { "command": "KeepCommand" } },
-      { "type": "ToolButton", "name": "clear", "text": "Clear", "showText": true, "iconName": "Close", "clicked": { "command": "ClearCommand" } },
+      { "type": "ToolButton", "name": "keep", "text": "Keep as a mark", "showText": true, "iconName": "Add", "toolTip": "Keep the finished measurement on the page as an annotation.", "clicked": { "command": "KeepCommand" } },
+      { "type": "ToolButton", "name": "clear", "text": "Clear", "showText": true, "iconName": "Close", "toolTip": "Clear the measurement you are making. Shortcut: Esc", "clicked": { "command": "ClearCommand" } },
       { "type": "Separator" },
-      { "type": "ToolButton", "name": "done", "text": "Done", "showText": true, "iconName": "Done", "clicked": { "command": "DoneCommand" } },
+      { "type": "ToolButton", "name": "done", "text": "Done", "showText": true, "iconName": "Done", "toolTip": "Put the measuring tools away.", "clicked": { "command": "DoneCommand" } },
       { "type": "Label", "name": "status", "kind": "hint", "text": { "bind": "Status" } }
     ]
   }

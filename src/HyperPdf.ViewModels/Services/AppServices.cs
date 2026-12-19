@@ -176,9 +176,6 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     /// <summary>Gets the installed fonts, scanning on first use.</summary>
     public FontCatalog FontCatalog => _fontCatalog.Value;
 
-    /// <summary>Gets the installed fonts if the scan has completed.</summary>
-    public FontCatalog? LoadedFontCatalog => _fontCatalog.IsValueCreated ? _fontCatalog.Value : null;
-
     /// <summary>Gets the sound output shared by every tab.</summary>
     public IStreamingAudioOutput Audio => _audio ??= Own(Speech.CreateAudio());
 

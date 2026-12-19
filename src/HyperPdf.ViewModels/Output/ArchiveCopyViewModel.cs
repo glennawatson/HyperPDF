@@ -46,7 +46,7 @@ public sealed partial class ArchiveCopyViewModel : ReactiveObject, ICopyWindowRe
     private readonly MultipleDisposable _subscriptions = [];
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (ArchiveCopyResult Report, string Path)? _resultDescription;
+    private SavedCopyReport<ArchiveCopyResult>? _resultDescription;
 
     /// <summary>The resource identity of the displayed StatusText.</summary>
     private LocalizedMessage _localizedStatusText = LocalizedMessage.Get(UiText, "Ready. Choose a level, then Save a Copy.");
@@ -253,7 +253,7 @@ public sealed partial class ArchiveCopyViewModel : ReactiveObject, ICopyWindowRe
         SavedPath = result.Converted ? path : null;
         ProgressPercent = result.Converted ? FullBar : 0;
         SetStatusText(result.Converted ? LocalizedMessage.Get(UiText, "Done. The copy is saved.") : LocalizedMessage.Get(UiText, "The copy could not be made. See the reasons below."));
-        _resultDescription = (result, path);
+        _resultDescription = new(result, path);
         RefreshResultText();
         return RxVoid.Default;
     }

@@ -384,7 +384,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
             return false;
         }
 
-        var bounds =picked.Object.Bounds with { Left = picked.Object.Bounds.Left + deltaX, Top = picked.Object.Bounds.Top + deltaY };
+        var bounds = picked.Object.Bounds with { Left = picked.Object.Bounds.Left + deltaX, Top = picked.Object.Bounds.Top + deltaY };
         Track(Edit(picked, _ => Required.Value(Editor).Move(picked.Page, picked.Object.Index, deltaX, deltaY), bounds, UiText.Get("Moved.")));
         return true;
     }
@@ -1121,7 +1121,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     [ReactiveCommand]
     private void ChooseTextFamily(string family)
     {
-        if (Enum.TryParse<PageTextFamily>(family, out var chosen))
+        if (Enum.TryParse<PageTextFamily>(family, false, out var chosen) && Enum.IsDefined(chosen))
         {
             NewTextFamily = chosen;
         }
