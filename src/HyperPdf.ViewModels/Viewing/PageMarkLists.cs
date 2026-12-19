@@ -39,7 +39,9 @@ internal static class PageMarkLists
         AddSpoken(marks, tab.ReadAloudIfMade);
         AddSelected(marks, tab.Selection, tab.TryGetDocument());
         PageToolMarks.AddLive(marks, tab);
-        return marks.Count == 0 ? [] : marks;
+
+        // An empty collection expression would take the type of the marks here, and make a new list each time.
+        return marks.Count == 0 ? Array.Empty<SheetMark>() : marks;
     }
 
     /// <summary>Adds the search's matches, the one in hand marked as current.</summary>

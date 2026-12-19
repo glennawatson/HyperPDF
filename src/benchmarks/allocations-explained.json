@@ -1,6 +1,51 @@
 [
   {
     "type": "",
+    "frame": "HyperPresentation.Controls.Binding.BindingPaths.WriteBack",
+    "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
+  },
+  {
+    "type": "HyperPresentation.Controls.Elements.ElementState",
+    "frame": "HyperPresentation.Controls.Elements.",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Each has its own state. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.NumberBox..ctor",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.MenuButton..ctor",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "ReactiveUI.ReactivePropertyChangedEventArgs",
+    "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.<FollowPageMarks>",
+    "reason": "Telling the page view that the marks changed, when the compiler has put RemakePageMarks or RefreshPageMarks inside its caller. The chain is the PageMarks property's change notice, the ReactiveUI.Primitives observable over it, and the generated view's binding."
+  },
+  {
+    "type": "ReactiveUI.ReactivePropertyChangedEventArgs",
+    "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.set_SelectedThumbnail",
+    "reason": "ReactiveUI tells its followers of a changed property with a new object for each change. The chosen thumbnail changes once for each page the reader settles on. The chain is the SelectedThumbnail property's change notice and the side panel's binding to it."
+  },
+  {
+    "type": "ReactiveUI.ReactivePropertyChangedEventArgs",
+    "frame": "HyperPdf.ViewModels.Viewing.PagePictureListMixins+<>c__DisplayClass1_0.<FollowPagePictures>",
+    "reason": "ReactiveUI tells its followers of a changed property with a new object for each change. The chosen thumbnail changes once for each page the reader settles on. The chain is the SelectedThumbnail property's change notice and the list of page pictures that follows it."
+  },
+  {
+    "type": "ReactiveUI.ReactivePropertyChangedEventArgs",
+    "frame": "HyperPdf.ViewModels.Viewing.PageSurfaceViewModel.set_Goal",
+    "reason": "ReactiveUI tells its followers of a changed property with a new object for each change. The goal changes once for each jump to a place on the pages. The chain is the Goal property's change notice and the generated view's binding to the page view."
+  },
+  {
+    "type": "HyperPresentation.Controls.Sheets.SheetSpot",
+    "frame": "HyperPdf.Desktop.Views.DocumentTabView+<>c.<Bind>",
+    "reason": "The page view tells the view model where the reader is through a command, and ICommand takes its value as an object, so the place is boxed once when it settles. The chain is the page view's signal, the generated view's command binding and ReportSpotCommand. A still window makes none."
+  },
+  {
+    "type": "",
     "frame": "HyperPdf.ViewModels.Viewing.PageReadings.",
     "reason": "Turning to another page while a screen reader runs puts the page into words: its text, a part for each block, field, link and note, and what is said after each name. They are kept for the page, so moving the text cursor makes only the small object that says where the cursor is, which the toolkit compares with the last one. Nothing is read when no screen reader runs, and never while drawing."
   },

@@ -67,6 +67,7 @@ public sealed partial class SignaturesViewModel(DocumentTabViewModel owner, AppS
     {
         true => UiText.Get("Checking the signatures…"),
         false when IsChecked => StatusSummary,
+        false when SignatureCount == 0 => string.Empty,
         false when SignatureCount == 1 => UiText.Get("This document is digitally signed."),
         _ => UiText.Format("This document has {0} digital signatures.", SignatureCount),
     };
