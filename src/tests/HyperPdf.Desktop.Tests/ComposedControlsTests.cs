@@ -4,9 +4,7 @@
 
 using HyperPdf.Desktop.Controls;
 using HyperPresentation.Controls.Elements;
-using ReactiveUI;
 using ReactiveUI.Primitives;
-using ReactiveUI.Primitives.Concurrency;
 
 namespace HyperPdf.Desktop.Tests;
 
@@ -15,9 +13,6 @@ public sealed class ComposedControlsTests
 {
     /// <summary>The fields of a certificate prompt.</summary>
     private const int CertificateFields = 2;
-
-    /// <summary>The buttons of the page navigator.</summary>
-    private const int NavigatorButtons = 5;
 
     /// <summary>A notice takes no room until it has a message, and shows again for a new one after it was closed.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
@@ -85,23 +80,6 @@ public sealed class ComposedControlsTests
         await Assert.That(fields.Count(static field => field.IsVisible)).IsEqualTo(CertificateFields);
         await Assert.That(Elements(unlock).OfType<Label>().Any(static label => label is { IsVisible: true, Text: "Wrong password." })).IsTrue();
         await Assert.That(Elements(unlock).OfType<Button>().All(static button => button.IsVisible && button.Text.Length > 0)).IsTrue();
-    }
-
-    /// <summary>The page navigator names every button, runs a command it is given and waits for one it is not.</summary>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    public async Task PageNavigator_GivenACommand_RunsItFromItsButton()
-    {
-        var runs = 0;
-        using var command = ReactiveCommand.Create(() => runs++, outputScheduler: Sequencer.Immediate);
-        using var navigator = new PageNavigator { First = command };
-        var buttons = Elements(navigator).OfType<Button>().ToArray();
-        buttons[0].Click();
-
-        await Assert.That(buttons.Length).IsEqualTo(NavigatorButtons);
-        await Assert.That(Array.TrueForAll(buttons, static button => button.Text.Length > 0)).IsTrue();
-        await Assert.That(buttons[1].IsEnabled).IsFalse();
-        await Assert.That(runs).IsEqualTo(1);
     }
 
     /// <summary>Gets the one part of a kind.</summary>

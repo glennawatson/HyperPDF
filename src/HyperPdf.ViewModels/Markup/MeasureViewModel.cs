@@ -50,6 +50,8 @@ public sealed partial class MeasureViewModel : ReactiveObject, IDisposable, ILoc
         _owner = owner;
         ScaleText = DefaultScale.ToString();
 
+        _subscriptions.Add(TabTasks.Follow(owner, TabTask.Measure, this.WhenChanged(static x => x.IsOn)));
+
         // The first value of each is the current state, so only later changes act.
         _subscriptions.Add(this.WhenChanged(static x => x.IsOn).Skip(1).SubscribeSafe(_ => Clear(), ErrorTrace.Write));
         _subscriptions.Add(this.WhenChanged(static x => x.Mode).Skip(1).SubscribeSafe(_ => Clear(), ErrorTrace.Write));
@@ -204,6 +206,10 @@ public sealed partial class MeasureViewModel : ReactiveObject, IDisposable, ILoc
         LocalisationRefresh.RefreshCore(_owner, visited);
     }
 
+    /// <summary>Puts the measuring tool away.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void EndMeasuring() => IsOn = false;
+
     /// <summary>Starts a measurement on a page, taking the page's declared scale when it has one.</summary>
     /// <param name="page">The page.</param>
     private void BeginMeasurement(int page)
@@ -283,7 +289,7 @@ public sealed partial class MeasureViewModel : ReactiveObject, IDisposable, ILoc
     /// <summary>Puts the tool away.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Done() => IsOn = false;
+    private void Done() => EndMeasuring();
 
     /// <summary>Brings the tool out or puts it away.</summary>
     [ReactiveCommand]

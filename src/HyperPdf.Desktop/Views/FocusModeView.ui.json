@@ -3,27 +3,30 @@
   "class": "HyperPdf.Desktop.Views.FocusModeView",
   "viewModel": "HyperPdf.ViewModels.Reading.FocusModeViewModel",
   "icons": {
-    "Back": { "file": "../Icons/Back.svg" },
-    "Close": { "file": "../Icons/Close.svg" },
-    "Forward": { "file": "../Icons/Forward.svg" },
-    "Settings": { "file": "../Icons/TextSize.svg" },
-    "ZoomIn": { "file": "../Icons/ZoomIn.svg" },
-    "ZoomOut": { "file": "../Icons/ZoomOut.svg" }
+    "Decrease": { "file": "../Icons/Decrease.svg", "tone": "navigation" },
+    "Done": { "file": "../Icons/Done.svg", "tone": "add" },
+    "Increase": { "file": "../Icons/Increase.svg", "tone": "navigation" },
+    "PageDown": { "file": "../Icons/PageDown.svg", "tone": "navigation" },
+    "PageUp": { "file": "../Icons/PageUp.svg", "tone": "navigation" },
+    "TextSize": { "file": "../Icons/TextSize.svg", "tone": "edit" }
   },
   "root": {
     "type": "Column",
     "isVisible": { "bind": "IsOn" },
+    "spacing": 0,
     "children": [
       {
-        "type": "WrapPanel",
+        "type": "ToolBar",
         "children": [
-          { "type": "Button", "name": "previous", "text": "Previous page", "iconName": "Back", "clicked": { "command": "PreviousTextPageCommand" } },
+          { "type": "ToolButton", "name": "previous", "text": "Previous page", "toolTip": "Previous page", "showText": false, "iconName": "PageUp", "clicked": { "command": "PreviousTextPageCommand" } },
           { "type": "Label", "name": "place", "text": { "bind": "ColumnLabel" } },
-          { "type": "Button", "name": "next", "text": "Next page", "iconName": "Forward", "clicked": { "command": "NextTextPageCommand" } },
-          { "type": "Button", "name": "smaller", "text": "Smaller", "iconName": "ZoomOut", "clicked": { "command": "SmallerCommand" } },
-          { "type": "Button", "name": "larger", "text": "Larger", "iconName": "ZoomIn", "clicked": { "command": "LargerCommand" } },
-          { "type": "Button", "name": "settings", "text": "Focus mode settings", "iconName": "Settings", "clicked": { "command": "ShowSettingsCommand" } },
-          { "type": "Button", "name": "leave", "text": "Show the pages", "iconName": "Close", "clicked": { "command": "ToggleCommand" } }
+          { "type": "ToolButton", "name": "next", "text": "Next page", "toolTip": "Next page", "showText": false, "iconName": "PageDown", "clicked": { "command": "NextTextPageCommand" } },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "smaller", "text": "Smaller", "showText": true, "iconName": "Decrease", "clicked": { "command": "SmallerCommand" } },
+          { "type": "ToolButton", "name": "larger", "text": "Larger", "showText": true, "iconName": "Increase", "clicked": { "command": "LargerCommand" } },
+          { "type": "ToolButton", "name": "settings", "text": "Text settings", "showText": true, "iconName": "TextSize", "clicked": { "command": "ShowSettingsCommand" } },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "leave", "text": "Back to the pages", "showText": true, "iconName": "Done", "clicked": { "command": "ToggleCommand" } }
         ]
       },
       { "type": "Label", "name": "empty", "text": "This page has no text.", "isVisible": { "bind": "IsColumnEmpty" } },

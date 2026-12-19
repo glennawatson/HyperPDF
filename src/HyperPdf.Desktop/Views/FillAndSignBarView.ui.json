@@ -1,34 +1,48 @@
 {
   "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
   "class": "HyperPdf.Desktop.Views.FillAndSignBarView",
-  "viewModel": "HyperPdf.ViewModels.Markup.FillAndSignViewModel",
+  "viewModel": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel",
   "icons": {
-    "Close": { "file": "../Icons/Close.svg" },
-    "Cursor": { "file": "../Icons/Cursor.svg" },
-    "Done": { "file": "../Icons/Done.svg" },
-    "Signature": { "file": "../Icons/Signature.svg" },
-    "Stop": { "file": "../Icons/Stop.svg" },
-    "Text": { "file": "../Icons/Text.svg" },
-    "ZoomIn": { "file": "../Icons/ZoomIn.svg" },
-    "ZoomOut": { "file": "../Icons/ZoomOut.svg" }
+    "Certificate": { "file": "../Icons/Certificate.svg", "tone": "navigation" },
+    "Close": { "file": "../Icons/Close.svg", "tone": "remove" },
+    "Cursor": { "file": "../Icons/Cursor.svg", "tone": "edit" },
+    "Decrease": { "file": "../Icons/Decrease.svg", "tone": "navigation" },
+    "Done": { "file": "../Icons/Done.svg", "tone": "add" },
+    "Draw": { "file": "../Icons/Draw.svg", "tone": "edit" },
+    "Increase": { "file": "../Icons/Increase.svg", "tone": "navigation" },
+    "Signature": { "file": "../Icons/Signature.svg", "tone": "edit" },
+    "Stop": { "file": "../Icons/Stop.svg", "tone": "navigation" },
+    "Text": { "file": "../Icons/Text.svg", "tone": "edit" }
   },
   "root": {
-    "type": "WrapPanel",
-    "isVisible": { "bind": "IsActive" },
+    "type": "ToolBar",
+    "name": "fillAndSignBar",
+    "isVisible": { "bind": "FillAndSignIfMade.IsActive" },
     "children": [
-      { "type": "Label", "name": "hint", "text": { "bind": "Hint" } },
-      { "type": "Button", "name": "addText", "text": "Add text", "iconName": "Text", "clicked": { "command": "TypeTextCommand" } },
-      { "type": "Button", "name": "signature", "text": "Signature…", "iconName": "Signature", "clicked": { "command": "SignatureCommand" } },
-      { "type": "Button", "name": "changeSignature", "text": "Change signature…", "isVisible": { "bind": "HasSavedSignature" }, "clicked": { "command": "EditSignatureCommand" } },
-      { "type": "Button", "name": "initials", "text": "Initials…", "clicked": { "command": "InitialsCommand" } },
-      { "type": "Button", "name": "changeInitials", "text": "Change initials…", "isVisible": { "bind": "HasSavedInitials" }, "clicked": { "command": "EditInitialsCommand" } },
-      { "type": "Button", "name": "place", "text": "Put it down", "iconName": "Done", "clicked": { "command": "PlaceCommand" } },
-      { "type": "Button", "name": "bigger", "text": "Bigger", "iconName": "ZoomIn", "clicked": { "command": "BiggerCommand" } },
-      { "type": "Button", "name": "smaller", "text": "Smaller", "iconName": "ZoomOut", "clicked": { "command": "SmallerCommand" } },
-      { "type": "Button", "name": "stopPlacing", "text": "Stop placing", "iconName": "Stop", "isVisible": { "bind": "IsPlacing" }, "clicked": { "command": "CancelPlacementCommand" } },
-      { "type": "Button", "name": "adjust", "text": "Adjust", "iconName": "Cursor", "clicked": { "command": "AdjustCommand" } },
-      { "type": "Button", "name": "remove", "text": "Remove", "iconName": "Close", "clicked": { "command": "RemoveMarkCommand" } },
-      { "type": "Button", "name": "done", "text": "Done", "iconName": "Done", "clicked": { "command": "DoneCommand" } }
+      { "type": "ToolButton", "name": "addText", "text": "Add text", "showText": true, "iconName": "Text", "clicked": { "command": "FillAndSignIfMade.TypeTextCommand" } },
+      { "type": "ToolButton", "name": "signature", "text": "Signature", "showText": true, "iconName": "Signature", "clicked": { "command": "FillAndSignIfMade.SignatureCommand" } },
+      { "type": "ToolButton", "name": "initials", "text": "Initials", "showText": true, "iconName": "Signature", "clicked": { "command": "FillAndSignIfMade.InitialsCommand" } },
+      {
+        "type": "MenuButton",
+        "name": "changeMarks",
+        "text": "Change",
+        "iconName": "Draw",
+        "children": [
+          { "type": "MenuItem", "name": "changeSignature", "text": "Change signature…", "isVisible": { "bind": "FillAndSignIfMade.HasSavedSignature" }, "clicked": { "command": "FillAndSignIfMade.EditSignatureCommand" } },
+          { "type": "MenuItem", "name": "changeInitials", "text": "Change initials…", "isVisible": { "bind": "FillAndSignIfMade.HasSavedInitials" }, "clicked": { "command": "FillAndSignIfMade.EditInitialsCommand" } },
+          { "type": "MenuItem", "name": "adjust", "text": "Adjust the Mark", "iconName": "Cursor", "clicked": { "command": "FillAndSignIfMade.AdjustCommand" } }
+        ]
+      },
+      { "type": "ToolButton", "name": "certificateSign", "text": "Sign with a certificate…", "showText": true, "iconName": "Certificate", "clicked": { "command": "Signatures.SignWithCertificateCommand" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "place", "text": "Put it down", "showText": true, "iconName": "Done", "isVisible": { "bind": "FillAndSignIfMade.IsPlacing" }, "clicked": { "command": "FillAndSignIfMade.PlaceCommand" } },
+      { "type": "ToolButton", "name": "bigger", "text": "Bigger", "showText": false, "iconName": "Increase", "toolTip": "Bigger", "clicked": { "command": "FillAndSignIfMade.BiggerCommand" } },
+      { "type": "ToolButton", "name": "smaller", "text": "Smaller", "showText": false, "iconName": "Decrease", "toolTip": "Smaller", "clicked": { "command": "FillAndSignIfMade.SmallerCommand" } },
+      { "type": "ToolButton", "name": "stopPlacing", "text": "Stop placing", "showText": false, "iconName": "Stop", "toolTip": "Stop placing", "isVisible": { "bind": "FillAndSignIfMade.IsPlacing" }, "clicked": { "command": "FillAndSignIfMade.CancelPlacementCommand" } },
+      { "type": "ToolButton", "name": "remove", "text": "Remove", "showText": false, "iconName": "Close", "toolTip": "Remove the mark", "clicked": { "command": "FillAndSignIfMade.RemoveMarkCommand" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "done", "text": "Done", "showText": true, "iconName": "Done", "toolTip": "Finish filling in and signing", "clicked": { "command": "FillAndSignIfMade.DoneCommand" } },
+      { "type": "Label", "name": "hint", "kind": "hint", "text": { "bind": "FillAndSignIfMade.Hint" } }
     ]
   }
 }

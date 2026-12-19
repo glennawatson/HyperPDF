@@ -76,6 +76,7 @@ public sealed partial class DocumentTabViewModel
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
         this.RaisePropertyChanged(nameof(PreviewCaption));
+        this.RaisePropertyChanged(nameof(PageCountText));
         this.RaisePropertyChanged(nameof(ErrorMessage));
         this.RaisePropertyChanged(nameof(CertificateError));
         this.RaisePropertyChanged(nameof(Notice));

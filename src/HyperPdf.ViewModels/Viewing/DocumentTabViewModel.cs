@@ -188,7 +188,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
             .KeepNotNull()
             .Where(_ => !_keepingOutlineSelection)
             .SubscribeSafe(item => Navigate(item.Target), ErrorTrace.Write));
-        _subscriptions.Add(_isTextFormatShownHelper = this.AnnotatingChanges.CombineLatest(this.FillingChanges, static (a, f) => a || f)
+        _subscriptions.Add(_isTextFormatShownHelper = this.AnnotatingChanges.CombineLatest(this.FillingChanges, this.WritingChanges, static (a, f, w) => (a || f) && w)
             .ToProperty(this, static vm => vm.IsTextFormatShown));
 
         // Each part that draws on the pages keeps its latest change. The changed tiles are dropped before the version
@@ -215,7 +215,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets the width of the hover preview of a tab.</summary>
     public static double PreviewWidth => PreviewSize;
 
-    /// <summary>Gets a value indicating whether the text format row is shown: with the Annotate and Fill &amp; Sign tools.</summary>
+    /// <summary>Gets a value indicating whether the text format row is shown: while the Annotate or Fill &amp; Sign tools work on text.</summary>
     [ObservableAsProperty]
     public partial bool IsTextFormatShown { get; }
 
@@ -307,7 +307,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public string PreviewCaption { get => _localizedPreviewCaption.Value ?? string.Empty; private set => SetPreviewCaption(LocalizedMessage.Literal(value)); }
 
     /// <summary>Gets the document title.</summary>
-    [Reactive]
+    [Reactive(nameof(TabHeader))]
     public partial string Title { get; private set; }
 
     /// <summary>Gets the name the window shows for the document: its own title when it asks for that and the reader allows it, otherwise the file name.</summary>
@@ -348,7 +348,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public Interaction<RxVoid, string?> CertificateBrowseInteraction { get; } = new();
 
     /// <summary>Gets the number of pages.</summary>
-    [Reactive]
+    [Reactive(nameof(PageCountText))]
     public partial int PageCount { get; private set; }
 
     /// <summary>Gets the zero based page shown in the middle of the viewport.</summary>
@@ -378,11 +378,11 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public partial ZoomMode ZoomMode { get; set; }
 
     /// <summary>Gets or sets the page arrangement.</summary>
-    [Reactive]
+    [Reactive(nameof(Arrangement))]
     public partial PageLayoutMode LayoutMode { get; set; }
 
     /// <summary>Gets or sets the direction pages are laid out and scrolled in.</summary>
-    [Reactive]
+    [Reactive(nameof(Arrangement))]
     public partial ScrollMode ScrollMode { get; set; }
 
     /// <summary>Gets or sets a value indicating whether two page spreads read right to left, as the document asks and the reader allows.</summary>
@@ -523,7 +523,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public partial bool IsSplitView { get; internal set; }
 
     /// <summary>Gets a value indicating whether the document has annotations or form entries that are not saved.</summary>
-    [Reactive]
+    [Reactive(nameof(TabHeader))]
     public partial bool HasUnsavedChanges { get; private set; }
 
     /// <summary>Gets the outline.</summary>

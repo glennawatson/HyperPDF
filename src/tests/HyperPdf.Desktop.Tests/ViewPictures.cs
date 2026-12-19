@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperCodecs.Images;
+using HyperPdf.Core.Theming;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Controls.Icons;
 using HyperPresentation.Controls.Shapes;
@@ -41,7 +42,7 @@ internal static class ViewPictures
     {
         using var shapes = new ShapeCache(backend.Surfaces);
         using var text = new FontTextPainter(backend.Surfaces);
-        var palette = SoftPalettes.Light;
+        var palette = WindowThemes.ToPalette(ColorSchemes.Dark);
         using var icons = new IconSet(BakeTargets.ForBackend(backend.Kind), shapes);
         using var host = ElementHost.Attach(root, new(palette, ControlMetrics.Default, shapes, text) { Icons = icons });
         host.Resize(new(0, 0, Width, Height));

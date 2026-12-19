@@ -103,8 +103,11 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     public partial TagItemViewModel[] Items { get; private set; } = [];
 
     /// <summary>Gets what the latest check found.</summary>
-    [Reactive]
+    [Reactive(nameof(HasProblems))]
     public partial TagProblemItem[] Problems { get; private set; } = [];
+
+    /// <summary>Gets a value indicating whether the latest check found anything.</summary>
+    public bool HasProblems => Problems.Length > 0;
 
     /// <summary>Gets or sets the chosen tag.</summary>
     [Reactive]

@@ -28,6 +28,11 @@ public sealed partial class DocumentTabViewModel
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ToggleFocusMode() => DoneSignal.Instance.InvokeCommand(FocusMode.ToggleCommand).Dispose();
 
+    /// <summary>Starts or ends marking the pages.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ToggleAnnotating() => RunForKey(AnnotationsInUse is { IsAnnotating: true } marks ? marks.DoneCommand : Annotations.StartCommand);
+
     /// <summary>Starts or ends Fill and Sign.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

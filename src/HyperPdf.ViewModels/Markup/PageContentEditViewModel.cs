@@ -77,6 +77,8 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         _lifetime = lifetime.Token;
         _subscriptions.Add(lifetime);
 
+        _subscriptions.Add(TabTasks.Follow(owner, TabTask.Edit, this.WhenChanged(static edit => edit.IsEditing)));
+
         // Reordering, deleting or undoing pages, or reopening the file, can leave what was read and picked pointing at the wrong thing.
         // WhenChanged repeats a value when the tab raises a change for something else, which must not drop a pick that is still right.
         _subscriptions.Add(owner.WhenChanged(static tab => tab.LayoutVersion).DistinctUntilChanged().Skip(1).SubscribeSafe(_ => Forget(), ErrorTrace.Write));
@@ -362,6 +364,19 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         return true;
     }
 
+    /// <summary>Leaves Edit mode, keeping the text being retyped, when it is on.</summary>
+    internal void EndEditing()
+    {
+        if (!IsEditing)
+        {
+            return;
+        }
+
+        CommitText();
+        Forget();
+        LeaveEditing();
+    }
+
     /// <summary>Names an object for the status line: its kind, and its words when it is text.</summary>
     /// <param name="info">The object.</param>
     /// <returns>The description.</returns>
@@ -392,9 +407,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     {
         if (IsEditing)
         {
-            CommitText();
-            Forget();
-            LeaveEditing();
+            EndEditing();
             return;
         }
 

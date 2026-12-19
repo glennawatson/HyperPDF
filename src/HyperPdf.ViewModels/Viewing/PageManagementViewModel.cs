@@ -102,6 +102,8 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
         _canUndo = this.WhenChanged(static vm => vm.CanUndo);
         _canRedo = this.WhenChanged(static vm => vm.CanRedo);
 
+        _subscriptions.Add(TabTasks.Follow(owner, TabTask.Organise, this.WhenChanged(static vm => vm.IsOrganising)));
+
         // The sidebar's two-way selection binding either replaces the collection or edits it in place; both select the
         // pages it holds. The first value is the collection the view model starts with, which holds nothing yet.
         _subscriptions.Add(
@@ -278,6 +280,10 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     /// <summary>Tells the tab that the pages' sizes or order changed by an edit made outside this view model, so it reads the page structure again.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void NotifyStructureChanged() => StructureVersion++;
+
+    /// <summary>Stops organising the pages.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void EndOrganising() => IsOrganising = false;
 
     /// <inheritdoc/>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]

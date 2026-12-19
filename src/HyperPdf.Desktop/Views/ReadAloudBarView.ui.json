@@ -3,26 +3,38 @@
   "class": "HyperPdf.Desktop.Views.ReadAloudBarView",
   "viewModel": "HyperPdf.ViewModels.Reading.ReadAloudViewModel",
   "icons": {
-    "Close": { "file": "../Icons/Close.svg" },
-    "NextSentence": { "file": "../Icons/NextSentence.svg" },
-    "Pause": { "file": "../Icons/Pause.svg" },
-    "Play": { "file": "../Icons/Play.svg" },
-    "PreviousSentence": { "file": "../Icons/PreviousSentence.svg" },
-    "Speaker": { "file": "../Icons/Speaker.svg" }
+    "Close": { "file": "../Icons/Close.svg", "tone": "remove" },
+    "Document": { "file": "../Icons/Document.svg", "tone": "navigation" },
+    "Focus": { "file": "../Icons/Focus.svg", "tone": "navigation" },
+    "NextSentence": { "file": "../Icons/NextSentence.svg", "tone": "navigation" },
+    "PageDown": { "file": "../Icons/PageDown.svg", "tone": "navigation" },
+    "Pause": { "file": "../Icons/Pause.svg", "tone": "navigation" },
+    "Play": { "file": "../Icons/Play.svg", "tone": "navigation" },
+    "PreviousSentence": { "file": "../Icons/PreviousSentence.svg", "tone": "navigation" },
+    "Save": { "file": "../Icons/Save.svg", "tone": "add" },
+    "Speaker": { "file": "../Icons/Speaker.svg", "tone": "navigation" }
   },
   "root": {
-    "type": "WrapPanel",
+    "type": "ToolBar",
+    "name": "readAloudBar",
     "isVisible": { "bind": "IsOpen" },
     "children": [
-      { "type": "Button", "name": "previous", "text": "Previous sentence", "iconName": "PreviousSentence", "clicked": { "command": "PreviousCommand" } },
-      { "type": "Button", "name": "playPause", "text": { "bind": "PlayPauseText" }, "iconName": { "bind": "IsPlaying", "convert": "HyperPdf.Desktop.Views.TextValues.PlayIcon" }, "clicked": { "command": "PlayPauseCommand" } },
-      { "type": "Button", "name": "next", "text": "Next sentence", "iconName": "NextSentence", "clicked": { "command": "NextCommand" } },
+      { "type": "ToolButton", "name": "previous", "text": "Sentence before", "showText": false, "iconName": "PreviousSentence", "toolTip": "Sentence before", "clicked": { "command": "PreviousCommand" } },
+      { "type": "ToolButton", "name": "playPause", "text": { "bind": "PlayPauseText" }, "showText": true, "iconName": { "bind": "IsPlaying", "convert": "HyperPdf.Desktop.Views.TextValues.PlayIcon" }, "clicked": { "command": "PlayPauseCommand" } },
+      { "type": "ToolButton", "name": "next", "text": "Next sentence", "showText": false, "iconName": "NextSentence", "toolTip": "Next sentence", "clicked": { "command": "NextCommand" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "readPage", "text": "Read this page", "showText": true, "iconName": "Document", "clicked": { "command": "ReadThisPageCommand" } },
+      { "type": "ToolButton", "name": "readOn", "text": "Read to the end", "showText": true, "iconName": "PageDown", "clicked": { "command": "ReadToEndCommand" } },
+      { "type": "Separator" },
+      { "type": "ComboBox", "name": "voice", "toolTip": "Voice", "items": { "bind": "VoiceNames", "mode": "oneTime" }, "selectedIndex": { "bind": "VoiceIndex", "mode": "twoWay" } },
       { "type": "ComboBox", "name": "speed", "toolTip": "Speed", "items": { "bind": "SpeedNames", "mode": "oneTime" }, "selectedIndex": { "bind": "SpeedIndex", "mode": "twoWay" } },
-      { "type": "Button", "name": "downloadVoice", "text": "Download a voice", "isVisible": { "bind": "CanDownloadVoice" }, "clicked": { "command": "DownloadVoiceCommand" } },
+      { "type": "ToolButton", "name": "dimRest", "text": "Dim the rest", "showText": true, "iconName": "Focus", "toolTip": "Fade the text that is not being read", "isChecked": { "bind": "DimRest" }, "clicked": { "command": "ToggleDimRestCommand" } },
+      { "type": "ToolButton", "name": "settings", "text": "Read Aloud settings", "showText": false, "iconName": "Speaker", "toolTip": "Read Aloud settings", "clicked": { "command": "ShowSettingsCommand" } },
+      { "type": "ToolButton", "name": "downloadVoice", "text": "Get this voice", "showText": true, "iconName": "Save", "isVisible": { "bind": "CanDownloadVoice" }, "clicked": { "command": "DownloadVoiceCommand" } },
       { "type": "ProgressBar", "name": "progress", "width": 160, "isVisible": { "bind": "IsDownloading" }, "value": { "bind": "DownloadProgress" } },
-      { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
-      { "type": "Button", "name": "settings", "text": "Settings", "iconName": "Speaker", "clicked": { "command": "ShowSettingsCommand" } },
-      { "type": "Button", "name": "close", "text": "Close", "iconName": "Close", "clicked": { "command": "CloseCommand" } }
+      { "type": "Label", "name": "status", "kind": "hint", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+      { "type": "Spacer", "grow": 1 },
+      { "type": "ToolButton", "name": "close", "text": "Close", "showText": false, "iconName": "Close", "toolTip": "Close Read Aloud", "clicked": { "command": "CloseCommand" } }
     ]
   }
 }

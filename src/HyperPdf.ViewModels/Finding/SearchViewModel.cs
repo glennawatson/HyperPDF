@@ -131,14 +131,18 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
     public List<SearchHit>? GetHits(int pageIndex) => _hitsByPage.GetValueOrDefault(pageIndex);
 
     /// <summary>Opens the search bar. The sidebar stays on whichever panel the user chose.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Open() => IsOpen = true;
+    public void Open()
+    {
+        // The bar takes the keyboard when it comes into view, so a bar that is open already is shown again to take it back.
+        Hide();
+        IsOpen = true;
+    }
 
     /// <summary>Closes the search bar and clears highlights.</summary>
     [ReactiveCommand]
     public void Close()
     {
-        IsOpen = false;
+        Hide();
         Query = string.Empty;
         _interrupted = false;
         Cancel();
@@ -246,6 +250,10 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
         _owner.NavigateTo(item.PageIndex, bounds is { Length: > 0 } ? bounds[0] : item.Location, 0);
         HighlightVersion++;
     }
+
+    /// <summary>Takes the search bar out of view.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void Hide() => IsOpen = false;
 
     /// <summary>Cancels the running search.</summary>
     private void Cancel()

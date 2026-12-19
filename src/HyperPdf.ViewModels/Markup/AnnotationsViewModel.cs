@@ -113,6 +113,7 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
             _subscriptions.Add(subscription);
         }
 
+        _subscriptions.Add(TabTasks.Follow(owner, TabTask.Annotate, this.WhenChanged(static x => x.IsAnnotating)));
         _subscriptions.Add(LoadFontFamilies().SubscribeSafe(static _ => { }, ErrorTrace.Write));
     }
 
@@ -609,6 +610,17 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
         LocalisationRefresh.RefreshCore(_owner, visited);
     }
 
+    /// <summary>Puts the tools away, keeping typed text, when they are out.</summary>
+    internal void EndAnnotating()
+    {
+        if (!IsAnnotating)
+        {
+            return;
+        }
+
+        Done();
+    }
+
     /// <summary>
     /// Determines whether a point picks an annotation. An unfilled closed shape is picked only near its outline, so the
     /// empty inside leaves the text and annotations under it reachable.
@@ -824,13 +836,10 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
         return RxVoid.Default;
     }
 
-    /// <summary>Shows the tools; Fill &amp; Sign is put away so only one tool row is ever shown.</summary>
+    /// <summary>Shows the tools.</summary>
     [ReactiveCommand]
-    private void Start()
-    {
-        _owner.FillAndSignIfMade?.IsActive = false;
-        IsAnnotating = true;
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void Start() => IsAnnotating = true;
 
     /// <summary>Hides the tools and goes back to selecting text.</summary>
     [ReactiveCommand]

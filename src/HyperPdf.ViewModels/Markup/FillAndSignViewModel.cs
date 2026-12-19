@@ -48,6 +48,9 @@ public sealed partial class FillAndSignViewModel : ReactiveObject, ILocalisation
         _isPlacing = this.WhenChanged(static vm => vm.Placement).Select(static placement => placement is not null);
         _canChangePlaced = this.WhenChanged(static vm => vm.HasPlacedMark, static vm => vm.Placement, static (placed, placement) => placed && placement is null);
         RefreshSavedMarks();
+
+        // The watch follows only this object, so it lives exactly as long as it does.
+        _ = TabTasks.Follow(owner, TabTask.FillAndSign, this.WhenChanged(static vm => vm.IsActive));
     }
 
     /// <summary>Gets the steps shown while a mark is being placed.</summary>
@@ -224,6 +227,17 @@ public sealed partial class FillAndSignViewModel : ReactiveObject, ILocalisation
         this.RaisePropertyChanged(nameof(Hint));
         LocalisationRefresh.RefreshCore(_owner, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
+    }
+
+    /// <summary>Puts the tools away, cancelling any placing, when they are out.</summary>
+    internal void EndFilling()
+    {
+        if (!IsActive)
+        {
+            return;
+        }
+
+        Done();
     }
 
     /// <summary>Picks what to remember after the mark window closes.</summary>
