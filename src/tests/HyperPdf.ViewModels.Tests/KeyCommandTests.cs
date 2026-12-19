@@ -36,6 +36,9 @@ public sealed class KeyCommandTests
         Run(tab.ReadModeCommand);
         await Assert.That(tab.IsReading).IsTrue();
 
+        // The command can run once its own condition has caught up with reading having started.
+        await WaitUntilAsync(() => ((System.Windows.Input.ICommand)tab.LeaveFullViewCommand).CanExecute(null), cancellationToken);
+
         Run(tab.LeaveFullViewCommand);
 
         // The command ends reading through another command, which a slow runner may finish after this one returns.
@@ -56,6 +59,7 @@ public sealed class KeyCommandTests
         var tab = await OpenAsync(test, main, "leave-presenting.pdf");
         Run(tab.PresentCommand);
         await Assert.That(tab.IsPresenting).IsTrue();
+        await WaitUntilAsync(() => ((System.Windows.Input.ICommand)tab.LeaveFullViewCommand).CanExecute(null), cancellationToken);
 
         Run(tab.LeaveFullViewCommand);
         await WaitUntilAsync(() => !tab.IsPresenting, cancellationToken);
