@@ -12,12 +12,13 @@ namespace HyperPdf.ViewModels.Viewing;
 /// <param name="TextKey">The text it was read from, which is another once the document's text changes.</param>
 /// <param name="ContentVersion">The version of the page's content it was read from, which changes as fields are filled in.</param>
 /// <param name="Page">The page.</param>
+/// <param name="Name">What the page is called, such as "Page 2 of 10".</param>
 /// <param name="Text">The page's text, in reading order when the document can describe its layout.</param>
 /// <param name="Map">The page character each character of the text comes from, or <see langword="null"/> when they are the same.</param>
 /// <param name="Items">The form fields, links and notes, which are the last of the parts.</param>
 /// <param name="Parts">The blocks of text, then the items.</param>
 [DebuggerDisplay("PageWording: page {Page}, {Parts.Length} parts")]
-internal sealed record PageWording(long TextKey, int ContentVersion, int Page, string Text, int[]? Map, PageSemanticItem[] Items, SheetReadingPart[] Parts)
+internal sealed record PageWording(long TextKey, int ContentVersion, int Page, string Name, string Text, int[]? Map, PageSemanticItem[] Items, SheetReadingPart[] Parts)
 {
     /// <summary>Gets the item behind a part.</summary>
     /// <param name="part">The part.</param>

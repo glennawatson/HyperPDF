@@ -49,7 +49,7 @@ internal static class PageReadings
         var selected = SelectedOn(tab, wording);
         return new(wording.Text, wording.Parts)
         {
-            Name = ItemDescriptions.DescribePage(tab.GetPageDisplay(page), page, tab.PageCount),
+            Name = wording.Name,
             Description = ItemDescriptions.DescribeSelection(tab),
             Caret = tab.IsCaretMode && caret.Page == page ? OffsetOf(wording, caret.Char) : -1,
 
@@ -120,7 +120,7 @@ internal static class PageReadings
             parts[blocks.Length + i] = PartOf(items[i]);
         }
 
-        return new(key, tab.ContentVersion, page, text, map, items, parts);
+        return new(key, tab.ContentVersion, page, ItemDescriptions.DescribePage(tab.GetPageDisplay(page), page, tab.PageCount), text, map, items, parts);
     }
 
     /// <summary>Gets the fields, links and notes of a page that can be seen.</summary>
@@ -313,8 +313,16 @@ internal static class PageReadings
         }
 
         var middle = focused.Bounds.Middle;
-        var at = Array.FindIndex(wording.Items, item => item.Kind == PageSemanticKind.FormField && item.Bounds.Contains(middle));
-        return at < 0 ? -1 : wording.Parts.Length - wording.Items.Length + at;
+        var items = wording.Items;
+        for (var i = 0; i < items.Length; i++)
+        {
+            if (items[i].Kind == PageSemanticKind.FormField && items[i].Bounds.Contains(middle))
+            {
+                return wording.Parts.Length - items.Length + i;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>Gets a box on the page as the page view places it.</summary>

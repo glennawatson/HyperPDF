@@ -1,6 +1,41 @@
 [
   {
     "type": "",
+    "frame": "HyperPdf.ViewModels.Viewing.PageReadings.",
+    "reason": "Turning to another page while a screen reader runs puts the page into words: its text, a part for each block, field, link and note, and what is said after each name. They are kept for the page, so moving the text cursor makes only the small object that says where the cursor is, which the toolkit compares with the last one. Nothing is read when no screen reader runs, and never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Help.ItemDescriptions.DescribePage",
+    "reason": "The name of a page, such as Page 2 of 10, is written once when the page is read for a screen reader or its row is named, and kept with it."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Help.ItemDescriptions.DescribeSelection",
+    "reason": "Saying which comment is picked, in the reader's language, writes one sentence. It is asked for only by a screen reader or the status text while a comment is picked, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Document.PdfDocumentMedia.GetMultimediaAnnotations",
+    "reason": "Turning to another page while a screen reader runs asks the library for the page's media, so each can be read out. The list is the answer of the library's public method, made once for each page read."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.RefreshPageMarks",
+    "reason": "Telling the page view that the marks changed. The chain is the PageMarks property's change notice, the ReactiveUI.Primitives observable over it, and the generated view's binding. The marks themselves are collected into two lists the tab keeps and swaps."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.RemakePageMarks",
+    "reason": "Telling the page view that the marks changed. The chain is the PageMarks property's change notice, the ReactiveUI.Primitives observable over it, and the generated view's binding. The marks themselves are collected into two lists the tab keeps and swaps."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.set_PageMarks",
+    "reason": "Telling the page view that the marks changed. The chain is the PageMarks property's change notice, the ReactiveUI.Primitives observable over it, and the generated view's binding. The marks themselves are collected into two lists the tab keeps and swaps."
+  },
+  {
+    "type": "",
     "frame": "HyperPresentation.Controls.Binding.CommandBindings.Bind",
     "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
   },
@@ -1781,7 +1816,7 @@
   },
   {
     "type": "System.Single[]",
-    "frame": "HyperPdf.Http.Speech.AzureSpeechEngine.ToSamples(",
+    "frame": "HyperPdf.Http.Speech.AzureSpeechReplies.ToSamples(",
     "reason": "The returned audio owns its PCM sample buffer while playback or another caller reads it."
   },
   {
@@ -6231,7 +6266,7 @@
   },
   {
     "type": "HyperPdf.Engine.HyperPdfDocument",
-    "frame": "HyperPdf.Engine.HyperPdfEngine.CreateOpened(class HyperPdfLibrary.Document.PdfDocument,class System.String,class System.TimeProvider,class System.Lazy`1<class HyperPdf.Engine.TextBoxFontState>)",
+    "frame": "HyperPdf.Engine.DocumentOpening.CreateOpened(class HyperPdfLibrary.Document.PdfDocument,class System.String,class System.TimeProvider,class System.Lazy`1<class HyperPdf.Engine.TextBoxFontState>)",
     "reason": "Opening a document opens it in the engine: the file is read with asynchronous I/O and wrapped in the document the viewer uses. This object is that document, its state or the continuation of that asynchronous open, made once for each document opened."
   },
   {
