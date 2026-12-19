@@ -15,13 +15,20 @@ public sealed class KeyCommandTests
     /// <summary>The pages of the test document.</summary>
     private const int Pages = 4;
 
+    /// <summary>How long a wait for a command's effect may last.</summary>
+    private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(30);
+
+    /// <summary>How often a wait looks at its condition.</summary>
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(10);
+
     /// <summary>The selection of the first page.</summary>
     private static readonly int[] FirstPage = [0];
 
     /// <summary>Verifies that leaving the full view ends reading mode and then has nothing left to do.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task LeaveFullView_WhileReading_EndsReading()
+    public async Task LeaveFullView_WhileReading_EndsReading(CancellationToken cancellationToken)
     {
         using var test = new TestServices();
         using var main = new MainViewModel(test.Services);
@@ -31,14 +38,18 @@ public sealed class KeyCommandTests
 
         Run(tab.LeaveFullViewCommand);
 
+        // The command ends reading through another command, which a slow runner may finish after this one returns.
+        await WaitUntilAsync(() => !tab.IsReading, cancellationToken);
+
         await Assert.That(tab.IsReading).IsFalse();
         await Assert.That(((System.Windows.Input.ICommand)tab.LeaveFullViewCommand).CanExecute(null)).IsFalse();
     }
 
     /// <summary>Verifies that leaving the full view ends a presentation.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task LeaveFullView_WhilePresenting_StopsPresenting()
+    public async Task LeaveFullView_WhilePresenting_StopsPresenting(CancellationToken cancellationToken)
     {
         using var test = new TestServices();
         using var main = new MainViewModel(test.Services);
@@ -47,6 +58,7 @@ public sealed class KeyCommandTests
         await Assert.That(tab.IsPresenting).IsTrue();
 
         Run(tab.LeaveFullViewCommand);
+        await WaitUntilAsync(() => !tab.IsPresenting, cancellationToken);
 
         await Assert.That(tab.IsPresenting).IsFalse();
     }
@@ -169,6 +181,28 @@ public sealed class KeyCommandTests
     {
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument(name, Pages)]);
         return main.SelectedTab!;
+    }
+
+    /// <summary>Waits until a condition holds, or until the wait limit passes, when the assertion that follows reports it.</summary>
+    /// <param name="condition">The condition.</param>
+    /// <param name="cancellationToken">Ends the wait early.</param>
+    /// <returns>A task that completes when the condition holds or the limit passes.</returns>
+    private static async Task WaitUntilAsync(Func<bool> condition, CancellationToken cancellationToken)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(WaitLimit);
+        using var timer = new PeriodicTimer(PollInterval);
+        try
+        {
+            while (!condition())
+            {
+                _ = await timer.WaitForNextTickAsync(limit.Token);
+            }
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            // The condition did not hold within the limit; the assertion after the wait reports it.
+        }
     }
 
     /// <summary>Runs a command as its key does.</summary>
