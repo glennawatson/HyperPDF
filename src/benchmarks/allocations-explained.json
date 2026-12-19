@@ -1,6 +1,226 @@
 [
   {
     "type": "",
+    "frame": "HyperPresentation.Controls.Binding.CommandBindings.Bind",
+    "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Binding.CommandLink.",
+    "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Binding.FollowedObject.",
+    "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Binding.FollowedObject..ctor",
+    "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Binding.FollowedProperties.",
+    "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Binding.FollowedValues`2",
+    "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Binding.FollowedPath`2",
+    "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Binding.TranslatedTexts.Follow",
+    "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Binding.BoundView.Of",
+    "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Core.Diagnostics.LogMessages.SignalFailures",
+    "reason": "Showing another document binds its task bars to it. The chain is the generated view's Bind, the toolkit's follower of each property or command, and the ReactiveUI.Primitives subscription on the view model. It is made once when the reader switches documents and let go with the view, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.MenuItem..ctor",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.ToolButton..ctor",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.Separator..ctor",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.TextField..ctor",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.TextLines..ctor",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.ComboBox..ctor",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.PanelState..ctor",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.ToolBar..ctor",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.Panels.Add",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.AccessKeys.Read",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.AccessibleHints.<Clone>$",
+    "reason": "The elements of a document's task bars are made when the reader switches to the document, and let go when they switch away. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Icons.BakedResources.",
+    "reason": "A bar's icon set names the embedded pictures of its icons when the bar is made, which is when the reader switches to a document. The pictures themselves are shared and not read again."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.EditBarView.",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.ReadAloudBarView.",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.AnnotateBarView.",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.TextFormatBarView.",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.FillAndSignBarView.",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.FindBarView.",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.RecognitionBarView.",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.MeasureBarView.",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.OrganiseBarView.",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.SignatureBarView.",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.AutoScrollBarView.",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.LayoutText.Watch",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Desktop.Views.MainView+<>c",
+    "reason": "The generated view makes its elements and their bindings when the reader switches to a document. Keeping every document's bars alive instead would cost memory for each open tab. Nothing here runs while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Elements.TileView.DropChecksFrom",
+    "reason": "The tile view starts a new list of ticked pages when the page list of another document is shown."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Sidebar.PagePictureQueue.",
+    "reason": "The queue renders the small page pictures of the document being shown. It is made once when the reader switches to the document and dropped when they leave it."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Sidebar.PagePictureQueue..ctor",
+    "reason": "The queue renders the small page pictures of the document being shown. It is made once when the reader switches to the document and dropped when they leave it."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Viewing.PagePictureListMixins.MakePictureQueue",
+    "reason": "The queue renders the small page pictures of the document being shown. It is made once when the reader switches to the document and dropped when they leave it."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Viewing.SelectedWork.",
+    "reason": "A selected tab runs its open, search and rendering work under one token. The token and its signal are made once when the reader switches to the tab and cancelled when they leave it."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.get_PageCountText",
+    "reason": "The words are read again when another document is shown, and the control that shows them keeps them until the next one."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.set_PageTiles",
+    "reason": "The words are read again when another document is shown, and the control that shows them keeps them until the next one."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Markup.PageToolsViewModel.get_AutoScrollText",
+    "reason": "The words are read again when another document is shown, and the control that shows them keeps them until the next one."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Benchmarks.BenchmarkWindow",
+    "reason": "This is the benchmark's own window thread, not the app's."
+  },
+  {
+    "type": "",
     "frame": "HyperPresentation.Controls.Binding.CommandLink.Run",
     "reason": "Pressing a button runs its ReactiveCommand, and ReactiveUI makes the execution and the work it schedules for each run. It is made once for each press, never while drawing."
   },
