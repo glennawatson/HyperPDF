@@ -182,6 +182,10 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     [Reactive]
     public partial bool HasSeveralTabs { get; private set; }
 
+    /// <summary>Gets a value indicating whether there are recent documents to show.</summary>
+    [Reactive]
+    public partial bool HasRecentDocuments { get; private set; }
+
     /// <summary>Gets a value indicating whether a closed tab can be opened again.</summary>
     [Reactive]
     public partial bool HasClosedTabs { get; private set; }
@@ -265,6 +269,9 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Gets whether a recent document is chosen.</summary>
     private IObservable<bool> HasSelectedRecent => this.WhenChanged(static main => main.SelectedRecent).Select(static recent => recent is not null);
+
+    /// <summary>Gets whether there are recent documents to choose from, as it changes.</summary>
+    private IObservable<bool> WhenAnyRecent => this.WhenChanged(static main => main.HasRecentDocuments);
 
     /// <summary>Gets whether any document is open, as it changes.</summary>
     private IObservable<bool> WhenAnyTab => this.WhenChanged(static main => main.HasTabs);
@@ -498,6 +505,8 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         {
             RecentDocuments.Add(recent);
         }
+
+        HasRecentDocuments = RecentDocuments.Count > 0;
     }
 
     /// <summary>Removes one recent entry from the start page and menu.</summary>
@@ -1095,7 +1104,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Opens a recent document.</summary>
     /// <param name="recent">The document.</param>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyRecent))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OpenRecent(RecentDocument recent) => Open([recent.FilePath]);
 

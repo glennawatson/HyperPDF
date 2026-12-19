@@ -26,7 +26,6 @@ public sealed class MenuAvailabilityTests
                 await Assert.That(Entries(main, true)).IsEquivalentTo(
                     [
                         "Open…",
-                        "Open Recent",
                         "Reopen Closed Tab",
                         "Convert Pictures to a PDF…",
                         "Create PDF from Clipboard Text…",
@@ -50,6 +49,7 @@ public sealed class MenuAvailabilityTests
         ToolBarViewsTests.WithMainAsync(
             static async (main, _) => await Assert.That(Entries(main, false)).IsEquivalentTo(
                 [
+                    "Open Recent",
                     "Reopen Closed Tab",
                     "Remove Protection…",
                     "Leave the Full View",

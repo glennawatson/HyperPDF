@@ -538,13 +538,21 @@
         "children": [
           { "type": "EmptyState", "title": "No document is open", "message": "Drop PDF files here, or choose them from a folder." },
           { "type": "Button", "name": "startOpen", "text": "Open a document…", "iconName": "Open", "clicked": { "command": "OpenCommand" } },
-          { "type": "Label", "text": "Opened lately", "kind": "heading" },
-          { "type": "ListView", "name": "recent", "grow": 1, "itemList": { "bind": "RecentDocuments", "text": "FileName", "selected": "SelectedRecent", "activated": "OpenRecentCommand" } },
           {
-            "type": "Row",
+            "type": "Column",
+            "name": "recentFiles",
+            "grow": 1,
+            "isVisible": { "bind": "HasRecentDocuments" },
             "children": [
-              { "type": "Button", "name": "removeRecent", "text": "Remove from the list", "clicked": { "command": "RemoveSelectedRecentCommand" } },
-              { "type": "Button", "name": "clearRecent", "text": "Clear list", "clicked": { "command": "ClearRecentCommand" } }
+              { "type": "Label", "text": "Opened lately", "kind": "heading" },
+              { "type": "ListView", "name": "recent", "grow": 1, "itemList": { "bind": "RecentDocuments", "text": "FileName", "selected": "SelectedRecent", "activated": "OpenRecentCommand" } },
+              {
+                "type": "Row",
+                "children": [
+                  { "type": "Button", "name": "removeRecent", "text": "Remove from the list", "clicked": { "command": "RemoveSelectedRecentCommand" } },
+                  { "type": "Button", "name": "clearRecent", "text": "Clear list", "clicked": { "command": "ClearRecentCommand" } }
+                ]
+              }
             ]
           }
         ]
