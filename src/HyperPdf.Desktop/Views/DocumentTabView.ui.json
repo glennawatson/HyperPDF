@@ -271,9 +271,25 @@
                     "header": "Search",
                     "iconName": "Search",
                     "showText": false,
+                    "padding": 0,
+                    "spacing": 0,
                     "children": [
-                      { "type": "TextField", "name": "searchQuery", "kind": "search", "placeholder": "Find in this document", "text": { "bind": "Search.Query", "mode": "twoWay" } },
-                      { "type": "Label", "name": "searchStatus", "kind": "hint", "text": { "bind": "Search.Status" } },
+                      {
+                        "type": "ToolBar",
+                        "name": "searchTools",
+                        "children": [
+                          { "type": "TextField", "name": "searchQuery", "grow": 1, "kind": "search", "placeholder": "Find in this document", "text": { "bind": "Search.Query", "mode": "twoWay" } },
+                          { "type": "ToolButton", "name": "searchOptions", "text": "Search options", "showText": false, "iconName": "Filter", "toolTip": "Choose what the search matches and where it looks", "clicked": { "command": "Search.ShowOptionsCommand" } }
+                        ]
+                      },
+                      {
+                        "type": "Row",
+                        "padding": 6,
+                        "isVisible": { "bind": "Search.Status", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" },
+                        "children": [
+                          { "type": "Label", "name": "searchStatus", "grow": 1, "kind": "hint", "text": { "bind": "Search.Status" } }
+                        ]
+                      },
                       { "type": "ListView", "name": "searchResults", "grow": 1, "itemList": { "bind": "Search.Results", "text": "Caption", "selected": "Search.SelectedResult" } }
                     ]
                   },
@@ -283,15 +299,25 @@
                     "header": "Comments",
                     "iconName": "Annotations",
                     "showText": false,
+                    "padding": 0,
+                    "spacing": 0,
                     "children": [
                       {
-                        "type": "Row",
+                        "type": "ToolBar",
+                        "name": "commentTools",
                         "children": [
                           { "type": "TextField", "name": "commentFilter", "grow": 1, "kind": "search", "placeholder": "Filter comments", "text": { "bind": "Annotations.FilterText", "mode": "twoWay" } },
                           { "type": "ToolButton", "name": "commentOptions", "text": "Filter and sort", "showText": false, "iconName": "Filter", "toolTip": "Filter and sort the comments", "clicked": { "command": "Annotations.ShowFilterCommand" } }
                         ]
                       },
-                      { "type": "Label", "kind": "hint", "text": "No comments match.", "isVisible": { "bind": "Annotations.NoMatches" } },
+                      {
+                        "type": "Row",
+                        "padding": 6,
+                        "isVisible": { "bind": "Annotations.NoMatches" },
+                        "children": [
+                          { "type": "Label", "kind": "hint", "text": "No comments match." }
+                        ]
+                      },
                       { "type": "ListView", "name": "comments", "grow": 1, "itemList": { "bind": "Annotations.VisibleItems", "text": "Summary", "activated": "Annotations.GoToCommand" } }
                     ]
                   },

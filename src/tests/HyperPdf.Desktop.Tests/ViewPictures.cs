@@ -7,6 +7,7 @@ using HyperPdf.Core.Theming;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Controls.Icons;
 using HyperPresentation.Controls.Shapes;
+using HyperPresentation.Controls.Sheets;
 using HyperPresentation.Controls.Theming;
 using HyperPresentation.Rendering.Cpu;
 using HyperPresentation.Text;
@@ -21,6 +22,12 @@ internal static class ViewPictures
 
     /// <summary>The picture's height in pixels.</summary>
     internal const int Height = 800;
+
+    /// <summary>The longest wait for the pages on screen to be rendered.</summary>
+    private static readonly TimeSpan SettleLimit = TimeSpan.FromSeconds(30);
+
+    /// <summary>The time between checks while waiting.</summary>
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(10);
 
     /// <summary>Lays out and draws an element tree, then saves the picture.</summary>
     /// <param name="backend">The software backend to draw on.</param>
@@ -76,6 +83,37 @@ internal static class ViewPictures
 
         var image = RedGreenBlueAlphaImage.CopyFromPremultipliedBlueGreenRedAlpha(new(Width, Height), backend.FramePixels, backend.Stride, cancellationToken);
         await ImageFiles.SaveAsync(Path.Combine(AppContext.BaseDirectory, file), image, cancellationToken);
+    }
+
+    /// <summary>Draws a window until the pages it shows have been rendered, so a picture has them.</summary>
+    /// <param name="backend">The software backend to draw on.</param>
+    /// <param name="host">The window.</param>
+    /// <param name="renderer">The renderer of the pages.</param>
+    /// <param name="cancellationToken">Ends the wait early.</param>
+    /// <returns>A task that completes when nothing on screen is still being rendered.</returns>
+    internal static async Task SettleAsync(CpuRenderBackend backend, ElementHost host, SheetRenderer renderer, CancellationToken cancellationToken)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(SettleLimit);
+        using var timer = new PeriodicTimer(PollInterval);
+        bool arrived;
+        do
+        {
+            _ = ElementLayout.Update(host);
+            using (var pass = backend.BeginFrame())
+            {
+                ElementPainter.Paint(pass, host);
+            }
+
+            // A render counts as under way until its picture is collected.
+            arrived = false;
+            while (renderer.Scheduler.HasVisibleWork)
+            {
+                _ = await timer.WaitForNextTickAsync(limit.Token);
+                arrived |= renderer.Collect();
+            }
+        }
+        while (arrived);
     }
 
     /// <summary>Lays out an element tree and acts on its host, without laying it out or drawing it again, so what the act starts on another thread is not measured half done.</summary>

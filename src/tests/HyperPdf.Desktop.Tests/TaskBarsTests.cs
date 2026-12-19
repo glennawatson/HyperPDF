@@ -133,7 +133,7 @@ public sealed class TaskBarsTests
                 backend.Resize(new(ViewPictures.Width, ViewPictures.Height));
                 var view = new MainView();
                 using var bindings = view.Bind(main, NullLogger.Instance);
-                await ViewPictures.DrawAsync(backend, view.Content, $"main-{task}.png", _ => Start(view, main, task), token);
+                await ViewPictures.DrawAsync(backend, view.Content, $"main-{task}.png", host => StartAsync(backend, host, view, main, task, token), token);
 
                 await Assert.That(view.Tools.Bounds.Y).IsGreaterThanOrEqualTo(view.Menus.Bounds.Bottom);
                 await Assert.That(view.Tabs.Bounds.Y).IsGreaterThanOrEqualTo(view.Tools.Bounds.Bottom);
@@ -150,11 +150,15 @@ public sealed class TaskBarsTests
         button.Click();
     }
 
-    /// <summary>Starts a task from the tool bar.</summary>
-    /// <param name="view">The window.</param>
+    /// <summary>Starts a task from the tool bar and waits for the pages to be rendered.</summary>
+    /// <param name="backend">The software backend to draw on.</param>
+    /// <param name="host">The window.</param>
+    /// <param name="view">The window's view.</param>
     /// <param name="main">The window's view model.</param>
     /// <param name="task">The task.</param>
-    private static void Start(MainView view, MainViewModel main, string task)
+    /// <param name="cancellationToken">Ends the wait early.</param>
+    /// <returns>A task that completes when the pages are there.</returns>
+    private static Task StartAsync(CpuRenderBackend backend, ElementHost host, MainView view, MainViewModel main, string task, CancellationToken cancellationToken)
     {
         var button = task switch
         {
@@ -166,6 +170,7 @@ public sealed class TaskBarsTests
         };
         main.SelectedTab!.SidebarVisible = true;
         button?.Click();
+        return ViewPictures.SettleAsync(backend, host, main.SelectedTab.Services.RenderHub.Sheets, cancellationToken);
     }
 
     /// <summary>Gets the names of the task bars in view.</summary>

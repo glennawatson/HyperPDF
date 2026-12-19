@@ -52,7 +52,10 @@ public sealed partial class DocumentTabViewModel
         }
     }
 
-    /// <summary>Gets the hover preview ready: the page the tab is on, its picture and its caption.</summary>
+    /// <summary>
+    /// Gets the hover preview ready: the page the tab is on, its picture and its caption. A tab whose document has not been read yet,
+    /// as after a restart, has neither, and its preview gives the document's name alone.
+    /// </summary>
     public void PreparePreview()
     {
         EndPreview();
@@ -77,6 +80,7 @@ public sealed partial class DocumentTabViewModel
         _previewPictures?.Dispose();
         _previewPictures = null;
         PreviewImage = null;
+        PreviewCaption = string.Empty;
     }
 
     /// <summary>
