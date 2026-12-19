@@ -4,12 +4,10 @@
 
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Search;
-using HyperPdf.Engine;
 using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Primitives;
@@ -26,7 +24,7 @@ namespace HyperPdf.ViewModels.Finding;
 public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable, ILocalisationChildren
 {
     /// <summary>The most matches kept per file.</summary>
-    private const int MaxMatchesPerFile = 200;
+    internal const int MaxMatchesPerFile = 200;
 
     /// <summary>The services.</summary>
     private readonly AppServices _services;
@@ -141,52 +139,6 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void Dispose() => _lifetime.Dispose();
 
-    /// <summary>Counts matches in words: "1 match", "3 matches".</summary>
-    /// <param name="count">The count.</param>
-    /// <returns>The words.</returns>
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    private static LocalizedMessage Matches(int count) =>
-        LocalizedMessage.Concat(
-            LocalizedMessage.Literal($"{count.ToString(CultureInfo.CurrentCulture)} "),
-            LocalizedMessage.Get(UiText, count == 1 ? "match" : "matches"));
-
-    /// <summary>Summarises the matches and the files they are in: "12 matches in 3 files".</summary>
-    /// <param name="matches">The matches.</param>
-    /// <param name="files">The files with matches.</param>
-    /// <returns>The words.</returns>
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    private static LocalizedMessage Summary(int matches, int files) =>
-        LocalizedMessage.Format(UiText, "{0} in {1} {2}", Matches(matches), files, LocalizedMessage.Get(UiText, files == 1 ? "file" : "files"));
-
-    /// <summary>Searches one PDF's saved page text when the record is still current.</summary>
-    /// <param name="index">The index directory.</param>
-    /// <param name="path">The original PDF.</param>
-    /// <param name="query">The text to find.</param>
-    /// <param name="options">The usual matching rules.</param>
-    /// <param name="token">Cancels loading and searching.</param>
-    /// <returns>The matches, or null when there is no valid record.</returns>
-    private static async Task<FolderSearchFile?> SearchIndexedAsync(string index, string path, string query, SearchOptions options, CancellationToken token)
-    {
-        var pages = await FolderTextIndex.ReadAsync(index, path, token).ConfigureAwait(false);
-        return pages is null ? null : HyperPdfIndexedText.Search(path, pages, query, options, MaxMatchesPerFile, token);
-    }
-
-    /// <summary>Deletes the derived index and returns an expected failure, if any.</summary>
-    /// <param name="folder">The selected source folder.</param>
-    /// <returns>Why the index could not be cleared, or null.</returns>
-    private static string? ClearIndex(string folder)
-    {
-        try
-        {
-            FolderTextIndex.Clear(folder);
-            return null;
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            return exception.Message;
-        }
-    }
-
     /// <inheritdoc/>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited)
@@ -263,7 +215,7 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
         progress.Matches += found.Matches.Length;
         progress.WithMatches += found.Matches.Length > 0 ? 1 : 0;
         progress.Searched++;
-        SetStatus(LocalizedMessage.Format(UiText, "{0}; searched {1} of {2}", Summary(progress.Matches, progress.WithMatches), progress.Searched, progress.Total));
+        SetStatus(LocalizedMessage.Format(UiText, "{0}; searched {1} of {2}", FolderSearchRuns.Summary(progress.Matches, progress.WithMatches), progress.Searched, progress.Total));
     }
 
     /// <summary>Says how the search ended, unless a newer search owns the status.</summary>
@@ -277,7 +229,7 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
             var stopped = run.Token.IsCancellationRequested ? LocalizedMessage.Get(UiText, ", stopped") : LocalizedMessage.Literal(string.Empty);
             SetStatus(progress.Total == 0
                 ? LocalizedMessage.Get(UiText, "There are no PDF files in this folder.")
-                : LocalizedMessage.Format(UiText, "{0} of {1}{2}", Summary(progress.Matches, progress.WithMatches), progress.Total, stopped));
+                : LocalizedMessage.Format(UiText, "{0} of {1}{2}", FolderSearchRuns.Summary(progress.Matches, progress.WithMatches), progress.Total, stopped));
         }
 
         return RxVoid.Default;
@@ -292,7 +244,7 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
         // A newer search replaced this one when its version has moved on, and owns the status.
         if (run.Version == _version)
         {
-            SetStatus(LocalizedMessage.Format(UiText, "{0}, stopped", Matches(progress.Matches)));
+            SetStatus(LocalizedMessage.Format(UiText, "{0}, stopped", FolderSearchRuns.Matches(progress.Matches)));
         }
 
         return Signal.Return(RxVoid.Default);
@@ -405,7 +357,7 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
         }
 
         var folder = Folder;
-        return Signal.Start(() => ClearIndex(folder), TaskPoolSequencer.Default)
+        return Signal.Start(() => FolderSearchRuns.ClearIndex(folder), TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(IndexCleared);
     }
@@ -420,7 +372,7 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<FolderSearchFile> SearchOne(string? index, string path, string query, SearchOptions options, CancellationToken cancellationToken) => index is null
         ? FolderSearch.Search(_services.Engine, path, query, options, MaxMatchesPerFile)
-        : Signal.FromAsync(token => SearchIndexedAsync(index, path, query, options, token), cancellationToken)
+        : Signal.FromAsync(token => FolderSearchRuns.SearchIndexedAsync(index, path, query, options, token), cancellationToken)
             .SubscribeOn(TaskPoolSequencer.Default)
             .SwitchMap(found => found is not null
                 ? Signal.Return(found)

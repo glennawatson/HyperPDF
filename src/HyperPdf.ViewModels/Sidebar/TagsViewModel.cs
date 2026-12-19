@@ -281,7 +281,7 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     public partial TagReadingOrderPage? ReadingOrderPage { get; private set; }
 
     /// <summary>Gets the choice that means a header scope or list numbering is not given.</summary>
-    private static string NotSet => UiText.Get("Not set");
+    internal static string NotSet => UiText.Get("Not set");
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -336,35 +336,6 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
         }
 
         return false;
-    }
-
-    /// <summary>Gets the choice that shows a list's numbering.</summary>
-    /// <param name="list">The list.</param>
-    /// <returns>The numbering name, or the not-set choice when it has none.</returns>
-    private static string NumberingName(DocumentTag list) => list.ListNumbering.Length == 0 ? NotSet : list.ListNumbering;
-
-    /// <summary>Gets the choice that shows a tag's placement.</summary>
-    /// <param name="tag">The tag.</param>
-    /// <returns>The placement name, or the not-set choice when it has none.</returns>
-    private static string PlacementName(DocumentTag tag) => tag.Placement.Length == 0 ? NotSet : tag.Placement;
-
-    /// <summary>Gets a text, treating a missing one as empty.</summary>
-    /// <param name="value">The text, or <see langword="null"/>.</param>
-    /// <returns>The text, or an empty string.</returns>
-    private static string Text(string? value) => value ?? string.Empty;
-
-    /// <summary>Adds a change when the form text differs from the tag's.</summary>
-    /// <param name="changes">The changes so far.</param>
-    /// <param name="field">The text.</param>
-    /// <param name="current">The tag's text.</param>
-    /// <param name="typed">The form's text.</param>
-    private static void Add(List<TagTextChange> changes, DocumentTagField field, string? current, string typed)
-    {
-        var trimmed = typed.Trim();
-        if (!string.Equals(Text(current), trimmed, StringComparison.Ordinal))
-        {
-            changes.Add(new(field, trimmed));
-        }
     }
 
     /// <inheritdoc/>
@@ -765,10 +736,10 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     private TagTextChange[] TextChanges(DocumentTag tag)
     {
         var changes = new List<TagTextChange>(EditableTexts);
-        Add(changes, DocumentTagField.AlternateText, tag.AlternateText, AlternateText);
-        Add(changes, DocumentTagField.ActualText, tag.ActualText, ActualText);
-        Add(changes, DocumentTagField.Language, tag.Language, Language);
-        Add(changes, DocumentTagField.Title, tag.Title, Title);
+        TagChoices.Add(changes, DocumentTagField.AlternateText, tag.AlternateText, AlternateText);
+        TagChoices.Add(changes, DocumentTagField.ActualText, tag.ActualText, ActualText);
+        TagChoices.Add(changes, DocumentTagField.Language, tag.Language, Language);
+        TagChoices.Add(changes, DocumentTagField.Title, tag.Title, Title);
         return [.. changes];
     }
 
@@ -829,10 +800,10 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     private void ShowSelected()
     {
         var tag = SelectedItem?.Tag;
-        AlternateText = Text(tag?.AlternateText);
-        ActualText = Text(tag?.ActualText);
-        Language = Text(tag?.Language);
-        Title = Text(tag?.Title);
+        AlternateText = TagChoices.Text(tag?.AlternateText);
+        ActualText = TagChoices.Text(tag?.ActualText);
+        Language = TagChoices.Text(tag?.Language);
+        Title = TagChoices.Text(tag?.Title);
         TypeChoices = ChoicesFor(tag);
         SelectedType = tag?.Type;
         ShowTableAndList(tag);
@@ -850,9 +821,9 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
         RowSpanText = (tag?.RowSpan ?? 1).ToString(CultureInfo.InvariantCulture);
         ColumnSpanText = (tag?.ColumnSpan ?? 1).ToString(CultureInfo.InvariantCulture);
         IsList = tag is { IsList: true };
-        SelectedListNumbering = tag is { IsList: true } list ? NumberingName(list) : null;
+        SelectedListNumbering = tag is { IsList: true } list ? TagChoices.NumberingName(list) : null;
         CanChangePlacement = tag is { CanEdit: true };
-        SelectedPlacement = tag is { CanEdit: true } editable ? PlacementName(editable) : null;
+        SelectedPlacement = tag is { CanEdit: true } editable ? TagChoices.PlacementName(editable) : null;
     }
 
     /// <summary>Lists the tags the chosen tag may move into: all but itself and the tags inside it.</summary>
@@ -1091,18 +1062,4 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     private void AnnounceReadingOrder(TagReadingOrderPage? order) => _owner.SetNotice(order is null
         ? LocalizedMessage.Get(UiText, "There are no editable tagged regions on this page.")
         : LocalizedMessage.Get(UiText, "Select a numbered region. Use the Tags panel to change its order or type."));
-
-    /// <summary>Retains the target tag metadata while resolving its row in the current language.</summary>
-    /// <param name="Tag">The target tag snapshot.</param>
-    private readonly record struct TagRowMessage(DocumentTag Tag)
-    {
-        /// <inheritdoc/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override string ToString() => TagText.Row(Tag, null).Trim();
-    }
-
-    /// <summary>A text in the form that differs from the tag's.</summary>
-    /// <param name="Field">The text.</param>
-    /// <param name="Text">The new text; empty clears it.</param>
-    private readonly record struct TagTextChange(DocumentTagField Field, string Text);
 }

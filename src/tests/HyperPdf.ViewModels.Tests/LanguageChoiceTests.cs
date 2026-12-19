@@ -76,7 +76,7 @@ public sealed class LanguageChoiceTests
 
         await Assert.That(test.Services.Settings.InterfaceLanguage).IsEqualTo("fr");
         await Assert.That(LanguageChoiceViewModel.IsNeeded(test.Services)).IsFalse();
-        await Assert.That(PreferencesViewModel.GetInterfaceLanguageIndex("fr")).IsEqualTo(French);
-        await Assert.That(PreferencesViewModel.GetInterfaceLanguageIndex("xx")).IsEqualTo(0);
+        await Assert.That(PreferenceChoices.GetInterfaceLanguageIndex("fr")).IsEqualTo(French);
+        await Assert.That(PreferenceChoices.GetInterfaceLanguageIndex("xx")).IsEqualTo(0);
     }
 }

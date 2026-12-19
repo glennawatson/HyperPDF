@@ -4,7 +4,6 @@
 
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core;
 using HyperPdf.Core.Annotations;
@@ -300,14 +299,14 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     public partial float LineWidth { get; set; } = MediumLine;
 
     /// <summary>Gets the line width's name, shown on its button.</summary>
-    public string LineWidthName => UiText.Format("Line: {0}", NameOf(LineWidths, LineWidth));
+    public string LineWidthName => UiText.Format("Line: {0}", CommentChoiceNames.NameOf(LineWidths, LineWidth));
 
     /// <summary>Gets or sets the text size of new text boxes and callouts, in points.</summary>
     [Reactive(nameof(FontSizeName), nameof(CurrentTextFormat))]
     public partial float FontSize { get; set; } = MediumText;
 
     /// <summary>Gets the text size's name, shown on its button.</summary>
-    public string FontSizeName => UiText.Format("Text: {0}", NameOf(FontSizes, FontSize));
+    public string FontSizeName => UiText.Format("Text: {0}", CommentChoiceNames.NameOf(FontSizes, FontSize));
 
     /// <summary>Gets the annotation picked with the select tool, outlined on the page.</summary>
     [Reactive]
@@ -486,10 +485,10 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     }
 
     /// <summary>Gets the text colour's name.</summary>
-    public string TextColorName => NameOf(TextColors, TextColor);
+    public string TextColorName => CommentChoiceNames.NameOf(TextColors, TextColor);
 
     /// <summary>Gets the spacing button's label: the line and character spacing by name.</summary>
-    public string SpacingName => UiText.Format("Spacing: {0}, {1}", NameOf(LineSpacings, LineSpacing), NameOf(CharacterSpacings, CharacterSpacing));
+    public string SpacingName => UiText.Format("Spacing: {0}, {1}", CommentChoiceNames.NameOf(LineSpacings, LineSpacing), CommentChoiceNames.NameOf(CharacterSpacings, CharacterSpacing));
 
     /// <summary>Gets the format text is typed in now.</summary>
     public TextFormat CurrentTextFormat => new TextFormat(
@@ -758,7 +757,7 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal IObservable<RxVoid> Ask(TextPrompt prompt, Action<string> add) =>
         PromptInteraction.Handle(prompt).ToSignal()
-            .Select(text => Typed(text, add));
+            .Select(text => CommentChoiceNames.Typed(text, add));
 
     /// <summary>Redraws an edited page and refreshes its entries in the list.</summary>
     /// <param name="page">The page.</param>
@@ -766,71 +765,6 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     {
         LastPageChange = LastPageChange.Next(page);
         this.RefreshPage(page);
-    }
-
-    /// <summary>Finds the name of a value in a list of named choices.</summary>
-    /// <param name="choices">The choices.</param>
-    /// <param name="value">The value.</param>
-    /// <returns>The name, or the value in points when it is not one of the choices.</returns>
-    private static string NameOf(ReadOnlySpan<AnnotationValueOption> choices, float value)
-    {
-        foreach (var (name, choice) in choices)
-        {
-            if (Math.Abs(choice - value) < float.Epsilon)
-            {
-                return name;
-            }
-        }
-
-        return UiText.Format("{0:0.#} pt", value);
-    }
-
-    /// <summary>Finds the name of a colour among named choices.</summary>
-    /// <param name="choices">The choices.</param>
-    /// <param name="color">The colour.</param>
-    /// <returns>The name, or the colour in hexadecimal.</returns>
-    private static string NameOf(ReadOnlySpan<TextColorOption> choices, uint color)
-    {
-        foreach (var (name, choice) in choices)
-        {
-            if (choice == color)
-            {
-                return name;
-            }
-        }
-
-        return string.Create(CultureInfo.InvariantCulture, $"#{color:X6}");
-    }
-
-    /// <summary>Finds the name of a line-spacing value among its choices.</summary>
-    /// <param name="choices">The available choices.</param>
-    /// <param name="value">The spacing value.</param>
-    /// <returns>The matching name, or the value in points.</returns>
-    private static string NameOf(ReadOnlySpan<LineSpacingOption> choices, float value)
-    {
-        foreach (var choice in choices)
-        {
-            if (System.Math.Abs(choice.Value - value) < float.Epsilon)
-            {
-                return choice.Name;
-            }
-        }
-
-        return UiText.Format("{0:0.#} pt", value);
-    }
-
-    /// <summary>Makes the change the words ask for, when any were typed.</summary>
-    /// <param name="text">The words typed, or <see langword="null"/> when the question was given up.</param>
-    /// <param name="add">Makes the change from the words typed.</param>
-    /// <returns>The completion value.</returns>
-    private static RxVoid Typed(string? text, Action<string> add)
-    {
-        if (!string.IsNullOrWhiteSpace(text))
-        {
-            add(text);
-        }
-
-        return RxVoid.Default;
     }
 
     /// <inheritdoc/>

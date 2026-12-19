@@ -28,26 +28,14 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     /// <summary>The contrast ratio the comfort rules ask of text.</summary>
     private const double ReadableContrast = 7;
 
-    /// <summary>The bits in a colour channel.</summary>
-    private const int ChannelBits = 8;
-
-    /// <summary>The bits in a 0xRRGGBB colour.</summary>
-    private const int ColorBits = 24;
-
-    /// <summary>The mask of one colour channel.</summary>
-    private const uint ChannelMask = 0xFF;
-
     /// <summary>The culture names in the order offered by the interface language selector.</summary>
-    private static readonly string[] InterfaceLanguageCodes = [string.Empty, "en", "fr", "de", "zh-Hans", "ar", "es", "pt"];
+    private static readonly string[] LanguageCodes = [string.Empty, "en", "fr", "de", "zh-Hans", "ar", "es", "pt"];
+
+    /// <summary>The form field tint opacities offered, 0 to 255.</summary>
+    private static readonly int[] TintOpacities = [0, 26, 51, 64, 102, 153, 204];
 
     /// <summary>The interface text sizes offered, in points; index 0 follows the desktop.</summary>
     private static readonly double[] FontSizes = [0, 9, 10, 11, 12, 14, 16];
-
-    /// <summary>The form field tint colours offered as 0xRRGGBB, in the order of <see cref="FormHighlightColorOptions"/>; the first is the default.</summary>
-    private static readonly uint[] HighlightColors = [0x7FB2E5U, 0xEBDC96U, 0xB4DCB4U, 0xE6B4C8U, 0xCDB9E6U, 0xC8C8C8U];
-
-    /// <summary>The form field tint opacities offered, 0 to 255, in the order of <see cref="FormHighlightOpacityOptions"/>.</summary>
-    private static readonly int[] HighlightOpacities = [0, 26, 51, 64, 102, 153, 204];
 
     /// <summary>The engines in the order they are offered: MeloTTS first, as the default.</summary>
     private static readonly SpeechEngineChoice[] SpeechEngineChoices = [SpeechEngineChoice.OnDevice, SpeechEngineChoice.Kokoro, SpeechEngineChoice.Azure];
@@ -290,36 +278,27 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     [Reactive]
     public partial int FormHighlightOpacity { get; set; }
 
-    /// <summary>Gets the persisted culture code for a language selector index.</summary>
-    /// <param name="index">The selected language index.</param>
-    /// <returns>The culture code, or an empty string to follow the desktop.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static string GetInterfaceLanguageCode(int index) => InterfaceLanguageCodes[Math.Clamp(index, 0, InterfaceLanguageCodes.Length - 1)];
+    /// <summary>Gets the form field tint colours offered as 0xRRGGBB, in the order of <see cref="FormHighlightColorOptions"/>; the first is the default.</summary>
+    internal static ReadOnlySpan<uint> HighlightColors => [0x7FB2E5U, 0xEBDC96U, 0xB4DCB4U, 0xE6B4C8U, 0xCDB9E6U, 0xC8C8C8U];
 
-    /// <summary>
-    /// Tells whether this computer can use one of the <see cref="RenderBackendOptions"/>. Direct3D is only on Windows, and
-    /// Vulkan is on Windows and Linux. macOS draws with Metal, which is its automatic choice.
-    /// </summary>
-    /// <param name="index">The index of the choice.</param>
-    /// <returns><see langword="true"/> when the choice can be used here.</returns>
-    public static bool IsRenderBackendOffered(int index) => (RenderBackendSetting)index switch
-    {
-        RenderBackendSetting.Direct3D11 or RenderBackendSetting.Direct3D12 => OperatingSystem.IsWindows(),
-        RenderBackendSetting.Vulkan => OperatingSystem.IsWindows() || OperatingSystem.IsLinux(),
-        _ => true,
-    };
+    /// <summary>Gets the form field tint opacities offered, 0 to 255, in the order of <see cref="FormHighlightOpacityOptions"/>.</summary>
+    internal static ReadOnlySpan<int> HighlightOpacities => TintOpacities;
 
-    /// <summary>Gets the language selector index of a persisted culture code.</summary>
-    /// <param name="code">The culture code, or an empty string for the desktop language.</param>
-    /// <returns>The index, or 0 (follow the desktop) when the code is not offered.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int GetInterfaceLanguageIndex(string code) => Math.Max(0, Array.IndexOf(InterfaceLanguageCodes, code));
+    /// <summary>Gets the codes of the languages offered, starting with the system's own.</summary>
+    internal static ReadOnlySpan<string> InterfaceLanguageCodes => LanguageCodes;
 
     /// <inheritdoc/>
     public void Dispose()
     {
         _defaults?.Dispose();
         _subscriptions.Dispose();
+    }
+
+    /// <summary>Asks the window to close; the choices are already applied.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void Close()
+    {
     }
 
     /// <inheritdoc/>
@@ -331,70 +310,11 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         LocalisationRefresh.RefreshCore(Sharpness, visited);
     }
 
-    /// <summary>Asks the window to close; the choices are already applied.</summary>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static void Close()
-    {
-    }
-
-    /// <summary>Finds the offered colour closest to a saved one, so a value from an older settings file still shows a choice.</summary>
-    /// <param name="color">The saved colour as 0xRRGGBB.</param>
-    /// <returns>The index of the closest offered colour.</returns>
-    private static int NearestColor(uint color)
-    {
-        var best = 0;
-        var bestDistance = long.MaxValue;
-        for (var i = 0; i < HighlightColors.Length; i++)
-        {
-            var distance = ColorDistance(color, HighlightColors[i]);
-            if (distance >= bestDistance)
-            {
-                continue;
-            }
-
-            best = i;
-            bestDistance = distance;
-        }
-
-        return best;
-    }
-
-    /// <summary>Measures how far apart two colours are: the sum of the squared differences of their channels.</summary>
-    /// <param name="first">The first colour as 0xRRGGBB.</param>
-    /// <param name="second">The second colour as 0xRRGGBB.</param>
-    /// <returns>The distance.</returns>
-    private static long ColorDistance(uint first, uint second)
-    {
-        long total = 0;
-        for (var shift = 0; shift < ColorBits; shift += ChannelBits)
-        {
-            var difference = (long)((first >> shift) & ChannelMask) - (long)((second >> shift) & ChannelMask);
-            total += difference * difference;
-        }
-
-        return total;
-    }
-
-    /// <summary>Finds the offered opacity closest to a saved one.</summary>
-    /// <param name="alpha">The saved opacity, 0 to 255.</param>
-    /// <returns>The index of the closest offered opacity.</returns>
-    private static int NearestOpacity(int alpha)
-    {
-        var best = 0;
-        for (var i = 1; i < HighlightOpacities.Length; i++)
-        {
-            best = Math.Abs(HighlightOpacities[i] - alpha) < Math.Abs(HighlightOpacities[best] - alpha) ? i : best;
-        }
-
-        return best;
-    }
-
     /// <summary>Loads each choice from settings.</summary>
     /// <param name="settings">The settings to show.</param>
     private void Load(AppSettings settings)
     {
-        InterfaceLanguage = Math.Max(0, Array.IndexOf(InterfaceLanguageCodes, settings.InterfaceLanguage));
+        InterfaceLanguage = PreferenceChoices.GetInterfaceLanguageIndex(settings.InterfaceLanguage);
         SpeechEngine = Math.Max(0, Array.IndexOf(SpeechEngineChoices, settings.SpeechEngine));
         AzureKey = settings.AzureSpeechKey;
         TimestampServer = settings.TimestampServer;
@@ -423,8 +343,8 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         Motion = (int)settings.Motion;
         Caret = (int)settings.Caret;
         FontSize = settings.InterfaceFontSizePoints is { } points ? Math.Max(0, Array.IndexOf(FontSizes, points)) : 0;
-        FormHighlightColor = NearestColor(settings.FormHighlightColor);
-        FormHighlightOpacity = NearestOpacity(settings.FormHighlightAlpha);
+        FormHighlightColor = PreferenceChoices.NearestColor(settings.FormHighlightColor);
+        FormHighlightOpacity = PreferenceChoices.NearestOpacity(settings.FormHighlightAlpha);
     }
 
     /// <summary>Writes later changes of the display choices to the settings: motion, text cursor, text size and the form field tint.</summary>
@@ -510,7 +430,7 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
             this.WhenChanged(static x => x.InterfaceLanguage),
             index =>
             {
-                settings.InterfaceLanguage = InterfaceLanguageCodes[Math.Clamp(index, 0, InterfaceLanguageCodes.Length - 1)];
+                settings.InterfaceLanguage = PreferenceChoices.GetInterfaceLanguageCode(index);
                 settings.InterfaceLanguageAsked = true;
             });
         FollowServices(settings);

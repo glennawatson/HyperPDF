@@ -49,7 +49,7 @@ internal static class TabViewMixins
         {
             tab.KeepingOutlineSelection = true;
             tab.Outline = items;
-            tab.SelectedOutlineItem = OutlineItemViewModel.Find(items, selectId);
+            tab.SelectedOutlineItem = OutlineItems.Find(items, selectId);
             tab.KeepingOutlineSelection = false;
             tab.HasUnsavedChanges = tab.Source.HasUnsavedChanges;
         }

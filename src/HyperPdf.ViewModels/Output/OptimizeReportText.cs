@@ -81,8 +81,8 @@ internal static class OptimizeReportText
     internal static string Headline(OptimizeReport report)
     {
         ArgumentNullException.ThrowIfNull(report);
-        var before = AttachmentsViewModel.FormatSize(report.BytesBefore);
-        var after = AttachmentsViewModel.FormatSize(report.BytesAfter);
+        var before = AttachedFiles.FormatSize(report.BytesBefore);
+        var after = AttachedFiles.FormatSize(report.BytesAfter);
         if (report.Mode == OptimizeWriteMode.Copied)
         {
             return UiText.Format("Nothing could be changed safely, so the new file is a copy of the original ({0}).", before);

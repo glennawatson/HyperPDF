@@ -276,11 +276,6 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
     [Reactive]
     internal partial PrintPreviewFile? Preview { get; private set; }
 
-    /// <summary>Describes a sheet count.</summary>
-    /// <param name="sheets">The sheets.</param>
-    /// <returns>The description.</returns>
-    public static string DescribeSheets(int sheets) => sheets == 1 ? UiText.Get("1 sheet") : UiText.Format("{0} sheets", sheets);
-
     /// <summary>Gets the layout the settings describe.</summary>
     /// <returns>The layout.</returns>
     public SheetLayout CurrentLayout()
@@ -314,71 +309,6 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
         LocalisationRefresh.RefreshCore(Sheets, visited);
         LocalisationRefresh.RefreshCore(_tab, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
-    }
-
-    /// <summary>Deletes a file, ignoring failures.</summary>
-    /// <param name="path">The file.</param>
-    internal static void Delete(string? path)
-    {
-        if (path is null)
-        {
-            return;
-        }
-
-        try
-        {
-            File.Delete(path);
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
-    }
-
-    /// <summary>Writes the chosen pages to a new temporary file.</summary>
-    /// <param name="exporter">The document.</param>
-    /// <param name="pages">The pages.</param>
-    /// <param name="layout">The sheet layout.</param>
-    /// <returns>The file, or <see langword="null"/> on failure.</returns>
-    private static string? Build(IPageExporter exporter, int[] pages, in SheetLayout layout)
-    {
-        var path = Path.Combine(Path.GetTempPath(), $"hyperpdf-print-{Guid.NewGuid():N}.pdf");
-        try
-        {
-            bool written;
-            using (var stream = File.Create(path))
-            {
-                written = exporter.ExportPages(pages, layout, stream);
-            }
-
-            if (written)
-            {
-                return path;
-            }
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
-
-        Delete(path);
-        return null;
-    }
-
-    /// <summary>Writes the sheets and hands the file to the pending owner, which deletes it if the build was replaced meanwhile.</summary>
-    /// <param name="pending">Owns the file until it is shown.</param>
-    /// <param name="exporter">The document.</param>
-    /// <param name="pages">The pages.</param>
-    /// <param name="layout">The sheet layout.</param>
-    /// <returns>The completion value.</returns>
-    private static RxVoid Write(PendingPrintFile pending, IPageExporter exporter, int[] pages, in SheetLayout layout)
-    {
-        pending.Set(Build(exporter, pages, layout));
-        return RxVoid.Default;
     }
 
     /// <summary>Closes the window without printing.</summary>
@@ -495,7 +425,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
         var builtFor = Destination;
         return Signal.Using(
             static () => new PendingPrintFile(),
-            pending => Signal.Start(() => Write(pending, exporter, pages, layout), TaskPoolSequencer.Default)
+            pending => Signal.Start(() => PrintPreviewFiles.Write(pending, exporter, pages, layout), TaskPoolSequencer.Default)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Select(_ => Publish(pending, builtFor)));
     }
@@ -589,7 +519,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
             Document.Dispose();
             if (Volatile.Read(ref _handedOver) == 0)
             {
-                Delete(Path);
+                PrintPreviewFiles.Delete(Path);
             }
         }
 

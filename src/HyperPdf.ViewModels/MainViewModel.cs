@@ -14,7 +14,6 @@ using HyperPdf.Core.Settings;
 using HyperPdf.Engine;
 using HyperPdf.Http.Remote;
 using HyperPdfLibrary;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -530,24 +529,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         return Path.IsPathRooted(item) || !item.Contains("://", StringComparison.Ordinal) ? Path.GetFullPath(item) : null;
     }
 
-    /// <summary>Runs the document actions that happen before a document closes, for each tab about to close.</summary>
-    /// <param name="closing">The tabs.</param>
-    /// <returns>A cold signal that ends once every tab's actions have run, one after another.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static IObservable<RxVoid> RunWillClose(List<DocumentTabViewModel> closing) =>
-        LazySequence.Concat(WillCloseEvents(closing)).Count().Select(static _ => RxVoid.Default);
-
-    /// <summary>Makes the will-close actions of each tab, one at a time as the caller moves along.</summary>
-    /// <param name="closing">The tabs.</param>
-    /// <returns>A cold signal per tab.</returns>
-    private static IEnumerable<IObservable<FormActionResult>> WillCloseEvents(List<DocumentTabViewModel> closing)
-    {
-        foreach (var tab in closing)
-        {
-            yield return tab.Forms.RunDocumentEvent(FormDocumentEvent.WillClose);
-        }
-    }
-
     /// <inheritdoc/>
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
@@ -955,7 +936,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         }
 
         return ConfirmClose(closing.Count)
-            .SwitchMap(go => go ? RunWillClose(closing).Select(_ => CloseTabs(closing, false)) : Signal.Return(RxVoid.Default));
+            .SwitchMap(go => go ? ClosingDocuments.RunWillClose(closing).Select(_ => CloseTabs(closing, false)) : Signal.Return(RxVoid.Default));
     }
 
     /// <summary>Closes every tab, asking first when there is more than one.</summary>
@@ -971,7 +952,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     private IObservable<RxVoid> CloseAll()
     {
         List<DocumentTabViewModel> closing = [.. Tabs];
-        return RunWillClose(closing).Select(_ => CloseTabs(closing, true));
+        return ClosingDocuments.RunWillClose(closing).Select(_ => CloseTabs(closing, true));
     }
 
     /// <summary>Closes tabs as one group that reopens together.</summary>

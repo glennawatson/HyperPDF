@@ -275,16 +275,6 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
         SyncState();
     }
 
-    /// <summary>Determines whether two paths name the same file.</summary>
-    /// <param name="first">The first path.</param>
-    /// <param name="second">The second path.</param>
-    /// <returns><see langword="true"/> when they do.</returns>
-    private static bool IsSameFile(string first, string second)
-    {
-        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), comparison);
-    }
-
     /// <summary>Describes what the editor wrote.</summary>
     /// <param name="serialized">Whether the editor wrote a complete snapshot.</param>
     /// <param name="report">What the save found.</param>
@@ -456,7 +446,7 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
     /// <returns>A cold signal that ends once the copy is saved, refused or stopped.</returns>
     private IObservable<RxVoid> CopyStandard(string path)
     {
-        if (IsSameFile(path, _sourcePath))
+        if (FilePaths.AreSame(path, _sourcePath))
         {
             _standardError = LocalizedMessage.Get(UiText, "That would replace the file you have open. Choose a different name for the copy.");
             SyncState();

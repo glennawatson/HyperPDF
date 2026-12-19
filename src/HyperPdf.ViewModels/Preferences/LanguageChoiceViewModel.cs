@@ -21,7 +21,7 @@ public sealed partial class LanguageChoiceViewModel : ReactiveObject
     {
         ArgumentNullException.ThrowIfNull(services);
         _services = services;
-        SelectedIndex = PreferencesViewModel.GetInterfaceLanguageIndex(services.Settings.InterfaceLanguage);
+        SelectedIndex = PreferenceChoices.GetInterfaceLanguageIndex(services.Settings.InterfaceLanguage);
     }
 
     /// <summary>Gets the languages, each named in its own language, in the order of <see cref="SelectedIndex"/>.</summary>
@@ -48,7 +48,7 @@ public sealed partial class LanguageChoiceViewModel : ReactiveObject
     [ReactiveCommand]
     private bool Continue()
     {
-        _services.Settings.InterfaceLanguage = PreferencesViewModel.GetInterfaceLanguageCode(SelectedIndex);
+        _services.Settings.InterfaceLanguage = PreferenceChoices.GetInterfaceLanguageCode(SelectedIndex);
         _services.Settings.InterfaceLanguageAsked = true;
         _services.SaveSettings();
         return true;

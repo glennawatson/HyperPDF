@@ -40,7 +40,7 @@ public static class ItemDescriptions
         ThumbnailItemViewModel thumbnail => DescribePage(thumbnail.Label, thumbnail.PageIndex, count),
         SearchResultItemViewModel result => result.Caption,
         AnnotationItemViewModel annotation => annotation.SpokenText,
-        DocumentAttachment attachment => $"{attachment.Name}, {AttachmentsViewModel.FormatSize(attachment.Size)}",
+        DocumentAttachment attachment => $"{attachment.Name}, {AttachedFiles.FormatSize(attachment.Size)}",
         LayerItemViewModel layer => layer.SpokenName,
         PartItemViewModel part => part.SpokenName,
         ThreadItemViewModel thread => thread.SpokenName,

@@ -293,9 +293,9 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
     private void ShowEdited(int selectId)
     {
         var expanded = new HashSet<int>();
-        OutlineItemViewModel.CollectExpanded(_owner.Outline, expanded);
-        var items = _owner.TryGetDocument() is { } document ? OutlineItemViewModel.Create(document.GetOutline()) : [];
-        OutlineItemViewModel.ApplyExpanded(items, expanded);
+        OutlineItems.CollectExpanded(_owner.Outline, expanded);
+        var items = _owner.TryGetDocument() is { } document ? OutlineItems.Create(document.GetOutline()) : [];
+        OutlineItems.ApplyExpanded(items, expanded);
         _owner.ShowEditedOutline(items, selectId);
     }
 

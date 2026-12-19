@@ -262,7 +262,7 @@ internal static class DocumentLoadMixins
             var title = tab.Source.Metadata?.Title;
             tab.Title = string.IsNullOrWhiteSpace(title) ? tab.FileName : title;
             tab.WindowName = TabOpenHints.TitleOf(tab.Source.Metadata, tab.FileName, tab.KeptServices.Settings);
-            tab.Outline = OutlineItemViewModel.Create(tab.Source.Outline, tab.KeptServices.Settings.IgnoreOutlineColours);
+            tab.Outline = OutlineItems.Create(tab.Source.Outline, tab.KeptServices.Settings.IgnoreOutlineColours);
 
             // A separation page's thumbnail names its colourant, so it is not mistaken for a page of its own.
             tab.Separations.Load(DocumentFeature<ISeparationSource>.Get(document)?.GetSeparations() ?? DocumentSeparations.Empty, tab.CurrentPageIndex);

@@ -32,7 +32,7 @@ public sealed class TextRecognitionViewModelTests
         await Assert.That(before).IsEqualTo(0);
         await Assert.That(tab.TryGetDocument()!.GetCharacterCount(0)).IsGreaterThan(0);
         await Assert.That(tab.HasUnsavedChanges).IsTrue();
-        await Assert.That(tab.Notice).IsEqualTo(TextRecognitionViewModel.Describe(1, 0, 1, false));
+        await Assert.That(tab.Notice).IsEqualTo(RecognitionRuns.Describe(1, 0, 1, false));
         await Assert.That(tab.TextRecognition.IsRunning).IsFalse();
     }
 
@@ -59,7 +59,7 @@ public sealed class TextRecognitionViewModelTests
         await Assert.That(Directory.Exists(packs) ? Directory.GetFiles(packs) : []).IsEmpty();
         await Assert.That(tab.TextRecognition.IsLanguageBarOpen).IsFalse();
         await Assert.That(tab.TryGetDocument()!.GetCharacterCount(0)).IsGreaterThan(0);
-        await Assert.That(tab.Notice).IsEqualTo(TextRecognitionViewModel.Describe(1, 0, 1, false));
+        await Assert.That(tab.Notice).IsEqualTo(RecognitionRuns.Describe(1, 0, 1, false));
     }
 
     /// <summary>Verifies a document that already has text is left alone, with a plain explanation.</summary>
@@ -84,8 +84,8 @@ public sealed class TextRecognitionViewModelTests
     [Test]
     public async Task DescribesOutcome()
     {
-        await Assert.That(TextRecognitionViewModel.Describe(1, 0, 1, false)).StartsWith("Text recognised on 1 page.");
-        await Assert.That(TextRecognitionViewModel.Describe(TextPages, 0, TextPages, true)).StartsWith("Stopped. Text recognised on 2 pages.");
-        await Assert.That(TextRecognitionViewModel.Describe(0, 1, TextPages, false)).IsEqualTo("No text was found on the scanned pages.");
+        await Assert.That(RecognitionRuns.Describe(1, 0, 1, false)).StartsWith("Text recognised on 1 page.");
+        await Assert.That(RecognitionRuns.Describe(TextPages, 0, TextPages, true)).StartsWith("Stopped. Text recognised on 2 pages.");
+        await Assert.That(RecognitionRuns.Describe(0, 1, TextPages, false)).IsEqualTo("No text was found on the scanned pages.");
     }
 }

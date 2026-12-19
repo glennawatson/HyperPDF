@@ -217,16 +217,6 @@ public sealed partial class ExportPagesViewModel : ReactiveObject, ICopyWindowRe
         LocalisationRefresh.RefreshCore(Scopes, visited);
     }
 
-    /// <summary>Determines whether two paths name the same file.</summary>
-    /// <param name="first">The first path.</param>
-    /// <param name="second">The second path.</param>
-    /// <returns><see langword="true"/> when they do.</returns>
-    private static bool IsSameFile(string first, string second)
-    {
-        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), comparison);
-    }
-
     /// <summary>Sets the displayed message while retaining its resource identity.</summary>
     /// <param name="message">The retained message.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -355,7 +345,7 @@ public sealed partial class ExportPagesViewModel : ReactiveObject, ICopyWindowRe
         for (var job = 0; job < jobs; job++)
         {
             var target = perPage ? NumberedPath(path, pages[job]) : path;
-            if (IsSameFile(target, _sourcePath))
+            if (FilePaths.AreSame(target, _sourcePath))
             {
                 totals.Refusal = ExportPagesSummary.Refused(LocalizedMessage.Get(UiText, OverwriteMessage));
                 yield return Signal.Return(false);

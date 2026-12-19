@@ -8,7 +8,6 @@ using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using HyperPdf.Core.Documents;
-using HyperPdf.Core.Settings;
 using HyperPdf.Core.Signatures;
 using HyperPdf.Core.Signatures.Signing;
 using HyperPdfLibrary;
@@ -89,7 +88,7 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
     /// <inheritdoc/>
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
-        StatusSummary = BuildSummary(Signatures);
+        StatusSummary = SignatureChecks.BuildSummary(Signatures);
         this.RaisePropertyChanged(nameof(BarText));
         LocalisationRefresh.RefreshCore(_owner, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
@@ -100,88 +99,6 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private static void Close()
     {
-    }
-
-    /// <summary>Determines whether an exception is a signing failure to tell the user about, rather than a bug.</summary>
-    /// <param name="exception">The exception.</param>
-    /// <returns><see langword="true"/> for a damaged file, a certificate problem, a file error or an unreachable timestamp server.</returns>
-    private static bool IsSigningFailure(Exception exception) =>
-        exception is InvalidDataException or SigningRefusedException or NotSupportedException or CryptographicException or IOException or UnauthorizedAccessException
-            or HttpRequestException or TaskCanceledException or InvalidOperationException;
-
-    /// <summary>Finds a remembered certificate by its file.</summary>
-    /// <param name="remembered">The remembered certificates.</param>
-    /// <param name="path">The file.</param>
-    /// <returns>The index, or -1.</returns>
-    private static int IndexOf(List<RememberedCertificate> remembered, string path)
-    {
-        for (var i = 0; i < remembered.Count; i++)
-        {
-            if (string.Equals(remembered[i].Path, path, StringComparison.Ordinal))
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    /// <summary>Builds a concise one-line status summary for the signed-document bar.</summary>
-    /// <param name="checkedSignatures">The checked signatures.</param>
-    /// <returns>The summary, or empty when none are checked.</returns>
-    private static string BuildSummary(ObservableCollection<DocumentSignature> checkedSignatures)
-    {
-        if (checkedSignatures.Count == 0)
-        {
-            return string.Empty;
-        }
-
-        if (checkedSignatures.Count == 1)
-        {
-            var only = checkedSignatures[0];
-            return only.SignerName.Length > 0 ? $"{only.SignerName}: {only.Summary}" : only.Summary;
-        }
-
-        var valid = 0;
-        for (var i = 0; i < checkedSignatures.Count; i++)
-        {
-            if (checkedSignatures[i] is { Integrity: SignatureIntegrity.Intact, IsTrusted: true })
-            {
-                valid++;
-            }
-        }
-
-        return valid == checkedSignatures.Count
-            ? UiText.Format("All {0} signatures are valid and trusted.", checkedSignatures.Count)
-            : UiText.Format("Checked {0} signatures ({1} valid and trusted).", checkedSignatures.Count, valid);
-    }
-
-    /// <summary>Validates signatures synchronously on the subscribed worker thread with cooperative cancellation on unsubscribe.</summary>
-    /// <param name="source">The signature source.</param>
-    /// <param name="observer">Receives the validated signatures.</param>
-    /// <returns>A disposable that cancels verification when disposed.</returns>
-    private static CancellationDisposable RunVerify(ISignatureSource source, IObserver<DocumentSignature[]> observer)
-    {
-        var cancellation = new CancellationDisposable();
-        try
-        {
-            var checkedSignatures = source.ValidateSignatures(cancellation.Token);
-            if (!cancellation.Token.IsCancellationRequested)
-            {
-                observer.OnNext(checkedSignatures);
-                observer.OnCompleted();
-            }
-        }
-        catch (OperationCanceledException) when (cancellation.Token.IsCancellationRequested)
-        {
-            observer.OnCompleted();
-        }
-        catch (Exception error)
-        {
-            observer.OnError(error);
-        }
-
-        return cancellation;
     }
 
     /// <summary>
@@ -199,7 +116,7 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
         remembered.AddRange(request.Remembered);
         if (certificate is not null)
         {
-            var index = IndexOf(remembered, request.CertificatePath);
+            var index = SignatureChecks.IndexOf(remembered, request.CertificatePath);
             if (index >= 0)
             {
                 remembered.RemoveAt(index);
@@ -312,7 +229,7 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
     /// <returns>A signal that ends for an expected failure, or fails with the same error.</returns>
     private IObservable<RxVoid> SigningFailed(Exception error)
     {
-        var expected = IsSigningFailure(error);
+        var expected = SignatureChecks.IsSigningFailure(error);
         if (expected)
         {
             _owner.SetNotice(LocalizedMessage.Format(UiText, "Could not sign: {0}", CopyFailure.Message(error)));
@@ -350,7 +267,7 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
         }
 
         IsChecking = true;
-        return Signal.Create<DocumentSignature[]>(observer => RunVerify(source, observer))
+        return Signal.Create<DocumentSignature[]>(observer => SignatureChecks.RunVerify(source, observer))
             .SubscribeOn(TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Catch<DocumentSignature[], Exception>(VerificationFailed)
@@ -383,7 +300,7 @@ public sealed partial class SignaturesViewModel : ReactiveObject, ILocalisationC
             Signatures.Add(signature);
         }
 
-        StatusSummary = BuildSummary(Signatures);
+        StatusSummary = SignatureChecks.BuildSummary(Signatures);
         IsChecking = false;
     }
 

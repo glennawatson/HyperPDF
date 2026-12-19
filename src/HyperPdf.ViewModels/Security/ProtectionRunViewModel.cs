@@ -152,7 +152,7 @@ public abstract partial class ProtectionRunViewModel : ReactiveObject, ICopyWind
             return Signal.Return(RxVoid.Default);
         }
 
-        if (ProtectedCopyFile.IsSameFile(path, _sourcePath))
+        if (FilePaths.AreSame(path, _sourcePath))
         {
             SetError(ProtectedCopyFile.OverwriteStatus);
             return Signal.Return(RxVoid.Default);

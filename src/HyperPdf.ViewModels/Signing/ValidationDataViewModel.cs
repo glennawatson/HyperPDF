@@ -220,7 +220,7 @@ public sealed partial class ValidationDataViewModel : ReactiveObject, ICopyWindo
     /// <returns>A cold signal that ends once the copy is saved, refused or stopped.</returns>
     private IObservable<RxVoid> Update(string path)
     {
-        if (SignedCopyFile.IsSameFile(path, _sourcePath))
+        if (FilePaths.AreSame(path, _sourcePath))
         {
             SetError(LocalizedMessage.Get(UiText, "That would replace the file you have open. Choose a different name for the copy."));
             return Signal.Return(RxVoid.Default);

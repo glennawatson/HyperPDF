@@ -9,7 +9,6 @@ using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels.Viewing;
-using HyperPdfLibrary;
 using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
@@ -478,7 +477,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
 
         if (_loading.TryGetValue(page, out var running))
         {
-            return Waiting(running);
+            return PageEditNotices.Waiting(running);
         }
 
         var finished = new Signal<RxVoid>();
@@ -486,7 +485,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         Track(ReadPage(page, editor).Finally(() => FinishLoad(page, finished)));
 
         // A read that ended at once is already forgotten, and a finished read is never waited for.
-        return _loading.ContainsKey(page) ? Waiting(finished) : Signal.Return(RxVoid.Default);
+        return _loading.ContainsKey(page) ? PageEditNotices.Waiting(finished) : Signal.Return(RxVoid.Default);
     }
 
     /// <summary>Picks an object, or nothing, and says what it is.</summary>
@@ -496,7 +495,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         Selected = pick;
         Group = [];
         Track(this.LoadStyle());
-        Status = pick is null ? UiText.Get("Nothing picked.") : UiText.Format("Picked {0}.", Describe(pick.Object));
+        Status = pick is null ? UiText.Get("Nothing picked.") : UiText.Format("Picked {0}.", PageEditNotices.Describe(pick.Object));
         MarksVersion++;
     }
 
@@ -545,7 +544,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
             return Signal.Return(RxVoid.Default);
         }
 
-        if (!IsEditFailure(error))
+        if (!PageEditNotices.IsEditFailure(error))
         {
             return Signal.Throw<RxVoid>(error);
         }
@@ -553,30 +552,6 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         Owner.SetNotice(LocalizedMessage.Literal($"{UiText.Get("Could not edit the page.")} {error.Message}"));
         return Signal.Return(RxVoid.Default);
     }
-
-    /// <summary>Names an object for the status line: its kind, and its words when it is text.</summary>
-    /// <param name="info">The object.</param>
-    /// <returns>The description.</returns>
-    private static string Describe(in PageObjectInfo info) => info.Kind switch
-    {
-        PageObjectKind.Text => UiText.Format("text “{0}”", info.Text),
-        PageObjectKind.Image => UiText.Get("picture"),
-        PageObjectKind.Drawing => UiText.Get("drawing"),
-        _ => UiText.Get("object"),
-    };
-
-    /// <summary>Waits for a page read to end, whether it ends before or after the wait begins.</summary>
-    /// <param name="finished">What the read ends.</param>
-    /// <returns>A signal that gives one value when the read has ended.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static IObservable<RxVoid> Waiting(Signal<RxVoid> finished) =>
-        finished.Count().Select(static _ => RxVoid.Default);
-
-    /// <summary>Tells whether a failure is one an edit reports to the reader rather than a bug.</summary>
-    /// <param name="error">The failure.</param>
-    /// <returns><see langword="true"/> for a file, parser or argument failure.</returns>
-    private static bool IsEditFailure(Exception error) =>
-        error is PdfException or InvalidDataException or IOException or InvalidOperationException or ArgumentOutOfRangeException;
 
     /// <summary>Turns Edit mode on or off.</summary>
     [ReactiveCommand]
@@ -669,7 +644,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
             return Signal.Return(RxVoid.Default);
         }
 
-        if (!IsEditFailure(error))
+        if (!PageEditNotices.IsEditFailure(error))
         {
             return Signal.Throw<RxVoid>(error);
         }

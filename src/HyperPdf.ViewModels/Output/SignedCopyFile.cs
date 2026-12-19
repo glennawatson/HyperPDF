@@ -12,16 +12,6 @@ internal static class SignedCopyFile
     /// <summary>The ending of the temporary file a copy is written to.</summary>
     private const string TemporarySuffix = ".signing";
 
-    /// <summary>Determines whether two paths name the same file.</summary>
-    /// <param name="first">The first path.</param>
-    /// <param name="second">The second path.</param>
-    /// <returns><see langword="true"/> when they do.</returns>
-    internal static bool IsSameFile(string first, string second)
-    {
-        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), comparison);
-    }
-
     /// <summary>Writes the outcome's file to a temporary file, then moves it over the destination.</summary>
     /// <param name="outcome">The outcome.</param>
     /// <param name="path">Where the copy goes.</param>
