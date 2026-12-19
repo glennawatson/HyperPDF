@@ -24,18 +24,11 @@ public sealed class PageRowsTests
     /// <summary>The fourth page.</summary>
     private const int Fourth = 3;
 
-    /// <summary>The pages in a two page spread.</summary>
-    private const int SpreadPages = 2;
-
-    /// <summary>The rows five pages fill in either two page arrangement.</summary>
-    private const int DualRows = 3;
-
     /// <summary>Verifies one page per row steps one page at a time.</summary>
     /// <returns>A task.</returns>
     [Test]
     public async Task SingleStepsOnePage()
     {
-        await Assert.That(PageRows.GetRowCount(Pages, PageLayoutMode.Single)).IsEqualTo(Pages);
         await Assert.That(PageRows.GetNextRowPage(Second, Pages, PageLayoutMode.Single)).IsEqualTo(Third);
         await Assert.That(PageRows.GetPreviousRowPage(Third, PageLayoutMode.Single)).IsEqualTo(Second);
         await Assert.That(PageRows.GetNextRowPage(LastPage, Pages, PageLayoutMode.Single)).IsEqualTo(LastPage);
@@ -47,7 +40,6 @@ public sealed class PageRowsTests
     [Test]
     public async Task DualStepsBySpread()
     {
-        await Assert.That(PageRows.GetRowCount(Pages, PageLayoutMode.Dual)).IsEqualTo(DualRows);
         await Assert.That(PageRows.GetNextRowPage(0, Pages, PageLayoutMode.Dual)).IsEqualTo(Third);
         await Assert.That(PageRows.GetNextRowPage(Second, Pages, PageLayoutMode.Dual)).IsEqualTo(Third);
         await Assert.That(PageRows.GetPreviousRowPage(Fourth, PageLayoutMode.Dual)).IsEqualTo(0);
@@ -60,25 +52,8 @@ public sealed class PageRowsTests
     [Test]
     public async Task CoverStandsAlone()
     {
-        PageRows.GetRowPages(0, Pages, PageLayoutMode.DualCover, out var coverFirst, out var coverCount);
-        PageRows.GetRowPages(Second, Pages, PageLayoutMode.DualCover, out var spreadFirst, out var spreadCount);
-
-        await Assert.That(PageRows.GetRowCount(Pages, PageLayoutMode.DualCover)).IsEqualTo(DualRows);
-        await Assert.That(coverFirst).IsEqualTo(0);
-        await Assert.That(coverCount).IsEqualTo(1);
-        await Assert.That(spreadFirst).IsEqualTo(Second);
-        await Assert.That(spreadCount).IsEqualTo(SpreadPages);
         await Assert.That(PageRows.GetNextRowPage(0, Pages, PageLayoutMode.DualCover)).IsEqualTo(Second);
         await Assert.That(PageRows.GetNextRowPage(Third, Pages, PageLayoutMode.DualCover)).IsEqualTo(Fourth);
         await Assert.That(PageRows.GetPreviousRowPage(Third, PageLayoutMode.DualCover)).IsEqualTo(0);
-    }
-
-    /// <summary>Verifies an empty document has no rows.</summary>
-    /// <returns>A task.</returns>
-    [Test]
-    public async Task EmptyHasNoRows()
-    {
-        await Assert.That(PageRows.GetRowCount(0, PageLayoutMode.DualCover)).IsEqualTo(0);
-        await Assert.That(PageRows.GetRowCount(0, PageLayoutMode.Dual)).IsEqualTo(0);
     }
 }

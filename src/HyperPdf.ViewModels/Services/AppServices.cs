@@ -20,6 +20,7 @@ using HyperPdf.Core.Text.Fonts;
 using HyperPdf.Core.Theming;
 using HyperPdf.Http.Remote;
 using HyperPdf.ViewModels;
+using HyperPresentation.Controls.Sheets;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -95,13 +96,13 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
         SignatureMarkStore = SignatureMarkStore.Beside(settingsStore);
         SignatureMarks = SignatureMarkStore.Load();
         Engine = engine;
-        RenderHub = new(Math.Max(MinCacheMegabytes, Settings.TileCacheMegabytes) * BytesPerMegabyte, head);
+        SheetRenderer = new(head.Surfaces, Math.Max(MinCacheMegabytes, Settings.TileCacheMegabytes) * BytesPerMegabyte, RenderScheduler.DefaultWorkers);
         Pool = new(engine, Math.Max(1, Settings.MaxOpenDocuments));
         Downloader = new(Path.Combine(Path.GetTempPath(), "hyperpdf-downloads"));
         CurrentTheme = ThemeResolver.Resolve(Settings, null);
         Speech = SpeechSetup.CreateDefault(platform);
         Theme = this.WhenChanged(static services => services.CurrentTheme);
-        _subscriptions.Add(RenderHub);
+        _subscriptions.Add(SheetRenderer);
         _subscriptions.Add(Pool);
         if (ThemeSource is IDisposable themeSource)
         {
@@ -139,8 +140,8 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     /// <summary>Gets the screen fonts retained for this application.</summary>
     public PageFontFamilies PageFontFamilies { get; } = new();
 
-    /// <summary>Gets the render hub.</summary>
-    public RenderHub RenderHub { get; }
+    /// <summary>Gets the renderer whose threads and tile cache every page view draws from.</summary>
+    public SheetRenderer SheetRenderer { get; }
 
     /// <summary>Gets the desktop integration.</summary>
     public IDesktopPlatform Platform { get; }
@@ -334,11 +335,8 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     }
 
     /// <inheritdoc/>
-    void ILocalisationChildren.Refresh(HashSet<object> visited)
-    {
-        LocalisationRefresh.RefreshCore(_reader, visited);
-        LocalisationRefresh.RefreshCore(RenderHub, visited);
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_reader, visited);
 
     /// <summary>Reads the tint over fillable form fields from the settings.</summary>
     /// <param name="services">The services, or <see langword="null"/> before they exist.</param>

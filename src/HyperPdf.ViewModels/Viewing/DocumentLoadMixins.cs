@@ -130,7 +130,6 @@ internal static class DocumentLoadMixins
         /// <summary>Refreshes layout, thumbnails and navigation after page management changed the page order or geometry.</summary>
         internal void RereadPageStructure()
         {
-            TabTiles.DropBoth(tab.RenderHub, tab.Source.Id);
             tab.Source.RefreshStructure();
             tab.KeptReading?.Reset();
             tab.History.Clear();

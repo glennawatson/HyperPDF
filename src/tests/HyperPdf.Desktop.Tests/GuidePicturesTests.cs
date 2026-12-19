@@ -170,8 +170,8 @@ public sealed class GuidePicturesTests
     {
         // Drawing the side panel is what asks for the pictures of the pages in view.
         var tab = main.SelectedTab!;
-        await ViewPictures.SettleAsync(backend, host, tab.Services.RenderHub.Sheets, cancellationToken);
+        await ViewPictures.SettleAsync(backend, host, tab.Services.SheetRenderer, cancellationToken);
         await TwoTabs.WaitAsync(() => tab.PageTiles.All(static tile => tile.Image is not null), cancellationToken);
-        await ViewPictures.SettleAsync(backend, host, tab.Services.RenderHub.Sheets, cancellationToken);
+        await ViewPictures.SettleAsync(backend, host, tab.Services.SheetRenderer, cancellationToken);
     }
 }

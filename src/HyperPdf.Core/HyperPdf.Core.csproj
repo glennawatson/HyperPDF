@@ -3,7 +3,7 @@
     <ProjectReference Include="..\HyperPdf.Localisation\HyperPdf.Localisation.csproj" />
   </ItemGroup>
   <PropertyGroup>
-    <Description>UI-agnostic document model, render scheduling, tile caching and search for HyperPDF.</Description>
+    <Description>UI-agnostic document model, settings, themes and search for HyperPDF.</Description>
   </PropertyGroup>
 
   <ItemGroup>

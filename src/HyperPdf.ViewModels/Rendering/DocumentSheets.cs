@@ -43,7 +43,7 @@ public sealed class DocumentSheets(IDocument document, int id) : ISheetSource
 
     /// <summary>Turns a sheet render into the document's page render.</summary>
     /// <param name="render">The sheet render.</param>
-    /// <returns>The page render, upright and with default flags.</returns>
+    /// <returns>The page render, upright, with its comments and form fields.</returns>
     private static PageRenderInfo InfoOf(in SheetRender render) =>
-        new(render.Sheet, render.Scale, PageRotation.None, render.OffsetX, render.OffsetY, RenderFlags.None);
+        new(render.Sheet, render.Scale, PageRotation.None, render.OffsetX, render.OffsetY, RenderFlags.Annotations);
 }

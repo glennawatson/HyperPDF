@@ -141,7 +141,7 @@ internal sealed class BenchmarkWindow : IDisposable
     {
         using var limit = new CancellationTokenSource(Limit);
         using var timer = new PeriodicTimer(PollInterval);
-        var renderer = _services.RenderHub.Sheets;
+        var renderer = _services.SheetRenderer;
         bool arrived;
         do
         {

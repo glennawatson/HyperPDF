@@ -5,7 +5,6 @@
 using BenchmarkDotNet.Attributes;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
-using HyperPdf.Core.Rendering;
 using HyperPdf.Engine;
 using HyperPdf.TestAssets;
 using HyperPdfLibrary.Document;
@@ -32,6 +31,9 @@ public class HyperPdfObjectStreamBenchmarks
     /// <summary>The pages rendered by <see cref="RenderScatteredPages"/>.</summary>
     private const int RenderedPages = 6;
 
+    /// <summary>The side of a rendered tile in pixels.</summary>
+    private const int TileSize = 512;
+
     /// <summary>The bytes per pixel.</summary>
     private const int BytesPerPixel = 4;
 
@@ -39,7 +41,7 @@ public class HyperPdfObjectStreamBenchmarks
     private const float Scale = 96F / 72F;
 
     /// <summary>The tile pixels.</summary>
-    private readonly byte[] _pixels = new byte[TileGrid.TileSize * TileGrid.TileSize * BytesPerPixel];
+    private readonly byte[] _pixels = new byte[TileSize * TileSize * BytesPerPixel];
 
     /// <summary>The HyperPDF engine.</summary>
     private readonly HyperPdfEngine _engine = new();
@@ -102,11 +104,10 @@ public class HyperPdfObjectStreamBenchmarks
     {
         using var document = _engine.Open(_path, null);
         var rendered = 0;
-        var tileSize = TileGrid.TileSize;
         for (var i = 0; i < RenderedPages; i++)
         {
             var info = new PageRenderInfo((i * ScatterStep) % PageCount, Scale, PageRotation.None, 0, 0, RenderFlags.Annotations);
-            if (document.Render(info, new(_pixels, tileSize, tileSize, tileSize * BytesPerPixel)))
+            if (document.Render(info, new(_pixels, TileSize, TileSize, TileSize * BytesPerPixel)))
             {
                 rendered++;
             }

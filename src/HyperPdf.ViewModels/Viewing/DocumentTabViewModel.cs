@@ -32,7 +32,6 @@ using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
 using MenuEntry = HyperPdf.ViewModels.Dialogs.MenuEntry;
-using RenderClient = HyperPdf.Core.Rendering.RenderClient;
 
 namespace HyperPdf.ViewModels.Viewing;
 
@@ -255,20 +254,11 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets the document source.</summary>
     public DocumentSource Source { get; }
 
-    /// <summary>Gets the render hub.</summary>
-    public RenderHub RenderHub => KeptServices.RenderHub;
-
     /// <summary>Gets a value indicating whether the reader asked for movement to be reduced, so views jump instead of easing.</summary>
     public bool ReduceMotion => KeptServices.CurrentTheme.ReduceMotion;
 
     /// <summary>Gets the identity this view's tiles carry; the second view of a split document keeps its tiles apart from the first.</summary>
-    public int TileId => TabTiles.IdFor(Source.Id, IsSecondaryView);
-
-    /// <summary>Gets the render client used by the page canvas.</summary>
-    public RenderClient CanvasClient { get; } = new();
-
-    /// <summary>Gets the render client used by sidebar thumbnails.</summary>
-    public RenderClient ThumbnailClient { get; } = new();
+    public int TileId => TabTiles.IdFor(Source.TileId, IsSecondaryView);
 
     /// <summary>Gets the token that is cancelled when the tab is disposed; work on the tab's document that is not tied to selection uses it.</summary>
     public CancellationToken LifetimeToken { get; }
@@ -782,7 +772,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public SheetArrangement Arrangement => PageArrangements.Of(LayoutMode, ScrollMode);
 
     /// <summary>Gets the renderer whose threads and tile cache the page view draws from.</summary>
-    public SheetRenderer SheetRenderer => KeptServices.RenderHub.Sheets;
+    public SheetRenderer SheetRenderer => KeptServices.SheetRenderer;
 
     /// <summary>Gets the services.</summary>
     internal AppServices KeptServices { get; }
@@ -951,7 +941,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Closes the native document while the tab is in the background; it reopens on demand.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Unload() => RenderHub.RemoveDocumentTiles(TileId);
+    public void Unload() => SheetRenderer.Forget(TileId);
 
     /// <summary>Reloads the document from disk, keeping the current page.</summary>
     /// <returns>A signal that completes once the selected tab has loaded again; a tab that is not selected loads when it is.</returns>
@@ -1053,7 +1043,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     {
         SelectedWorkToken = CancellationToken.None;
         _search?.CancelForTabSwitch();
-        RenderHub.Scheduler.Invalidate(TileId);
+        SheetRenderer.Scheduler.Invalidate(TileId);
     }
 
     /// <summary>Reloads the document from disk, keeping the current page.</summary>
@@ -1067,7 +1057,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
             SetNotice(LocalizedMessage.Get(UiText, "The file changed on disk and was reloaded, so the window for saving a copy was closed."));
         }
 
-        TabTiles.DropBoth(RenderHub, Source.Id);
+        TabTiles.DropBoth(SheetRenderer, Source.TileId);
         Source.Reload();
         KeptReading?.Reset();
         IsLoaded = false;
@@ -1232,7 +1222,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <param name="change">The change.</param>
     private void DropChangedTiles(PageChange change)
     {
-        TabTiles.DropChanged(RenderHub, Source.Id, change.PageIndex);
+        TabTiles.DropChanged(SheetRenderer, Source.TileId, change.PageIndex);
         HasUnsavedChanges = Source.HasUnsavedChanges;
     }
 
@@ -1477,15 +1467,13 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Lets go of the tab's tiles. Putting the second view away leaves the first view's tiles alone; closing the document drops both views'.</summary>
     private void ReleaseTiles()
     {
-        RenderHub.Scheduler.Invalidate(TileId);
-        RenderHub.RemoveDocumentTiles(TileId);
-        if (!IsSecondaryView)
+        if (IsSecondaryView)
         {
-            TabTiles.DropBoth(RenderHub, Source.Id);
+            SheetRenderer.Forget(TileId);
+            return;
         }
 
-        _ = CanvasClient.Advance();
-        _ = ThumbnailClient.Advance();
+        TabTiles.DropBoth(SheetRenderer, Source.TileId);
     }
 
     /// <summary>Splits the view in two, or puts the second view away.</summary>

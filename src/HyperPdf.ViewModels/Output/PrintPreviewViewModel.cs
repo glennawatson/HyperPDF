@@ -15,6 +15,7 @@ using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
+using SheetRenderer = HyperPresentation.Controls.Sheets.SheetRenderer;
 
 namespace HyperPdf.ViewModels.Output;
 
@@ -160,7 +161,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
     public partial HyperPresentation.Controls.Sheets.ISheetSource? SheetSource { get; private set; }
 
     /// <summary>Gets the renderer that draws the sheets.</summary>
-    public HyperPresentation.Controls.Sheets.SheetRenderer SheetRenderer => _services.RenderHub.Sheets;
+    public SheetRenderer SheetRenderer => _services.SheetRenderer;
 
     /// <summary>Gets the document's file name, for the window title.</summary>
     public string FileName => _tab.FileName;
@@ -491,7 +492,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
         if (SheetSource is { } shown)
         {
             SheetSource = null;
-            _services.RenderHub.RemoveDocumentTiles(shown.Id);
+            SheetRenderer.Forget(shown.Id);
         }
 
         Sheets.Clear();

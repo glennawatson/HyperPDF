@@ -39,9 +39,9 @@ public sealed class DocumentsViewTests
                     {
                         ((System.Windows.Input.ICommand)tab.SplitViewCommand).Execute(null);
                         await Assert.That(() => main.SplitTab?.IsLoaded == true).WaitsFor(static opened => opened.IsTrue(), Limit, cancellationToken: token);
-                        await ViewPictures.SettleAsync(backend, host, tab.Services.RenderHub.Sheets, token);
+                        await ViewPictures.SettleAsync(backend, host, tab.Services.SheetRenderer, token);
                         ((System.Windows.Input.ICommand)main.SplitTab!.NextPageCommand).Execute(null);
-                        await ViewPictures.SettleAsync(backend, host, tab.Services.RenderHub.Sheets, token);
+                        await ViewPictures.SettleAsync(backend, host, tab.Services.SheetRenderer, token);
                         page = main.SplitTab.CurrentPageIndex;
                     },
                     token);

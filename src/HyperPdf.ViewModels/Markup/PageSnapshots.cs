@@ -61,7 +61,7 @@ public static class PageSnapshots
         var pixels = ArrayPool<byte>.Shared.Rent(stride * height);
         try
         {
-            var info = new PageRenderInfo(area.Sheet, scale, PageRotation.None, (int)Math.Floor(area.X * scale), (int)Math.Floor(area.Y * scale), RenderFlags.None);
+            var info = new PageRenderInfo(area.Sheet, scale, PageRotation.None, (int)Math.Floor(area.X * scale), (int)Math.Floor(area.Y * scale), RenderFlags.Annotations);
             if (!document.Render(info, new(pixels, width, height, stride)))
             {
                 return false;

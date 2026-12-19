@@ -22,11 +22,5 @@ internal sealed class CpuRenderHead(CpuRenderBackend backend) : IRenderHead
     public IRenderSurfaceFactory Surfaces => backend.Surfaces;
 
     /// <inheritdoc/>
-    public void InvalidateDisplay()
-    {
-        // Nothing shows the frames; the test draws when it chooses.
-    }
-
-    /// <inheritdoc/>
     public DecodedImage? LoadImage(string path) => null;
 }

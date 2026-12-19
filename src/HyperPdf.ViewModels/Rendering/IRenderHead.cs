@@ -6,7 +6,7 @@ using HyperPresentation.Core.Rendering;
 
 namespace HyperPdf.ViewModels.Rendering;
 
-/// <summary>What the UI toolkit supplies to the viewer: where tiles are drawn, how a frame is requested and how pictures are read.</summary>
+/// <summary>What the UI toolkit supplies to the viewer: where tiles are drawn and how pictures are read.</summary>
 public interface IRenderHead
 {
     /// <summary>Gets the folder that holds the third-party notices file the Licences window shows.</summary>
@@ -14,9 +14,6 @@ public interface IRenderHead
 
     /// <summary>Gets the factory for the tiles the render workers fill; the window's render backend owns it.</summary>
     IRenderSurfaceFactory Surfaces { get; }
-
-    /// <summary>Starts a frame for every open window, even when no page canvas is attached.</summary>
-    void InvalidateDisplay();
 
     /// <summary>Reads a picture of a signature (PNG, JPEG, BMP or WebP) into straight-alpha BGRA pixels.</summary>
     /// <param name="path">The file.</param>

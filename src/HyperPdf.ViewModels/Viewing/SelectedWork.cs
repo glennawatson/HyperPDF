@@ -14,7 +14,7 @@ namespace HyperPdf.ViewModels.Viewing;
 internal sealed class SelectedWork(DocumentTabViewModel tab) : IDisposable
 {
     /// <summary>Cancels the work when the tab stops being selected.</summary>
-    private readonly CancellationTokenSource _work = CancellationTokenSource.CreateLinkedTokenSource(tab.RenderHub.Scheduler.ShutdownToken);
+    private readonly CancellationTokenSource _work = CancellationTokenSource.CreateLinkedTokenSource(tab.SheetRenderer.Scheduler.ShutdownToken);
 
     /// <summary>Gets the token the work runs under.</summary>
     internal CancellationToken Token => _work.Token;

@@ -26,7 +26,7 @@ internal static class TabViewMixins
             }
 
             tinted.Highlight = highlight;
-            TabTiles.InvalidateBoth(tab.RenderHub, tab.Source.Id);
+            TabTiles.DropBoth(tab.SheetRenderer, tab.Source.TileId);
         }
 
         /// <summary>Applies new page sharpness choices to the open document and draws its pages again.</summary>
@@ -39,7 +39,7 @@ internal static class TabViewMixins
             }
 
             sharp.Sharpness = sharpness;
-            TabTiles.InvalidateBoth(tab.RenderHub, tab.Source.Id);
+            TabTiles.DropBoth(tab.SheetRenderer, tab.Source.TileId);
         }
 
         /// <summary>Shows the bookmarks of an edited document without moving the reader.</summary>

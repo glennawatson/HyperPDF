@@ -183,7 +183,7 @@ public sealed class TaskBarsTests
         };
         main.SelectedTab!.SidebarVisible = true;
         button?.Click();
-        return ViewPictures.SettleAsync(backend, host, main.SelectedTab.Services.RenderHub.Sheets, cancellationToken);
+        return ViewPictures.SettleAsync(backend, host, main.SelectedTab.Services.SheetRenderer, cancellationToken);
     }
 
     /// <summary>Gets the names of the task bars in view.</summary>
