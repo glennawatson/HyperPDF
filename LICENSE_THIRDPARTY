@@ -34,7 +34,7 @@ SOFTWARE.
 ````
 
 ### HyperCodecs
-- Version: 5.1.0
+- Version: 5.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -64,7 +64,7 @@ SOFTWARE.
 ````
 
 ### HyperCodecs.Imaging
-- Version: 5.0.0
+- Version: 5.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -94,7 +94,7 @@ SOFTWARE.
 ````
 
 ### HyperCodecs.Managed
-- Version: 5.1.0
+- Version: 5.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -124,7 +124,7 @@ SOFTWARE.
 ````
 
 ### HyperCodecs.Platform.Apple
-- Version: 5.1.0
+- Version: 5.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -154,7 +154,7 @@ SOFTWARE.
 ````
 
 ### HyperCodecs.Platform.Linux
-- Version: 5.1.0
+- Version: 5.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -184,7 +184,7 @@ SOFTWARE.
 ````
 
 ### HyperCodecs.Platform.Mac
-- Version: 5.1.0
+- Version: 5.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -214,7 +214,7 @@ SOFTWARE.
 ````
 
 ### HyperCodecs.Platform.Windows
-- Version: 5.1.0
+- Version: 5.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -244,7 +244,7 @@ SOFTWARE.
 ````
 
 ### HyperCodecs.Playback
-- Version: 5.1.0
+- Version: 5.2.0
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperCodecs
@@ -274,7 +274,7 @@ SOFTWARE.
 ````
 
 ### HyperPdfLibrary
-- Version: 6.2.0
+- Version: 6.3.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPDFLibrary
@@ -304,7 +304,7 @@ SOFTWARE.
 ````
 
 ### HyperPdfLibrary.Render.Managed
-- Version: 6.2.0
+- Version: 6.3.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPDFLibrary
@@ -334,7 +334,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.App
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -364,7 +364,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Controls
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -394,7 +394,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Core
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -424,7 +424,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Platform.Linux
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -454,7 +454,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Platform.MacOS
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -484,7 +484,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Platform.Media
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -514,7 +514,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Platform.Windows
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -544,7 +544,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Cpu
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -574,7 +574,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Direct3D
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -604,7 +604,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Direct3D12
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -634,7 +634,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Metal
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -664,7 +664,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Rendering.Vulkan
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -694,7 +694,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Text
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
@@ -724,7 +724,7 @@ SOFTWARE.
 ````
 
 ### HyperPresentation.Windowing
-- Version: 6.2.0
+- Version: 6.2.1
 - Origin: NuGet package
 - Copyright: Copyright (c) Glenn Watson and Contributors
 - Link: https://github.com/glennawatson/HyperPresentation
