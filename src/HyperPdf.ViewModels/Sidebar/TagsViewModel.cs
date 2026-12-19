@@ -1044,20 +1044,11 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Reads the current page's ordered regions on the pool.</summary>
     /// <returns>A signal giving the reading order, or null while it is hidden.</returns>
-    private IObservable<TagReadingOrderPage?> ReadOrder()
-    {
-        if (!ShowReadingOrder || DocumentFeature<ITagEditor>.Get(_owner.TryGetDocument()) is not { } editor)
-        {
-            return Signal.Return<TagReadingOrderPage?>(null);
-        }
-
-        var page = _owner.CurrentPageIndex;
-        return editor.ReadRegions(page)
-            .SubscribeOn(TaskPoolSequencer.Default)
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Select(regions => regions.Length == 0 ? null : new TagReadingOrderPage(page, regions))
-            .Catch<TagReadingOrderPage?, ObjectDisposedException>(static _ => Signal.Return<TagReadingOrderPage?>(null));
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<TagReadingOrderPage?> ReadOrder() =>
+        !ShowReadingOrder || DocumentFeature<ITagEditor>.Get(_owner.TryGetDocument()) is not { } editor
+            ? TagReadingOrders.None
+            : TagReadingOrders.Read(editor, _owner.CurrentPageIndex);
 
     /// <summary>Shows the overlay instructions once when it is turned on.</summary>
     /// <param name="order">The current page's tagged regions, if any.</param>

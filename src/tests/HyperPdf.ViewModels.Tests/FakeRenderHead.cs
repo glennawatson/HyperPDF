@@ -28,7 +28,7 @@ public sealed class FakeRenderHead : IRenderHead
     public string NoticesFolder { get; set; } = Path.Combine(Path.GetTempPath(), "hyperpdf-no-notices");
 
     /// <inheritdoc/>
-    public IRenderSurfaceFactory Surfaces { get; } = new Factory();
+    public IRenderSurfaceFactory Surfaces { get; init; } = new Factory();
 
     /// <inheritdoc/>
     public void InvalidateDisplay() => Interlocked.Increment(ref _invalidateCount);

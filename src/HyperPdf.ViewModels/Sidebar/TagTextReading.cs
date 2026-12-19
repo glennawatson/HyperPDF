@@ -17,6 +17,9 @@ namespace HyperPdf.ViewModels.Sidebar;
 /// <summary>Reads the tags' texts of the pages near the reader while the tags panel shows.</summary>
 internal static class TagTextReading
 {
+    /// <summary>Gives nothing read, which every page turn with the panel closed gives.</summary>
+    private static readonly IObservable<TagTextsFound> NothingRead = Signal.Return(TagTextsFound.None);
+
     /// <summary>Reads texts as the panel opens, the reader moves and the document changes.</summary>
     /// <param name="tab">The tab.</param>
     /// <param name="tags">Gives every tag's row; the tags have been listed by the time each change is followed.</param>
@@ -46,6 +49,11 @@ internal static class TagTextReading
     /// <returns><see langword="true"/> when a tag's text is new or different.</returns>
     internal static bool Keep(TagTextCache cache, TagTextsFound found)
     {
+        if (found.Pages.Length == 0)
+        {
+            return false;
+        }
+
         cache.PagesRead.UnionWith(found.Pages);
         var seen = new HashSet<int>();
         var changed = false;
@@ -78,18 +86,24 @@ internal static class TagTextReading
 
         if (!IsShown(tab) || DocumentFeature<ITagEditor>.Get(tab.TryGetDocument()) is not { } editor)
         {
-            return Signal.Return(TagTextsFound.None);
+            return NothingRead;
         }
 
         var pages = TagRows.PagesToRead(tags(), tab.CurrentPageIndex, cache.PagesRead);
-        return pages.Length == 0
-            ? Signal.Return(TagTextsFound.None)
-            : editor.ReadTexts(pages)
-                .SubscribeOn(TaskPoolSequencer.Default)
-                .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Select(texts => new TagTextsFound(pages, texts))
-                .Catch<TagTextsFound, ObjectDisposedException>(static _ => Signal.Return(TagTextsFound.None));
+        return pages.Length == 0 ? NothingRead : ReadPages(editor, pages);
     }
+
+    /// <summary>Reads the texts of some pages on the pool.</summary>
+    /// <param name="editor">Reads the tags.</param>
+    /// <param name="pages">The pages.</param>
+    /// <returns>A signal giving the texts once.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static IObservable<TagTextsFound> ReadPages(ITagEditor editor, int[] pages) =>
+        editor.ReadTexts(pages)
+            .SubscribeOn(TaskPoolSequencer.Default)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Select(texts => new TagTextsFound(pages, texts))
+            .Catch<TagTextsFound, ObjectDisposedException>(static _ => NothingRead);
 
     /// <summary>Gets whether the tags panel shows.</summary>
     /// <param name="tab">The tab.</param>

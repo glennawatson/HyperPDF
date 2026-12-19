@@ -1,5 +1,90 @@
 [
   {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Binding.CommandLink.Run",
+    "reason": "Pressing a button runs its ReactiveCommand, and ReactiveUI makes the execution and the work it schedules for each run. It is made once for each press, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Viewing.SelectionKeyMixins.RunForKey",
+    "reason": "A command run for a key or for the end of a tool is a ReactiveCommand followed until it ends, so a failure is reported. ReactiveUI makes the execution and its observers once for each run."
+  },
+  {
+    "type": "System.Collections.Generic.LinkedListNode",
+    "frame": "HyperPresentation.Controls.Sheets.TileCache.Add",
+    "reason": "The cache keeps its tiles in the order they were used with one node for each tile, made once when the tile is rendered."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Shapes.SurfaceTable",
+    "reason": "The icons and shapes a bar draws are copied to the render backend once when the bar is shown, and let go once when it is hidden."
+  },
+  {
+    "type": "ReactiveUI.ReactivePropertyChangedEventArgs",
+    "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.set_Destination",
+    "reason": "ReactiveUI tells its followers of a changed property with a new object for each change. The destination changes once for each jump to another page."
+  },
+  {
+    "type": "ReactiveUI.ReactivePropertyChangedEventArgs",
+    "frame": "HyperPdf.ViewModels.Markup.AnnotationsViewModel.set_",
+    "reason": "ReactiveUI tells its followers of a changed property with a new object for each change. These change once when a marking tool is chosen."
+  },
+  {
+    "type": "ReactiveUI.ReactivePropertyChangedEventArgs",
+    "frame": "HyperPdf.ViewModels.Finding.TabFinderViewModel.set_",
+    "reason": "ReactiveUI tells its followers of a changed property with a new object for each change, here once for each letter typed in the finder."
+  },
+  {
+    "type": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel[]",
+    "frame": "HyperPdf.ViewModels.Finding.TabFinderViewModel.Find",
+    "reason": "The array is the list of documents found, which the finder's list shows until the next letter, so it is made at its exact length once for each letter typed."
+  },
+  {
+    "type": "HyperPdf.ViewModels.Markup.SpellingCheck",
+    "frame": "HyperPdf.ViewModels.Markup.SpellingChecks.Of",
+    "reason": "The check is kept until the next letter to tell whether the same word is still misspelled, so one is made for each letter typed. The words found and their corrections are shared with the check before."
+  },
+  {
+    "type": "HyperPdf.ViewModels.Dialogs.MenuEntry[]",
+    "frame": "HyperPdf.ViewModels.Dialogs.TabContextMenus.ForTab",
+    "reason": "The array is the menu shown for one right click on a tab, made at its exact length and kept while the menu is open."
+  },
+  {
+    "type": "InnerWitness",
+    "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.set_CurrentPageIndex",
+    "reason": "The tags panel follows the page shown through SwitchMap, which makes one witness for the answer to each page turn. With the panel closed the answer itself is shared."
+  },
+  {
+    "type": "ReactiveUI.Primitives.Advanced.ImmediateReturnSignal`1[ReactiveUI.Primitives.RxVoid]",
+    "frame": "HyperPresentation.Controls.Sheets.ISheetSource.Prepare",
+    "reason": "A source whose page needs no reading ahead says so with one signal for each page prepared on a render thread."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Icons.Icon",
+    "reason": "Showing a task's bar opens the icons it draws and publishes a new set for the painter to read without a lock. It happens once when a bar is shown, never while drawing a still window."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Sheets.RenderScheduler.PreparedAtOnce",
+    "reason": "A page's content is read ahead once before its first tile, on a render thread, and the wait for it ends early when the page leaves the screen."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Sheets.CancellationExtensions.ThrowWhenCancelled",
+    "reason": "The wait for a page's content ends early when the page leaves the screen. One is made for each page prepared on a render thread."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Rendering.Cpu.CpuPixelSurface.EndLease",
+    "reason": "The runtime's shared array pool makes its per-thread store the first time a render thread returns a tile's pixels."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Render.Managed.Raster.",
+    "reason": "The managed rasteriser's buffers and glyph cache grow to the size the page needs and are then kept and used again."
+  },
+  {
     "type": "HyperPdf.ViewModels.Dialogs.MenuEntry[]",
     "frame": "HyperPdf.ViewModels.Dialogs.PointMenus.Runnable",
     "reason": "The array is the menu handed to the page view for one right click, sized once from the entries built for that click, and kept by the view while the menu is open."
@@ -5275,16 +5360,6 @@
     "reason": "The pattern colour that selects the gradient's pattern for filling. One for each object filled, kept by the colour state while the object is written."
   },
   {
-    "type": "System.Collections.Specialized.NotifyCollectionChangedEventArgs",
-    "frame": "HyperPdf.Benchmarks.TabListChangeBenchmarks.MoveOneTabAmongHundreds()",
-    "reason": "The benchmark moves a tab in the list of tabs, and the runtime's ObservableCollection makes this object to announce the move. It is the change being measured, made by the collection and not by the code that follows it, so only a different collection type could remove it."
-  },
-  {
-    "type": "System.Collections.Specialized.SingleItemReadOnlyList",
-    "frame": "HyperPdf.Benchmarks.TabListChangeBenchmarks.MoveOneTabAmongHundreds()",
-    "reason": "The runtime's ObservableCollection wraps the moved tab in this list inside the event it raises for the move. It belongs to the change being measured, made by the collection and not by the code that follows it."
-  },
-  {
     "type": "",
     "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.set_IsSelected(",
     "reason": "Selecting a tab raises its IsSelected property, and the tab's own WhenChanged(IsSelected).DistinctUntilChanged().SwitchMap chain starts the work a selected tab does and ends the work of the tab left. This object is part of that ReactiveUI.Primitives chain and lives while the tab is selected."
@@ -5313,11 +5388,6 @@
     "type": "",
     "frame": "HyperPdf.ViewModels.MainViewModel.set_SelectedTab(",
     "reason": "Selecting a tab raises the main view model's SelectedTab property, and its WhenChanged(SelectedTab) chains (the window title's SwitchMap, the selection bookkeeping and the control changes) move to the new tab. This object is part of those ReactiveUI.Primitives chains and lives until another tab is selected."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.ViewModels.Viewing.WindowControlMixins.get_ControlChanges(",
-    "reason": "The window follows the controls signal the tab keeps connected. Each follower is given one value at once for the tab as it is, which StartWith adds over the kept signal. This object is that ReactiveUI.Primitives wrapper, made once for each time the tab is shown; the many property subscriptions behind it are made once for the tab and kept."
   },
   {
     "type": "",
@@ -5416,16 +5486,6 @@
   },
   {
     "type": "",
-    "frame": "HyperPdf.ViewModels.Viewing.WindowControlMixins.get_ToolChanges(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "The first time a tab is shown it makes the signal of its control changes: a Merge of WhenChanged over what the tool bar, the marking bar and the side panel show, kept connected by the tab. This object is part of that ReactiveUI.Primitives chain, made once for the tab and reused each time it is shown again."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.ViewModels.Viewing.WindowControlMixins.get_NewControlChanges(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "The first time a tab is shown it makes the signal of its control changes: a Merge of WhenChanged over what the tool bar, the marking bar and the side panel show, kept connected by the tab. This object is part of that ReactiveUI.Primitives chain, made once for the tab and reused each time it is shown again."
-  },
-  {
-    "type": "",
     "frame": "HyperPdf.ViewModels.Sidebar.LayersViewModel..ctor(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
     "reason": "Opening a document makes the view models of the side panel lists the tab reads to show the document: layers, attachments and media. The constructor makes the list's ReactiveCommands and WhenChanged chains. This object is that state or part of one of those ReactiveUI.Primitives chains, made once for each tab opened and kept until the tab closes."
   },
@@ -5521,11 +5581,6 @@
   },
   {
     "type": "",
-    "frame": "HyperPdf.ViewModels.Viewing.TabNameWatch.Follow(class System.Collections.IList)",
-    "reason": "Opening a document adds a tab, and the tab strip follows the name of every tab: TabNameWatch subscribes to the new tab's Title. This object is part of that ReactiveUI.Primitives chain, made once for each tab opened."
-  },
-  {
-    "type": "",
     "frame": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel.get_MadeParts()",
     "reason": "The tab keeps one ReplaySignal of the parts it makes on first use, so a window can answer a part's questions from when the part exists. It is made once for each tab."
   },
@@ -5573,11 +5628,6 @@
     "type": "RuntimeAsyncTask`1[HyperPdf.Core.Documents.IDocument]",
     "frame": "HyperPdf.Engine.HyperPdfEngine+<>c__DisplayClass19_0.<Load>b__0(value class System.Threading.CancellationToken)",
     "reason": "Opening a document opens it in the engine: the file is read with asynchronous I/O and wrapped in the document the viewer uses. This object is that document, its state or the continuation of that asynchronous open, made once for each document opened."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.ViewModels.Viewing.WindowControlMixins+<>c.<get_ControlChanges>b__4_0(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "The first time a tab is shown it makes the signal of its control changes: a Merge of WhenChanged over what the tool bar, the marking bar and the side panel show, kept connected by the tab. This object is part of that ReactiveUI.Primitives chain, made once for the tab and reused each time it is shown again."
   },
   {
     "type": "System.Collections.Generic.List`1[HyperPdf.Core.Annotations.AnnotationChange]",
@@ -5698,11 +5748,6 @@
     "type": "System.Func`2[HyperPdf.Core.Documents.IDocument,HyperPdf.Core.Documents.IDocument]",
     "frame": "HyperPdf.Core.Documents.DocumentSource.LoadCold(class HyperPdf.Core.Documents.IDocumentEngine,class ReactiveUI.Primitives.Concurrency.ISequencer)",
     "reason": "Opening a document makes its source and loads it through the document pool: one ReactiveUI.Primitives chain that opens the file off the window thread and hands the document back on it. This object is the source, the pool's entry or part of that chain, made once for each document opened."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.ViewModels.Viewing.WindowControlMixins.get_PanelListChanges(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel)",
-    "reason": "The first time a tab is shown it makes the signal of its control changes: a Merge of WhenChanged over what the tool bar, the marking bar and the side panel show, kept connected by the tab. This object is part of that ReactiveUI.Primitives chain, made once for the tab and reused each time it is shown again."
   },
   {
     "type": "System.Text.StringBuilder",
@@ -5880,19 +5925,9 @@
     "reason": "Opening a document reads the text of its first page to find web links for the reader. This object is the page's text, its styles or the parser's scratch, made once for each page whose links are read."
   },
   {
-    "type": "",
-    "frame": "HyperPdf.ViewModels.Viewing.WindowControlMixins+<>c.<get_ToolChanges>b__6_4(class HyperPdf.ViewModels.Preferences.TextRecognitionViewModel)",
-    "reason": "The first time a tab is shown it makes the signal of its control changes: a Merge of WhenChanged over what the tool bar, the marking bar and the side panel show, kept connected by the tab. This object is part of that ReactiveUI.Primitives chain, made once for the tab and reused each time it is shown again."
-  },
-  {
     "type": "<>c__DisplayClass0_0`1[ReactiveUI.Primitives.RxVoid]",
     "frame": "HyperPresentation.Core.Reactive.LazySequence+<>c__0`1[ReactiveUI.Primitives.RxVoid].<Concat>b__0_0(class System.Collections.Generic.IEnumerator`1<class System.IObservable`1<!0>>)",
     "reason": "Opening a document prepares the pages beside the one shown, one after another: LazySequence.Concat subscribes to each page's preparation in turn. This object is part of that ReactiveUI.Primitives chain, made once for each page the reader settles on."
-  },
-  {
-    "type": "",
-    "frame": "HyperPdf.ViewModels.Viewing.WindowControlMixins.PanelList(class HyperPdf.ViewModels.Viewing.DocumentTabViewModel,value class HyperPdf.ViewModels.Sidebar.SidebarMode)",
-    "reason": "The first time a tab is shown it makes the signal of its control changes: a Merge of WhenChanged over what the tool bar, the marking bar and the side panel show, kept connected by the tab. This object is part of that ReactiveUI.Primitives chain, made once for the tab and reused each time it is shown again."
   },
   {
     "type": "",

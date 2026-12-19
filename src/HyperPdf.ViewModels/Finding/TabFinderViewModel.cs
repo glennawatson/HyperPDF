@@ -24,6 +24,9 @@ public sealed partial class TabFinderViewModel : ReactiveObject, IDisposable
     /// <summary>What the finder matches of each tab.</summary>
     private readonly TabSummary[] _summaries;
 
+    /// <summary>The places of the tabs that match, kept so each letter typed uses the same room.</summary>
+    private readonly int[] _matches;
+
     /// <summary>Follows what is typed.</summary>
     private readonly IDisposable _typing;
 
@@ -35,6 +38,7 @@ public sealed partial class TabFinderViewModel : ReactiveObject, IDisposable
         ArgumentNullException.ThrowIfNull(tabs);
         _tabs = [.. tabs];
         _summaries = Array.ConvertAll(_tabs, static tab => new TabSummary(tab.FileName, tab.Title, tab.Folder));
+        _matches = new int[_tabs.Length];
         Found = _tabs;
         Selected = shown;
         Answered = Signal.Merge(GoCommand, CancelCommand);
@@ -70,12 +74,11 @@ public sealed partial class TabFinderViewModel : ReactiveObject, IDisposable
     /// <param name="query">The words.</param>
     private void Find(string query)
     {
-        var matches = new int[_tabs.Length];
-        var count = TabFilter.Filter(query, _summaries, matches);
+        var count = TabFilter.Filter(query, _summaries, _matches);
         var found = new DocumentTabViewModel[count];
         for (var i = 0; i < count; i++)
         {
-            found[i] = _tabs[matches[i]];
+            found[i] = _tabs[_matches[i]];
         }
 
         Found = found;

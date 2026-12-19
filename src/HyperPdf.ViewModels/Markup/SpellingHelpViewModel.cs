@@ -23,6 +23,9 @@ public sealed partial class SpellingHelpViewModel : ReactiveObject, IDisposable
     /// <summary>The watch on the text.</summary>
     private readonly IDisposable _watch;
 
+    /// <summary>The misspelled words of the check under way, kept so each letter typed uses the same list.</summary>
+    private readonly List<TextRange> _found = [];
+
     /// <summary>The latest check.</summary>
     private SpellingCheck _check = SpellingCheck.None;
 
@@ -60,8 +63,8 @@ public sealed partial class SpellingHelpViewModel : ReactiveObject, IDisposable
     private void Check(string text)
     {
         var before = _check;
-        _check = SpellingChecks.Of(_forms, text, before);
-        if (!_check.Misspelled.AsSpan().SequenceEqual(before.Misspelled))
+        _check = SpellingChecks.Of(_forms, text, before, _found);
+        if (!ReferenceEquals(_check.Misspelled, before.Misspelled))
         {
             Misspelled = _check.Misspelled;
         }

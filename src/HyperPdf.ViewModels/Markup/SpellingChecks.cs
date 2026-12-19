@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.InteropServices;
 using HyperPdf.Core.Reading;
 
 namespace HyperPdf.ViewModels.Markup;
@@ -16,15 +17,16 @@ internal static class SpellingChecks
     /// <param name="forms">The form of the tab, which knows the spell checker and the words kept.</param>
     /// <param name="text">The text.</param>
     /// <param name="before">The check of the text as it was before, whose corrections are used again while the same word is misspelled.</param>
+    /// <param name="found">Filled with the misspelled words. The caller keeps the list, so a letter typed makes no new one.</param>
     /// <returns>What was found.</returns>
-    internal static SpellingCheck Of(FormsViewModel forms, string text, SpellingCheck before)
+    internal static SpellingCheck Of(FormsViewModel forms, string text, SpellingCheck before, List<TextRange> found)
     {
         if (text.Length == 0 || !forms.ChecksSpelling)
         {
             return SpellingCheck.None;
         }
 
-        var found = new List<TextRange>();
+        found.Clear();
         forms.FindMisspelled(text, found);
         if (found.Count == 0)
         {
@@ -32,7 +34,7 @@ internal static class SpellingChecks
         }
 
         var word = found[^1];
-        return new(text, word, Suggestions(forms, text, word, before), [.. found]);
+        return new(text, word, Suggestions(forms, text, word, before), CollectionsMarshal.AsSpan(found).SequenceEqual(before.Misspelled) ? before.Misspelled : [.. found]);
     }
 
     /// <summary>Makes the text a fix leaves.</summary>

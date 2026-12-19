@@ -2,8 +2,6 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
-    <!-- BenchmarkDotNet needs Microsoft.CodeAnalysis.CSharp 5.6.0 or newer, and the central entry holds Roslyn at 5.0.0 for the source generators. -->
-    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
     <Description>Allocation and throughput benchmarks for HyperPDF.</Description>
     <UsesRecognitionData>true</UsesRecognitionData>
   </PropertyGroup>
