@@ -32,7 +32,7 @@
 
   <PropertyGroup>
     <HyperPresentationVersion>6.2.1</HyperPresentationVersion>
-    <HyperPdfLibraryVersion>6.3.0</HyperPdfLibraryVersion>
+    <HyperPdfLibraryVersion>6.3.1</HyperPdfLibraryVersion>
   </PropertyGroup>
 
   <ItemGroup Label="HyperPresentation">
