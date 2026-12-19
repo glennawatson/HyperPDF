@@ -8,8 +8,8 @@ using HyperCodecs.Platform.Audio;
 namespace HyperPdf.Core.Platform;
 
 /// <summary>
-/// Everything HyperPDF asks of the desktop it runs on: its colours, file manager, recent documents, printing and
-/// the single running window. KDE Plasma is the first implementation; other desktops add their own.
+/// Everything HyperPDF asks of the desktop it runs on: its colours, file manager, recent documents and printing.
+/// KDE Plasma is the first implementation; other desktops add their own.
 /// </summary>
 public interface IDesktopPlatform
 {
@@ -36,17 +36,4 @@ public interface IDesktopPlatform
     /// <param name="track">The picture track.</param>
     /// <returns>The decoder, or <see langword="null"/> when none can decode the track; dispose it when done.</returns>
     VideoDecoder? CreateVideoDecoder(MediaTrack track) => VideoDecoders.Create(track);
-
-    /// <summary>Gets the window activation token the launcher handed this process, if any.</summary>
-    /// <returns>The token.</returns>
-    string? GetLaunchActivationToken();
-
-    /// <summary>Asks an already running instance to open documents.</summary>
-    /// <param name="request">The documents and activation token.</param>
-    /// <returns>A cold signal giving <see langword="true"/> once when a running instance took the request, so this process can exit.</returns>
-    IObservable<bool> TryForward(OpenRequest request);
-
-    /// <summary>Claims the single running window for this process.</summary>
-    /// <returns>A cold signal giving the claim once, or <see langword="null"/> when the desktop has no such mechanism or another process holds it.</returns>
-    IObservable<ISingleInstance?> TryClaimSingleInstance();
 }

@@ -20,6 +20,11 @@ public static class PlatformDesktop
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IDesktopPlatform Create() => new Linux.KdePlatform();
 
+    /// <summary>Gets what lets a running window come to the front when this launch hands it its files.</summary>
+    /// <returns>The token the launcher gave this launch, or empty.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string TakeForegroundRight() => Environment.GetEnvironmentVariable("XDG_ACTIVATION_TOKEN") ?? string.Empty;
+
     /// <summary>Creates the spell checker for a language from the system's word lists and the reader's own.</summary>
     /// <param name="culture">The reader's language.</param>
     /// <param name="ownWordLists">The folder of the reader's own word lists.</param>

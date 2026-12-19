@@ -16,8 +16,8 @@ using ReactiveUI.Primitives.Signals;
 namespace HyperPdf.Desktop;
 
 /// <summary>
-/// Keeps one viewer running for each user. A second launch with files hands the files to the first and ends, so the files open as tabs
-/// of the window that is already there. A pipe the operating system names for the user carries them, on every system.
+/// Keeps one viewer running for each user. A second launch hands its files to the first and ends, so the files open as tabs of the window
+/// that is already there, which comes to the front. A pipe the operating system names for the user carries them, on every system.
 /// </summary>
 [DebuggerDisplay("SingleInstance: {_name}")]
 public sealed class SingleInstance : IDisposable
@@ -37,8 +37,8 @@ public sealed class SingleInstance : IDisposable
     /// <summary>The pipe's name.</summary>
     private readonly string _name;
 
-    /// <summary>Carries each file a second launch handed over.</summary>
-    private readonly Signal<string> _requests = new();
+    /// <summary>Carries what each second launch handed over.</summary>
+    private readonly Signal<LaunchRequest> _requests = new();
 
     /// <summary>The wait for second launches, which runs until the viewer ends, or <see langword="null"/> for a new window, which leaves them to the first.</summary>
     private readonly IDisposable? _listening;
@@ -58,8 +58,8 @@ public sealed class SingleInstance : IDisposable
     /// <summary>Gets the option that starts another window of the viewer already running, which keeps its files instead of handing them over.</summary>
     public static string NewWindowOption => "--new-window";
 
-    /// <summary>Gets the files that second launches handed over, one value for each file.</summary>
-    public IObservable<string> Requests => _requests;
+    /// <summary>Gets what each second launch handed over: its files, or none when it only asks for the window.</summary>
+    public IObservable<LaunchRequest> Requests => _requests;
 
     /// <summary>Gets the files or addresses this launch opens, without the new window option.</summary>
     public string[] Paths { get; }
@@ -69,9 +69,10 @@ public sealed class SingleInstance : IDisposable
 
     /// <summary>Hands the files to the viewer that is already running, or becomes the viewer that runs.</summary>
     /// <param name="paths">The files or addresses named on the command line.</param>
+    /// <param name="takeForegroundRight">Gets the token that lets the running window come to the front.</param>
     /// <returns>The running viewer's pipe when this launch is the first, or <see langword="null"/> when the files went to the first and this launch should end.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static SingleInstance? Start(ReadOnlySpan<string> paths) => Start(paths, NameFor(Environment.UserName));
+    public static SingleInstance? Start(ReadOnlySpan<string> paths, Func<string> takeForegroundRight) => Start(paths, takeForegroundRight, NameFor(Environment.UserName));
 
     /// <inheritdoc/>
     public void Dispose()
@@ -89,29 +90,35 @@ public sealed class SingleInstance : IDisposable
 
     /// <summary>Hands the files to the viewer listening on a pipe, or becomes the viewer that listens on it.</summary>
     /// <param name="paths">The files or addresses named on the command line.</param>
+    /// <param name="takeForegroundRight">Gets the token that lets the running window come to the front.</param>
     /// <param name="name">The pipe's name.</param>
     /// <returns>The viewer's pipe when this launch is the first, or <see langword="null"/> when the files went to the first.</returns>
-    internal static SingleInstance? Start(ReadOnlySpan<string> paths, string name)
+    internal static SingleInstance? Start(ReadOnlySpan<string> paths, Func<string> takeForegroundRight, string name)
     {
+        ArgumentNullException.ThrowIfNull(takeForegroundRight);
         if (!paths.IsEmpty && paths[0] == NewWindowOption)
         {
             return new(name, paths[1..].ToArray(), true);
         }
 
-        return !paths.IsEmpty && Forward(name, paths) ? null : new(name, paths.ToArray(), false);
+        return Forward(name, paths, takeForegroundRight) ? null : new(name, paths.ToArray(), false);
     }
 
-    /// <summary>Writes the files to the running viewer, one on each line.</summary>
+    /// <summary>Writes the token and the files to the running viewer, one on each line.</summary>
     /// <param name="name">The pipe's name.</param>
     /// <param name="paths">The files or addresses.</param>
+    /// <param name="takeForegroundRight">Gets the token that lets the running window come to the front.</param>
     /// <returns><see langword="true"/> when a viewer was running and took them.</returns>
-    private static bool Forward(string name, ReadOnlySpan<string> paths)
+    private static bool Forward(string name, ReadOnlySpan<string> paths, Func<string> takeForegroundRight)
     {
         try
         {
             using var client = new NamedPipeClientStream(".", name, PipeDirection.Out, PipeOptions.CurrentUserOnly);
-            client.Connect(ConnectMilliseconds);
+
+            // With no files most launches are the first, so it looks once and does not hold the window up.
+            client.Connect(paths.IsEmpty ? 0 : ConnectMilliseconds);
             using var writer = new StreamWriter(client, Encoding.UTF8);
+            writer.WriteLine(takeForegroundRight());
             for (var i = 0; i < paths.Length; i++)
             {
                 // A relative name means a place in this launch's folder, which the running viewer does not share.
@@ -128,22 +135,23 @@ public sealed class SingleInstance : IDisposable
         }
     }
 
-    /// <summary>Waits for a launch to connect and reads the files it writes.</summary>
+    /// <summary>Waits for a launch to connect and reads what it writes.</summary>
     /// <param name="server">The pipe.</param>
-    /// <param name="token">Ends the wait, which closes the pipe so the blocked call ends.</param>
-    /// <returns>The files, one for each line.</returns>
-    private static List<string> ReadFiles(NamedPipeServerStream server, CancellationToken token)
+    /// <param name="ended">Ends the wait, which closes the pipe so the blocked call ends.</param>
+    /// <returns>The token and the files.</returns>
+    private static LaunchRequest ReadRequest(NamedPipeServerStream server, CancellationToken ended)
     {
-        using var stop = token.UnsafeRegister(static state => ((NamedPipeServerStream)Required.Value(state)).Dispose(), server);
+        using var stop = ended.UnsafeRegister(static state => ((NamedPipeServerStream)Required.Value(state)).Dispose(), server);
         server.WaitForConnection();
         using var reader = new StreamReader(server, Encoding.UTF8);
+        var token = reader.ReadLine() ?? string.Empty;
         var files = new List<string>();
         while (reader.ReadLine() is { Length: > 0 } line)
         {
             files.Add(line);
         }
 
-        return files;
+        return new(token, files);
     }
 
     /// <summary>Takes the files of each second launch; the repeat ends when the subscription is disposed with the viewer.</summary>
@@ -163,24 +171,14 @@ public sealed class SingleInstance : IDisposable
                 return Signal.Empty<RxVoid>();
             });
 
-    /// <summary>Waits for one second launch and passes on the files it handed over.</summary>
+    /// <summary>Waits for one second launch and passes on what it handed over.</summary>
     /// <returns>A cold signal that ends once the launch has been served.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> AcceptOne() =>
         // Waiting for a launch blocks, so it gets a thread of its own, which unsubscribing ends.
         Signal.Using(
             () => new NamedPipeServerStream(_name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly),
-            server => DedicatedThread.Run("HyperPdf single instance", token => ReadFiles(server, token))
-                .Do(PassOn)
+            server => DedicatedThread.Run("HyperPdf single instance", ended => ReadRequest(server, ended))
+                .Do(_requests.OnNext)
                 .Select(static _ => RxVoid.Default));
-
-    /// <summary>Hands each file to the listeners of <see cref="Requests"/>.</summary>
-    /// <param name="files">The files read.</param>
-    private void PassOn(List<string> files)
-    {
-        foreach (var file in files)
-        {
-            _requests.OnNext(file);
-        }
-    }
 }

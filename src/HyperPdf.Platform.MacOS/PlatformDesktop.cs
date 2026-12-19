@@ -20,6 +20,11 @@ public static class PlatformDesktop
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IDesktopPlatform Create() => new MacOS.MacPlatform();
 
+    /// <summary>Gets what lets a running window come to the front when this launch hands it its files. macOS needs nothing.</summary>
+    /// <returns>Empty.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string TakeForegroundRight() => string.Empty;
+
     /// <summary>Creates the Mac's own spell checker, or one from word lists when it has no dictionary.</summary>
     /// <param name="culture">The reader's language.</param>
     /// <param name="ownWordLists">The folder of the reader's own word lists.</param>

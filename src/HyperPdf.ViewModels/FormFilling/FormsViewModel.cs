@@ -364,6 +364,11 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
 
         var next = FindNeighbour(current, backwards);
         Focus(next);
+        if (next is not null)
+        {
+            _owner.Surface.Follow(next.PageIndex, next.Bounds);
+        }
+
         return next;
     }
 

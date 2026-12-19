@@ -9,6 +9,7 @@ using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels.Viewing;
+using HyperPresentation.Controls.Sheets;
 using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
@@ -160,7 +161,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     public partial PageRect ResizeBounds { get; internal set; }
 
     /// <summary>Gets a value indicating whether a handle is being dragged.</summary>
-    public bool IsResizing => ResizeHandle != PageObjectHandle.None;
+    public bool IsResizing => ResizeGrip != SheetGrip.None;
 
     /// <summary>Gets the spelling of the text being retyped, made when the editor first shows it.</summary>
     public SpellingHelpViewModel Spelling => _spelling ??= new(Owner.Forms, this.WhenChanged(static x => x.EditingText), text => EditingText = text);
@@ -183,8 +184,8 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <summary>Gets or sets the paragraph being retyped, or <see langword="null"/> when a single line is.</summary>
     internal ParagraphRetype? Paragraph { get; set; }
 
-    /// <summary>Gets or sets the handle being dragged, or <see cref="PageObjectHandle.None"/>.</summary>
-    internal PageObjectHandle ResizeHandle { get; set; }
+    /// <summary>Gets or sets the grip being dragged, or none.</summary>
+    internal SheetGrip ResizeGrip { get; set; }
 
     /// <summary>Gets or sets the box of the picked object when the resize began.</summary>
     internal PageRect ResizeFrom { get; set; }

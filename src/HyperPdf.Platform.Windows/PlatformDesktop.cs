@@ -16,10 +16,23 @@ namespace HyperPdf.Platform;
 /// </summary>
 public static class PlatformDesktop
 {
+    /// <summary>Lets any process take the foreground (ASFW_ANY).</summary>
+    private const uint AnyProcess = uint.MaxValue;
+
     /// <summary>Creates the desktop integration.</summary>
     /// <returns>The Windows integration.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IDesktopPlatform Create() => new Windows.WindowsPlatform(new HyperPdfEngine());
+
+    /// <summary>
+    /// Lets a running window come to the front when this launch hands it its files. Only the launch that has the foreground may allow it.
+    /// </summary>
+    /// <returns>Empty, as Windows has no token to pass on.</returns>
+    public static string TakeForegroundRight()
+    {
+        _ = Windows.NativeMethods.AllowSetForegroundWindow(AnyProcess);
+        return string.Empty;
+    }
 
     /// <summary>Creates Windows' own spell checker, or one from word lists when it has no dictionary.</summary>
     /// <param name="culture">The reader's language.</param>

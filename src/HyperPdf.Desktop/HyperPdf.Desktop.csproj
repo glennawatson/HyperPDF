@@ -9,6 +9,7 @@
     <ProjectReference Include="..\HyperPdf.Core\HyperPdf.Core.csproj" />
     <ProjectReference Include="..\HyperPdf.Ocr\HyperPdf.Ocr.csproj" />
     <ProjectReference Include="..\HyperPdf.ViewModels\HyperPdf.ViewModels.csproj" />
+    <PackageReference Include="HyperPresentation.App" />
     <PackageReference Include="HyperPresentation.Controls" />
     <!-- Bakes the layouts' icons for every end point that shares them. -->
     <PackageReference Include="HyperPresentation.Icons.Baking" />

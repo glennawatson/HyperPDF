@@ -15,12 +15,6 @@ namespace HyperPdf.Desktop;
 /// <summary>The viewer's app class: how its main window opens.</summary>
 internal sealed partial class HyperPdfApp
 {
-    /// <summary>The window's width the first time it opens.</summary>
-    private const int FirstWidth = 1200;
-
-    /// <summary>The window's height the first time it opens.</summary>
-    private const int FirstHeight = 800;
-
     /// <summary>The session the window shows, which the caller owns.</summary>
     private readonly DesktopSession _session;
 
@@ -28,7 +22,7 @@ internal sealed partial class HyperPdfApp
     /// <param name="session">The session the window shows.</param>
     internal HyperPdfApp(DesktopSession session) => _session = session;
 
-    /// <summary>Opens the main window with the renderer chosen in the viewer's settings.</summary>
+    /// <summary>Opens the main window with the renderer chosen in the viewer's settings, as large as it was left.</summary>
     /// <returns>The window, which the caller owns.</returns>
     /// <remarks>
     /// The generated Open takes its renderer from the ChoosingRenderer hook, which the analyzers do not let this file implement,
@@ -36,11 +30,18 @@ internal sealed partial class HyperPdfApp
     /// </remarks>
     internal UiWindow OpenWithChosenRenderer()
     {
-        var options = new UiWindowOptions(Name, FirstWidth, FirstHeight) { Media = PlatformHost.CreateMedia(), KeyBindings = _session.Keys };
-        var preference = RenderBackendSettings.ToPreference(new SettingsStore().Load().RenderBackend);
+        var settings = new SettingsStore().Load();
+        var options = new UiWindowOptions(Name, (int)settings.WindowWidth, (int)settings.WindowHeight) { Media = PlatformHost.CreateMedia(), KeyBindings = _session.Keys };
+        var preference = RenderBackendSettings.ToPreference(settings.RenderBackend);
 
         // PlatformHost is the one of the platform project this head references.
-        return UiApp.Attach(PlatformHost.OpenWindow(Id, preference, options.Logger), CreateContent(), options);
+        var window = UiApp.Attach(PlatformHost.OpenWindow(Id, preference, options.Logger), CreateContent(), options);
+        if (settings.WindowMaximized)
+        {
+            window.Platform.SetMaximized(true);
+        }
+
+        return window;
     }
 
     /// <summary>Gets the window's content.</summary>

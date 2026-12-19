@@ -255,7 +255,7 @@ internal static class PageObjectGroupMixins
             for (var i = 0; i < picks.Length; i++)
             {
                 changes[i] = new(picks[i].Object.Index, change);
-                expected[i] = PageObjectHandles.Carry(picks[i].Object.Bounds, change);
+                expected[i] = PageObjectBoxes.Carry(picks[i].Object.Bounds, change);
             }
 
             editing.Track(editing.EditGroup(picks, expected, () => Required.Value(editing.Editor).TransformMany(picks[0].Page, changes), done));

@@ -5,8 +5,6 @@
 using System.Runtime.CompilerServices;
 using HyperPdf.Core;
 using HyperPdf.Core.Documents;
-using HyperPdf.Core.Geometry;
-using HyperPdf.ViewModels.Dialogs;
 using HyperPdf.ViewModels.Markup;
 using HyperPdf.ViewModels.Reading;
 using HyperPresentation.Controls.Sheets;
@@ -24,36 +22,19 @@ internal static class PageToolMixins
     extension(DocumentTabViewModel tab)
     {
         /// <summary>
-        /// Acts on a click on a page: an annotation tool places what it makes or adds a polygon corner there, and otherwise the link
-        /// under the click is followed, if there is one.
+        /// Acts on a click on a page for the task and the tool in hand, and otherwise picks the comment, fills in the field, follows
+        /// the link or chooses the text under it.
         /// </summary>
         /// <param name="point">The point clicked, in page units from the page's top left corner.</param>
-        internal void PressPage(SheetPoint point)
+        internal void PressPage(in SheetPoint point)
         {
-            // A click lets go of selected text, as in any reader.
-            if (tab.Selection.Anchor.Page >= 0)
-            {
-                tab.Selection.Clear();
-                tab.RefreshPageMarks();
-            }
-
-            if (tab.AnnotationsInUse is { } annotations && PageDrawing.Click(annotations, tab.Drawing, point))
-            {
-                tab.RefreshPageMarks();
-                return;
-            }
-
-            if (PageDrawing.Pick(tab, point, tab.PickScratch))
+            if (tab.TryGetDocument() is not { IsDisposed: false } document)
             {
                 return;
             }
 
-            if (!point.IsOnSheet || tab.TryGetDocument() is not { IsDisposed: false } document || point.Sheet >= document.PageCount)
-            {
-                return;
-            }
-
-            tab.ClickFieldOrLink(document, point);
+            PageClicks.Click(tab, document, point);
+            tab.RefreshPageMarks();
         }
 
         /// <summary>
@@ -70,19 +51,21 @@ internal static class PageToolMixins
                 return DoneSignal.Instance;
             }
 
-            if (tab.AnnotationsInUse is not { } annotations)
+            var isFirst = tab.Drawing.IsFirst(span);
+            if (PageDrags.Task(tab, span, isFirst))
             {
-                return tab.ChooseWithPageTool(document, span);
+                tab.RefreshPageMarks();
+                return DoneSignal.Instance;
             }
 
-            if (annotations.Tool != AnnotationTool.Select)
+            if (tab.AnnotationsInUse is { } annotations && annotations.Tool != AnnotationTool.Select)
             {
                 var drawn = PageDrawing.Drag(annotations, tab.Drawing, tab.Selection, document, span);
                 tab.RefreshPageMarks();
                 return drawn;
             }
 
-            if (PageDrawing.Move(annotations, tab.Drawing, span))
+            if (tab.PageTools.PageTool == PageTool.SelectText && CommentDrags.Follow(tab, document, span, isFirst))
             {
                 tab.RefreshPageMarks();
                 return DoneSignal.Instance;
@@ -128,23 +111,6 @@ internal static class PageToolMixins
 
             tab.SidebarMode = SidebarMode.Thumbnails;
             tab.SidebarVisible = true;
-        }
-
-        /// <summary>Acts on a click on a plain place on a page: a form field is filled in, otherwise a link is followed.</summary>
-        /// <param name="document">The document.</param>
-        /// <param name="point">The point clicked.</param>
-        private void ClickFieldOrLink(IDocument document, SheetPoint point)
-        {
-            var at = new PagePoint((float)point.X, (float)point.Y);
-            if (tab.Forms.HitTest(point.Sheet, at) is { } field && tab.Forms.Activate(field))
-            {
-                return;
-            }
-
-            if (PointMenus.LinkAt(document, point.Sheet, at) is { } link)
-            {
-                tab.Navigate(link.Target);
-            }
         }
 
         /// <summary>Acts on a drag for the page tool chosen, when no annotation tool is.</summary>

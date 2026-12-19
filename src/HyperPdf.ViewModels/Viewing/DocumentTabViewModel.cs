@@ -28,7 +28,6 @@ using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
-using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
 using MenuEntry = HyperPdf.ViewModels.Dialogs.MenuEntry;
@@ -116,6 +115,9 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>The existing Attachments state, created on first use.</summary>
     private AttachmentsViewModel? _attachments;
+
+    /// <summary>What the page view shows and does besides the pages, made when a view first shows them.</summary>
+    private PageSurfaceViewModel? _surface;
 
     /// <summary>The existing PagePresentation state, created on first use.</summary>
     private PagePresentationViewModel? _pagePresentation;
@@ -415,17 +417,20 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets a value indicating whether the tool bars are shown: not while presenting or reading.</summary>
     public bool ShowsToolBars => !IsPresenting && !IsReading;
 
-    /// <summary>Gets or sets the page rotation.</summary>
+    /// <summary>Gets or sets how the view turns the pages. The document stays as it is.</summary>
     [Reactive]
-    public partial PageRotation Rotation { get; set; }
+    public partial SheetRotation Rotation { get; set; }
 
     /// <summary>Gets or sets the paper and ink colours pages are drawn with.</summary>
     [Reactive]
     public partial PageTone PageTone { get; set; } = PageTone.None;
 
-    /// <summary>Gets the areas marked over the pages: every search match, the match in hand, and the sentence and word read aloud.</summary>
+    /// <summary>Gets what is marked over the pages: search matches, the words read aloud, selected text, comments, and what the tool in use shows.</summary>
     [Reactive]
-    public partial SheetMark[] PageMarks { get; private set; } = [];
+    public partial IReadOnlyList<SheetMark> PageMarks { get; private set; } = [];
+
+    /// <summary>Gets what the page view shows and does besides the pages, such as where it goes, its rulers and the pointer.</summary>
+    public PageSurfaceViewModel Surface => _surface ??= Owned(new PageSurfaceViewModel(this));
 
     /// <summary>Gets the text selected on the pages.</summary>
     public TextSelection Selection { get; } = new();
@@ -783,6 +788,18 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets room for a page's comments while a click looks for one to pick, kept so clicks make no list.</summary>
     internal List<PageAnnotation> PickScratch { get; } = [];
 
+    /// <summary>Gets the lists the page marks are written to.</summary>
+    internal PageMarkBuffers MarkBuffers { get; } = new();
+
+    /// <summary>Gets the links of the page under the pointer.</summary>
+    internal PageLinkCache PageLinks { get; } = new();
+
+    /// <summary>Gets room for character boxes while the text cursor moves or a word is chosen.</summary>
+    internal List<PageRect> CaretScratch { get; } = [];
+
+    /// <summary>Gets or sets the character the text cursor is before, or one on page -1 until it is placed.</summary>
+    internal CharacterPosition Caret { get; set; } = CaretNavigation.None();
+
     /// <summary>Gets or sets a value indicating whether the sidebar was shown before read mode put it away.</summary>
     internal bool SidebarBeforeReading { get; set; }
 
@@ -1034,9 +1051,17 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void ShowSidebarPane() => TabSidebarPane.Show(this);
 
-    /// <summary>Makes the page marks again from the search, the words read aloud and the selected text.</summary>
+    /// <summary>Draws the page marks again for what moves with the pointer or the keys; the marks that stay as they are kept.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal void RefreshPageMarks() => PageMarks = PageMarkLists.Build(_search, _readAloud, Selection, TryGetDocument(), Drawing);
+    internal void RefreshPageMarks() => PageMarks = PageMarkLists.Collect(this);
+
+    /// <summary>Makes every page mark again, after something that stays while the pointer moves has changed.</summary>
+    internal void RemakePageMarks()
+    {
+        PageLinks.Forget();
+        MarkBuffers.IsStale = true;
+        RefreshPageMarks();
+    }
 
     /// <summary>Ends the selected tab's work: searching stops and queued rendering is dropped.</summary>
     internal void EndSelectedWork()
@@ -1135,12 +1160,12 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Rotates the pages anti-clockwise.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void RotateLeft() => Rotation = Rotation.CounterClockwise;
+    private void RotateLeft() => Rotation = Rotation == SheetRotation.None ? SheetRotation.CounterClockwise : Rotation - 1;
 
     /// <summary>Rotates the pages clockwise.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void RotateRight() => Rotation = Rotation.Clockwise;
+    private void RotateRight() => Rotation = Rotation == SheetRotation.CounterClockwise ? SheetRotation.None : Rotation + 1;
 
     /// <summary>Goes to the next page, or the next pair of pages when two are shown side by side.</summary>
     [ReactiveCommand]
@@ -1451,18 +1476,15 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
             .SubscribeSafe(_ => this.RereadPageStructure(), ErrorTrace.Write);
 
     /// <summary>
-    /// Makes the page marks again each time the search's highlights or the words read aloud change. Each part is followed from
-    /// when it is first used, so an unused tab makes neither.
+    /// Keeps the page marks in step with what they show. Each part is followed from when it is first used, so an unused tab makes none.
     /// </summary>
-    /// <returns>The subscription.</returns>
+    /// <returns>The subscriptions.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IDisposable FollowPageMarks() =>
-        Signal.Merge(
-            PartChanges<SearchViewModel>(static search => search.WhenChanged(static s => s.HighlightVersion).AsSignal()),
-            PartChanges<ReadAloudViewModel>(static aloud => Signal.Merge(
-                aloud.WhenChanged(static a => a.SpokenBounds).AsSignal(),
-                aloud.WhenChanged(static a => a.SpokenWordBounds).AsSignal())))
-        .SubscribeSafe(_ => RefreshPageMarks(), ErrorTrace.Write);
+    private MultipleDisposable FollowPageMarks() =>
+    [
+        PageMarkChanges.Settled(this).SubscribeSafe(_ => RemakePageMarks(), ErrorTrace.Write),
+        PageMarkChanges.Live(this).SubscribeSafe(_ => RefreshPageMarks(), ErrorTrace.Write),
+    ];
 
     /// <summary>Lets go of the tab's tiles. Putting the second view away leaves the first view's tiles alone; closing the document drops both views'.</summary>
     private void ReleaseTiles()

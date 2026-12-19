@@ -7,7 +7,7 @@ using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Desktop.Tests;
 
-/// <summary>Checks what the app saves when the system stops it.</summary>
+/// <summary>Checks what the app saves when the system stops it, and what it does when it is started again.</summary>
 public sealed class DesktopAppTests
 {
     /// <summary>Verifies that the session is saved when the computer sleeps or the session ends, and not for other notices.</summary>
@@ -43,4 +43,25 @@ public sealed class DesktopAppTests
 
         await Assert.That(saved).IsEqualTo(0);
     }
+
+    /// <summary>Verifies that a later launch's file opens in this window, which comes to the front with the launch's token.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task OpenRequests_OpensTheFilesAndBringsTheWindowForward(CancellationToken cancellationToken) =>
+        TwoTabs.WithAsync(
+            static async (main, token) =>
+            {
+                using var window = new StillWindow();
+                using var requests = new Signal<LaunchRequest>();
+                using var watch = DesktopApp.OpenRequests(requests, main, window);
+                var first = main.Tabs[0];
+
+                requests.OnNext(new("a-token", [first.FilePath]));
+                await TwoTabs.WaitAsync(() => window.Raised.Count > 0, token);
+
+                await Assert.That(main.SelectedTab).IsSameReferenceAs(first);
+                await Assert.That(window.Raised).IsEquivalentTo(["a-token"]);
+            },
+            cancellationToken);
 }

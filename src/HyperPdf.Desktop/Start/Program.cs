@@ -6,6 +6,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using HyperPdf.Core.Settings;
 using HyperPdf.Platform;
 
 namespace HyperPdf.Desktop.Start;
@@ -19,13 +20,15 @@ internal static class Program
     [ExcludeFromCodeCoverage(Justification = "Runs the window until the reader closes it.")]
     private static void Main(string[] args)
     {
-        // A second launch with files hands them to the viewer that is already running and ends.
-        using var instance = SingleInstance.Start(args);
+        // A second launch hands its files to the viewer that is already running and ends.
+        using var instance = SingleInstance.Start(args, PlatformDesktop.TakeForegroundRight);
         if (instance is null)
         {
             return;
         }
 
+        // Before the settings are read, as they may be in a folder of the app's old name.
+        _ = LegacyDataFolders.MoveAll();
         var session = new DesktopSession();
         using var window = new HyperPdfApp(session).OpenWithChosenRenderer();
 
@@ -40,9 +43,9 @@ internal static class Program
                 static () => PlatformDesktop.CreateSpellChecker(CultureInfo.CurrentUICulture, DesktopApp.DictionaryDirectory));
 
             // The computer sleeping or the session ending can stop the app without the window closing.
-            using var ending = DesktopApp.SaveWhenTheSystemStops(window.SystemNotices, session.Save);
+            using var ending = DesktopApp.SaveWhenTheSystemStops(window.SystemNotices, () => session.Save(window.Platform));
             window.Run();
-            session.Save();
+            session.Save(window.Platform);
         }
     }
 }

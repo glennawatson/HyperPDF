@@ -8,6 +8,7 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
+using HyperPresentation.Controls.Sheets;
 
 namespace HyperPdf.ViewModels.Markup;
 
@@ -16,6 +17,9 @@ internal static class PageObjectShapeMixins
 {
     /// <summary>What is said once an object is resized.</summary>
     private const string ResizedText = "Resized.";
+
+    /// <summary>The least side an object can be dragged to, in page units, so it is never lost.</summary>
+    private const double LeastSide = 2;
 
     /// <summary>Half of a length.</summary>
     private const float HalfOf = 0.5F;
@@ -47,13 +51,13 @@ internal static class PageObjectShapeMixins
 
             // Several picked objects have one box around them, and its handles resize them all together.
             var box = editing.Group.Length > 0 ? editing.GroupBounds() : picked.Object.Bounds;
-            var handle = PageObjectHandles.HitTest(box, point, reach);
-            if (handle == PageObjectHandle.None)
+            var grip = SheetGrips.At(new(box.Left, box.Top, box.Width, box.Height), point.X, point.Y, reach);
+            if (grip == SheetGrip.None)
             {
                 return false;
             }
 
-            editing.ResizeHandle = handle;
+            editing.ResizeGrip = grip;
             editing.ResizeFrom = box;
             editing.ResizeBounds = editing.ResizeFrom;
             editing.MarksVersion++;
@@ -70,7 +74,9 @@ internal static class PageObjectShapeMixins
                 return;
             }
 
-            editing.ResizeBounds = PageObjectHandles.Drag(editing.ResizeFrom, editing.ResizeHandle, point, keepShape);
+            var from = editing.ResizeFrom;
+            var to = SheetGrips.Drag(new(from.Left, from.Top, from.Width, from.Height), editing.ResizeGrip, point.X, point.Y, LeastSide, keepShape);
+            editing.ResizeBounds = new((float)to.X, (float)to.Y, (float)to.Width, (float)to.Height);
             editing.MarksVersion++;
         }
 
@@ -85,16 +91,16 @@ internal static class PageObjectShapeMixins
 
             var from = editing.ResizeFrom;
             var to = editing.ResizeBounds;
-            editing.ResizeHandle = PageObjectHandle.None;
+            editing.ResizeGrip = SheetGrip.None;
             editing.ResizeBounds = default;
             editing.MarksVersion++;
             if (to != from && editing.CanGroup(out var group))
             {
-                editing.ShapePicks(group, PageObjectHandles.Fit(from, to), UiText.Get(ResizedText));
+                editing.ShapePicks(group, PageObjectBoxes.Fit(from, to), UiText.Get(ResizedText));
             }
             else if (to != from && editing.Selected is { } picked)
             {
-                var change = PageObjectHandles.Fit(from, to);
+                var change = PageObjectBoxes.Fit(from, to);
                 editing.Track(editing.Edit(picked, _ => Required.Value(editing.Editor).Transform(picked.Page, picked.Object.Index, change), to, UiText.Get(ResizedText)));
             }
 
@@ -268,7 +274,7 @@ internal static class PageObjectShapeMixins
         /// <param name="done">What to say once it is made.</param>
         private void Shape(PageObjectPick picked, Matrix3x2 change, string done)
         {
-            var expected = PageObjectHandles.Carry(picked.Object.Bounds, change);
+            var expected = PageObjectBoxes.Carry(picked.Object.Bounds, change);
             editing.Track(editing.Edit(picked, _ => Required.Value(editing.Editor).Transform(picked.Page, picked.Object.Index, change), expected, done));
         }
 
