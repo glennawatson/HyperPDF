@@ -360,9 +360,6 @@
   <data name="Add Validation Data or Timestamp" xml:space="preserve">
     <value>Validierungsdaten oder Zeitstempel hinzufügen</value>
   </data>
-  <data name="Add Validation Data or Timestamp… (needs the HyperPDF engine)" xml:space="preserve">
-    <value>Validierungsdaten oder Zeitstempel hinzufügen… (benötigt die HyperPDF-Engine)</value>
-  </data>
   <data name="Add _Bates Numbers…" xml:space="preserve">
     <value>_Bates-Nummern hinzufügen…</value>
   </data>
@@ -668,9 +665,6 @@
   </data>
   <data name="Apply Redactions" xml:space="preserve">
     <value>Schwärzungen anwenden</value>
-  </data>
-  <data name="Apply Redactions… (needs the HyperPDF engine)" xml:space="preserve">
-    <value>Schwärzungen anwenden… (benötigt die HyperPDF-Engine)</value>
   </data>
   <data name="Apply _Redactions…" xml:space="preserve">
     <value>_Schwärzungen anwenden…</value>
@@ -2759,9 +2753,6 @@
   </data>
   <data name="Export Pages" xml:space="preserve">
     <value>Seiten exportieren</value>
-  </data>
-  <data name="Export Pages as Pictures or Drawings… (needs the HyperPDF engine)" xml:space="preserve">
-    <value>Seiten als Bilder oder Zeichnungen exportieren… (benötigt die HyperPDF-Engine)</value>
   </data>
   <data name="Export pages" xml:space="preserve">
     <value>Seiten exportieren</value>
@@ -5490,9 +5481,6 @@
   <data name="Protect with Password" xml:space="preserve">
     <value>Mit Passwort schützen</value>
   </data>
-  <data name="Protect with Password… (needs the HyperPDF engine)" xml:space="preserve">
-    <value>Mit Passwort schützen… (erfordert die HyperPDF-Engine)</value>
-  </data>
   <data name="Protect with _Password…" xml:space="preserve">
     <value>Mit _Passwort schützen…</value>
   </data>
@@ -5876,9 +5864,6 @@
   </data>
   <data name="Remove Protection" xml:space="preserve">
     <value>Schutz entfernen</value>
-  </data>
-  <data name="Remove Protection… (needs a protected document and the HyperPDF engine)" xml:space="preserve">
-    <value>Schutz entfernen… (benötigt ein geschütztes Dokument und die HyperPDF-Engine)</value>
   </data>
   <data name="Remove _Hidden Information…" xml:space="preserve">
     <value>_Versteckte Informationen entfernen…</value>
@@ -6309,9 +6294,6 @@
   <data name="Save Flattened Copy" xml:space="preserve">
     <value>Reduzierte Kopie speichern</value>
   </data>
-  <data name="Save Flattened Copy… (needs the HyperPDF engine)" xml:space="preserve">
-    <value>Kopie mit fest eingebetteten Elementen speichern… (erfordert die HyperPDF-Engine)</value>
-  </data>
   <data name="Save Media" xml:space="preserve">
     <value>Medien speichern</value>
   </data>
@@ -6324,9 +6306,6 @@
   <data name="Save Optimised Copy" xml:space="preserve">
     <value>Optimierte Kopie speichern</value>
   </data>
-  <data name="Save Optimised Copy… (needs the HyperPDF engine)" xml:space="preserve">
-    <value>Optimierte Kopie speichern… (erfordert die HyperPDF-Engine)</value>
-  </data>
   <data name="Save PDF" xml:space="preserve">
     <value>PDF speichern</value>
   </data>
@@ -6335,9 +6314,6 @@
   </data>
   <data name="Save PDF/A Copy" xml:space="preserve">
     <value>PDF/A-Kopie speichern</value>
-  </data>
-  <data name="Save PDF/A Copy… (needs the HyperPDF engine)" xml:space="preserve">
-    <value>PDF/A-Kopie speichern… (benötigt die HyperPDF-Engine)</value>
   </data>
   <data name="Save P_DF/A Copy…" xml:space="preserve">
     <value>P_DF/A-Kopie speichern…</value>
@@ -6371,9 +6347,6 @@
   </data>
   <data name="Save a Copy" xml:space="preserve">
     <value>Kopie speichern</value>
-  </data>
-  <data name="Save a Copy… (needs the HyperPDF engine)" xml:space="preserve">
-    <value>Kopie speichern… (erfordert die HyperPDF-Engine)</value>
   </data>
   <data name="Save a PDF 2.0 copy" xml:space="preserve">
     <value>PDF-2.0-Kopie speichern</value>
@@ -6461,9 +6434,6 @@
   </data>
   <data name="Save as PDF 2.0 Copy" xml:space="preserve">
     <value>Als PDF-2.0-Kopie speichern</value>
-  </data>
-  <data name="Save as PDF 2.0 Copy… (needs the HyperPDF engine)" xml:space="preserve">
-    <value>Als PDF-2.0-Kopie speichern… (benötigt die HyperPDF-Engine)</value>
   </data>
   <data name="Save as PDF 2.0 _Copy…" xml:space="preserve">
     <value>Als PDF-2.0-_Kopie speichern…</value>
@@ -7262,9 +7232,6 @@
   </data>
   <data name="Sign with External Signer" xml:space="preserve">
     <value>Mit externem Unterzeichner signieren</value>
-  </data>
-  <data name="Sign with External Signer… (needs the HyperPDF engine)" xml:space="preserve">
-    <value>Mit externem Signaturdienst signieren… (benötigt die HyperPDF-Engine)</value>
   </data>
   <data name="Sign with a certificate" xml:space="preserve">
     <value>Mit einem Zertifikat signieren</value>

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
+using HyperPdf.Core.Reading;
 using HyperPdf.ViewModels.Services;
 using HyperPresentation.Controls.Blocks;
 using ReactiveUI.Primitives;
@@ -12,7 +13,7 @@ using ReactiveUI.Primitives.Signals;
 namespace HyperPdf.ViewModels.Reading;
 
 /// <summary>
-/// Focus Mode's one column of text: every page's paragraphs in order. Pages are read one after another as the reader nears
+/// Focus Mode's one column of text: every page's paragraphs in order, under the page's label when there is more than one page. Pages are read one after another as the reader nears
 /// them, so a long document is not read through before anything shows. Everything but loading a group is used on the main
 /// thread; a group is taken from a snapshot, so the list may load it from any thread.
 /// </summary>
@@ -24,6 +25,9 @@ public sealed class FocusColumn : IChangingBlockSource, IDisposable
 
     /// <summary>The blocks kept read ahead of the one at the top, which covers more than a screen.</summary>
     private const int BlocksAhead = 48;
+
+    /// <summary>The heading level of the words that say where a page starts, the quietest there is, so they never outdo the document's own headings.</summary>
+    private const int PageHeadingLevel = 6;
 
     /// <summary>The pages read beyond the one asked for.</summary>
     private const int PagesAhead = 1;
@@ -144,6 +148,13 @@ public sealed class FocusColumn : IChangingBlockSource, IDisposable
         _read.Dispose();
     }
 
+    /// <summary>Makes the words that say where a page starts. Reading aloud from them starts at the page's first paragraph.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="opening">The page's first paragraph.</param>
+    /// <returns>The heading.</returns>
+    private static FocusBlockViewModel PageHeading(FocusPageViewModel page, FocusBlockViewModel opening) =>
+        new(page.PageIndex, new(ReadingBlockKind.Heading, page.Label, [opening.FirstCharacter], opening.Bounds, 0) { Level = PageHeadingLevel }, opening.Offset);
+
     /// <summary>Reads the next page when one is asked for or the end is near.</summary>
     private void ReadNext()
     {
@@ -180,6 +191,11 @@ public sealed class FocusColumn : IChangingBlockSource, IDisposable
         _retries = 0;
         var first = _blocks.Count;
         _starts[PagesRead] = first;
+        if (_pages.Length > 1 && page.Blocks is [{ } opening, ..])
+        {
+            _blocks.Add(PageHeading(page, opening));
+        }
+
         _blocks.AddRange(page.Blocks);
         var text = new TextBlock[_blocks.Count];
         _text.CopyTo(text, 0);

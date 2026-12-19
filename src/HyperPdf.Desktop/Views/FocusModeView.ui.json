@@ -12,6 +12,7 @@
   },
   "root": {
     "type": "Column",
+    "grow": 1,
     "isVisible": { "bind": "IsOn" },
     "spacing": 0,
     "children": [

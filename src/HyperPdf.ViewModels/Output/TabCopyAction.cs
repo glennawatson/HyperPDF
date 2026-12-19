@@ -13,18 +13,18 @@ using ReactiveUI.SourceGenerators;
 namespace HyperPdf.ViewModels.Output;
 
 /// <summary>
-/// A tab command that opens a window to save a changed copy, such as an optimised, PDF/A or redacted copy. It is off,
-/// with a menu text that says why, when the open document's engine cannot make that copy.
+/// A tab command that opens a window to save a changed copy, such as an optimised, PDF/A or redacted copy. It is off when the
+/// open document's engine cannot make that copy.
 /// </summary>
 /// <typeparam name="TRequest">The view model of the window the command opens.</typeparam>
-[DebuggerDisplay("TabCopyAction: {MenuText}")]
+[DebuggerDisplay("TabCopyAction: {CanRun}")]
 public sealed partial class TabCopyAction<TRequest> : ReactiveObject, IDisposable, ILocalisationChildren
     where TRequest : class, ICopyWindowRequest
 {
     /// <summary>The owning tab.</summary>
     private readonly DocumentTabViewModel _owner;
 
-    /// <summary>The command's texts, availability and window.</summary>
+    /// <summary>The command's availability and window.</summary>
     private readonly TabCopyActionSpec<TRequest> _spec;
 
     /// <summary>
@@ -41,12 +41,11 @@ public sealed partial class TabCopyAction<TRequest> : ReactiveObject, IDisposabl
 
     /// <summary>Initializes a new instance of the <see cref="TabCopyAction{TRequest}"/> class.</summary>
     /// <param name="owner">The owning tab.</param>
-    /// <param name="spec">The command's texts, availability and window.</param>
+    /// <param name="spec">The command's availability and window.</param>
     internal TabCopyAction(DocumentTabViewModel owner, TabCopyActionSpec<TRequest> spec)
     {
         _owner = owner;
         _spec = spec;
-        MenuText = UiText.Get(spec.UnavailableText);
         _canRun = Changed
             .Where(static change => change.PropertyName == nameof(CanRun))
             .Select(static change => change.Sender is TabCopyAction<TRequest> { CanRun: true })
@@ -57,10 +56,6 @@ public sealed partial class TabCopyAction<TRequest> : ReactiveObject, IDisposabl
     /// <summary>Gets a value indicating whether the open document's engine can make this copy.</summary>
     [Reactive]
     public partial bool CanRun { get; private set; }
-
-    /// <summary>Gets the menu text; when the command is off, the text says why.</summary>
-    [Reactive]
-    public partial string MenuText { get; private set; } = string.Empty;
 
     /// <summary>Gets the interaction showing the command's window.</summary>
     public Interaction<TRequest, RxVoid> Interaction { get; } = new();
@@ -73,7 +68,6 @@ public sealed partial class TabCopyAction<TRequest> : ReactiveObject, IDisposabl
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
-        MenuText = UiText.Get(CanRun ? _spec.AvailableText : _spec.UnavailableText);
         LocalisationRefresh.RefreshCore(Volatile.Read(ref _open), visited);
         LocalisationRefresh.RefreshCore(_owner, visited);
     }
@@ -98,12 +92,7 @@ public sealed partial class TabCopyAction<TRequest> : ReactiveObject, IDisposabl
 
     /// <summary>Works out whether the open document's engine can make this copy.</summary>
     /// <param name="document">The open document.</param>
-    internal void Refresh(IDocument document)
-    {
-        var can = _spec.IsAvailable(document);
-        CanRun = can;
-        MenuText = UiText.Get(can ? _spec.AvailableText : _spec.UnavailableText);
-    }
+    internal void Refresh(IDocument document) => CanRun = _spec.IsAvailable(document);
 
     /// <summary>Shows the command's window for the tab's document.</summary>
     /// <returns>A signal that ends once the window is closed.</returns>

@@ -119,15 +119,15 @@
                 "text": "Save a Cop_y",
                 "iconName": "Copy",
                 "children": [
-                  { "type": "MenuItem", "text": { "bind": "SelectedTab.Copies.SaveCopy.MenuText" }, "clicked": { "command": "SelectedTab.Copies.SaveCopy.RunCommand" } },
-                  { "type": "MenuItem", "text": { "bind": "SelectedTab.Copies.Optimize.MenuText" }, "clicked": { "command": "SelectedTab.Copies.Optimize.RunCommand" } },
-                  { "type": "MenuItem", "text": { "bind": "SelectedTab.Copies.Archive.MenuText" }, "clicked": { "command": "SelectedTab.Copies.Archive.RunCommand" } },
-                  { "type": "MenuItem", "text": { "bind": "SelectedTab.Copies.Pdf20.MenuText" }, "clicked": { "command": "SelectedTab.Copies.Pdf20.RunCommand" } },
-                  { "type": "MenuItem", "text": { "bind": "SelectedTab.Copies.Flatten.MenuText" }, "clicked": { "command": "SelectedTab.Copies.Flatten.RunCommand" } },
+                  { "type": "MenuItem", "text": "Save a _Copy…", "clicked": { "command": "SelectedTab.Copies.SaveCopy.RunCommand" } },
+                  { "type": "MenuItem", "text": "Save _Optimised Copy…", "clicked": { "command": "SelectedTab.Copies.Optimize.RunCommand" } },
+                  { "type": "MenuItem", "text": "Save P_DF/A Copy…", "clicked": { "command": "SelectedTab.Copies.Archive.RunCommand" } },
+                  { "type": "MenuItem", "text": "Save as PDF 2.0 _Copy…", "clicked": { "command": "SelectedTab.Copies.Pdf20.RunCommand" } },
+                  { "type": "MenuItem", "text": "Save Flat_tened Copy…", "clicked": { "command": "SelectedTab.Copies.Flatten.RunCommand" } },
                   { "type": "Separator" },
-                  { "type": "MenuItem", "text": { "bind": "SelectedTab.Copies.Protect.MenuText" }, "iconName": "Lock", "clicked": { "command": "SelectedTab.Copies.Protect.RunCommand" } },
-                  { "type": "MenuItem", "text": { "bind": "SelectedTab.Copies.Unprotect.MenuText" }, "iconName": "Unlock", "clicked": { "command": "SelectedTab.Copies.Unprotect.RunCommand" } },
-                  { "type": "MenuItem", "text": { "bind": "SelectedTab.Copies.Redact.MenuText" }, "iconName": "Strike", "clicked": { "command": "SelectedTab.Copies.Redact.RunCommand" } }
+                  { "type": "MenuItem", "text": "Protect with _Password…", "iconName": "Lock", "clicked": { "command": "SelectedTab.Copies.Protect.RunCommand" } },
+                  { "type": "MenuItem", "text": "Remove Pro_tection…", "iconName": "Unlock", "clicked": { "command": "SelectedTab.Copies.Unprotect.RunCommand" } },
+                  { "type": "MenuItem", "text": "Apply _Redactions…", "iconName": "Strike", "clicked": { "command": "SelectedTab.Copies.Redact.RunCommand" } }
                 ]
               },
               {
@@ -138,7 +138,7 @@
                   { "type": "MenuItem", "text": "As _Markdown…", "clicked": { "command": "SelectedTab.ExportTextCommand", "parameter": "Markdown" } },
                   { "type": "MenuItem", "text": "As _HTML…", "clicked": { "command": "SelectedTab.ExportTextCommand", "parameter": "Html" } },
                   { "type": "Separator" },
-                  { "type": "MenuItem", "text": { "bind": "SelectedTab.Copies.ExportPages.MenuText" }, "clicked": { "command": "SelectedTab.Copies.ExportPages.RunCommand" } },
+                  { "type": "MenuItem", "text": "E_xport Pages as Pictures or Drawings…", "clicked": { "command": "SelectedTab.Copies.ExportPages.RunCommand" } },
                   { "type": "MenuItem", "text": "Export Embedded _Images…", "clicked": { "command": "SelectedTab.ExportEmbeddedImagesCommand" } }
                 ]
               },
@@ -343,8 +343,8 @@
                 "children": [
                   { "type": "MenuItem", "text": "_Check the Signatures", "iconName": "Certificate", "clicked": { "command": "SelectedTab.Signatures.CheckCommand" } },
                   { "type": "MenuItem", "text": "_Sign with a Certificate…", "iconName": "Signature", "clicked": { "command": "SelectedTab.Signatures.SignWithCertificateCommand" } },
-                  { "type": "MenuItem", "text": { "bind": "SelectedTab.Copies.ExternalSign.MenuText" }, "clicked": { "command": "SelectedTab.Copies.ExternalSign.RunCommand" } },
-                  { "type": "MenuItem", "text": { "bind": "SelectedTab.Copies.Validation.MenuText" }, "clicked": { "command": "SelectedTab.Copies.Validation.RunCommand" } }
+                  { "type": "MenuItem", "text": "Sign with E_xternal Signer…", "clicked": { "command": "SelectedTab.Copies.ExternalSign.RunCommand" } },
+                  { "type": "MenuItem", "text": "Add _Validation Data or Timestamp…", "clicked": { "command": "SelectedTab.Copies.Validation.RunCommand" } }
                 ]
               },
               {
@@ -463,7 +463,7 @@
           { "type": "ToolButton", "name": "forward", "text": "Forward", "showText": false, "iconName": "Forward", "toolTip": "Go forward again", "clicked": { "command": "SelectedTab.GoForwardCommand" } },
           { "type": "Separator" },
           { "type": "ToolButton", "name": "previousPage", "text": "Previous page", "showText": false, "iconName": "PageUp", "toolTip": "Previous page", "clicked": { "command": "SelectedTab.PreviousPageCommand" } },
-          { "type": "TextField", "name": "page", "columns": 4, "placeholder": "Page", "toolTip": "Type a page number, then press Enter", "text": { "bind": "SelectedTab.PageEntry", "mode": "twoWay" }, "submitted": { "command": "SelectedTab.GoToPageEntryCommand" } },
+          { "type": "TextField", "name": "page", "columns": 5, "placeholder": "Page", "isEnabled": { "bind": "SelectedTab.IsLoaded" }, "toolTip": "Type a page number, then press Enter", "text": { "bind": "SelectedTab.PageEntry", "mode": "twoWay" }, "submitted": { "command": "SelectedTab.GoToPageEntryCommand" } },
           { "type": "Label", "name": "pageCount", "text": { "bind": "SelectedTab.PageCountText" } },
           { "type": "ToolButton", "name": "nextPage", "text": "Next page", "showText": false, "iconName": "PageDown", "toolTip": "Next page", "clicked": { "command": "SelectedTab.NextPageCommand" } },
           { "type": "Separator" },
@@ -471,6 +471,7 @@
           {
             "type": "MenuButton",
             "name": "zoom",
+            "isEnabled": { "bind": "SelectedTab.IsLoaded" },
             "text": { "bind": "SelectedTab.ZoomText" },
             "toolTip": "Choose how big the pages are",
             "children": [

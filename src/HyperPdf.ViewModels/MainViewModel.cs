@@ -178,6 +178,14 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     [Reactive]
     public partial bool HasTabs { get; private set; }
 
+    /// <summary>Gets a value indicating whether more than one tab is open.</summary>
+    [Reactive]
+    public partial bool HasSeveralTabs { get; private set; }
+
+    /// <summary>Gets a value indicating whether a closed tab can be opened again.</summary>
+    [Reactive]
+    public partial bool HasClosedTabs { get; private set; }
+
     /// <summary>Gets a value indicating whether the user is being asked whether to discard unsaved edits.</summary>
     [Reactive]
     public partial bool IsConfirmingDiscard { get; private set; }
@@ -257,6 +265,15 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Gets whether a recent document is chosen.</summary>
     private IObservable<bool> HasSelectedRecent => this.WhenChanged(static main => main.SelectedRecent).Select(static recent => recent is not null);
+
+    /// <summary>Gets whether any document is open, as it changes.</summary>
+    private IObservable<bool> WhenAnyTab => this.WhenChanged(static main => main.HasTabs);
+
+    /// <summary>Gets whether there is another document to go to, as it changes.</summary>
+    private IObservable<bool> WhenSeveralTabs => this.WhenChanged(static main => main.HasSeveralTabs);
+
+    /// <summary>Gets whether a closed document can be opened again, as it changes.</summary>
+    private IObservable<bool> WhenAnyClosed => this.WhenChanged(static main => main.HasClosedTabs);
 
     /// <summary>Clears the status message.</summary>
     [ReactiveCommand]
@@ -442,7 +459,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Closes a tab, asking first when it has unsaved edits.</summary>
     /// <param name="tab">The tab; null closes the selected tab.</param>
     /// <returns>A signal that ends once the tab is closed or the close was given up.</returns>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyTab))]
     public IObservable<RxVoid> CloseTab(DocumentTabViewModel? tab)
     {
         tab ??= SelectedTab;
@@ -861,7 +878,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Asks the view to show properties of the selected document.</summary>
     /// <returns>A signal that ends when the window is put away.</returns>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyTab))]
     private IObservable<RxVoid> Properties() =>
         SelectedTab is { IsLoaded: true } tab
             ? ShowPropertiesInteraction.Handle(tab).ToSignal().Select(static _ => RxVoid.Default)
@@ -898,7 +915,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Shows the selected document in the file manager.</summary>
     /// <returns>A signal that ends once the file manager was asked.</returns>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyTab))]
     private IObservable<RxVoid> ShowInFolder() =>
         SelectedTab is not { } tab
             ? Signal.Return(RxVoid.Default)
@@ -922,7 +939,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Closes every tab except one, asking first when more than one would close.</summary>
     /// <param name="keep">The tab to keep; null keeps the selected tab.</param>
     /// <returns>A signal that ends once the tabs are closed or the close was given up.</returns>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenSeveralTabs))]
     private IObservable<RxVoid> CloseOtherTabs(DocumentTabViewModel? keep)
     {
         keep ??= SelectedTab;
@@ -941,7 +958,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Closes every tab, asking first when there is more than one.</summary>
     /// <returns>A signal that ends once the tabs are closed or the close was given up.</returns>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyTab))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> CloseAllTabs() =>
         ConfirmClose(Tabs.Count)
@@ -1032,18 +1049,18 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     }
 
     /// <summary>Selects the next tab, wrapping around.</summary>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenSeveralTabs))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void NextTab() => CycleTab(1);
 
     /// <summary>Selects the previous tab, wrapping around.</summary>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenSeveralTabs))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void PreviousTab() => CycleTab(-1);
 
     /// <summary>Asks which of the open documents to go to, and shows it.</summary>
     /// <returns>A signal that ends once the question is answered.</returns>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyTab))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> ShowTabFinder() =>
         Signal.Using(
@@ -1096,7 +1113,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     }
 
     /// <summary>Reopens the most recently closed tab, or every tab of a group closed together.</summary>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyClosed))]
     private void ReopenClosedTab()
     {
         if (_closedTabs.Count == 0)
@@ -1106,6 +1123,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
         var group = _closedTabs[^1];
         _closedTabs.RemoveAt(_closedTabs.Count - 1);
+        HasClosedTabs = _closedTabs.Count > 0;
         DocumentTabViewModel? last = null;
         foreach (var entry in group)
         {
@@ -1137,10 +1155,15 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         }
 
         _closedTabs.Add(group);
+        HasClosedTabs = true;
     }
 
-    /// <summary>Updates <see cref="HasTabs"/>.</summary>
-    private void UpdateHasTabs() => HasTabs = Tabs.Count > 0;
+    /// <summary>Updates <see cref="HasTabs"/> and <see cref="HasSeveralTabs"/>.</summary>
+    private void UpdateHasTabs()
+    {
+        HasTabs = Tabs.Count > 0;
+        HasSeveralTabs = Tabs.Count > 1;
+    }
 
     /// <summary>Saves the page colour toggle and applies it.</summary>
     /// <param name="enabled">Whether the comfort page colour is on.</param>
