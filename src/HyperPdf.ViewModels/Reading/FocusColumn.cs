@@ -28,6 +28,12 @@ public sealed class FocusColumn : IChangingBlockSource, IDisposable
     /// <summary>The pages read beyond the one asked for.</summary>
     private const int PagesAhead = 1;
 
+    /// <summary>How many times a page is asked for again before the document is taken to have no text to read.</summary>
+    private const int MaxRetries = 20;
+
+    /// <summary>How long to wait before asking again for a page whose document is not ready.</summary>
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(50);
+
     /// <summary>The pages, in order.</summary>
     private readonly FocusPageViewModel[] _pages;
 
@@ -57,6 +63,12 @@ public sealed class FocusColumn : IChangingBlockSource, IDisposable
 
     /// <summary>Whether a page is being read.</summary>
     private bool _reading;
+
+    /// <summary>How many times the page being read was asked for again.</summary>
+    private int _retries;
+
+    /// <summary>Whether the document gave no text after being asked again, so later pages are not waited for.</summary>
+    private bool _gaveUp;
 
     /// <summary>Initializes a new instance of the <see cref="FocusColumn"/> class.</summary>
     /// <param name="pages">The pages, in order.</param>
@@ -146,6 +158,23 @@ public sealed class FocusColumn : IChangingBlockSource, IDisposable
     /// <param name="page">The page read.</param>
     private void Add(FocusPageViewModel page)
     {
+        if (!page.IsLoaded && !_gaveUp)
+        {
+            // The document is not ready, which is not the same as a page with no text: ask again soon instead of keeping the page empty.
+            _reading = false;
+            _retries++;
+            if (_retries > MaxRetries)
+            {
+                _gaveUp = true;
+                ReadNext();
+                return;
+            }
+
+            _loads.Add(Signal.Timer(RetryDelay, RxSchedulers.MainThreadScheduler).SubscribeSafe(_ => ReadNext(), ErrorTrace.Write));
+            return;
+        }
+
+        _retries = 0;
         var first = _blocks.Count;
         _starts[PagesRead] = first;
         _blocks.AddRange(page.Blocks);
