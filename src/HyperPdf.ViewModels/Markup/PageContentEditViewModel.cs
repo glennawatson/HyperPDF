@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core;
 using HyperPdf.Core.Documents;
@@ -37,17 +38,14 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <summary>The percent that means fully solid.</summary>
     private const int WholePercent = 100;
 
-    /// <summary>The tab holding the document.</summary>
-    private readonly DocumentTabViewModel _owner;
+    /// <summary>A quarter turn in degrees.</summary>
+    private const float QuarterTurn = 90F;
 
-    /// <summary>Cancelled when the tab closes.</summary>
-    private readonly CancellationToken _lifetime;
+    /// <summary>How much larger a step of making an object larger is.</summary>
+    private const float GrowFactor = 1.1F;
 
     /// <summary>Owns the lifetime source and the subscriptions.</summary>
     private readonly MultipleDisposable _subscriptions = [];
-
-    /// <summary>The objects read for each page, until the document's pages change.</summary>
-    private readonly Dictionary<int, PageObjectInfo[]> _pages = [];
 
     /// <summary>The pages being read now, so a page is read once while the pointer moves over it. Each ends when its read does.</summary>
     private readonly Dictionary<int, Signal<RxVoid>> _loading = [];
@@ -72,9 +70,9 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     public PageContentEditViewModel(DocumentTabViewModel owner)
     {
         ArgumentNullException.ThrowIfNull(owner);
-        _owner = owner;
+        Owner = owner;
         var lifetime = new CancellationDisposable();
-        _lifetime = lifetime.Token;
+        Lifetime = lifetime.Token;
         _subscriptions.Add(lifetime);
 
         _subscriptions.Add(TabTasks.Follow(owner, TabTask.Edit, this.WhenChanged(static edit => edit.IsEditing)));
@@ -90,15 +88,15 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
 
     /// <summary>Gets the object under the pointer, or <see langword="null"/>.</summary>
     [Reactive]
-    public partial PageObjectPick? Hovered { get; private set; }
+    public partial PageObjectPick? Hovered { get; internal set; }
 
     /// <summary>Gets the object picked to move, retype or remove, or <see langword="null"/>.</summary>
     [Reactive]
-    public partial PageObjectPick? Selected { get; private set; }
+    public partial PageObjectPick? Selected { get; internal set; }
 
     /// <summary>Gets the object whose text is being retyped on the page, or <see langword="null"/>.</summary>
     [Reactive]
-    public partial PageObjectPick? TextEdit { get; private set; }
+    public partial PageObjectPick? TextEdit { get; internal set; }
 
     /// <summary>Gets or sets the text typed in the page editor.</summary>
     [Reactive]
@@ -106,7 +104,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
 
     /// <summary>Gets a number that changes when the outlines drawn over the pages change, so they are drawn again.</summary>
     [Reactive]
-    public partial int MarksVersion { get; private set; }
+    public partial int MarksVersion { get; internal set; }
 
     /// <summary>Gets how far the picked object has been dragged so far, in page space, so its outline follows the pointer.</summary>
     [Reactive]
@@ -117,13 +115,74 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
 
     /// <summary>Gets what Edit mode last did or found, in plain words, for the status line and screen readers.</summary>
     [Reactive]
-    public partial string Status { get; private set; } = string.Empty;
+    public partial string Status { get; internal set; } = string.Empty;
 
     /// <summary>Gets a value indicating whether the open document can be edited this way.</summary>
-    public bool IsAvailable => _owner.IsLoaded && Editor is not null;
+    public bool IsAvailable => Owner.IsLoaded && Editor is not null;
+
+    /// <summary>Gets or sets the font family new text is set in.</summary>
+    [Reactive]
+    public partial PageTextFamily NewTextFamily { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether new text is bold.</summary>
+    [Reactive]
+    public partial bool NewTextBold { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether new text is italic.</summary>
+    [Reactive]
+    public partial bool NewTextItalic { get; set; }
+
+    /// <summary>Gets the object that was copied, or <see langword="null"/> when nothing was.</summary>
+    [Reactive]
+    public partial PageObjectPick? Clipboard { get; internal set; }
+
+    /// <summary>Gets the objects picked besides <see cref="Selected"/>, all on the same page as it.</summary>
+    [Reactive]
+    public partial PageObjectPick[] Group { get; internal set; } = [];
+
+    /// <summary>Gets how many objects are picked.</summary>
+    public int PickedCount => Selected is null ? 0 : Group.Length + 1;
+
+    /// <summary>Gets the interaction that opens a file in the program the system uses for it; the output is whether a program accepted it.</summary>
+    public Interaction<string, bool> ExternalEditInteraction { get; } = new();
+
+    /// <summary>Gets the interaction that asks for the target of a link; the output is the words typed, or <see langword="null"/> when the question is given up.</summary>
+    public Interaction<TextPrompt, string?> LinkPromptInteraction { get; } = new();
+
+    /// <summary>Gets how the picked object is painted, or the default when nothing is picked.</summary>
+    [Reactive]
+    public partial PageObjectStyle Style { get; internal set; }
+
+    /// <summary>Gets the box the picked object will have when a resize ends, so its outline follows the pointer; empty when no resize is going.</summary>
+    [Reactive]
+    public partial PageRect ResizeBounds { get; internal set; }
+
+    /// <summary>Gets a value indicating whether a handle is being dragged.</summary>
+    public bool IsResizing => ResizeHandle != PageObjectHandle.None;
+
+    /// <summary>Gets the tab holding the document.</summary>
+    internal DocumentTabViewModel Owner { get; }
+
+    /// <summary>Gets cancelled when the tab closes.</summary>
+    internal CancellationToken Lifetime { get; }
+
+    /// <summary>Gets the objects read for each page, until the document's pages change.</summary>
+    internal Dictionary<int, PageObjectInfo[]> Pages { get; } = [];
 
     /// <summary>Gets the page editor of the open document.</summary>
-    private IPageContentEditor? Editor => DocumentFeature<IPageContentEditor>.Get(_owner.TryGetDocument());
+    internal IPageContentEditor? Editor => DocumentFeature<IPageContentEditor>.Get(Owner.TryGetDocument());
+
+    /// <summary>Gets the clock the watch limit is measured with.</summary>
+    internal TimeProvider OutsideClock { get; } = TimeProvider.System;
+
+    /// <summary>Gets or sets the paragraph being retyped, or <see langword="null"/> when a single line is.</summary>
+    internal ParagraphRetype? Paragraph { get; set; }
+
+    /// <summary>Gets or sets the handle being dragged, or <see cref="PageObjectHandle.None"/>.</summary>
+    internal PageObjectHandle ResizeHandle { get; set; }
+
+    /// <summary>Gets or sets the box of the picked object when the resize began.</summary>
+    internal PageRect ResizeFrom { get; set; }
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -140,7 +199,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
             return;
         }
 
-        if (!_pages.TryGetValue(page, out var objects))
+        if (!Pages.TryGetValue(page, out var objects))
         {
             Track(Load(page));
             Unhover();
@@ -192,7 +251,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <returns><see langword="true"/> when a drag began.</returns>
     public bool BeginDrag(int page, PagePoint point)
     {
-        if (!IsEditing || TextEdit is not null || !IsOverPicked(page, point))
+        if (!IsEditing || TextEdit is not null || !this.IsOverPicked(page, point))
         {
             return false;
         }
@@ -219,7 +278,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         }
 
         var delta = new PagePoint(point.X - _dragStart.X, point.Y - _dragStart.Y);
-        DragDelta = _owner.GuidesIfMade is { } guides && (guides.SnapToGrid || guides.SnapToGuides) && Selected is { } selected
+        DragDelta = Owner.GuidesIfMade is { } guides && (guides.SnapToGrid || guides.SnapToGuides) && Selected is { } selected
             && MathF.Abs(delta.X) + MathF.Abs(delta.Y) > DragThreshold
             ? guides.Snap(_dragPage, selected.Object.Bounds, delta, pixelsPerPoint)
             : delta;
@@ -256,7 +315,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
             return false;
         }
 
-        _paragraphLines = null;
+        Paragraph = null;
         EditingText = picked.Object.Text;
         TextEdit = picked;
         MarksVersion++;
@@ -272,13 +331,13 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         }
 
         var text = EditingText;
-        var paragraph = _paragraphLines;
-        _paragraphLines = null;
+        var paragraph = Paragraph;
+        Paragraph = null;
         TextEdit = null;
         MarksVersion++;
         if (paragraph is not null)
         {
-            CommitParagraph(edit, paragraph, text);
+            this.CommitParagraph(edit, paragraph, text);
         }
         else if (text != edit.Object.Text)
         {
@@ -294,7 +353,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
             return;
         }
 
-        _paragraphLines = null;
+        Paragraph = null;
         TextEdit = null;
         MarksVersion++;
     }
@@ -305,7 +364,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <returns><see langword="true"/> when an object is picked, so the key that asked is used.</returns>
     public bool MoveSelected(float deltaX, float deltaY)
     {
-        if (MoveGroup(deltaX, deltaY))
+        if (this.MoveGroup(deltaX, deltaY))
         {
             return true;
         }
@@ -324,7 +383,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <returns><see langword="true"/> when an object is picked, so the key that asked is used.</returns>
     public bool DeleteSelected()
     {
-        if (DeleteGroup())
+        if (this.DeleteGroup())
         {
             return true;
         }
@@ -364,6 +423,20 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         return true;
     }
 
+    /// <summary>Picks every object on a page.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>A cold signal that ends once the page has been read and the objects picked.</returns>
+    public IObservable<RxVoid> PickEveryObject(int page)
+    {
+        if (!IsEditing || page < 0)
+        {
+            return Signal.Return(RxVoid.Default);
+        }
+
+        CommitText();
+        return Load(page).Select(_ => this.PickedEvery(page));
+    }
+
     /// <summary>Leaves Edit mode, keeping the text being retyped, when it is on.</summary>
     internal void EndEditing()
     {
@@ -375,6 +448,110 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         CommitText();
         Forget();
         LeaveEditing();
+    }
+
+    /// <summary>Gets the object at a point from what was read of the page, and starts reading the page when it has not been read.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="point">The point in page space.</param>
+    /// <returns>The object, or <see langword="null"/>.</returns>
+    internal PageObjectPick? Pick(int page, PagePoint point)
+    {
+        if (!Pages.TryGetValue(page, out var objects))
+        {
+            Track(Load(page));
+            return null;
+        }
+
+        var found = PageObjectHits.Find(objects, point);
+        return found < 0 ? null : new(page, objects[found]);
+    }
+
+    /// <summary>Reads what a page is made of, unless that was done already.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>A signal that ends when the page is read. A press right after the pointer moved onto the page waits for the read the move started.</returns>
+    internal IObservable<RxVoid> Load(int page)
+    {
+        if (Pages.ContainsKey(page) || Editor is not { } editor)
+        {
+            return Signal.Return(RxVoid.Default);
+        }
+
+        if (_loading.TryGetValue(page, out var running))
+        {
+            return Waiting(running);
+        }
+
+        var finished = new Signal<RxVoid>();
+        _loading[page] = finished;
+        Track(ReadPage(page, editor).Finally(() => FinishLoad(page, finished)));
+
+        // A read that ended at once is already forgotten, and a finished read is never waited for.
+        return _loading.ContainsKey(page) ? Waiting(finished) : Signal.Return(RxVoid.Default);
+    }
+
+    /// <summary>Picks an object, or nothing, and says what it is.</summary>
+    /// <param name="pick">The object.</param>
+    internal void Select(PageObjectPick? pick)
+    {
+        Selected = pick;
+        Group = [];
+        Track(this.LoadStyle());
+        Status = pick is null ? UiText.Get("Nothing picked.") : UiText.Format("Picked {0}.", Describe(pick.Object));
+        MarksVersion++;
+    }
+
+    /// <summary>Runs one edit, then reads the page again and picks the object where it should now be.</summary>
+    /// <param name="picked">The object being changed.</param>
+    /// <param name="edit">The change, given where the object should end up.</param>
+    /// <param name="expected">Where the object's box should be afterwards.</param>
+    /// <param name="done">What to say once the edit is made.</param>
+    /// <returns>A cold signal that ends when the page is read again.</returns>
+    internal IObservable<RxVoid> Edit(PageObjectPick picked, Func<PageRect, IObservable<RxVoid>> edit, PageRect expected, string done) =>
+        Editor is null
+            ? Signal.Return(RxVoid.Default)
+            : Call(edit(expected))
+                .SwitchMap(_ => ReadAgain(picked, expected))
+                .Select(again => Edited(picked, again, done))
+                .Catch<RxVoid, Exception>(EditFailed);
+
+    /// <summary>Calls the page editor on the pool and brings the answer back to the interface thread.</summary>
+    /// <param name="call">The library call.</param>
+    /// <returns>A cold signal that ends once the call is done.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal IObservable<RxVoid> Call(IObservable<RxVoid> call) =>
+        call
+            .TakeUntil(Lifetime)
+            .SubscribeOn(TaskPoolSequencer.Default)
+            .ObserveOn(RxSchedulers.MainThreadScheduler);
+
+    /// <summary>Reads a page again from the library, forgetting what was read before.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>A cold signal that ends when the page is read.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal IObservable<RxVoid> Reread(int page) =>
+        Signal.Defer(() =>
+        {
+            _ = Pages.Remove(page);
+            return Load(page);
+        });
+
+    /// <summary>Says why an edit failed, or passes on a failure that is not expected.</summary>
+    /// <param name="error">The failure.</param>
+    /// <returns>A signal that ends for an expected failure, or fails with the same error.</returns>
+    internal IObservable<RxVoid> EditFailed(Exception error)
+    {
+        if (error is OperationCanceledException && Lifetime.IsCancellationRequested)
+        {
+            return Signal.Return(RxVoid.Default);
+        }
+
+        if (!IsEditFailure(error))
+        {
+            return Signal.Throw<RxVoid>(error);
+        }
+
+        Owner.SetNotice(LocalizedMessage.Literal($"{UiText.Get("Could not edit the page.")} {error.Message}"));
+        return Signal.Return(RxVoid.Default);
     }
 
     /// <summary>Names an object for the status line: its kind, and its words when it is text.</summary>
@@ -413,7 +590,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
 
         if (!IsAvailable)
         {
-            _owner.SetNotice(LocalizedMessage.Get(UiText, "This document cannot be edited on the page."));
+            Owner.SetNotice(LocalizedMessage.Get(UiText, "This document cannot be edited on the page."));
             return;
         }
 
@@ -424,7 +601,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
 
     /// <summary>Says which PDF version the file is and what saving the edits will write, so the PDF 2.0 default is never a surprise.</summary>
     /// <returns>The sentence.</returns>
-    private string VersionNote() => _owner.Source.Metadata?.FormatVersion is { Length: > 0 } version && version != Pdf20
+    private string VersionNote() => Owner.Source.Metadata?.FormatVersion is { Length: > 0 } version && version != Pdf20
         ? UiText.Format("This file is PDF {0}. Saving your changes writes PDF 2.0 when the file allows it.", version)
         : UiText.Get("Saving your changes writes a PDF 2.0 file.");
 
@@ -448,45 +625,6 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         MarksVersion++;
     }
 
-    /// <summary>Gets the object at a point from what was read of the page, and starts reading the page when it has not been read.</summary>
-    /// <param name="page">The page.</param>
-    /// <param name="point">The point in page space.</param>
-    /// <returns>The object, or <see langword="null"/>.</returns>
-    private PageObjectPick? Pick(int page, PagePoint point)
-    {
-        if (!_pages.TryGetValue(page, out var objects))
-        {
-            Track(Load(page));
-            return null;
-        }
-
-        var found = PageObjectHits.Find(objects, point);
-        return found < 0 ? null : new(page, objects[found]);
-    }
-
-    /// <summary>Reads what a page is made of, unless that was done already.</summary>
-    /// <param name="page">The page.</param>
-    /// <returns>A signal that ends when the page is read. A press right after the pointer moved onto the page waits for the read the move started.</returns>
-    private IObservable<RxVoid> Load(int page)
-    {
-        if (_pages.ContainsKey(page) || Editor is not { } editor)
-        {
-            return Signal.Return(RxVoid.Default);
-        }
-
-        if (_loading.TryGetValue(page, out var running))
-        {
-            return Waiting(running);
-        }
-
-        var finished = new Signal<RxVoid>();
-        _loading[page] = finished;
-        Track(ReadPage(page, editor).Finally(() => FinishLoad(page, finished)));
-
-        // A read that ended at once is already forgotten, and a finished read is never waited for.
-        return _loading.ContainsKey(page) ? Waiting(finished) : Signal.Return(RxVoid.Default);
-    }
-
     /// <summary>Tells those waiting for a page that it was read, and forgets the read.</summary>
     /// <param name="page">The page.</param>
     /// <param name="finished">What those waiting for the page listen to.</param>
@@ -504,7 +642,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> ReadPage(int page, IPageContentEditor editor) =>
         editor.ReadObjects(page)
-            .TakeUntil(_lifetime)
+            .TakeUntil(Lifetime)
             .SubscribeOn(TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(objects => PageRead(page, objects))
@@ -516,7 +654,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <returns>The completion value.</returns>
     private RxVoid PageRead(int page, PageObjectInfo[] objects)
     {
-        _pages[page] = objects;
+        Pages[page] = objects;
         MarksVersion++;
         return RxVoid.Default;
     }
@@ -526,7 +664,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <returns>A signal that ends for an expected failure, or fails with the same error.</returns>
     private IObservable<RxVoid> ReadFailed(Exception error)
     {
-        if (error is OperationCanceledException && _lifetime.IsCancellationRequested)
+        if (error is OperationCanceledException && Lifetime.IsCancellationRequested)
         {
             return Signal.Return(RxVoid.Default);
         }
@@ -556,52 +694,6 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
         return RxVoid.Default;
     }
 
-    /// <summary>Picks an object, or nothing, and says what it is.</summary>
-    /// <param name="pick">The object.</param>
-    private void Select(PageObjectPick? pick)
-    {
-        Selected = pick;
-        Group = [];
-        Track(LoadStyle());
-        Status = pick is null ? UiText.Get("Nothing picked.") : UiText.Format("Picked {0}.", Describe(pick.Object));
-        MarksVersion++;
-    }
-
-    /// <summary>Runs one edit, then reads the page again and picks the object where it should now be.</summary>
-    /// <param name="picked">The object being changed.</param>
-    /// <param name="edit">The change, given where the object should end up.</param>
-    /// <param name="expected">Where the object's box should be afterwards.</param>
-    /// <param name="done">What to say once the edit is made.</param>
-    /// <returns>A cold signal that ends when the page is read again.</returns>
-    private IObservable<RxVoid> Edit(PageObjectPick picked, Func<PageRect, IObservable<RxVoid>> edit, PageRect expected, string done) =>
-        Editor is null
-            ? Signal.Return(RxVoid.Default)
-            : Call(edit(expected))
-                .SwitchMap(_ => ReadAgain(picked, expected))
-                .Select(again => Edited(picked, again, done))
-                .Catch<RxVoid, Exception>(EditFailed);
-
-    /// <summary>Calls the page editor on the pool and brings the answer back to the interface thread.</summary>
-    /// <param name="call">The library call.</param>
-    /// <returns>A cold signal that ends once the call is done.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<RxVoid> Call(IObservable<RxVoid> call) =>
-        call
-            .TakeUntil(_lifetime)
-            .SubscribeOn(TaskPoolSequencer.Default)
-            .ObserveOn(RxSchedulers.MainThreadScheduler);
-
-    /// <summary>Reads a page again from the library, forgetting what was read before.</summary>
-    /// <param name="page">The page.</param>
-    /// <returns>A cold signal that ends when the page is read.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<RxVoid> Reread(int page) =>
-        Signal.Defer(() =>
-        {
-            _ = _pages.Remove(page);
-            return Load(page);
-        });
-
     /// <summary>Picks the edited object where it should now be and says what was done.</summary>
     /// <param name="picked">The object that was changed.</param>
     /// <param name="again">The index of the object in the page's objects, or -1 when it is gone.</param>
@@ -609,33 +701,14 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <returns>The completion value.</returns>
     private RxVoid Edited(PageObjectPick picked, int again, string done)
     {
-        Selected = again < 0 ? null : new(picked.Page, _pages[picked.Page][again]);
+        Selected = again < 0 ? null : new(picked.Page, Pages[picked.Page][again]);
         Group = [];
-        Track(LoadStyle());
+        Track(this.LoadStyle());
         Hovered = null;
-        _owner.ReportPageChange(picked.Page);
+        Owner.ReportPageChange(picked.Page);
         Status = done;
         MarksVersion++;
         return RxVoid.Default;
-    }
-
-    /// <summary>Says why an edit failed, or passes on a failure that is not expected.</summary>
-    /// <param name="error">The failure.</param>
-    /// <returns>A signal that ends for an expected failure, or fails with the same error.</returns>
-    private IObservable<RxVoid> EditFailed(Exception error)
-    {
-        if (error is OperationCanceledException && _lifetime.IsCancellationRequested)
-        {
-            return Signal.Return(RxVoid.Default);
-        }
-
-        if (!IsEditFailure(error))
-        {
-            return Signal.Throw<RxVoid>(error);
-        }
-
-        _owner.SetNotice(LocalizedMessage.Literal($"{UiText.Get("Could not edit the page.")} {error.Message}"));
-        return Signal.Return(RxVoid.Default);
     }
 
     /// <summary>
@@ -674,7 +747,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <returns>The completion value.</returns>
     private RxVoid Attempted(PageObjectPick picked, PageRect expected, RereadState state)
     {
-        if (!_pages.TryGetValue(picked.Page, out var objects))
+        if (!Pages.TryGetValue(picked.Page, out var objects))
         {
             return RxVoid.Default;
         }
@@ -703,10 +776,10 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
             return -1;
         }
 
-        if (!_pages.ContainsKey(page))
+        if (!Pages.ContainsKey(page))
         {
             // The failed read said why in Status; the edit's own "done" text would replace it, so it is shown as a notice too.
-            _owner.SetNotice(LocalizedMessage.Literal(Status));
+            Owner.SetNotice(LocalizedMessage.Literal(Status));
         }
 
         return state.Again;
@@ -722,12 +795,362 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     /// <summary>Forgets what was read and picked.</summary>
     private void Forget()
     {
-        _pages.Clear();
+        Pages.Clear();
         TextEdit = null;
         Selected = null;
         Group = [];
         Style = default;
         Hovered = null;
         MarksVersion++;
+    }
+
+    /// <summary>Adds a rectangle to the current page, in the middle of it.</summary>
+    [ReactiveCommand]
+    private void AddRectangle() => _ = this.AddObject(PageObjectDraftKind.Rectangle);
+
+    /// <summary>Adds an ellipse to the current page, in the middle of it.</summary>
+    [ReactiveCommand]
+    private void AddEllipse() => _ = this.AddObject(PageObjectDraftKind.Ellipse);
+
+    /// <summary>Adds a line to the current page, in the middle of it.</summary>
+    [ReactiveCommand]
+    private void AddLine() => _ = this.AddObject(PageObjectDraftKind.Line);
+
+    /// <summary>Adds a line of text to the current page, in the middle of it.</summary>
+    [ReactiveCommand]
+    private void AddText() => _ = this.AddObject(PageObjectDraftKind.Text);
+
+    /// <summary>Asks for a picture file and places it on the current page, in the middle of it.</summary>
+    /// <returns>A signal that ends when the picture is placed or the choice was given up.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> AddPicture() =>
+        !IsEditing || TextEdit is not null || Editor is not { } editor
+            ? Signal.Return(RxVoid.Default)
+            : Owner.Annotations.ChoosePictureInteraction.Handle(RxVoid.Default).ToSignal()
+                .Where(static path => path is { Length: > 0 })
+                .SwitchMap(path => this.PlacePicture(editor, Required.Value(path)));
+
+    /// <summary>Copies the picked object to the clipboard, from a menu.</summary>
+    [ReactiveCommand]
+    private void CopyPickedObject() => _ = this.CopyPicked();
+
+    /// <summary>Cuts the picked object to the clipboard, from a menu.</summary>
+    [ReactiveCommand]
+    private void CutPickedObject() => _ = this.CutPicked();
+
+    /// <summary>Pastes the copied object on the page shown, from a menu.</summary>
+    [ReactiveCommand]
+    private void PasteObject() => _ = this.PasteCopied(Owner.CurrentPageIndex);
+
+    /// <summary>Duplicates the picked object, from a menu.</summary>
+    [ReactiveCommand]
+    private void DuplicateObject() => _ = this.DuplicatePicked();
+
+    /// <summary>Brings the picked object to the front, from a menu.</summary>
+    [ReactiveCommand]
+    private void BringToFront() => _ = this.BringPickedToFront();
+
+    /// <summary>Brings the picked object forward one step, from a menu.</summary>
+    [ReactiveCommand]
+    private void BringForward() => _ = this.StepPicked(backward: false);
+
+    /// <summary>Sends the picked object back one step, from a menu.</summary>
+    [ReactiveCommand]
+    private void SendBackward() => _ = this.StepPicked(backward: true);
+
+    /// <summary>Sends the picked object to the back, from a menu.</summary>
+    [ReactiveCommand]
+    private void SendToBack() => _ = this.SendPickedToBack();
+
+    /// <summary>Lines the picked objects up on their left edges.</summary>
+    [ReactiveCommand]
+    private void AlignLeft() => _ = this.AlignPicked(PageObjectAlignment.Left);
+
+    /// <summary>Lines the picked objects up on their middles, left to right.</summary>
+    [ReactiveCommand]
+    private void AlignCentre() => _ = this.AlignPicked(PageObjectAlignment.Centre);
+
+    /// <summary>Lines the picked objects up on their right edges.</summary>
+    [ReactiveCommand]
+    private void AlignRight() => _ = this.AlignPicked(PageObjectAlignment.Right);
+
+    /// <summary>Lines the picked objects up on their top edges.</summary>
+    [ReactiveCommand]
+    private void AlignTop() => _ = this.AlignPicked(PageObjectAlignment.Top);
+
+    /// <summary>Lines the picked objects up on their middles, top to bottom.</summary>
+    [ReactiveCommand]
+    private void AlignMiddle() => _ = this.AlignPicked(PageObjectAlignment.Middle);
+
+    /// <summary>Lines the picked objects up on their bottom edges.</summary>
+    [ReactiveCommand]
+    private void AlignBottom() => _ = this.AlignPicked(PageObjectAlignment.Bottom);
+
+    /// <summary>Spreads the picked objects evenly from left to right.</summary>
+    [ReactiveCommand]
+    private void SpreadAcross() => _ = this.SpreadPicked(across: true);
+
+    /// <summary>Spreads the picked objects evenly from top to bottom.</summary>
+    [ReactiveCommand]
+    private void SpreadDown() => _ = this.SpreadPicked(across: false);
+
+    /// <summary>Picks every object of the page shown.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void PickEveryObject() => Track(PickEveryObject(Owner.CurrentPageIndex));
+
+    /// <summary>Writes the picked picture to a file, opens it in the program the system uses for it, and draws it again each time it is saved there.</summary>
+    /// <returns>A signal that ends when the watching ends: after half an hour, when the tab closes, or when the picture cannot be changed.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> EditPickedPictureOutside()
+    {
+        if (!this.CanShape(out var picked) || picked.Object.Kind != PageObjectKind.Image || Editor is not { } editor)
+        {
+            Status = UiText.Get("Pick a picture to change in another program first.");
+            return Signal.Return(RxVoid.Default);
+        }
+
+        return editor.ExtractPicture(picked.Page, picked.Object.Index)
+            .TakeUntil(Lifetime)
+            .SubscribeOn(TaskPoolSequencer.Default)
+            .SwitchMap(static file => Signal.Start(() => OutsidePictureMixins.WriteOutsideCopy(file), TaskPoolSequencer.Default))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .SwitchMap(path => this.OpenOutside(picked, path))
+            .Catch<RxVoid, Exception>(this.SaveFailed);
+    }
+
+    /// <summary>Starts retyping the picked text's paragraph from a menu.</summary>
+    [ReactiveCommand]
+    private void EditPickedParagraph() => _ = this.BeginParagraphEdit();
+
+    /// <summary>Asks for a web address or a page and makes the picked object a link to it.</summary>
+    /// <returns>A signal that ends when the link is added or the question is given up.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> AddLinkToPicked()
+    {
+        if (!this.CanShape(out var picked))
+        {
+            Status = UiText.Get("Pick something first.");
+            return Signal.Return(RxVoid.Default);
+        }
+
+        var asked = new TextPrompt(UiText.Get("Add a link"), UiText.Get("A web address such as https://example.com, or page: and a page number"), string.Empty, UiText.Get("Add the link"), false);
+        return LinkPromptInteraction.Handle(asked).ToSignal()
+            .Where(static target => target is { Length: > 0 })
+            .Select(target => this.LinkChosen(picked, Required.Value(target)));
+    }
+
+    /// <summary>Asks for another picture file and draws it in place of the picked picture, in the same frame.</summary>
+    /// <returns>A signal that ends when the picture is replaced or the choice is given up.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> ReplacePickedPicture()
+    {
+        if (!this.CanShape(out var picked) || picked.Object.Kind != PageObjectKind.Image)
+        {
+            Status = UiText.Get("Pick a picture first.");
+            return Signal.Return(RxVoid.Default);
+        }
+
+        return Owner.Annotations.ChoosePictureInteraction.Handle(RxVoid.Default).ToSignal()
+            .Where(static path => path is { Length: > 0 })
+            .SwitchMap(path => this.ReplaceWith(picked, Required.Value(path)));
+    }
+
+    /// <summary>Crops the picked picture or drawing by a share of its size, from one side or from every side. What is cut off stays stored and is only hidden.</summary>
+    /// <param name="how">The side and the percent, such as <c>left:10</c>; the side is left, top, right, bottom or all.</param>
+    [ReactiveCommand]
+    private void CropPickedPicture(string how)
+    {
+        if (!this.CanShape(out var picked) || picked.Object.Kind == PageObjectKind.Text || !PagePictureMixins.TryReadCrop(how, out var shares))
+        {
+            return;
+        }
+
+        var bounds = picked.Object.Bounds;
+        var kept = new PageRect(
+            bounds.Left + (bounds.Width * shares.Left),
+            bounds.Top + (bounds.Height * shares.Top),
+            bounds.Width * (1F - shares.Left - shares.Right),
+            bounds.Height * (1F - shares.Top - shares.Bottom));
+        var done = picked.Object.Kind == PageObjectKind.Image ? UiText.Get("Cropped the picture.") : UiText.Get("Cropped it.");
+        Track(Edit(picked, _ => Required.Value(Editor).CropPicture(picked.Page, picked.Object.Index, shares), kept, done));
+    }
+
+    /// <summary>Asks where to save the picked picture and writes it there: as the JPEG the document holds, or as a PNG.</summary>
+    /// <returns>A signal that ends when the picture is saved or the choice is given up.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> SavePickedPicture()
+    {
+        if (!this.CanShape(out var picked) || picked.Object.Kind != PageObjectKind.Image || Editor is not { } editor)
+        {
+            Status = UiText.Get("Pick a picture first.");
+            return Signal.Return(RxVoid.Default);
+        }
+
+        return editor.ExtractPicture(picked.Page, picked.Object.Index)
+            .TakeUntil(Lifetime)
+            .SubscribeOn(TaskPoolSequencer.Default)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .SwitchMap(file => Owner.PageTools.SaveImageInteraction.Handle(string.Create(CultureInfo.InvariantCulture, $"picture-{picked.Page + 1}.{file.Extension}")).ToSignal()
+                .Where(static path => path is { Length: > 0 })
+                .SwitchMap(path => this.WritePicture(Required.Value(path), file.Data)))
+            .Catch<RxVoid, Exception>(this.SaveFailed);
+    }
+
+    /// <summary>Turns the picked object a quarter turn to the right.</summary>
+    [ReactiveCommand]
+    private void TurnRight() => _ = this.RotateSelected(QuarterTurn);
+
+    /// <summary>Turns the picked object a quarter turn to the left.</summary>
+    [ReactiveCommand]
+    private void TurnLeft() => _ = this.RotateSelected(-QuarterTurn);
+
+    /// <summary>Changes the fill colour of the picked object from a menu.</summary>
+    /// <param name="rgb">The colour as six hexadecimal digits.</param>
+    [ReactiveCommand]
+    private void SetPickedFill(string rgb)
+    {
+        if (uint.TryParse(rgb, System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out var colour))
+        {
+            _ = this.SetFill(colour);
+        }
+    }
+
+    /// <summary>Changes the line colour of the picked object from a menu.</summary>
+    /// <param name="rgb">The colour as six hexadecimal digits.</param>
+    [ReactiveCommand]
+    private void SetPickedLine(string rgb)
+    {
+        if (uint.TryParse(rgb, System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out var colour))
+        {
+            _ = this.SetStroke(colour);
+        }
+    }
+
+    /// <summary>Makes the picked objects more or less see-through from a menu.</summary>
+    /// <param name="percent">How solid the objects are, as a whole number of percent.</param>
+    [ReactiveCommand]
+    private void SetPickedOpacity(string percent)
+    {
+        if (int.TryParse(percent, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value) && value is >= 0 and <= WholePercent)
+        {
+            _ = this.Look(PageObjectLook.OfOpacity((float)value / WholePercent), UiText.Get("Changed how solid it is."));
+        }
+    }
+
+    /// <summary>Changes how the colours of the picked objects mix with what is under them, from a menu.</summary>
+    /// <param name="name">The blend mode's name, such as Multiply.</param>
+    [ReactiveCommand]
+    private void SetPickedBlend(string name)
+    {
+        if (Enum.TryParse<PageBlendMode>(name, false, out var blend) && Enum.IsDefined(blend))
+        {
+            _ = this.Look(PageObjectLook.OfBlend(blend), UiText.Get("Changed how its colours mix with the page."));
+        }
+    }
+
+    /// <summary>Fills the picked objects with a gradient from a menu.</summary>
+    /// <param name="how">The shape and colours as <c>linear:ANGLE:RRGGBB:RRGGBB</c> or <c>radial:RRGGBB:RRGGBB</c>.</param>
+    [ReactiveCommand]
+    private void SetPickedGradient(string how)
+    {
+        if (PageGradientText.TryParse(how, out var gradient))
+        {
+            _ = this.Look(PageObjectLook.OfGradient(gradient), UiText.Get("Filled it with a gradient."));
+        }
+    }
+
+    /// <summary>Changes the dashes of the lines of the picked objects from a menu.</summary>
+    /// <param name="name">The pattern: Solid, Dashed, Dotted or DashDot.</param>
+    [ReactiveCommand]
+    private void SetPickedDash(string name)
+    {
+        var dash = name switch
+        {
+            nameof(PageLineDash.Dashed) => PageLineDash.Dashed,
+            nameof(PageLineDash.Dotted) => PageLineDash.Dotted,
+            nameof(PageLineDash.DashDot) => PageLineDash.DashDot,
+            _ => PageLineDash.Solid,
+        };
+        _lineDash = dash;
+        _ = this.Look(PageObjectLook.OfLine(_lineDash, _lineCap, _lineJoin), UiText.Get("Changed the dashes."));
+    }
+
+    /// <summary>Changes the ends of the lines of the picked objects from a menu.</summary>
+    /// <param name="name">The ends: Butt, Round or Square.</param>
+    [ReactiveCommand]
+    private void SetPickedCap(string name)
+    {
+        _lineCap = name switch
+        {
+            nameof(PageLineCap.Round) => PageLineCap.Round,
+            nameof(PageLineCap.Square) => PageLineCap.Square,
+            _ => PageLineCap.Butt,
+        };
+        _ = this.Look(PageObjectLook.OfLine(_lineDash, _lineCap, _lineJoin), UiText.Get("Changed the line ends."));
+    }
+
+    /// <summary>Changes the corners of the lines of the picked objects from a menu.</summary>
+    /// <param name="name">The corners: Miter, Round or Bevel.</param>
+    [ReactiveCommand]
+    private void SetPickedJoin(string name)
+    {
+        _lineJoin = name switch
+        {
+            nameof(PageLineJoin.Round) => PageLineJoin.Round,
+            nameof(PageLineJoin.Bevel) => PageLineJoin.Bevel,
+            _ => PageLineJoin.Miter,
+        };
+        _ = this.Look(PageObjectLook.OfLine(_lineDash, _lineCap, _lineJoin), UiText.Get("Changed the line corners."));
+    }
+
+    /// <summary>Makes the picked object a tenth larger, keeping its top left corner where it is. For text this is a larger size.</summary>
+    [ReactiveCommand]
+    private void GrowPicked() => _ = this.ScaleSelected(GrowFactor);
+
+    /// <summary>Makes the picked object a tenth smaller, keeping its top left corner where it is. For text this is a smaller size.</summary>
+    [ReactiveCommand]
+    private void ShrinkPicked() => _ = this.ScaleSelected(1F / GrowFactor);
+
+    /// <summary>Flips the picked object from left to right about the middle of its box.</summary>
+    [ReactiveCommand]
+    private void FlipAcross() => _ = this.FlipSelected(across: true);
+
+    /// <summary>Flips the picked object from top to bottom about the middle of its box.</summary>
+    [ReactiveCommand]
+    private void FlipDown() => _ = this.FlipSelected(across: false);
+
+    /// <summary>Chooses the family of font for new text and for restyled text, from a menu.</summary>
+    /// <param name="family">The name of a <see cref="PageTextFamily"/>.</param>
+    [ReactiveCommand]
+    private void ChooseTextFamily(string family)
+    {
+        if (Enum.TryParse<PageTextFamily>(family, out var chosen))
+        {
+            NewTextFamily = chosen;
+        }
+    }
+
+    /// <summary>Makes new text and restyled text bold, or not, from a menu.</summary>
+    [ReactiveCommand]
+    private void ToggleTextBold() => NewTextBold = !NewTextBold;
+
+    /// <summary>Makes new text and restyled text italic, or not, from a menu.</summary>
+    [ReactiveCommand]
+    private void ToggleTextItalic() => NewTextItalic = !NewTextItalic;
+
+    /// <summary>Sets the picked text in the font chosen for text, from a menu.</summary>
+    [ReactiveCommand]
+    private void ApplyTextFont() => _ = this.RestyleSelectedText();
+
+    /// <summary>Sets the picked text to a size, from a menu.</summary>
+    /// <param name="points">The size in points as digits.</param>
+    [ReactiveCommand]
+    private void SetPickedTextSize(string points)
+    {
+        if (float.TryParse(points, NumberStyles.Float, CultureInfo.InvariantCulture, out var size) && size > 0)
+        {
+            _ = this.RestyleSelectedText(size);
+        }
     }
 }

@@ -10,8 +10,21 @@ namespace HyperPdf.Core.Tests.Layout;
 public sealed class PageRectTests
 {
     /// <summary>Verifies every edge moves outwards by the margin.</summary>
+    /// <param name="margin">The margin; below zero moves the edges inwards.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task Grown_MovesEveryEdgeOutwards() =>
-        await Assert.That(PageRect.FromEdges(10, 20, 30, 50).Grown(3)).IsEqualTo(PageRect.FromEdges(7, 17, 33, 53));
+    [Arguments(0)]
+    [Arguments(3)]
+    [Arguments(-2)]
+    public async Task Grown_MovesEveryEdge(int margin)
+    {
+        const int left = 10;
+        const int top = 20;
+        const int right = 30;
+        const int bottom = 50;
+
+        var grown = PageRect.FromEdges(left, top, right, bottom).Grown(margin);
+
+        await Assert.That(grown).IsEqualTo(PageRect.FromEdges(left - margin, top - margin, right + margin, bottom + margin));
+    }
 }
