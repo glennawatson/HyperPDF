@@ -16,6 +16,9 @@ public sealed class TaskBarsTests
     /// <summary>The pages in the sample document.</summary>
     private const int Pages = 3;
 
+    /// <summary>The longest wait for a command to finish.</summary>
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
+
     /// <summary>The names of the bars that belong to a task.</summary>
     private static readonly string[] TaskBarNames = ["annotateBar", "fillAndSignBar", "editBar", "organiseBar", "measureBar"];
 
@@ -25,7 +28,7 @@ public sealed class TaskBarsTests
     [Test]
     public Task Tasks_ShowOneBarAtATime(CancellationToken cancellationToken) =>
         ToolBarViewsTests.WithMainAsync(
-            static async (main, _) =>
+            static async (main, token) =>
             {
                 var view = new MainView();
                 using var bindings = view.Bind(main, NullLogger.Instance);
@@ -39,7 +42,7 @@ public sealed class TaskBarsTests
                 var signChecked = view.FillAndSign.IsChecked;
                 view.Edit.Click();
                 var editing = Shown(view);
-                view.Edit.Click();
+                await PressAsync(view.Edit, token);
 
                 await Assert.That(before).IsEmpty();
                 await Assert.That(annotating).IsEquivalentTo(["annotateBar"]);
@@ -96,12 +99,12 @@ public sealed class TaskBarsTests
                     backend,
                     view.Content,
                     "main-find.png",
-                    host =>
+                    async host =>
                     {
                         view.Find.Click();
                         first = host.Focused;
                         host.Focus(null);
-                        view.Find.Click();
+                        await PressAsync(view.Find, token);
                         again = host.Focused;
                     },
                     token);
@@ -136,6 +139,16 @@ public sealed class TaskBarsTests
                 await Assert.That(view.Tabs.Bounds.Y).IsGreaterThanOrEqualTo(view.Tools.Bounds.Bottom);
             },
             cancellationToken);
+
+    /// <summary>Presses a button again: its command takes the next press once it has finished with the last one.</summary>
+    /// <param name="button">The button.</param>
+    /// <param name="cancellationToken">Ends the wait early.</param>
+    /// <returns>A task that completes when the button has been pressed.</returns>
+    private static async Task PressAsync(ToolButton button, CancellationToken cancellationToken)
+    {
+        await Assert.That(() => button.IsEnabled).WaitsFor(static ready => ready.IsTrue(), Limit, cancellationToken: cancellationToken);
+        button.Click();
+    }
 
     /// <summary>Starts a task from the tool bar.</summary>
     /// <param name="view">The window.</param>

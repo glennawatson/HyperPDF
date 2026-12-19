@@ -33,6 +33,9 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Cancelled when the tab closes, which stops an edit or check in flight; its source is owned by <see cref="_subscriptions"/>.</summary>
     private readonly CancellationToken _lifetime;
 
+    /// <summary>The tags' texts read so far.</summary>
+    private readonly TagTextCache _texts = new();
+
     /// <summary>Owns the selection subscriptions.</summary>
     private readonly MultipleDisposable _subscriptions = [];
 
@@ -96,11 +99,16 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
 
         // An undo or redo of any document edit may have changed the tags.
         _subscriptions.Add(owner.Pages.WhenChanged(static pages => pages.StructureVersion).Skip(1).SubscribeSafe(_ => Refresh(), ErrorTrace.Write));
+        _subscriptions.Add(TagTextReading.Follow(owner, () => Items, _texts, ShowTexts));
     }
 
     /// <summary>Gets the tags in reading order.</summary>
     [Reactive]
     public partial TagItemViewModel[] Items { get; private set; } = [];
+
+    /// <summary>Gets the tags inside no other tag, each with the tags inside it.</summary>
+    [Reactive]
+    public partial TagItemViewModel[] Roots { get; private set; } = [];
 
     /// <summary>Gets what the latest check found.</summary>
     [Reactive(nameof(HasProblems))]
@@ -284,7 +292,7 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
         try
         {
             FillRoleMap(editor);
-            Items = TagItemViewModel.Create([..tags]);
+            ShowItems(tags);
             IsTagged = tags.Count > 0;
             SelectedItem = selectId > 0 ? FindItem(selectId) : null;
         }
@@ -860,6 +868,30 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     private string[] ChoicesFor(DocumentTag? tag) =>
         tag is { Id: > 0 } && DocumentFeature<ITagEditor>.Get(_owner.TryGetDocument()) is { } editor ? editor.GetTypeChoices(tag.Id) : [];
 
+    /// <summary>Makes the rows of some tags.</summary>
+    /// <param name="tags">The tags in reading order.</param>
+    private void ShowItems(IReadOnlyList<DocumentTag> tags)
+    {
+        Items = TagRows.Create(tags, _texts.Texts, Items);
+        Roots = TagRows.TopOf(Items);
+    }
+
+    /// <summary>Makes the rows again with the texts read since, leaving the chosen tag and its form alone.</summary>
+    private void ShowTexts()
+    {
+        var chosen = SelectedItem?.Id ?? 0;
+        _refreshing = true;
+        try
+        {
+            ShowItems(Array.ConvertAll(Items, static item => item.Tag));
+            SelectedItem = chosen > 0 ? FindItem(chosen) : null;
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+    }
+
     /// <summary>Fills the form for a tag the person chose, and shows the page it is on.</summary>
     private void ChooseSelected()
     {
@@ -985,7 +1017,7 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     {
         /// <inheritdoc/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override string ToString() => TagText.Row(Tag).Trim();
+        public override string ToString() => TagText.Row(Tag, null).Trim();
     }
 
     /// <summary>A text in the form that differs from the tag's.</summary>

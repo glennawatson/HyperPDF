@@ -70,6 +70,10 @@ internal sealed class HyperPdfTagEditorService : ITagEditor
     public IObservable<TagReadingRegion[]> ReadRegions(int pageIndex) => Signal.FromAsync(token => HyperPdfVisualReadingOrder.ReadAsync(_owner, pageIndex, token));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public IObservable<DocumentTagText[]> ReadTexts(int[] pages) => Signal.FromAsync(token => HyperPdfTagTexts.ReadAsync(_owner, pages, token));
+
+    /// <inheritdoc/>
     public DocumentRoleMapping[] GetRoleMap()
     {
         ObjectDisposedException.ThrowIf(_owner.IsDisposed, _owner);

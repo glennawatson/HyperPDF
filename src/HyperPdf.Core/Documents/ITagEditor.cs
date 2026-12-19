@@ -25,6 +25,11 @@ public interface ITagEditor : IDocumentFeature
     /// <returns>A cold signal giving the regions.</returns>
     IObservable<TagReadingRegion[]> ReadRegions(int pageIndex) => Signal.Return(Array.Empty<TagReadingRegion>());
 
+    /// <summary>Reads the start of the text each tag holds on some pages.</summary>
+    /// <param name="pages">The zero-based pages.</param>
+    /// <returns>A cold signal giving the texts once; unsubscribing cancels the work.</returns>
+    IObservable<DocumentTagText[]> ReadTexts(int[] pages) => Signal.Return(Array.Empty<DocumentTagText>());
+
     /// <summary>Gets what a person should look at, such as a picture with no description.</summary>
     /// <param name="cancellationToken">Cancels the check.</param>
     /// <returns>The problems; empty when the check found none.</returns>

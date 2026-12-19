@@ -7,37 +7,30 @@ using HyperPdf.Core.Documents;
 
 namespace HyperPdf.ViewModels.Sidebar;
 
-/// <summary>One row of the tags list: a tag, how far to indent it, and how it reads aloud.</summary>
-/// <param name="Tag">The tag.</param>
+/// <summary>One tag of the tags tree: what it is, what it holds, and the tags inside it.</summary>
+/// <param name="tag">The tag.</param>
+/// <param name="text">The start of the tag's text, or <see langword="null"/> while it is not known.</param>
 [DebuggerDisplay("TagItemViewModel: {Row}")]
-public sealed record TagItemViewModel(DocumentTag Tag)
+public sealed class TagItemViewModel(DocumentTag tag, string? text)
 {
-    /// <summary>The indent of each level of nesting, in pixels.</summary>
-    private const double IndentStep = 14;
+    /// <summary>Gets the tag.</summary>
+    public DocumentTag Tag { get; } = tag;
 
     /// <summary>Gets the tag's object number.</summary>
     public int Id => Tag.Id;
 
     /// <summary>Gets the line the row shows.</summary>
-    public string Row { get; } = TagText.Row(Tag);
+    public string Row { get; } = TagText.Row(tag, text);
 
     /// <summary>Gets how a screen reader says the row.</summary>
-    public string SpokenName { get; } = TagText.Speak(Tag);
+    public string SpokenName { get; } = TagText.Speak(tag, text);
 
-    /// <summary>Gets the room to the left of the row that shows how deep the tag is, in pixels.</summary>
-    public double IndentWidth { get; } = Tag.Depth * IndentStep;
+    /// <summary>Gets the tags inside this one, in reading order.</summary>
+    public IReadOnlyList<TagItemViewModel> Children => Inside;
 
-    /// <summary>Lists the rows for tags.</summary>
-    /// <param name="tags">The tags in reading order.</param>
-    /// <returns>The rows, in the same order.</returns>
-    public static TagItemViewModel[] Create(DocumentTag[] tags)
-    {
-        var items = new TagItemViewModel[tags.Length];
-        for (var i = 0; i < items.Length; i++)
-        {
-            items[i] = new(tags[i]);
-        }
+    /// <summary>Gets or sets a value indicating whether the tags inside this one show.</summary>
+    public bool IsExpanded { get; set; } = true;
 
-        return items;
-    }
+    /// <summary>Gets the tags inside this one, to add to while the tree is made.</summary>
+    internal List<TagItemViewModel> Inside { get; } = [];
 }

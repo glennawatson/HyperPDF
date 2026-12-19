@@ -38,7 +38,26 @@ internal static class ViewPictures
     /// <param name="act">What to do once the tree is laid out, such as pressing keys.</param>
     /// <param name="cancellationToken">Ends the save early.</param>
     /// <returns>A task that completes when the picture is saved.</returns>
-    internal static async Task DrawAsync(CpuRenderBackend backend, IElement root, string file, Action<ElementHost> act, CancellationToken cancellationToken)
+    internal static Task DrawAsync(CpuRenderBackend backend, IElement root, string file, Action<ElementHost> act, CancellationToken cancellationToken) =>
+        DrawAsync(
+            backend,
+            root,
+            file,
+            host =>
+            {
+                act(host);
+                return Task.CompletedTask;
+            },
+            cancellationToken);
+
+    /// <summary>Lays out an element tree, acts on its host and waits for what that starts, draws it, then saves the picture.</summary>
+    /// <param name="backend">The software backend to draw on.</param>
+    /// <param name="root">The tree.</param>
+    /// <param name="file">The picture's file name.</param>
+    /// <param name="act">What to do once the tree is laid out.</param>
+    /// <param name="cancellationToken">Ends the save early.</param>
+    /// <returns>A task that completes when the picture is saved.</returns>
+    internal static async Task DrawAsync(CpuRenderBackend backend, IElement root, string file, Func<ElementHost, Task> act, CancellationToken cancellationToken)
     {
         using var shapes = new ShapeCache(backend.Surfaces);
         using var text = new FontTextPainter(backend.Surfaces);
@@ -47,7 +66,7 @@ internal static class ViewPictures
         using var host = ElementHost.Attach(root, new(palette, ControlMetrics.Default, shapes, text) { Icons = icons });
         host.Resize(new(0, 0, Width, Height));
         _ = ElementLayout.Update(host);
-        act(host);
+        await act(host);
         _ = ElementLayout.Update(host);
         using (var pass = backend.BeginFrame())
         {

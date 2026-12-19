@@ -322,6 +322,7 @@
                     "type": "TabPage",
                     "name": "layersPane",
                     "header": "Layers",
+                    "isVisible": { "bind": "Layers.HasLayers" },
                     "iconName": "Layers",
                     "showText": false,
                     "padding": 0,
@@ -364,13 +365,14 @@
                         ]
                       },
                       { "type": "ListView", "name": "tagProblems", "isVisible": { "bind": "Tags.HasProblems" }, "itemList": { "bind": "Tags.Problems", "text": "Text", "selected": "Tags.SelectedProblem" } },
-                      { "type": "ListView", "name": "tags", "grow": 1, "itemList": { "bind": "Tags.Items", "text": "Row", "selected": "Tags.SelectedItem" } }
+                      { "type": "TreeView", "name": "tags", "grow": 1, "itemTree": { "bind": "Tags.Roots", "text": "Row", "children": "Children", "selected": "Tags.SelectedItem" } }
                     ]
                   },
                   {
                     "type": "TabPage",
                     "name": "partsPane",
                     "header": "Parts",
+                    "isVisible": { "bind": "Parts.HasStructure" },
                     "iconName": "Parts",
                     "showText": false,
                     "padding": 0,
@@ -394,6 +396,7 @@
                     "type": "TabPage",
                     "name": "mediaPane",
                     "header": "Media",
+                    "isVisible": { "bind": "Media.HasMedia" },
                     "iconName": "Media",
                     "showText": false,
                     "padding": 0,

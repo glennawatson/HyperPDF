@@ -103,9 +103,18 @@ internal static class TagText
 
     /// <summary>Gets the line a list row shows.</summary>
     /// <param name="tag">The tag.</param>
-    /// <returns>The plain name, then the start of its description when it has one.</returns>
-    internal static string Row(DocumentTag tag) =>
-        tag.AlternateText is { Length: > 0 } description ? $"{Name(tag.Type)}: {Preview(description)}" : Name(tag.Type);
+    /// <param name="text">The start of the tag's text, or <see langword="null"/> while it is not known.</param>
+    /// <returns>The plain name, then what tells the tag from others of its kind: its words, or the page it is on.</returns>
+    internal static string Row(DocumentTag tag, string? text)
+    {
+        var name = Name(tag.Type);
+        if (WordsOf(tag, text) is { Length: > 0 } words)
+        {
+            return $"{name}: {Preview(words)}";
+        }
+
+        return tag.PageIndex >= 0 ? string.Concat(name, UiText.Format(", page {0}", tag.PageIndex + 1)) : name;
+    }
 
     /// <summary>Retains a tag type for translation when a containing message is displayed.</summary>
     /// <param name="type">The document's tag type.</param>
@@ -116,8 +125,9 @@ internal static class TagText
 
     /// <summary>Gets what a screen reader says for a row: the name, the page, the description and what is missing.</summary>
     /// <param name="tag">The tag.</param>
+    /// <param name="text">The start of the tag's text, or <see langword="null"/> while it is not known.</param>
     /// <returns>The sentence.</returns>
-    internal static string Speak(DocumentTag tag)
+    internal static string Speak(DocumentTag tag, string? text)
     {
         var builder = new StringBuilder(Name(tag.Type));
         _ = builder.Append(UiText.Format(", level {0}", tag.Depth + 1));
@@ -134,6 +144,10 @@ internal static class TagText
         {
             _ = builder.Append(UiText.Get(", has no description"));
         }
+        else if (WordsOf(tag, text) is { Length: > 0 } words)
+        {
+            _ = builder.Append(": ").Append(words);
+        }
 
         if (tag.ChildTagCount > 0)
         {
@@ -142,6 +156,18 @@ internal static class TagText
 
         return builder.ToString();
     }
+
+    /// <summary>Gets the words that tell a tag from others of its kind: its description, the text that stands in for it, its title or its own text.</summary>
+    /// <param name="tag">The tag.</param>
+    /// <param name="text">The start of the tag's text, or <see langword="null"/>.</param>
+    /// <returns>The words, or <see langword="null"/>.</returns>
+    private static string? WordsOf(DocumentTag tag, string? text) => tag switch
+    {
+        { AlternateText.Length: > 0 } => tag.AlternateText,
+        { ActualText.Length: > 0 } => tag.ActualText,
+        { Title.Length: > 0 } => tag.Title,
+        _ => text,
+    };
 
     /// <summary>Cuts a description to a length a row can show.</summary>
     /// <param name="text">The description.</param>

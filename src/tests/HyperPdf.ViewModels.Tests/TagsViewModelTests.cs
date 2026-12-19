@@ -46,7 +46,7 @@ public sealed class TagsViewModelTests
         {
             await Assert.That(tab.Tags.IsTagged).IsTrue();
             await Assert.That(tab.Tags.Items.Length).IsEqualTo(TaggedCount);
-            await Assert.That(tab.Tags.Items[1].Row).IsEqualTo("Heading 1");
+            await Assert.That(tab.Tags.Items[1].Row).IsEqualTo("Heading 1, page 1");
             await Assert.That(tab.Tags.Items[TaggedCount - 1].Row).StartsWith("Picture");
         }
     }
