@@ -91,7 +91,7 @@ public sealed class PolygonDraft
             return false;
         }
 
-        if (AnnotationsViewModel.GetPolygonKind(annotations.Tool) is { } kind)
+        if (AnnotationToolKinds.GetPolygonKind(annotations.Tool) is { } kind)
         {
             _ = annotations.AddPolygon(Page, kind, CollectionsMarshal.AsSpan(_corners));
         }

@@ -8,7 +8,7 @@ namespace HyperPdf.Core.Annotations;
 
 /// <summary>Several changes made by one action, such as marking text over several pages, undone and redone together.</summary>
 /// <param name="Changes">The changes in the order they were made.</param>
-[DebuggerDisplay("AnnotationChangeGroup: {Changes.Count} changes")]
+[DebuggerDisplay("AnnotationChangeGroup: {Changes.Length} changes")]
 public sealed record AnnotationChangeGroup(AnnotationChange[] Changes) : AnnotationChange(Changes[0].PageIndex, Changes[0].Index)
 {
     /// <inheritdoc/>

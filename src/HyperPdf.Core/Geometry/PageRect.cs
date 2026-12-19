@@ -39,6 +39,12 @@ public readonly record struct PageRect(float Left, float Top, float Width, float
     /// <returns><see langword="true"/> when the point is inside.</returns>
     public bool Contains(PagePoint point) => point.X >= Left && point.X <= Right && point.Y >= Top && point.Y <= Bottom;
 
+    /// <summary>Returns the rectangle with every edge moved outwards.</summary>
+    /// <param name="margin">How far each edge moves.</param>
+    /// <returns>The larger rectangle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public PageRect Grown(float margin) => FromEdges(Left - margin, Top - margin, Right + margin, Bottom + margin);
+
     /// <summary>Returns the smallest rectangle containing both rectangles.</summary>
     /// <param name="other">The other rectangle.</param>
     /// <returns>The union.</returns>

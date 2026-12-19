@@ -47,7 +47,7 @@ public static class PageDrawing
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(document);
         var tool = annotations.Tool;
-        if (AnnotationsViewModel.GetMarkupKind(tool) is { } markup)
+        if (AnnotationToolKinds.GetMarkupKind(tool) is { } markup)
         {
             MarkText(annotations, selection, document, span, markup);
             return DoneSignal.Instance;
@@ -59,7 +59,7 @@ public static class PageDrawing
             return DoneSignal.Instance;
         }
 
-        return AnnotationsViewModel.GetShapeKind(tool) is { } shape ? Shape(annotations, drawing, span, shape) : DoneSignal.Instance;
+        return AnnotationToolKinds.GetShapeKind(tool) is { } shape ? Shape(annotations, drawing, span, shape) : DoneSignal.Instance;
     }
 
     /// <summary>Acts on a click for a click tool, or adds a corner for a polygon tool.</summary>
@@ -83,7 +83,7 @@ public static class PageDrawing
         }
 
         var at = new PagePoint((float)point.X, (float)point.Y);
-        if (AnnotationsViewModel.GetPolygonKind(tool) is { } polygon)
+        if (AnnotationToolKinds.GetPolygonKind(tool) is { } polygon)
         {
             AddCorner(annotations, drawing, point.Sheet, at, polygon);
             return true;
