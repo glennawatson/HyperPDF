@@ -100,7 +100,7 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
                 owner.Reading.WhenChanged(static reading => reading.Version).Skip(1),
                 owner.WhenChanged(
                     static tab => tab
-                    .LayoutVersion).Skip(1)).WithLatestFrom(this.WhenChanged(static x => x.IsOn), static (_, on) => on).Where(static on => on).SubscribeSafe(_ => Open(), ErrorTrace.Write));
+                    .LayoutVersion).Skip(1)).WithLatestFrom(this.WhenChanged(static x => x.IsOn), static (_, on) => on).Where(static on => on).SubscribeSafe(_ => Reopen(), ErrorTrace.Write));
 
         // Each setting is saved as it changes; the setters have already kept it in range.
         _subscriptions.Add(
@@ -266,6 +266,15 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
     /// <summary>Creates the pages if needed and brings the place being viewed into view.</summary>
     private void Open()
     {
+        var position = _owner.Position;
+        Open(position.PageIndex, position.OffsetFraction);
+    }
+
+    /// <summary>Creates the pages if needed and brings a place into view.</summary>
+    /// <param name="pageIndex">The page.</param>
+    /// <param name="fraction">How far down the page, from 0 to 1.</param>
+    private void Open(int pageIndex, double fraction)
+    {
         // Pages keep what they loaded, so they are made again whenever the text may differ: after a reload, a change of
         // pages or text recognition, as well as when the page count changes.
         var key = _owner.Reading.TextKey;
@@ -284,8 +293,7 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
             StartColumn();
         }
 
-        var position = _owner.Position;
-        ScrollTo(position.PageIndex, position.OffsetFraction);
+        ScrollTo(pageIndex, fraction);
     }
 
     /// <summary>Moves the text to where a jump through the document went.</summary>
@@ -297,6 +305,10 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
             ScrollTo(place.PageIndex, place.Target is { } area ? FractionOf(place.PageIndex, area.Top) : place.OffsetFraction);
         }
     }
+
+    /// <summary>Makes the text again after it changed, and brings the place being read back into view, not the place the pages were left at.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void Reopen() => Open(_topPage, _topFraction);
 
     /// <summary>Shows the pages again at the place that was at the top of Focus Mode.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
