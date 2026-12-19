@@ -39,7 +39,7 @@ public sealed class MainViewTests
 
                 await Assert.That(startWhileOpen).IsFalse();
                 await Assert.That(view.StartPage.IsVisible).IsTrue();
-                await Assert.That(view.Tabs.IsVisible).IsFalse();
+                await Assert.That(view.Documents.IsVisible).IsFalse();
             },
             cancellationToken);
 

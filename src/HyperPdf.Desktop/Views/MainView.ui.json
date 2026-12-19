@@ -83,6 +83,7 @@
     { "bind": "ShowFolderSearchInteraction" },
     { "bind": "BatchActionsInteraction" },
     { "bind": "LanguageChoiceInteraction" },
+    { "bind": "FindTabInteraction" },
     { "bind": "ShowPreferencesInteraction" },
     { "bind": "ShowPropertiesInteraction", "viewModel": "HyperPdf.ViewModels.Preferences.PropertiesViewModel" },
     { "bind": "ClipboardTextInteraction", "clipboard": "paste" }
@@ -548,20 +549,37 @@
         ]
       },
       {
-        "type": "TabView",
-        "name": "tabs",
+        "type": "SplitView",
+        "name": "documents",
         "grow": 1,
         "padding": 0,
-        "canAddTabs": true,
+        "position": 0.5,
         "isVisible": { "bind": "HasTabs" },
-        "showTabs": { "bind": "ShowsToolBars" },
-        "itemViews": { "bind": "Tabs", "view": "HyperPdf.Desktop.Views.DocumentTabView", "selected": "SelectedTab" },
-        "addRequested": { "command": "OpenCommand" },
-        "closeRequested": { "command": "CloseTabCommand" },
-        "canReorderTabs": true,
-        "reorderRequested": "MoveTab",
-        "contextRequested": { "command": "TabHeaders.PrepareMenuCommand" },
-        "contextMenu": { "type": "Menu", "itemViews": "TabHeaders.Menu" }
+        "children": [
+          {
+            "type": "TabView",
+            "name": "tabs",
+            "grow": 1,
+            "padding": 0,
+            "canAddTabs": true,
+            "showTabs": { "bind": "ShowsToolBars" },
+            "itemViews": { "bind": "Tabs", "view": "HyperPdf.Desktop.Views.DocumentTabView", "selected": "SelectedTab" },
+            "addRequested": { "command": "OpenCommand" },
+            "closeRequested": { "command": "CloseTabCommand" },
+            "canReorderTabs": true,
+            "reorderRequested": "MoveTab",
+            "contextRequested": { "command": "TabHeaders.PrepareMenuCommand" },
+            "contextMenu": { "type": "Menu", "itemViews": "TabHeaders.Menu" }
+          },
+          {
+            "type": "Column",
+            "name": "splitPane",
+            "grow": 1,
+            "spacing": 0,
+            "isVisible": { "bind": "SplitTab", "convert": "HyperPdf.Desktop.Views.TextValues.IsOpen" },
+            "contentView": { "bind": "SplitTab", "view": "HyperPdf.Desktop.Views.SplitPagesView" }
+          }
+        ]
       },
       {
         "type": "StatusBar",

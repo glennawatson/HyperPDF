@@ -1,0 +1,52 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.SplitPagesView",
+  "viewModel": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel",
+  "root": {
+    "type": "Column",
+    "name": "splitPages",
+    "grow": 1,
+    "spacing": 0,
+    "children": [
+      {
+        "type": "ToolBar",
+        "name": "splitTools",
+        "children": [
+          { "type": "ToolButton", "name": "previousPage", "text": "Previous page", "showText": false, "iconName": "PageUp", "toolTip": "Previous page", "clicked": { "command": "PreviousPageCommand" } },
+          { "type": "TextField", "name": "page", "columns": 4, "placeholder": "Page", "toolTip": "Type a page number, then press Enter", "text": { "bind": "PageEntry", "mode": "twoWay" }, "submitted": { "command": "GoToPageEntryCommand" } },
+          { "type": "Label", "name": "pageCount", "text": { "bind": "PageCountText" } },
+          { "type": "ToolButton", "name": "nextPage", "text": "Next page", "showText": false, "iconName": "PageDown", "toolTip": "Next page", "clicked": { "command": "NextPageCommand" } },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "zoomOut", "text": "Zoom out", "showText": false, "iconName": "ZoomOut", "toolTip": "Zoom out", "clicked": { "command": "ZoomOutCommand" } },
+          { "type": "ToolButton", "name": "zoomIn", "text": "Zoom in", "showText": false, "iconName": "ZoomIn", "toolTip": "Zoom in", "clicked": { "command": "ZoomInCommand" } },
+          { "type": "ToolButton", "name": "fitWidth", "text": "Fit width", "showText": false, "iconName": "FitWidth", "toolTip": "Fit the page to the window's width", "isChecked": { "bind": "ZoomMode", "equals": "FitWidth" }, "clicked": { "command": "FitWidthCommand" } },
+          { "type": "ToolButton", "name": "fitPage", "text": "Fit page", "showText": false, "iconName": "FitPage", "toolTip": "Fit the whole page in the window", "isChecked": { "bind": "ZoomMode", "equals": "FitPage" }, "clicked": { "command": "FitPageCommand" } },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "closeSplit", "text": "Close the second view", "showText": false, "iconName": "Close", "toolTip": "Close the second view", "clicked": { "command": "SplitViewCommand" } }
+        ]
+      },
+      {
+        "type": "SheetView",
+        "name": "pages",
+        "grow": 1,
+        "source": { "bind": "Sheets" },
+        "renderer": { "bind": "SheetRenderer", "mode": "oneTime" },
+        "arrangement": { "bind": "Arrangement" },
+        "isRightToLeft": { "bind": "RightToLeft" },
+        "zoom": { "bind": "Zoom" },
+        "zoomChanged": { "command": "ReportUserZoomCommand" },
+        "fit": { "bind": "ZoomMode" },
+        "tone": { "bind": "PageTone", "convert": "HyperPdf.Desktop.Views.PageToneValues.ToSheetTone" },
+        "currentSheet": { "bind": "CurrentPageIndex" },
+        "currentSheetChanged": { "command": "ReportScrolledPageCommand" },
+        "marks": { "bind": "PageMarks" },
+        "sheetClicked": { "command": "ClickPageCommand" },
+        "pointerMode": { "bind": "PagePointerMode" },
+        "spanChosen": { "command": "ChooseOnPagesCommand" },
+        "shownArea": { "bind": "ShownArea" },
+        "contextRequested": { "command": "PreparePageMenuCommand" },
+        "contextMenu": { "type": "Menu", "itemViews": "PageMenu" }
+      }
+    ]
+  }
+}

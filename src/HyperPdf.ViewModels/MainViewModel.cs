@@ -10,7 +10,6 @@ using HyperPdf.Core.Forms;
 using HyperPdf.Core.Platform;
 using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Settings;
-using HyperPdf.Core.Tabs;
 using HyperPdf.Http.Remote;
 using HyperPresentation.Core.Reactive;
 using ReactiveUI;
@@ -87,7 +86,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     context.SetOutput(RxVoid.Default);
         }));
         _subscriptions.Add(services.WhenChanged(static x => x.SettingsVersion).Skip(1).SubscribeSafe(_ => TakeSettings(), ErrorTrace.Write));
-        _subscriptions.Add(this.WhenChanged(static x => x.TabQuery).Skip(1).SubscribeSafe(_ => RefreshFoundTabs(), ErrorTrace.Write));
 
         // Leaving a tab stops its work and puts away a second view of another document; the tab shown starts its work.
         _subscriptions.Add(
@@ -148,12 +146,8 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Gets the headers of the tabs, with the menu of one.</summary>
     public TabHeadersViewModel TabHeaders => field ??= new(this);
 
-    /// <summary>Gets the tabs matching <see cref="TabQuery"/>, shown in the tab finder.</summary>
-    public ObservableCollection<DocumentTabViewModel> FoundTabs { get; } = [];
-
-    /// <summary>Gets or sets what the user typed in the tab finder.</summary>
-    [Reactive]
-    public partial string TabQuery { get; set; } = string.Empty;
+    /// <summary>Gets the interaction that finds one of the open documents; the answer says whether to go to the one chosen.</summary>
+    public Interaction<TabFinderViewModel, bool> FindTabInteraction { get; } = new();
 
     /// <summary>Gets the recently opened documents shown on the start page.</summary>
     public ObservableCollection<RecentDocument> RecentDocuments { get; } = [];
@@ -216,10 +210,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Gets a status message, for example a failed download; it stays until dismissed.</summary>
     public string? StatusMessage { get => _statusMessage.Value; private set => SetStatusMessage(LocalizedMessage.Literal(value)); }
-
-    /// <summary>Gets or sets a value indicating whether the tab finder is open; a command sets it to open the finder, and closing the finder clears it.</summary>
-    [Reactive]
-    public partial bool IsTabFinderOpen { get; set; }
 
     /// <summary>Gets the second view of the selected document while the view is split, or <see langword="null"/>.</summary>
     [Reactive]
@@ -411,25 +401,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         Close(tab, index);
     }
 
-    /// <summary>Refreshes the tab finder's list from <see cref="TabQuery"/>.</summary>
-    public void RefreshFoundTabs()
-    {
-        var summaries = new TabSummary[Tabs.Count];
-        for (var i = 0; i < summaries.Length; i++)
-        {
-            var tab = Tabs[i];
-            summaries[i] = new(tab.FileName, tab.Title, tab.Folder);
-        }
-
-        var matches = new int[summaries.Length];
-        var count = TabFilter.Filter(TabQuery, summaries, matches);
-        FoundTabs.Clear();
-        for (var i = 0; i < count; i++)
-        {
-            FoundTabs.Add(Tabs[matches[i]]);
-        }
-    }
-
     /// <summary>Asks whether to discard unsaved edits in every tab; true when there are none.</summary>
     /// <returns>A cold signal giving <see langword="true"/> to go ahead.</returns>
     public IObservable<bool> ConfirmDiscard()
@@ -518,7 +489,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         LocalisationRefresh.RefreshCore(_services, visited);
         LocalisationRefresh.RefreshCore(_activeTab, visited);
         LocalisationRefresh.RefreshCore(Tabs, visited);
-        LocalisationRefresh.RefreshCore(FoundTabs, visited);
     }
 
     /// <summary>Converts a path or <c>file://</c> URI to a full local path.</summary>
@@ -1058,20 +1028,14 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void PreviousTab() => CycleTab(-1);
 
-    /// <summary>Selects a tab from the tab finder; a null tab keeps the current one.</summary>
-    /// <param name="tab">The tab.</param>
+    /// <summary>Asks which of the open documents to go to, and shows it.</summary>
+    /// <returns>A signal that ends once the question is answered.</returns>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void GoToTab(DocumentTabViewModel? tab) => SelectedTab = tab ?? SelectedTab;
-
-    /// <summary>Opens the tab finder.</summary>
-    [ReactiveCommand]
-    private void ShowTabFinder()
-    {
-        // The list shows the open documents that match the query, so it is made from them when the finder opens.
-        RefreshFoundTabs();
-        IsTabFinderOpen = true;
-    }
+    private IObservable<RxVoid> ShowTabFinder() =>
+        Signal.Using(
+            () => new TabFinderViewModel(Tabs, SelectedTab),
+            finder => FindTabInteraction.Handle(finder).ToSignal().Do(go => SelectedTab = go ? finder.Selected ?? SelectedTab : SelectedTab).Select(static _ => RxVoid.Default));
 
     /// <summary>Publishes a status while retaining its resource identity for culture changes.</summary>
     /// <param name="message">The resource message or literal exception text.</param>
