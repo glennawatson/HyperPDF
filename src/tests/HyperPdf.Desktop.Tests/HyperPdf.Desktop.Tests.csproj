@@ -6,6 +6,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="..\..\HyperPdf.Desktop\Views\*.ui.json" LinkBase="Layouts" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="..\HyperPdf.WindowThreadTests\*.cs" LinkBase="WindowThread" />
     <Using Include="HyperPdf.WindowThreadTests" />
   </ItemGroup>
