@@ -50,14 +50,16 @@ public static class SpeechPlayback
             {
                 _ = cancellationToken.WaitHandle.WaitOne(output.Latency);
             }
-
+        }
+        finally
+        {
+            // Stopping closes the token's wait handle, which can end a write or the wait with an exception, so the sound not yet heard is
+            // thrown away here, whichever way the clip ended, and not only when the wait came back normally.
             if (cancellationToken.IsCancellationRequested)
             {
                 output.Flush();
             }
-        }
-        finally
-        {
+
             output.Close();
         }
     }
