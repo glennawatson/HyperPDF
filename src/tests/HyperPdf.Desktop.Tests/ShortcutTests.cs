@@ -39,12 +39,7 @@ public sealed class ShortcutTests
                 var view = new MainView();
                 using var bindings = view.Bind(main, NullLogger.Instance);
 
-                await ViewPictures.DrawAsync(
-                    backend,
-                    view.Content,
-                    "shortcut-close.png",
-                    host => _ = ElementInput.Handle(host, new(WindowEventKind.KeyDown, 0, 0, (uint)key, (uint)KeyModifiers.Control)),
-                    token);
+                ViewPictures.Act(backend, view.Content, host => _ = ElementInput.Handle(host, new(WindowEventKind.KeyDown, 0, 0, (uint)key, (uint)KeyModifiers.Control)));
 
                 // Closing a tab first runs the form's will-close event, which ends on another thread, so the tab goes a moment after the key.
                 using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);

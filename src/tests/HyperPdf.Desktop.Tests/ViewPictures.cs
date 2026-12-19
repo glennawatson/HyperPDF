@@ -57,4 +57,19 @@ internal static class ViewPictures
         var image = RedGreenBlueAlphaImage.CopyFromPremultipliedBlueGreenRedAlpha(new(Width, Height), backend.FramePixels, backend.Stride, cancellationToken);
         await ImageFiles.SaveAsync(Path.Combine(AppContext.BaseDirectory, file), image, cancellationToken);
     }
+
+    /// <summary>Lays out an element tree and acts on its host, without laying it out or drawing it again, so what the act starts on another thread is not measured half done.</summary>
+    /// <param name="backend">The software backend whose surfaces the tree is measured with.</param>
+    /// <param name="root">The tree.</param>
+    /// <param name="act">What to do once the tree is laid out, such as pressing keys.</param>
+    internal static void Act(CpuRenderBackend backend, IElement root, Action<ElementHost> act)
+    {
+        using var shapes = new ShapeCache(backend.Surfaces);
+        using var text = new FontTextPainter(backend.Surfaces);
+        using var icons = new IconSet(BakeTargets.ForBackend(backend.Kind), shapes);
+        using var host = ElementHost.Attach(root, new(SoftPalettes.Light, ControlMetrics.Default, shapes, text) { Icons = icons });
+        host.Resize(new(0, 0, Width, Height));
+        _ = ElementLayout.Update(host);
+        act(host);
+    }
 }

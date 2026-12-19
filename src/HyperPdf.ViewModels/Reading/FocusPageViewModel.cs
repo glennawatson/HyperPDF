@@ -60,6 +60,9 @@ public sealed partial class FocusPageViewModel : ReactiveObject
     [Reactive]
     public partial bool IsEmpty { get; private set; }
 
+    /// <summary>Gets a value indicating whether the page's text was read, as opposed to the document not being ready to read.</summary>
+    public bool IsLoaded => Volatile.Read(ref _state) == Loaded;
+
     /// <summary>
     /// Works out the page's blocks on the pool and shows them on the UI thread. A page that is loading or loaded completes at
     /// once. A page asked for while the document is closed or reloading has nothing to read yet, so nothing is kept and it is
@@ -101,7 +104,7 @@ public sealed partial class FocusPageViewModel : ReactiveObject
     private IObservable<RxVoid> StartLoad() =>
         _reading() is not { } reading || Interlocked.CompareExchange(ref _state, Loading, Unloaded) != Unloaded
             ? Signal.Return(RxVoid.Default)
-            : Signal.Start(() => reading.GetPage(PageIndex), TaskPoolSequencer.Default)
+            : Signal.Start(() => reading.TryGetPage(PageIndex), TaskPoolSequencer.Default)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Select(Show)
                 .Catch<RxVoid, Exception>(Release);

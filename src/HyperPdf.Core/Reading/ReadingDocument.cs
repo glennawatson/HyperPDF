@@ -154,8 +154,13 @@ public sealed class ReadingDocument
 
     /// <summary>Gets a page in reading order.</summary>
     /// <param name="pageIndex">The page.</param>
-    /// <returns>The page's blocks.</returns>
-    public ReadingPage GetPage(int pageIndex)
+    /// <returns>The page's blocks, which are empty while the document's text cannot be read.</returns>
+    public ReadingPage GetPage(int pageIndex) => TryGetPage(pageIndex) ?? new(pageIndex, []);
+
+    /// <summary>Gets a page in reading order, or nothing while the document's text cannot be read, so a caller can tell a page with no text from a document that is not ready.</summary>
+    /// <param name="pageIndex">The page.</param>
+    /// <returns>The page's blocks, or <see langword="null"/> when the document is closed or has no text layer to read.</returns>
+    public ReadingPage? TryGetPage(int pageIndex)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(pageIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, _sizes.Length);
@@ -177,7 +182,7 @@ public sealed class ReadingDocument
 
             if (_source() is not { Characters: { } source } sources)
             {
-                return new(pageIndex, []);
+                return null;
             }
 
             var characters = new List<PageCharacter>();

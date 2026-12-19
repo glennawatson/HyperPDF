@@ -17,6 +17,9 @@ public sealed class ReadingViewsTests
     /// <summary>The pages of the two column sample.</summary>
     private const int ArticlePages = 3;
 
+    /// <summary>A paragraph number no sample has.</summary>
+    private const int MissingBlock = 9999;
+
     /// <summary>The longest wait for a page's text.</summary>
     private static readonly TimeSpan TextLimit = TimeSpan.FromSeconds(30);
 
@@ -74,6 +77,48 @@ public sealed class ReadingViewsTests
                 await Assert.That(tab.FocusMode.ColumnPage).IsEqualTo(1);
                 await Assert.That(tab.FocusMode.TopBlock).IsGreaterThan(0);
                 await Assert.That(focus.Column.FirstVisible).IsEqualTo(tab.FocusMode.TopBlock);
+            },
+            cancellationToken);
+
+    /// <summary>Scrolling to a paragraph makes it the top block, and a paragraph that does not exist changes nothing.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task FocusMode_ReachBlock_RecordsTheTopBlock(CancellationToken cancellationToken) =>
+        ToolBarViewsTests.WithTabAsync(
+            static async (tab, token) =>
+            {
+                tab.FocusMode.IsOn = true;
+                await WaitForTextAsync(tab, token);
+                var reach = (System.Windows.Input.ICommand)tab.FocusMode.ReachBlockCommand;
+
+                reach.Execute(1);
+                await WaitUntilAsync(() => tab.FocusMode.TopBlock == 1, token);
+                var reached = tab.FocusMode.TopBlock;
+                reach.Execute(MissingBlock);
+
+                await Assert.That(reached).IsEqualTo(1);
+                await Assert.That(tab.FocusMode.TopBlock).IsEqualTo(1);
+            },
+            cancellationToken);
+
+    /// <summary>Choosing a paragraph to read aloud opens the read aloud bar at that paragraph's page.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task FocusMode_ReadBlock_OpensTheReadAloudBar(CancellationToken cancellationToken) =>
+        ToolBarViewsTests.WithTabAsync(
+            static async (tab, token) =>
+            {
+                tab.FocusMode.IsOn = true;
+                await WaitForTextAsync(tab, token);
+                var before = tab.ReadAloud.IsOpen;
+
+                ((System.Windows.Input.ICommand)tab.FocusMode.ReadBlockCommand).Execute(0);
+                ((System.Windows.Input.ICommand)tab.FocusMode.ReadBlockCommand).Execute(MissingBlock);
+
+                await Assert.That(before).IsFalse();
+                await Assert.That(tab.ReadAloud.IsOpen).IsTrue();
             },
             cancellationToken);
 
