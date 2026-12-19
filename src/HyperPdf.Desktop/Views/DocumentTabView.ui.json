@@ -107,6 +107,7 @@
   "root": {
     "type": "TabPage",
     "header": { "bind": "TabHeader" },
+    "accessibleName": { "bind": "SpokenTabHeader" },
     "isClosable": true,
     "padding": 0,
     "children": [
@@ -466,7 +467,9 @@
                   {
                     "type": "SheetView",
                     "name": "pages",
-                    "accessibleName": "Document",
+                    "label": "Document",
+                    "reader": { "bind": "Surface.Reader", "mode": "oneTime" },
+                    "readingVersion": { "bind": "Surface.ReadingVersion" },
                     "isVisible": { "bind": "FocusModeIfMade.IsOn", "invert": true },
                     "grow": 1,
                     "source": { "bind": "Sheets" },

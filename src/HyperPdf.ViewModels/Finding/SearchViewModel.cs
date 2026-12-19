@@ -169,12 +169,6 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
         && _foundContentVersion == _owner.ContentVersion
         && _foundStructureVersion == (_owner.PagesInUse?.StructureVersion ?? 0);
 
-    /// <summary>Gets the hits on a page.</summary>
-    /// <param name="pageIndex">The page.</param>
-    /// <returns>The hits, or <see langword="null"/>.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public List<SearchHit>? GetHits(int pageIndex) => _hitsByPage.GetValueOrDefault(pageIndex);
-
     /// <summary>Opens the search bar. The sidebar stays on whichever panel the user chose.</summary>
     public void Open()
     {

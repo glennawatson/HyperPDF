@@ -31,6 +31,7 @@ public sealed partial class PageSurfaceViewModel : ReactiveObject, IDisposable
     {
         _tab = tab;
         Keys = new PageKeyOverlay(tab);
+        Reader = new PageReader(tab);
         _subscriptions =
         [
             tab.WhenChanged(static t => t.IsSelected).Where(static selected => selected).Take(1).SubscribeSafe(Start, ErrorTrace.Write),
@@ -47,11 +48,22 @@ public sealed partial class PageSurfaceViewModel : ReactiveObject, IDisposable
                     static g => g.GridSpacing,
                     static (_, _, _, _) => RxVoid.Default))
                 .SubscribeSafe(_ => ShowGuides(), ErrorTrace.Write),
+            Signal.Merge(
+                    tab.WhenChanged(static t => t.PageMarks, static t => t.ContentVersion, static (_, _) => RxVoid.Default).Skip(1),
+                    tab.Reading.WhenChanged(static r => r.Version).Skip(1).Select(static _ => RxVoid.Default))
+                .SubscribeSafe(_ => ReadingVersion++, ErrorTrace.Write),
         ];
     }
 
     /// <summary>Gets what takes the keys pressed on the pages before the view scrolls with them.</summary>
     public ISheetOverlay Keys { get; }
+
+    /// <summary>Gets what tells a screen reader what is on the pages.</summary>
+    public ISheetReader Reader { get; }
+
+    /// <summary>Gets a number that changes when the page shown may read differently: its text, the text cursor, the selection, a field or a comment.</summary>
+    [Reactive]
+    public partial long ReadingVersion { get; private set; }
 
     /// <summary>Gets the pointer's shape for what is under it.</summary>
     [Reactive]

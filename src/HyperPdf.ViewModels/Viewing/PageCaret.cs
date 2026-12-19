@@ -45,6 +45,22 @@ internal static class PageCaret
         }
     }
 
+    /// <summary>Moves the cursor where a screen reader asks for it, and shows it, as it would otherwise move unseen.</summary>
+    /// <param name="tab">The tab.</param>
+    /// <param name="at">The character.</param>
+    internal static void MoveTo(DocumentTabViewModel tab, CharacterPosition at)
+    {
+        tab.Selection.Clear();
+        tab.Caret = at;
+        tab.IsCaretMode = true;
+        if (TryGetBounds(tab, out var glyph))
+        {
+            tab.Surface.Follow(at.Page, glyph);
+        }
+
+        tab.RefreshPageMarks();
+    }
+
     /// <summary>Handles an arrow key in caret mode, which selects text with Shift held.</summary>
     /// <param name="tab">The tab.</param>
     /// <param name="key">The key.</param>

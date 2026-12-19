@@ -5,7 +5,6 @@
 using System.Windows.Input;
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
-using HyperPdf.Core.Forms;
 using HyperPdf.Core.Geometry;
 
 namespace HyperPdf.ViewModels.Dialogs;
@@ -139,23 +138,6 @@ public static class ContextMenus
                 MenuEntry.Item(UiText.Get("_Copy the Link Address"), null, copy, address, !string.IsNullOrEmpty(address), "Copy"),
                 MenuEntry.Separator()
             ]);
-        return items;
-    }
-
-    /// <summary>Builds the menu of a choice field's options, with the current one ticked.</summary>
-    /// <param name="forms">The form state.</param>
-    /// <param name="field">The field.</param>
-    /// <returns>The entries.</returns>
-    public static List<MenuEntry> ForChoices(FormsViewModel forms, FormField field)
-    {
-        ArgumentNullException.ThrowIfNull(forms);
-        ArgumentNullException.ThrowIfNull(field);
-        var items = new List<MenuEntry>(field.Options.Length);
-        for (var i = 0; i < field.Options.Length; i++)
-        {
-            items.Add(MenuEntry.Radio(field.Options[i], forms.ChooseOptionCommand, new FormChoice(field, i), i == field.SelectedOption));
-        }
-
         return items;
     }
 

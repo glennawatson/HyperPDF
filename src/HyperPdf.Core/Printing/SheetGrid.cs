@@ -89,10 +89,4 @@ public static class SheetGrid
             (width, height) = (height, width);
         }
     }
-
-    /// <summary>Gets the number of sheets a number of pages fills.</summary>
-    /// <param name="pageCount">The pages.</param>
-    /// <param name="pagesPerSheet">The pages per sheet.</param>
-    /// <returns>The sheets.</returns>
-    public static int GetSheetCount(int pageCount, int pagesPerSheet) => (pageCount + Math.Max(1, pagesPerSheet) - 1) / Math.Max(1, pagesPerSheet);
 }

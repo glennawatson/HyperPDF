@@ -310,7 +310,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public string PreviewCaption { get => _localizedPreviewCaption.Value ?? string.Empty; private set => SetPreviewCaption(LocalizedMessage.Literal(value)); }
 
     /// <summary>Gets the document title.</summary>
-    [Reactive(nameof(TabHeader))]
+    [Reactive(nameof(TabHeader), nameof(SpokenTabHeader))]
     public partial string Title { get; internal set; }
 
     /// <summary>Gets the name the window shows for the document: its own title when it asks for that and the reader allows it, otherwise the file name.</summary>
@@ -529,7 +529,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     public partial bool IsSplitView { get; internal set; }
 
     /// <summary>Gets a value indicating whether the document has annotations or form entries that are not saved.</summary>
-    [Reactive(nameof(TabHeader))]
+    [Reactive(nameof(TabHeader), nameof(SpokenTabHeader))]
     public partial bool HasUnsavedChanges { get; internal set; }
 
     /// <summary>Gets the outline.</summary>
@@ -766,6 +766,9 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets the text of the document's tab: its title, with a dot after it while it has changes that are not saved.</summary>
     public string TabHeader => HasUnsavedChanges ? Title + UnsavedMark : Title;
 
+    /// <summary>Gets what a screen reader calls the document's tab, which says in words that it has changes that are not saved.</summary>
+    public string SpokenTabHeader => ItemDescriptions.DescribeTab(Title, HasUnsavedChanges);
+
     /// <summary>Gets the words after the page number box, such as "of 40"; empty until the document is open.</summary>
     public string PageCountText => PageCount == 0 ? string.Empty : UiText.Format("of {0}", PageCount);
 
@@ -922,10 +925,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         CurrentPageIndex = currentPage;
     }
 
-    /// <summary>Called by the canvas when a fit mode resolves to a zoom factor.</summary>
-    /// <param name="zoom">The zoom.</param>
-    public void ReportZoom(double zoom) => Zoom = zoom;
-
     /// <summary>Sets an explicit zoom, leaving fit modes.</summary>
     /// <param name="zoom">The zoom factor.</param>
     public void SetZoom(double zoom)
@@ -955,10 +954,6 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
 
         return this.ApplySaveOutcome(DocumentSave.Save(editor, Source, path));
     }
-
-    /// <summary>Closes the native document while the tab is in the background; it reopens on demand.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Unload() => SheetRenderer.Forget(TileId);
 
     /// <summary>Reloads the document from disk, keeping the current page.</summary>
     /// <returns>A signal that completes once the selected tab has loaded again; a tab that is not selected loads when it is.</returns>
@@ -1585,10 +1580,18 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void RemoveSelection() => this.RemovePicked();
 
-    /// <summary>Renames the chosen bookmark.</summary>
+    /// <summary>Renames the chosen bookmark, or types in the text picked on the page when the bookmarks are not shown.</summary>
     [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void RenameSelection() => SelectionKeyMixins.RunForKey(SidebarVisible && SidebarMode == SidebarMode.Outline ? OutlineEditing.RenameCommand : null);
+    private void RenameSelection()
+    {
+        if (SidebarVisible && SidebarMode == SidebarMode.Outline)
+        {
+            SelectionKeyMixins.RunForKey(OutlineEditing.RenameCommand);
+            return;
+        }
+
+        _ = PageKeys.TypeInPicked(this);
+    }
 
     /// <summary>Moves the chosen bookmark, tag or page one place up.</summary>
     [ReactiveCommand]

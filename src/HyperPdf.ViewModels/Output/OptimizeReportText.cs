@@ -20,19 +20,6 @@ internal static class OptimizeReportText
     /// <summary>The weights of the steps: where each step starts on the overall bar, with the end of the bar last.</summary>
     private static readonly double[] StepStarts = [0x00, 0x05, 0x23, 0x2D, 0x37, 0x64];
 
-    /// <summary>Gets what a step is doing, in words.</summary>
-    /// <param name="step">The step.</param>
-    /// <returns>The words.</returns>
-    internal static string DescribeStep(OptimizeStep step) => step switch
-    {
-        OptimizeStep.Checking => UiText.Get("Checking the file"),
-        OptimizeStep.Analysing => UiText.Get("Reading the pages"),
-        OptimizeStep.Editing => UiText.Get("Updating the pages"),
-        OptimizeStep.Deduplicating => UiText.Get("Looking for repeated content"),
-        OptimizeStep.Writing => UiText.Get("Writing the new file"),
-        _ => UiText.Get("Finished"),
-    };
-
     /// <summary>Retains the step as a resource key for a running operation's status.</summary>
     /// <param name="step">The step.</param>
     /// <returns>The localized step message.</returns>

@@ -10,11 +10,6 @@ namespace HyperPdf.ViewModels.Output;
 /// <summary>Makes, writes and deletes the files a print preview shows.</summary>
 internal static class PrintPreviewFiles
 {
-    /// <summary>Describes a sheet count.</summary>
-    /// <param name="sheets">The sheets.</param>
-    /// <returns>The description.</returns>
-    internal static string DescribeSheets(int sheets) => sheets == 1 ? UiText.Get("1 sheet") : UiText.Format("{0} sheets", sheets);
-
     /// <summary>Deletes a file, ignoring failures.</summary>
     /// <param name="path">The file.</param>
     internal static void Delete(string? path)

@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
@@ -41,6 +42,16 @@ internal static class PageClicks
 
         Text(tab, document, page, at, point);
     }
+
+    /// <summary>Presses what is at a point as someone who cannot see the page asks to, whatever task is in hand: a field, a link or a comment.</summary>
+    /// <param name="tab">The tab.</param>
+    /// <param name="document">The document.</param>
+    /// <param name="page">The page.</param>
+    /// <param name="at">The point.</param>
+    /// <returns><see langword="true"/> when there was something to press.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static bool Press(DocumentTabViewModel tab, IDocument document, int page, PagePoint at) =>
+        FieldOrLink(tab, document, page, at) || Comment(tab, page, at, true);
 
     /// <summary>Gives a click to a task that takes every one: placing a guide or a signature, measuring, editing the page's content, or picking a tag.</summary>
     /// <param name="tab">The tab.</param>

@@ -383,6 +383,22 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         }
     }
 
+    /// <summary>Gives the field at a point the keyboard focus, and brings it into view.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="at">The point.</param>
+    /// <returns><see langword="true"/> when there was one that can be filled in.</returns>
+    public bool FocusAt(int page, PagePoint at)
+    {
+        if (HitTest(page, at) is not { } field)
+        {
+            return false;
+        }
+
+        Focus(field);
+        _owner.Surface.Follow(page, field.Bounds);
+        return true;
+    }
+
     /// <summary>Acts on the focused field as Space does: ticks a check box or chooses a radio button.</summary>
     /// <returns><see langword="true"/> when the field took the key.</returns>
     public bool PressFocused()
@@ -578,12 +594,6 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
             RefreshAllPages();
         }
     }
-
-    /// <summary>Picks a choice of a combo or list box.</summary>
-    /// <param name="choice">The field and option.</param>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ChooseOption(FormChoice choice) => Choose(choice.Field, choice.Option);
 
     /// <summary>Finds the fillable field after or before one, in page order, or the first or last when there is none.</summary>
     /// <param name="current">The current field, or <see langword="null"/>.</param>

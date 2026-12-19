@@ -15,11 +15,17 @@ namespace HyperPdf.Core.Geometry;
 [DebuggerDisplay("PageRect: ({Left}, {Top}, {Width}, {Height})")]
 public readonly record struct PageRect(float Left, float Top, float Width, float Height)
 {
+    /// <summary>Half, to find the middle.</summary>
+    private const float Half = 0.5F;
+
     /// <summary>Gets the right edge.</summary>
     public float Right => Left + Width;
 
     /// <summary>Gets the bottom edge.</summary>
     public float Bottom => Top + Height;
+
+    /// <summary>Gets the point in the middle.</summary>
+    public PagePoint Middle => new(Left + (Width * Half), Top + (Height * Half));
 
     /// <summary>Creates a rectangle from its edges, normalising inverted edges.</summary>
     /// <param name="left">The left edge.</param>

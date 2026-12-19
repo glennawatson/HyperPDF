@@ -26,16 +26,34 @@ internal static class PreferenceChoices
     internal static string GetInterfaceLanguageCode(int index) => PreferencesViewModel.InterfaceLanguageCodes[Math.Clamp(index, 0, PreferencesViewModel.InterfaceLanguageCodes.Length - 1)];
 
     /// <summary>
-    /// Tells whether this computer can use one of the <see cref="PreferencesViewModel.RenderBackendOptions"/>. Direct3D is only on Windows, and
-    /// Vulkan is on Windows and Linux. macOS draws with Metal, which is its automatic choice.
+    /// Gets the ways a system can draw the window, the automatic one first. Direct3D is only on Windows, and Vulkan is on Windows and
+    /// Linux. macOS draws with Metal, which is its automatic choice.
     /// </summary>
-    /// <param name="index">The index of the choice.</param>
-    /// <returns><see langword="true"/> when the choice can be used here.</returns>
-    internal static bool IsRenderBackendOffered(int index) => (RenderBackendSetting)index switch
+    /// <param name="isWindows">Whether the system is Windows.</param>
+    /// <param name="isLinux">Whether the system is Linux.</param>
+    /// <returns>The ways, in the order they are offered.</returns>
+    internal static RenderBackendSetting[] RenderBackendsFor(bool isWindows, bool isLinux)
     {
-        RenderBackendSetting.Direct3D11 or RenderBackendSetting.Direct3D12 => OperatingSystem.IsWindows(),
-        RenderBackendSetting.Vulkan => OperatingSystem.IsWindows() || OperatingSystem.IsLinux(),
-        _ => true,
+        if (isWindows)
+        {
+            return [RenderBackendSetting.Automatic, RenderBackendSetting.Direct3D11, RenderBackendSetting.Direct3D12, RenderBackendSetting.Vulkan, RenderBackendSetting.Processor];
+        }
+
+        return isLinux
+            ? [RenderBackendSetting.Automatic, RenderBackendSetting.Vulkan, RenderBackendSetting.Processor]
+            : [RenderBackendSetting.Automatic, RenderBackendSetting.Processor];
+    }
+
+    /// <summary>Gets the name of a way to draw the window.</summary>
+    /// <param name="backend">The way.</param>
+    /// <returns>The name, before it is translated.</returns>
+    internal static string NameOf(RenderBackendSetting backend) => backend switch
+    {
+        RenderBackendSetting.Direct3D11 => "Direct3D 11",
+        RenderBackendSetting.Direct3D12 => "Direct3D 12",
+        RenderBackendSetting.Vulkan => "Vulkan",
+        RenderBackendSetting.Processor => "Processor",
+        _ => "Automatic",
     };
 
     /// <summary>Gets the language selector index of a persisted culture code.</summary>

@@ -233,21 +233,6 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
     /// <summary>Gets the completed summary in the current language.</summary>
     private string StandardResultText => _standardDescription is { } description ? BuildStandardResult(description.Path, description.Outcome) : string.Empty;
 
-    /// <summary>Selects the format matching <paramref name="format"/>.</summary>
-    /// <param name="format">The format to select.</param>
-    public void SelectFormat(SaveCopyFormat format)
-    {
-        var index = format switch
-        {
-            SaveCopyFormat.Optimized => OptimizedIndex,
-            SaveCopyFormat.Archive => ArchiveIndex,
-            SaveCopyFormat.Pdf20 => Pdf20Index,
-            SaveCopyFormat.Flattened => FlattenedIndex,
-            _ => 0,
-        };
-        SelectedFormat = Formats[index];
-    }
-
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => _lifetime.Dispose();

@@ -16,19 +16,6 @@ namespace HyperPdf.ViewModels.Help;
 /// </summary>
 public static class ItemDescriptions
 {
-    /// <summary>Gets the name of a reader with no document open.</summary>
-    private static string NoDocument => UiText.Get("No document");
-
-    /// <summary>Puts an item's place in its list into words, unless its name already says it.</summary>
-    /// <param name="item">The item.</param>
-    /// <param name="index">Its zero based position.</param>
-    /// <param name="count">How many items there are.</param>
-    /// <returns>The description, such as "2 of 7", or <see langword="null"/>.</returns>
-    public static string? DescribePosition(object? item, int index, int count) =>
-        count <= 0 || item is ThumbnailItemViewModel
-            ? null
-            : UiText.Format("{0} of {1}", index + 1, count);
-
     /// <summary>Describes an item as a screen reader should say it.</summary>
     /// <param name="item">The item.</param>
     /// <param name="index">Its zero based position.</param>
@@ -95,20 +82,6 @@ public static class ItemDescriptions
     /// <returns>The description.</returns>
     public static string DescribeCertificate(RememberedCertificate? certificate) =>
         certificate is null ? string.Empty : $"{certificate.Subject} ({Path.GetFileName(certificate.Path)})";
-
-    /// <summary>Describes where the reader is, for example "Page 5 of 40", using the document's own page labels.</summary>
-    /// <param name="tab">The tab shown, or <see langword="null"/>.</param>
-    /// <returns>The description.</returns>
-    public static string DescribeReader(DocumentTabViewModel? tab)
-    {
-        if (tab is not { PageCount: > 0 } shown)
-        {
-            return NoDocument;
-        }
-
-        var index = Math.Clamp(shown.CurrentPageIndex, 0, shown.PageCount - 1);
-        return DescribePage(shown.GetPageDisplay(index), index, shown.PageCount);
-    }
 
     /// <summary>Describes the picked annotation, for example "Selected: Rectangle, yellow, on page 2 (Delete removes it, arrow keys move it)".</summary>
     /// <param name="tab">The tab shown, or <see langword="null"/>.</param>

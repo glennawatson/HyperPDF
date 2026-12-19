@@ -40,6 +40,9 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     /// <summary>The engines in the order they are offered: MeloTTS first, as the default.</summary>
     private static readonly SpeechEngineChoice[] SpeechEngineChoices = [SpeechEngineChoice.OnDevice, SpeechEngineChoice.Kokoro, SpeechEngineChoice.Azure];
 
+    /// <summary>The ways this system can draw the window, in the order they are offered.</summary>
+    private static readonly RenderBackendSetting[] RenderBackends = PreferenceChoices.RenderBackendsFor(OperatingSystem.IsWindows(), OperatingSystem.IsLinux());
+
     /// <summary>The services.</summary>
     private readonly AppServices _services;
 
@@ -81,8 +84,8 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets the interface languages, named in their own language.</summary>
     public static IReadOnlyList<string> InterfaceLanguageOptions { get; } = UiText.CreateChoices([FollowDesktopKey, "English", "Français", "Deutsch", "简体中文", "العربية", "Español", "Português"]);
 
-    /// <summary>Gets the choices of how the window draws. A choice the system cannot use falls to the next best, and the choice takes effect at the next start.</summary>
-    public static IReadOnlyList<string> RenderBackendOptions { get; } = UiText.CreateChoices(["Automatic", "Direct3D 11", "Direct3D 12", "Vulkan", "Processor"]);
+    /// <summary>Gets the choices of how the window draws that this system has. The choice takes effect at the next start.</summary>
+    public static IReadOnlyList<string> RenderBackendOptions { get; } = UiText.CreateChoices(Array.ConvertAll(RenderBackends, PreferenceChoices.NameOf));
 
     /// <summary>Gets the colour scheme choices.</summary>
     public static IReadOnlyList<string> ColorSchemeOptions { get; } = UiText.CreateChoices([FollowDesktopKey, "Calm", "High contrast", "Dark", "Light"]);
@@ -333,7 +336,7 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         ShowPreviewOnlyFonts = settings.ShowPreviewOnlyFonts;
         AzureRegion = settings.AzureSpeechRegion;
         ColorScheme = (int)settings.ColorScheme;
-        RenderBackend = (int)settings.RenderBackend;
+        RenderBackend = Math.Max(0, Array.IndexOf(RenderBackends, settings.RenderBackend));
         PageTone = (int)settings.PageTone;
         CustomPaper = ColorMath.ToHex(settings.CustomPaperColor);
         CustomInk = ColorMath.ToHex(settings.CustomInkColor);
@@ -436,7 +439,7 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         FollowServices(settings);
         FollowReading(settings);
         Follow(this.WhenChanged(static x => x.ColorScheme), index => settings.ColorScheme = (ColorSchemeChoice)index);
-        Follow(this.WhenChanged(static x => x.RenderBackend), index => settings.RenderBackend = (RenderBackendSetting)index);
+        Follow(this.WhenChanged(static x => x.RenderBackend), index => settings.RenderBackend = RenderBackends[Math.Max(0, index)]);
         Follow(this.WhenChanged(static x => x.PageTone), index =>
         {
             settings.PageTone = (PageToneChoice)index;

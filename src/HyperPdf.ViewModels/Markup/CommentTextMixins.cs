@@ -57,9 +57,6 @@ internal static class CommentTextMixins
     /// <param name="comments">The comments of the open document.</param>
     extension(AnnotationsViewModel comments)
     {
-        /// <summary>Gets how far below the top of the text being typed its first baseline will be written, in points.</summary>
-        /// <returns>The baseline's depth, or <see cref="float.NaN"/> when it is not known.</returns>
-        internal float GetTypedTextBaseline() => comments.TextBoxes?.GetFirstBaseline(comments.EditingText ?? string.Empty, comments.CurrentTextFormat) ?? float.NaN;
 
         /// <summary>Offers the installed font families, with or without the preview only ones as the preference says.</summary>
         internal void RefreshFontFamilies()

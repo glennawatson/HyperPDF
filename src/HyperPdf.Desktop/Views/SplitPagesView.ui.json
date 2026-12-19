@@ -30,7 +30,9 @@
       {
         "type": "SheetView",
         "name": "pages",
-        "accessibleName": "Document, second view",
+        "label": "Document, second view",
+        "reader": { "bind": "Surface.Reader", "mode": "oneTime" },
+        "readingVersion": { "bind": "Surface.ReadingVersion" },
         "grow": 1,
         "source": { "bind": "Sheets" },
         "renderer": { "bind": "SheetRenderer", "mode": "oneTime" },

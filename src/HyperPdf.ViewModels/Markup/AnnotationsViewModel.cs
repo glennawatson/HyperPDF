@@ -587,14 +587,6 @@ public sealed partial class AnnotationsViewModel : ReactiveObject, IDisposable, 
     public bool AddCaret(int page, PagePoint location) =>
         this.EditorForChange() is { } editor && this.Added(page, editor.AddCaret(page, location, AnnotationColors.Deep(Color)));
 
-    /// <summary>Asks for text and writes it as a callout where the page was dragged; the question ends with the view model.</summary>
-    /// <param name="page">The page.</param>
-    /// <param name="target">What the callout points at.</param>
-    /// <param name="location">The top-left corner of the text.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void PlaceCallout(int page, PagePoint target, PagePoint location) =>
-        Subscriptions.Add(this.AddCallout(page, target, location).SubscribeSafe(static _ => { }, ErrorTrace.Write));
-
     /// <summary>Picks an annotation, or clears the pick.</summary>
     /// <param name="annotation">The annotation.</param>
     public void Select(PageAnnotation? annotation) => Selected = annotation;
