@@ -5,6 +5,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Search;
 using ReactiveUI;
@@ -20,6 +21,15 @@ namespace HyperPdf.ViewModels.Finding;
 [DebuggerDisplay("SearchViewModel: {Query}: {Results.Count}")]
 public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILocalisationChildren
 {
+    /// <summary>The default choice, matching the entire phrase.</summary>
+    internal const int Phrase = 0;
+
+    /// <summary>The choice that matches one or more terms.</summary>
+    internal const int AnyWord = 1;
+
+    /// <summary>The choice requiring all terms in one place.</summary>
+    internal const int AllWords = 2;
+
     /// <summary>The number of characters of context shown on each side of a hit.</summary>
     private const int ContextLength = 32;
 
@@ -47,6 +57,15 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
     /// <summary>Whether the reader stopped the current run.</summary>
     private bool _stopped;
 
+    /// <summary>The document the search results came from.</summary>
+    private int _foundDocumentId;
+
+    /// <summary>The page content version used to find the matches.</summary>
+    private int _foundContentVersion;
+
+    /// <summary>The page order version used to find the matches.</summary>
+    private int _foundStructureVersion;
+
     /// <summary>Initializes a new instance of the <see cref="SearchViewModel"/> class.</summary>
     /// <param name="owner">The owning tab.</param>
     public SearchViewModel(DocumentTabViewModel owner)
@@ -70,6 +89,9 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
             Scope.Create(Cancel)
         ];
     }
+
+    /// <summary>Gets the available ways to match the search terms.</summary>
+    public static IReadOnlyList<string> MatchChoices { get; } = UiText.CreateChoices(["Exact phrase", "Any word", "All words together"]);
 
     /// <summary>Gets a number that changes each time the highlighted hits change, so the pages draw them again.</summary>
     [Reactive]
@@ -123,6 +145,29 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
 
     /// <summary>Gets a value indicating whether any page has a search hit to mark.</summary>
     public bool HasHits => _hitsByPage.Count > 0;
+
+    /// <summary>Gets the interaction that shows the options for the current search.</summary>
+    public Interaction<SearchViewModel, RxVoid> ShowOptionsInteraction { get; } = new();
+
+    /// <summary>Gets or sets the match choice for this search.</summary>
+    [Reactive]
+    public partial int Match { get; set; }
+
+    /// <summary>Gets or sets whether bookmark titles can match.</summary>
+    [Reactive]
+    public partial bool IncludeBookmarks { get; set; }
+
+    /// <summary>Gets or sets whether notes and replies can match.</summary>
+    [Reactive]
+    public partial bool IncludeComments { get; set; }
+
+    /// <summary>Gets the dialog for choosing page-text matches to mark.</summary>
+    public Interaction<RedactionMatchesViewModel, bool> RedactionMatchesInteraction { get; } = new();
+
+    /// <summary>Gets whether the matches still refer to the same page content and order.</summary>
+    private bool HaveCurrentMatches => _foundDocumentId == _owner.Source.Id
+        && _foundContentVersion == _owner.ContentVersion
+        && _foundStructureVersion == (_owner.PagesInUse?.StructureVersion ?? 0);
 
     /// <summary>Gets the hits on a page.</summary>
     /// <param name="pageIndex">The page.</param>
@@ -192,17 +237,6 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
         _subscriptions.Dispose();
     }
 
-    /// <inheritdoc/>
-    void ILocalisationChildren.Refresh(HashSet<object> visited)
-    {
-        if (Query.Length != 0 || Results.Count != 0 || IsSearching)
-        {
-            UpdateStatus();
-        }
-
-        LocalisationRefresh.RefreshCore(_owner, visited);
-    }
-
     /// <summary>Restarts the search after the document reloads.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void Refresh() => StartSearch();
@@ -236,6 +270,17 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
         var end = Math.Min(document.GetCharacterCount(match.PageIndex), match.Start + match.Length + ContextLength);
         var text = document.GetText(match.PageIndex, start, end - start);
         return text.ReplaceLineEndings(" ").Trim();
+    }
+
+    /// <inheritdoc/>
+    void ILocalisationChildren.Refresh(HashSet<object> visited)
+    {
+        if (Query.Length != 0 || Results.Count != 0 || IsSearching)
+        {
+            UpdateStatus();
+        }
+
+        LocalisationRefresh.RefreshCore(_owner, visited);
     }
 
     /// <summary>Selects a hit and scrolls to it.</summary>
@@ -379,4 +424,98 @@ public sealed partial class SearchViewModel : ReactiveObject, IDisposable, ILoca
         0 => UiText.Get("No results"),
         _ => UiText.Format("{0} of {1}{2}", CurrentIndex + 1, Results.Count, (IsSearching ? "+" : string.Empty)),
     };
+
+    /// <summary>Shows search options, keeping the query and results in place.</summary>
+    /// <returns>A signal that ends when the options close.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ShowOptions() => ShowOptionsInteraction.Handle(this).ToSignal();
+
+    /// <summary>Opens the sidebar list of results, with the current result kept selected.</summary>
+    /// <returns>Whether to close search options.</returns>
+    [ReactiveCommand]
+    private bool ShowResults()
+    {
+        _owner.IsSearchMode = true;
+        _owner.SidebarVisible = true;
+        return true;
+    }
+
+    /// <summary>Stops the search while keeping the results found so far.</summary>
+    [ReactiveCommand]
+    private void StopSearch()
+    {
+        if (!IsSearching)
+        {
+            return;
+        }
+
+        _stopped = true;
+        Cancel();
+        UpdateStatus();
+    }
+
+    /// <summary>Saves the results currently shown as a local CSV file.</summary>
+    /// <returns>A signal that ends when the file is saved or cancelled.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> SaveResults()
+    {
+        if (Results.Count == 0 || IsSearching)
+        {
+            return Signal.Return(RxVoid.Default);
+        }
+
+        SearchResultItemViewModel[] snapshot = [.. Results];
+        return _owner.SaveLocalReport("-search-results.csv", (stream, token) => LocalReviewReports.WriteSearchAsync(stream, snapshot, token));
+    }
+
+    /// <summary>Shows the page-text matches and marks the chosen ones in a single undo group.</summary>
+    /// <returns>A signal that ends when the selection closes.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> MarkSearchMatches()
+    {
+        if (IsSearching || !HasHits)
+        {
+            _owner.SetNotice(LocalizedMessage.Get(UiText, "Find the text first, then choose the matches to mark for redaction."));
+            return Signal.Return(RxVoid.Default);
+        }
+
+        if (!HaveCurrentMatches)
+        {
+            _owner.SetNotice(LocalizedMessage.Get(UiText, "The pages changed. Search again before marking redactions."));
+            return Signal.Return(RxVoid.Default);
+        }
+
+        var matches = new List<SearchResultItemViewModel>();
+        foreach (var result in Results)
+        {
+            if (result.Hit is { Bounds.Length: > 0 })
+            {
+                matches.Add(result);
+            }
+        }
+
+        var selected = new RedactionMatchesViewModel(matches);
+        return RedactionMatchesInteraction.Handle(selected).ToSignal().Select(accepted => accepted ? MarkChosenMatches(selected) : RxVoid.Default);
+    }
+
+    /// <summary>Marks the chosen rectangles if the PDF is still the one that was searched.</summary>
+    /// <param name="selected">The selection confirmed by the reader.</param>
+    /// <returns>The completion value.</returns>
+    private RxVoid MarkChosenMatches(RedactionMatchesViewModel selected)
+    {
+        if (!HaveCurrentMatches)
+        {
+            _owner.SetNotice(LocalizedMessage.Get(UiText, "The pages changed. Search again before marking redactions."));
+            return RxVoid.Default;
+        }
+
+        if (selected.SelectedCount > 0 && _owner.Annotations.MarkText(AnnotationKind.Redaction, selected.GetBounds(), 0))
+        {
+            _foundContentVersion = _owner.ContentVersion;
+            _owner.SetNotice(LocalizedMessage.Get(UiText, "The chosen text is marked. Use Apply Redactions to remove it from a saved copy."));
+        }
+
+        return RxVoid.Default;
+    }
 }

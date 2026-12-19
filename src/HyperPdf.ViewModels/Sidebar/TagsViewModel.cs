@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using HyperPdf.Core.Documents;
+using HyperPdf.Core.Geometry;
 using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
@@ -271,6 +272,14 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Gets the question that shows the window where the chosen tag is changed. It is answered when the window is put away.</summary>
     public Interaction<TagsViewModel, RxVoid> EditInteraction { get; } = new();
 
+    /// <summary>Gets whether the numbered overlay is on.</summary>
+    [Reactive]
+    public partial bool ShowReadingOrder { get; private set; }
+
+    /// <summary>Gets the page and tagged regions to draw.</summary>
+    [Reactive]
+    public partial TagReadingOrderPage? ReadingOrderPage { get; private set; }
+
     /// <summary>Gets the choice that means a header scope or list numbering is not given.</summary>
     private static string NotSet => UiText.Get("Not set");
 
@@ -304,16 +313,29 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
         ShowSelected();
     }
 
-    /// <inheritdoc/>
-    void ILocalisationChildren.Refresh(HashSet<object> visited)
+    /// <summary>Selects the editable tag under a pointer within the numbered overlay.</summary>
+    /// <param name="page">The page clicked.</param>
+    /// <param name="point">The point in page space.</param>
+    /// <returns>Whether a region was selected.</returns>
+    public bool SelectReadingRegion(int page, PagePoint point)
     {
-        this.RaisePropertyChanged(nameof(Status));
-        this.RaisePropertyChanged(nameof(ProblemSummary));
-        this.RaisePropertyChanged(nameof(ScopeChoices));
-        this.RaisePropertyChanged(nameof(ListNumberingChoices));
-        this.RaisePropertyChanged(nameof(PlacementChoices));
-        LocalisationRefresh.RefreshCore(Problems, visited);
-        LocalisationRefresh.RefreshCore(_owner, visited);
+        if (!ShowReadingOrder || ReadingOrderPage is not { } reading || page != reading.PageIndex)
+        {
+            return false;
+        }
+
+        foreach (var region in reading.Regions)
+        {
+            if (!region.Bounds.Contains(point) || FindItem(region.TagId) is not { } item)
+            {
+                continue;
+            }
+
+            SelectedItem = item;
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>Gets the choice that shows a list's numbering.</summary>
@@ -343,6 +365,18 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
         {
             changes.Add(new(field, trimmed));
         }
+    }
+
+    /// <inheritdoc/>
+    void ILocalisationChildren.Refresh(HashSet<object> visited)
+    {
+        this.RaisePropertyChanged(nameof(Status));
+        this.RaisePropertyChanged(nameof(ProblemSummary));
+        this.RaisePropertyChanged(nameof(ScopeChoices));
+        this.RaisePropertyChanged(nameof(ListNumberingChoices));
+        this.RaisePropertyChanged(nameof(PlacementChoices));
+        LocalisationRefresh.RefreshCore(Problems, visited);
+        LocalisationRefresh.RefreshCore(_owner, visited);
     }
 
     /// <summary>Shows the window where the chosen tag is changed, and ends when it is put away.</summary>
@@ -1010,6 +1044,53 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
 
         return false;
     }
+
+    /// <summary>Shows or hides the numbered reading order overlay.</summary>
+    [ReactiveCommand]
+    private void ToggleReadingOrder()
+    {
+        ShowReadingOrder = !ShowReadingOrder;
+        if (!ShowReadingOrder)
+        {
+            return;
+        }
+
+        _owner.IsTagsMode = true;
+        _owner.SidebarVisible = true;
+    }
+
+    /// <summary>Follows page navigation and tag edits while the overlay is active.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void FollowReadingOrder() => _subscriptions.Add(Signal.Merge(
+            _owner.WhenChanged(static tab => tab.CurrentPageIndex).Select(static _ => false),
+            this.WhenChanged(static tags => tags.EditVersion).Select(static _ => false),
+            this.WhenChanged(static tags => tags.ShowReadingOrder))
+        .SwitchMap(announce => announce ? ReadOrder().Do(AnnounceReadingOrder) : ReadOrder())
+        .SubscribeSafe(order => ReadingOrderPage = order, ErrorTrace.Write));
+
+    /// <summary>Reads the current page's ordered regions on the pool.</summary>
+    /// <returns>A signal giving the reading order, or null while it is hidden.</returns>
+    private IObservable<TagReadingOrderPage?> ReadOrder()
+    {
+        if (!ShowReadingOrder || DocumentFeature<ITagEditor>.Get(_owner.TryGetDocument()) is not { } editor)
+        {
+            return Signal.Return<TagReadingOrderPage?>(null);
+        }
+
+        var page = _owner.CurrentPageIndex;
+        return editor.ReadRegions(page)
+            .SubscribeOn(TaskPoolSequencer.Default)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Select(regions => regions.Length == 0 ? null : new TagReadingOrderPage(page, regions))
+            .Catch<TagReadingOrderPage?, ObjectDisposedException>(static _ => Signal.Return<TagReadingOrderPage?>(null));
+    }
+
+    /// <summary>Shows the overlay instructions once when it is turned on.</summary>
+    /// <param name="order">The current page's tagged regions, if any.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void AnnounceReadingOrder(TagReadingOrderPage? order) => _owner.SetNotice(order is null
+        ? LocalizedMessage.Get(UiText, "There are no editable tagged regions on this page.")
+        : LocalizedMessage.Get(UiText, "Select a numbered region. Use the Tags panel to change its order or type."));
 
     /// <summary>Retains the target tag metadata while resolving its row in the current language.</summary>
     /// <param name="Tag">The target tag snapshot.</param>

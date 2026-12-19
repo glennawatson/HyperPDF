@@ -6,11 +6,14 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using HyperPdf.Core.Creation;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Platform;
 using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Settings;
+using HyperPdf.Engine;
 using HyperPdf.Http.Remote;
+using HyperPdfLibrary;
 using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
@@ -242,6 +245,19 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Gets the folder search, kept so its results stay while the window is closed and opened again.</summary>
     public FolderSearchViewModel FolderSearch => _folderSearch ??= new(_services, OpenAt);
+
+    /// <summary>Gets the interaction that shows a local batch action.</summary>
+    public Interaction<BatchActionsViewModel, RxVoid> BatchActionsInteraction { get; } = new();
+
+    /// <summary>Gets the request to read the current window's clipboard text.</summary>
+    public Interaction<RxVoid, string?> ClipboardTextInteraction { get; } = new();
+
+    /// <summary>Gets or sets the recent document chosen on the start page.</summary>
+    [Reactive]
+    public partial RecentDocument? SelectedRecent { get; set; }
+
+    /// <summary>Gets whether a recent document is chosen.</summary>
+    private IObservable<bool> HasSelectedRecent => this.WhenChanged(static main => main.SelectedRecent).Select(static recent => recent is not null);
 
     /// <summary>Clears the status message.</summary>
     [ReactiveCommand]
@@ -480,15 +496,20 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => _subscriptions.Dispose();
 
-    /// <inheritdoc/>
-    void ILocalisationChildren.Refresh(HashSet<object> visited)
+    /// <summary>Writes the clipboard text with an embedded font and line breaks between the copied lines.</summary>
+    /// <param name="text">The clipboard text.</param>
+    /// <param name="destination">The PDF stream.</param>
+    /// <returns>A signal giving the new document's details.</returns>
+    internal static IObservable<DocumentCreationResult> WriteClipboardPdf(string text, Stream destination)
     {
-        this.RaisePropertyChanged(nameof(WindowTitle));
-        this.RaisePropertyChanged(nameof(StatusMessage));
-        LocalisationRefresh.RefreshCore(_folderSearch, visited);
-        LocalisationRefresh.RefreshCore(_services, visited);
-        LocalisationRefresh.RefreshCore(_activeTab, visited);
-        LocalisationRefresh.RefreshCore(Tabs, visited);
+        var lines = text.ReplaceLineEndings("\n").Split('\n');
+        var blocks = new CreationBlock[lines.Length];
+        for (var i = 0; i < lines.Length; i++)
+        {
+            blocks[i] = new CreationParagraph(lines[i]);
+        }
+
+        return new HyperPdfDocumentCreator().Create(new(blocks) { UseBundledSansFont = true }, destination);
     }
 
     /// <summary>Converts a path or <c>file://</c> URI to a full local path.</summary>
@@ -525,6 +546,17 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         {
             yield return tab.Forms.RunDocumentEvent(FormDocumentEvent.WillClose);
         }
+    }
+
+    /// <inheritdoc/>
+    void ILocalisationChildren.Refresh(HashSet<object> visited)
+    {
+        this.RaisePropertyChanged(nameof(WindowTitle));
+        this.RaisePropertyChanged(nameof(StatusMessage));
+        LocalisationRefresh.RefreshCore(_folderSearch, visited);
+        LocalisationRefresh.RefreshCore(_services, visited);
+        LocalisationRefresh.RefreshCore(_activeTab, visited);
+        LocalisationRefresh.RefreshCore(Tabs, visited);
     }
 
     /// <summary>Asks whether to discard a tab's unsaved edits, when it has any.</summary>
@@ -1179,5 +1211,85 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         {
             tab.PageTone = tone;
         }
+    }
+
+    /// <summary>Lets the reader prepare and run a reusable action.</summary>
+    /// <returns>A signal ending when the window closes.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ShowBatchActions() => Signal.Using(
+        () => new BatchActionsViewModel(_services),
+        model => BatchActionsInteraction.Handle(model).ToSignal());
+
+    /// <summary>Reads copied text and asks where to save the new PDF.</summary>
+    /// <returns>A signal ending with the export or cancellation.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> CreatePdfFromClipboardText() => ClipboardTextInteraction.Handle(RxVoid.Default).ToSignal()
+        .SwitchMap(ChooseClipboardPdfPath);
+
+    /// <summary>Uses the copied text to suggest a new document.</summary>
+    /// <param name="text">The copied text, or null if there is none.</param>
+    /// <returns>A signal ending with the export or cancellation.</returns>
+    private IObservable<RxVoid> ChooseClipboardPdfPath(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            SetStatusMessage(LocalizedMessage.Get(UiText, "Copy some text, then choose Create PDF from Clipboard Text again."));
+            return Signal.Return(RxVoid.Default);
+        }
+
+        return ConvertDestinationInteraction.Handle(UiText.Get("Clipboard text.pdf")).ToSignal()
+            .SwitchMap(path => string.IsNullOrEmpty(path) ? Signal.Return(RxVoid.Default) : SaveClipboardPdf(text, path));
+    }
+
+    /// <summary>Saves a PDF, then opens it as a new tab.</summary>
+    /// <param name="text">The copied text.</param>
+    /// <param name="path">The chosen file.</param>
+    /// <returns>A signal ending when the PDF is ready.</returns>
+    private IObservable<RxVoid> SaveClipboardPdf(string text, string path)
+    {
+        if (!string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatusMessage(LocalizedMessage.Get(UiText, "Use the .pdf file extension."));
+            return Signal.Return(RxVoid.Default);
+        }
+
+        return CopyFile.WriteSignal(path, $".{Guid.NewGuid():N}.tmp", stream => Signal.Defer(() => WriteClipboardPdf(text, stream)), static written => written.PageCount > 0)
+            .Select(written => OpenClipboardPdf(written, path))
+            .Catch<RxVoid, PdfException>(ConversionFailed)
+            .Catch<RxVoid, IOException>(ConversionFailed)
+            .Catch<RxVoid, UnauthorizedAccessException>(ConversionFailed);
+    }
+
+    /// <summary>Opens the completed PDF or describes why there is no file to open.</summary>
+    /// <param name="result">The outcome of writing the PDF.</param>
+    /// <param name="path">The file to open.</param>
+    /// <returns>The completion value.</returns>
+    private RxVoid OpenClipboardPdf(DocumentCreationResult result, string path)
+    {
+        if (result.PageCount > 0)
+        {
+            Open([path]);
+        }
+        else
+        {
+            SetStatusMessage(LocalizedMessage.Get(UiText, "The clipboard text did not produce a page."));
+        }
+
+        return RxVoid.Default;
+    }
+
+    /// <summary>Forgets the recent document chosen.</summary>
+    [ReactiveCommand(CanExecute = nameof(HasSelectedRecent))]
+    private void RemoveSelectedRecent()
+    {
+        if (SelectedRecent is not { } recent)
+        {
+            return;
+        }
+
+        SelectedRecent = null;
+        RemoveRecent(recent);
     }
 }

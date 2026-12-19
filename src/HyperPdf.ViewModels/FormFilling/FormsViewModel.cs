@@ -9,6 +9,8 @@ using System.Windows.Input;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Geometry;
+using HyperPdf.Core.Reading;
+using HyperPdf.Core.Spelling;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdfLibrary.Forms.Scripting;
 using HyperPresentation.Core.Reactive;
@@ -65,6 +67,9 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
     /// <summary>The tab content version the kept fields were read at.</summary>
     private int _cachedVersion = -1;
 
+    /// <summary>The words the reader chose to keep, read on first use.</summary>
+    private HashSet<string>? _keptWords;
+
     /// <summary>Initializes a new instance of the <see cref="FormsViewModel"/> class.</summary>
     /// <param name="owner">The owning tab.</param>
     public FormsViewModel(DocumentTabViewModel owner)
@@ -112,6 +117,41 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
     /// <summary>Gets or sets the text in the open editor.</summary>
     [Reactive]
     public partial string EditText { get; set; } = string.Empty;
+
+    /// <summary>Gets the combo or list box whose choices are shown, or <see langword="null"/>.</summary>
+    [Reactive]
+    public partial FormField? Choosing { get; private set; }
+
+    /// <summary>Gets the choices of the combo or list box shown.</summary>
+    [Reactive]
+    public partial FieldChoiceItem[] Choices { get; private set; } = [];
+
+    /// <summary>Gets or sets the choice marked in the list.</summary>
+    [Reactive]
+    public partial FieldChoiceItem? MarkedChoice { get; set; }
+
+    /// <summary>Gets a value indicating whether a field's editor or choices are open.</summary>
+    [Reactive]
+    public partial bool IsFieldOpen { get; private set; }
+
+    /// <summary>Gets a value indicating whether the field being typed in takes one line.</summary>
+    [Reactive]
+    public partial bool TypesOneLine { get; private set; }
+
+    /// <summary>Gets a value indicating whether the field being typed in takes several lines.</summary>
+    [Reactive]
+    public partial bool TypesLines { get; private set; }
+
+    /// <summary>Gets a value indicating whether the choices of a box are shown.</summary>
+    [Reactive]
+    public partial bool ShowsChoices { get; private set; }
+
+    /// <summary>Gets a number that changes whenever the words kept as spelled change, so marks are found again.</summary>
+    [Reactive]
+    public partial int KeptWordsVersion { get; private set; }
+
+    /// <summary>Gets a value indicating whether typed text is checked: the reader wants it and a dictionary was found.</summary>
+    public bool ChecksSpelling => _owner.Services.Settings.CheckSpelling && _owner.Services.SpellChecker.IsAvailable;
 
     /// <summary>Gets the document's form filler, or <see langword="null"/>.</summary>
     private IFormFiller? Filler => _owner.Notices.InteractionBlocked ? null : DocumentFeature<IFormFiller>.Get(_owner.TryGetDocument());
@@ -375,9 +415,80 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         }
     }
 
-    /// <inheritdoc/>
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_owner, visited);
+    /// <summary>Finds the misspelled words in text typed into a field.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="output">Receives each misspelled word's place; cleared first.</param>
+    public void FindMisspelled(string text, List<TextRange> output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        output.Clear();
+        if (string.IsNullOrEmpty(text) || !ChecksSpelling)
+        {
+            return;
+        }
+
+        SpellingWords.FindMisspelled(text, _owner.Services.SpellChecker, IgnoredWords(), output);
+    }
+
+    /// <summary>Gets corrections for the misspelled word at a place in the editor's text.</summary>
+    /// <param name="index">A character index in <see cref="EditText"/>.</param>
+    /// <param name="suggestions">Receives the corrections, after it is cleared; it stays empty when the word is spelled correctly or there is none.</param>
+    /// <param name="word">The word found there, or an empty range.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void SuggestAt(int index, List<string> suggestions, out TextRange word) => SuggestIn(EditText, index, suggestions, out word);
+
+    /// <summary>Gets corrections for the misspelled word at a place in any text, such as the words of a text box on the page.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="index">A character index in <paramref name="text"/>.</param>
+    /// <param name="suggestions">Receives the corrections, after it is cleared; it stays empty when the word is spelled correctly or there is none.</param>
+    /// <param name="word">The word found there, or an empty range.</param>
+    public void SuggestIn(string text, int index, List<string> suggestions, out TextRange word)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(suggestions);
+        suggestions.Clear();
+        word = SpellingWords.WordAt(text, index);
+        if (!ChecksSpelling || word.IsEmpty)
+        {
+            return;
+        }
+
+        var spelled = text.Substring(word.Start, word.Length);
+        var checker = _owner.Services.SpellChecker;
+        if (!checker.IsCorrect(spelled) && !IgnoredWords().Contains(spelled))
+        {
+            checker.Suggest(spelled, suggestions);
+        }
+    }
+
+    /// <summary>Replaces a word in the editor's text with a correction.</summary>
+    /// <param name="word">The word's place.</param>
+    /// <param name="replacement">The correction.</param>
+    public void ReplaceWord(TextRange word, string replacement)
+    {
+        ArgumentNullException.ThrowIfNull(replacement);
+        if (word.Start < 0 || word.Start + word.Length > EditText.Length)
+        {
+            return;
+        }
+
+        EditText = string.Concat(EditText.AsSpan(0, word.Start), replacement, EditText.AsSpan(word.Start + word.Length));
+    }
+
+    /// <summary>Keeps a word as it is spelled, here and in every field from now on.</summary>
+    /// <param name="word">The word.</param>
+    public void IgnoreWord(string word)
+    {
+        if (string.IsNullOrWhiteSpace(word) || IgnoredWords().Contains(word))
+        {
+            return;
+        }
+
+        _owner.Services.Settings.IgnoredWords.Add(word);
+        _ = IgnoredWords().Add(word);
+        _owner.Services.SaveSettings();
+        KeptWordsVersion++;
+    }
 
     /// <summary>Determines whether a field can be moved to with the keyboard and filled in.</summary>
     /// <param name="field">The field.</param>
@@ -444,6 +555,21 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
     /// <returns>A signal giving nothing happened, or failing with the same error.</returns>
     private static IObservable<FormActionResult> Closed(Exception error) =>
         error is OperationCanceledException or InvalidOperationException ? Signal.Return(FormActionResult.None) : Signal.Throw<FormActionResult>(error);
+
+    /// <inheritdoc/>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_owner, visited);
+
+    /// <summary>Redraws the page of a changed field.</summary>
+    /// <param name="field">The field.</param>
+    /// <param name="changed">Whether it changed.</param>
+    private void Refresh(FormField field, bool changed)
+    {
+        if (changed)
+        {
+            LastPageChange = LastPageChange.Next(field.PageIndex);
+        }
+    }
 
     /// <summary>Runs one field's calculate script and writes the result to the field.</summary>
     /// <param name="scripts">The field's scripts.</param>
@@ -835,19 +961,100 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         return fields;
     }
 
-    /// <summary>Redraws the page of a changed field.</summary>
-    /// <param name="field">The field.</param>
-    /// <param name="changed">Whether it changed.</param>
-    private void Refresh(FormField field, bool changed)
+    /// <summary>Keeps what the editor shows in step with the field being typed in or chosen for.</summary>
+    /// <returns>The watch.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IDisposable FollowOpenField() =>
+        this.WhenChanged(static f => f.Editing, static f => f.Choosing, static (editing, choosing) => new OpenField(editing, choosing))
+            .SubscribeSafe(Show, ErrorTrace.Write);
+
+    /// <summary>Shows the editor for what is open.</summary>
+    /// <param name="open">The fields.</param>
+    private void Show(OpenField open)
     {
-        if (changed)
-        {
-            LastPageChange = LastPageChange.Next(field.PageIndex);
-        }
+        TypesOneLine = open.Editing is { IsMultiline: false };
+        TypesLines = open.Editing is { IsMultiline: true };
+        ShowsChoices = open.Choosing is not null;
+        IsFieldOpen = open.Editing is not null || open.Choosing is not null;
     }
+
+    /// <summary>Shows the choices of a combo or list box.</summary>
+    /// <param name="box">The field.</param>
+    private void ShowChoices(FormField box)
+    {
+        Commit();
+        var choices = new FieldChoiceItem[box.Options.Length];
+        for (var i = 0; i < choices.Length; i++)
+        {
+            choices[i] = new(i, box.Options[i]);
+        }
+
+        Choices = choices;
+        MarkedChoice = (uint)box.SelectedOption < (uint)choices.Length ? choices[box.SelectedOption] : null;
+        Choosing = box;
+    }
+
+    /// <summary>Takes the marked choice and closes the list.</summary>
+    [ReactiveCommand]
+    private void TakeChoice()
+    {
+        if (Choosing is not { } box || MarkedChoice is not { } choice)
+        {
+            return;
+        }
+
+        Choosing = null;
+        Choose(box, choice.Index);
+    }
+
+    /// <summary>Takes what was typed or marked and closes the editor.</summary>
+    [ReactiveCommand]
+    private void FinishField()
+    {
+        TakeChoice();
+        Choosing = null;
+        Commit();
+    }
+
+    /// <summary>Closes the editor or the list without changing the field.</summary>
+    [ReactiveCommand]
+    private void AbandonField()
+    {
+        Choosing = null;
+        Cancel();
+    }
+
+    /// <summary>Writes the typed text into its field and moves to the next field, as Tab does.</summary>
+    [ReactiveCommand]
+    private void NextField()
+    {
+        Choosing = null;
+        _ = CommitAndMove(false);
+    }
+
+    /// <summary>Replaces a misspelled word with the chosen correction.</summary>
+    /// <param name="fix">The word and its correction.</param>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void Correct(SpellingFix fix) => ReplaceWord(fix.Word, fix.Replacement);
+
+    /// <summary>Keeps a word as it is spelled.</summary>
+    /// <param name="word">The word.</param>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void KeepSpelling(string word) => IgnoreWord(word);
+
+    /// <summary>Gets the words the reader chose to keep, read from the settings once.</summary>
+    /// <returns>The words, compared without case.</returns>
+    private HashSet<string> IgnoredWords() => _keptWords ??= new(_owner.Services.Settings.IgnoredWords, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>A page that is waiting to run its open or close actions.</summary>
     /// <param name="Page">The zero based page index.</param>
     /// <param name="Opened"><see langword="true"/> for the open actions, <see langword="false"/> for the close actions.</param>
     private readonly record struct PageTurn(int Page, bool Opened);
+
+    /// <summary>The fields the editor is open on.</summary>
+    /// <param name="Editing">The text field, or <see langword="null"/>.</param>
+    /// <param name="Choosing">The box, or <see langword="null"/>.</param>
+    private readonly record struct OpenField(FormField? Editing, FormField? Choosing);
 }
