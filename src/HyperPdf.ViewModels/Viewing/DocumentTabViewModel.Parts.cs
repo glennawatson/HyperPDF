@@ -36,6 +36,9 @@ public sealed partial class DocumentTabViewModel
     /// <summary>Gets the Tags panel after its first use.</summary>
     public TagsViewModel? TagsIfMade => _tags;
 
+    /// <summary>Gets the rows of the side panel's lists, with the menu of the chosen one.</summary>
+    public SidebarRowsViewModel SidebarRows => field ??= Owned(new SidebarRowsViewModel(this));
+
     /// <summary>Gets the colour separation details of the current page, for a preseparated document.</summary>
     public PageSeparationViewModel Separations => _separations ??= Owned(new PageSeparationViewModel(this));
 

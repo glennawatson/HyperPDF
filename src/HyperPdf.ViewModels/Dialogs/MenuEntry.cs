@@ -32,6 +32,9 @@ public sealed record MenuEntry(
     /// <summary>Gets the name of the icon shown before the words, or <see langword="null"/> to pick one from what the entry does.</summary>
     public string? Icon { get; init; }
 
+    /// <summary>Gets the command the entry runs when chosen, or <see langword="null"/> while it cannot be chosen, even when the command itself could run.</summary>
+    public ICommand? Runs => IsEnabled ? Command : null;
+
     /// <summary>Creates a line between groups of items.</summary>
     /// <returns>The entry.</returns>
     public static MenuEntry Separator() => new(MenuEntryKind.Separator, string.Empty, null, null, null, true, null, false, []);

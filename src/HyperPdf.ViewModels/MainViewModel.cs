@@ -145,6 +145,9 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Gets the open tabs.</summary>
     public ObservableCollection<DocumentTabViewModel> Tabs { get; } = [];
 
+    /// <summary>Gets the headers of the tabs, with the menu of one.</summary>
+    public TabHeadersViewModel TabHeaders => field ??= new(this);
+
     /// <summary>Gets the tabs matching <see cref="TabQuery"/>, shown in the tab finder.</summary>
     public ObservableCollection<DocumentTabViewModel> FoundTabs { get; } = [];
 
@@ -375,17 +378,17 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     }
 
     /// <summary>Moves a tab, used by drag and drop reordering.</summary>
-    /// <param name="oldIndex">The current index.</param>
-    /// <param name="newIndex">The new index.</param>
-    public void MoveTab(int oldIndex, int newIndex)
+    /// <param name="fromIndex">The current index.</param>
+    /// <param name="toIndex">The new index.</param>
+    public void MoveTab(int fromIndex, int toIndex)
     {
-        if (oldIndex == newIndex || (uint)oldIndex >= (uint)Tabs.Count || (uint)newIndex >= (uint)Tabs.Count)
+        if (fromIndex == toIndex || (uint)fromIndex >= (uint)Tabs.Count || (uint)toIndex >= (uint)Tabs.Count)
         {
             return;
         }
 
         var selected = SelectedTab;
-        Tabs.Move(oldIndex, newIndex);
+        Tabs.Move(fromIndex, toIndex);
         SelectedTab = selected;
     }
 

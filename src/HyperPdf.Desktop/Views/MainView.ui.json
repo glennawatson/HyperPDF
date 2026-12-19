@@ -557,7 +557,11 @@
         "showTabs": { "bind": "ShowsToolBars" },
         "itemViews": { "bind": "Tabs", "view": "HyperPdf.Desktop.Views.DocumentTabView", "selected": "SelectedTab" },
         "addRequested": { "command": "OpenCommand" },
-        "closeRequested": { "command": "CloseTabCommand" }
+        "closeRequested": { "command": "CloseTabCommand" },
+        "canReorderTabs": true,
+        "reorderRequested": "MoveTab",
+        "contextRequested": { "command": "TabHeaders.PrepareMenuCommand" },
+        "contextMenu": { "type": "Menu", "itemViews": "TabHeaders.Menu" }
       },
       {
         "type": "StatusBar",

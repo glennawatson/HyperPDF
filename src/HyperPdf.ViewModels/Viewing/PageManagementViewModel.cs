@@ -2,8 +2,6 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Collections;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -103,11 +101,6 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
         _canRedo = this.WhenChanged(static vm => vm.CanRedo);
 
         _subscriptions.Add(TabTasks.Follow(owner, TabTask.Organise, this.WhenChanged(static vm => vm.IsOrganising)));
-
-        // The sidebar's two-way selection binding either replaces the collection or edits it in place; both select the
-        // pages it holds. The first value is the collection the view model starts with, which holds nothing yet.
-        _subscriptions.Add(
-            this.WhenChanged(static vm => vm.SelectedThumbnails).SwitchMap(static thumbnails => thumbnails.CollectionChanges).Skip(1).SubscribeSafe(SelectThumbnailPages, ErrorTrace.Write));
         RefreshState();
     }
 
@@ -126,12 +119,15 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     public Interaction<RxVoid, string?> SplitFolderInteraction { get; } = new();
 
     /// <summary>Gets the selected zero-based page indexes in document order.</summary>
-    [Reactive]
+    [Reactive(nameof(TickedPages))]
     public partial int[] SelectedPages { get; private set; } = Array.Empty<int>();
 
-    /// <summary>Gets the selected thumbnail objects for the sidebar's two-way selection binding.</summary>
-    [Reactive]
-    public partial IList SelectedThumbnails { get; set; } = new ObservableCollection<object>();
+    /// <summary>Gets or sets the pages ticked in the page list, which are the selected pages.</summary>
+    public IReadOnlyList<int> TickedPages
+    {
+        get => SelectedPages;
+        set => SelectPages(value);
+    }
 
     /// <summary>Gets a value indicating whether a page-management operation can run.</summary>
     [Reactive]
@@ -230,20 +226,9 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
 
         var selected = new int[indexes.Count];
         indexes.CopyTo(selected);
-        var thumbnails = new object[selected.Length];
-        for (var index = 0; index < selected.Length; index++)
-        {
-            thumbnails[index] = _owner.Thumbnails[selected[index]];
-        }
-
         if (!SameIndexes(SelectedPages, selected))
         {
             SelectedPages = selected;
-        }
-
-        if (!SameThumbnails(SelectedThumbnails, thumbnails))
-        {
-            SelectedThumbnails = new ObservableCollection<object>(thumbnails);
         }
 
         RefreshState();
@@ -317,28 +302,6 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
         for (var index = 0; index < next.Length; index++)
         {
             if (current[index] != next[index])
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>Compares thumbnail references without an iterator allocation.</summary>
-    /// <param name="current">The current thumbnail list.</param>
-    /// <param name="next">The proposed thumbnails.</param>
-    /// <returns>True when each object reference matches.</returns>
-    private static bool SameThumbnails(IList current, object[] next)
-    {
-        if (current.Count != next.Length)
-        {
-            return false;
-        }
-
-        for (var index = 0; index < next.Length; index++)
-        {
-            if (!ReferenceEquals(current[index], next[index]))
             {
                 return false;
             }
@@ -431,22 +394,6 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     {
         this.RaisePropertyChanged(madeName);
         return part;
-    }
-
-    /// <summary>Selects the pages of the thumbnails the thumbnail control selected, in document order.</summary>
-    /// <param name="thumbnails">The selected thumbnail items.</param>
-    private void SelectThumbnailPages(IList thumbnails)
-    {
-        var indexes = new List<int>(thumbnails.Count);
-        foreach (var thumbnail in thumbnails)
-        {
-            if (thumbnail is ThumbnailItemViewModel item)
-            {
-                indexes.Add(item.PageIndex);
-            }
-        }
-
-        SelectPages(indexes);
     }
 
     /// <summary>Copies the selected indexes into an operation request.</summary>

@@ -17,6 +17,11 @@
     <Compile Include="..\HyperPdf.Core.Tests\Fakes\FakeSurface.cs" Link="Fakes\FakeSurface.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\HyperPdf.WindowThreadTests\*.cs" LinkBase="WindowThread" />
+    <Using Include="HyperPdf.WindowThreadTests" />
+  </ItemGroup>
+
   <ItemGroup Label="View model namespaces">
     <Using Include="HyperPdf.ViewModels.Dialogs" />
     <Using Include="HyperPdf.ViewModels.Finding" />
@@ -36,5 +41,9 @@
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
+    <AssemblyAttribute Include="TUnit.Core.Executors.TestExecutorAttribute">
+      <_Parameter1>typeof(HyperPdf.WindowThreadTests.WindowThreadExecutor)</_Parameter1>
+      <_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+    </AssemblyAttribute>
   </ItemGroup>
 </Project>

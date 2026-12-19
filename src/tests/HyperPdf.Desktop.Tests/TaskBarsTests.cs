@@ -146,6 +146,7 @@ public sealed class TaskBarsTests
     /// <returns>A task that completes when the button has been pressed.</returns>
     private static async Task PressAsync(ToolButton button, CancellationToken cancellationToken)
     {
+        await WindowThread.SettleAsync();
         await Assert.That(() => button.IsEnabled).WaitsFor(static ready => ready.IsTrue(), Limit, cancellationToken: cancellationToken);
         button.Click();
     }

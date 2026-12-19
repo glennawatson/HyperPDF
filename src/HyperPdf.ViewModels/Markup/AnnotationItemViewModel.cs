@@ -42,6 +42,9 @@ public sealed record AnnotationItemViewModel(PageAnnotation Annotation, string P
         }
     }
 
+    /// <summary>Gets the row shown in the list: the kind, the page, any review status, then the note.</summary>
+    public string Row => Annotation.Contents.Length > 0 ? $"{Heading} · {Annotation.Contents.ReplaceLineEndings(" ")}" : Heading;
+
     /// <summary>Gets the replies as lines of "author: text", without bare status changes.</summary>
     public string RepliesText
     {

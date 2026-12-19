@@ -43,6 +43,7 @@ public sealed class ToolBarViewsTests
                 var distanceStaysOn = view.Distance.IsChecked;
 
                 // A command takes the next press once it has finished with the last one.
+                await WindowThread.SettleAsync();
                 await Assert.That(() => view.Area.IsEnabled).WaitsFor(static ready => ready.IsTrue(), LoadLimit);
                 view.Area.Click();
                 tab.Measure.ScaleText = "nonsense";
