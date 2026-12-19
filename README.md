@@ -19,7 +19,7 @@ Download a package from [GitHub releases](https://github.com/glennawatson/HyperP
 1. Choose **Open**, or drop a PDF onto the window.
 2. Use the page box, thumbnails or bookmarks to move through it.
 3. Choose **Find** to search or **Focus** for adjustable reading text.
-4. Choose **Edit → Preferences** (Ctrl+,) for appearance and startup settings.
+4. Choose **Edit → Preferences** (Ctrl+,) for appearance and startup settings. **Put every setting back to its default** starts them again, and you can bring your own back straight after.
 
 The interface supports English, French, German, Mandarin Chinese, Arabic, Spanish and Portuguese. Choose **Interface language** in Preferences to update existing windows immediately. Arabic uses right-to-left controls while PDF pages keep their document layout.
 If a PDF needs a recipient certificate, choose your `.p12` or `.pfx` file and enter its password. RSA and elliptic-curve certificates both work. If the file has no private key, or the PDF uses an encryption method the viewer cannot read, the viewer says so. The viewer keeps that choice only while the tab is open. A wrapper PDF names its enclosed document and offers it in **Attachments**; open that file there and enter its document password if asked.
@@ -158,6 +158,7 @@ No single theme suits everyone. Choose the appearance that works for you.
 | Fit page / Focus Mode | Ctrl+1 / Ctrl+4 |
 | Read Mode / Preferences | Ctrl+H / Ctrl+, |
 | Caret browsing / presentation | F7 / Shift+F5 |
+| Go to a page number | Ctrl+L |
 | First / last page | Home / End (Ctrl+Home / Ctrl+End anywhere) |
 | Select all text on the page | Ctrl+A |
 | Move the pages with any tool | Hold Space or the middle button and drag |
