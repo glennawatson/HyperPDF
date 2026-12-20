@@ -41,9 +41,6 @@ namespace HyperPdf.ViewModels.Viewing;
 [DebuggerDisplay("DocumentTabViewModel: {FileName}")]
 public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, ILocalisationChildren
 {
-    /// <summary>The width of tab hover previews, in device independent pixels.</summary>
-    private const double PreviewSize = 180;
-
     /// <summary>Percent multiplier.</summary>
     private const double Percent = 100;
 

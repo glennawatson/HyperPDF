@@ -28,12 +28,6 @@ public static class TextFormatCodec
     /// <summary>The characters a record usually takes.</summary>
     private const int RecordChars = 160;
 
-    /// <summary>The characters a hexadecimal UTF-16 code unit takes.</summary>
-    private const int HexUnitChars = 4;
-
-    /// <summary>The characters around a hexadecimal text string: the brackets and the byte order mark.</summary>
-    private const int HexFrameChars = 6;
-
     /// <summary>The setting each key of the record changes.</summary>
     private static readonly Dictionary<string, FormatSetter> Setters = new(StringComparer.Ordinal)
     {
