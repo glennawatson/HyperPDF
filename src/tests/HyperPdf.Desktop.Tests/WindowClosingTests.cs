@@ -4,6 +4,7 @@
 
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Dialogs;
+using HyperPdf.WindowThreadTests;
 using HyperPresentation.Controls.Hosting;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
@@ -75,7 +76,10 @@ public sealed class WindowClosingTests
                 await Assert.That(closed).IsEqualTo(0);
 
                 answers.OnNext(answer);
-                await TwoTabs.WaitAsync(() => !main.IsConfirmingDiscard, token);
+                await TwoTabs.WaitAsync(() => !main.IsConfirmingDiscard && (!answer || closed > 0), token);
+
+                // The close is queued on the window thread, so a close that should not happen would have run by the end of this.
+                await WindowThread.SettleAsync();
 
                 await Assert.That(closed).IsEqualTo(answer ? 1 : 0);
             },
