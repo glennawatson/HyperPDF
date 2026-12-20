@@ -116,25 +116,6 @@ public sealed partial class OcrLanguagesViewModel : ReactiveObject, IDisposable,
         LocalisationRefresh.RefreshCore(_services, visited);
     }
 
-    /// <summary>Describes packs for people, for example "English and German".</summary>
-    /// <param name="packs">The packs.</param>
-    /// <returns>The description.</returns>
-    internal static string DescribePacks(ReadOnlySpan<OcrLanguagePack> packs)
-    {
-        if (packs.IsEmpty)
-        {
-            return string.Empty;
-        }
-
-        var names = new string[packs.Length];
-        for (var i = 0; i < names.Length; i++)
-        {
-            names[i] = packs[i].Name;
-        }
-
-        return names.Length == 1 ? names[0] : UiText.Format("{0} and {1}", string.Join(", ", names, 0, names.Length - 1), names[^1]);
-    }
-
     /// <summary>Downloads packs, then refreshes each language's state.</summary>
     /// <param name="packs">The packs.</param>
     /// <returns>A cold signal that completes when the download is over, and ends the download when unsubscribed.</returns>
@@ -165,27 +146,6 @@ public sealed partial class OcrLanguagesViewModel : ReactiveObject, IDisposable,
         Refresh();
     }
 
-    /// <summary>Describes where a language's data is.</summary>
-    /// <param name="downloaded">Whether its pack is downloaded.</param>
-    /// <param name="bundled">Whether its data ships with the app.</param>
-    /// <param name="onComputer">Whether its data is elsewhere on this computer.</param>
-    /// <param name="pack">The pack.</param>
-    /// <returns>The status.</returns>
-    private static string DescribeState(bool downloaded, bool bundled, bool onComputer, OcrLanguagePack pack)
-    {
-        if (downloaded)
-        {
-            return UiText.Get("Downloaded");
-        }
-
-        if (bundled)
-        {
-            return UiText.Get("Included");
-        }
-
-        return onComputer ? UiText.Get("On this computer") : UiText.Format("Not downloaded, {0}", OcrLanguageCatalog.DescribeSize(pack.Bytes));
-    }
-
     /// <summary>Starts a download that the stop command can end.</summary>
     /// <param name="packs">The packs.</param>
     /// <param name="download">Ends the download.</param>
@@ -196,13 +156,13 @@ public sealed partial class OcrLanguagesViewModel : ReactiveObject, IDisposable,
         IsDownloading = true;
         DownloadProgress = 0;
         Refresh();
-        SetStatusText(LocalizedMessage.Format(UiText, "Downloading {0}…", DescribePacks(packs)));
+        SetStatusText(LocalizedMessage.Format(UiText, "Downloading {0}…", OcrLanguageText.DescribePacks(packs)));
         var progress = new Progress<double>(fraction => DownloadProgress = fraction);
 
         return _services.Ocr.Download([..packs], progress)
             .ThrowWhenCancelled(download.Token)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Do(_ => SetStatusText(LocalizedMessage.Format(UiText, "{0} downloaded.", DescribePacks(packs))))
+            .Do(_ => SetStatusText(LocalizedMessage.Format(UiText, "{0} downloaded.", OcrLanguageText.DescribePacks(packs))))
             .Catch<RxVoid, Exception>(DownloadFailed)
             .Finally(EndDownload);
     }
@@ -290,7 +250,7 @@ public sealed partial class OcrLanguagesViewModel : ReactiveObject, IDisposable,
             item.IsDownloaded = downloaded;
             item.CanDownload = !downloaded && !bundled && !onComputer && !IsDownloading;
             item.CanRemove = downloaded && !IsDownloading;
-            item.SetStatusText(LocalizedMessage.Literal(DescribeState(downloaded, bundled, onComputer, item.Pack)));
+            item.SetStatusText(LocalizedMessage.Literal(OcrLanguageText.DescribeState(downloaded, bundled, onComputer, item.Pack)));
         }
     }
 

@@ -176,17 +176,6 @@ public sealed partial class DocumentMediaViewModel : ReactiveObject, IDisposable
         return Write(media, path).Select(written => written ? path : null);
     }
 
-    /// <summary>Writes media into a new file.</summary>
-    /// <param name="source">The document's media.</param>
-    /// <param name="index">The media's index.</param>
-    /// <param name="path">Where to write it.</param>
-    /// <returns><see langword="true"/> when written.</returns>
-    private static bool WriteFile(IDocumentMediaSource source, int index, string path)
-    {
-        using var stream = File.Create(path);
-        return source.SaveMedia(index, stream);
-    }
-
     /// <summary>Writes media to a path, saying what went wrong when it cannot.</summary>
     /// <param name="media">The media.</param>
     /// <param name="path">Where to write it.</param>
@@ -199,7 +188,7 @@ public sealed partial class DocumentMediaViewModel : ReactiveObject, IDisposable
         }
 
         var index = media.Index;
-        return Signal.Start(() => WriteFile(source, index, path), TaskPoolSequencer.Default)
+        return Signal.Start(() => MediaFiles.WriteFile(source, index, path), TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(written => Read(media, written))
             .Catch<bool, Exception>(error => Failed(media, error));

@@ -53,9 +53,7 @@ public sealed class ProtectCopyTests
         using (Assert.Multiple())
         {
             await Assert.That(tab.Copies.Protect.CanRun).IsTrue();
-            await Assert.That(tab.Copies.Protect.MenuText).IsEqualTo("Protect with _Password…");
             await Assert.That(tab.Copies.Unprotect.CanRun).IsFalse();
-            await Assert.That(tab.Copies.Unprotect.MenuText).Contains("needs a protected document");
             await Assert.That(error).IsNull();
             await Assert.That(status).IsEqualTo("Done. The copy is saved.");
             await Assert.That(text).Contains("/Encrypt");

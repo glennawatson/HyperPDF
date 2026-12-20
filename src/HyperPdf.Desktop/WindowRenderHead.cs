@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using HyperPdf.Core;
 using HyperPdf.Engine;
 using HyperPdf.ViewModels.Rendering;
@@ -13,7 +12,7 @@ using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Desktop;
 
-/// <summary>The render head of the native viewer: tiles come from the window's render backend and a display refresh is a frame request.</summary>
+/// <summary>The render head of the native viewer: tiles come from the window's render backend.</summary>
 /// <param name="window">The window the viewer draws into.</param>
 [DebuggerDisplay("WindowRenderHead: {window.Backend.Kind}")]
 public sealed class WindowRenderHead(IPlatformWindow window) : IRenderHead
@@ -23,10 +22,6 @@ public sealed class WindowRenderHead(IPlatformWindow window) : IRenderHead
 
     /// <inheritdoc/>
     public IRenderSurfaceFactory Surfaces => window.Backend.Surfaces;
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void InvalidateDisplay() => window.RequestFrame();
 
     /// <inheritdoc/>
     public DecodedImage? LoadImage(string path) =>

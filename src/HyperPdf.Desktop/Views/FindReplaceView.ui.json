@@ -13,7 +13,7 @@
           { "type": "TextField", "name": "find", "columns": 40, "text": { "bind": "Find", "mode": "twoWay" } },
           { "type": "Label", "text": "Replace with" },
           { "type": "TextField", "name": "replacement", "columns": 40, "text": { "bind": "Replacement", "mode": "twoWay" } },
-          { "type": "CheckBox", "name": "matchCase", "text": "Match case", "isChecked": { "bind": "MatchCase", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "matchCase", "text": "Match case", "toolTip": "Only find text with the same capital and small letters.", "isChecked": { "bind": "MatchCase", "mode": "twoWay" } },
           {
             "type": "DialogButtons",
             "children": [

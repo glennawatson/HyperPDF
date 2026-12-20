@@ -2,7 +2,6 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Core.Navigation;
 using HyperPdf.ViewModels;
 using ReactiveUI.Primitives;
 
@@ -44,14 +43,14 @@ public sealed class PageToolViewModelTests
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("speed.pdf", 1)]);
         var tab = main.SelectedTab!;
 
-        for (var i = 0; i < AutoScroller.MaxSpeed; i++)
+        for (var i = 0; i < PageToolsViewModel.FastestScroll; i++)
         {
             _ = await tab.PageTools.FasterAutoScrollCommand.Execute().ToTask();
         }
 
         var fastest = tab.PageTools.AutoScrollSpeed;
         var beyond = tab.PageTools.ChangeAutoScrollSpeed(1);
-        for (var i = 0; i < AutoScroller.MaxSpeed; i++)
+        for (var i = 0; i < PageToolsViewModel.FastestScroll; i++)
         {
             _ = await tab.PageTools.SlowerAutoScrollCommand.Execute().ToTask();
         }
@@ -60,10 +59,10 @@ public sealed class PageToolViewModelTests
         var on = tab.PageTools.IsAutoScrolling;
         _ = await tab.PageTools.StopAutoScrollCommand.Execute().ToTask();
 
-        await Assert.That(fastest).IsEqualTo(AutoScroller.MaxSpeed);
+        await Assert.That(fastest).IsEqualTo(PageToolsViewModel.FastestScroll);
         await Assert.That(beyond).IsFalse();
-        await Assert.That(tab.PageTools.AutoScrollSpeed).IsEqualTo(AutoScroller.MinSpeed);
-        await Assert.That(tab.PageTools.AutoScrollText).Contains($"speed {AutoScroller.MinSpeed} of {AutoScroller.MaxSpeed}");
+        await Assert.That(tab.PageTools.AutoScrollSpeed).IsEqualTo(1);
+        await Assert.That(tab.PageTools.AutoScrollText).Contains($"speed {1} of {PageToolsViewModel.FastestScroll}");
         await Assert.That(on).IsTrue();
         await Assert.That(tab.PageTools.IsAutoScrolling).IsFalse();
     }

@@ -48,7 +48,7 @@ public sealed partial class ValidationDataViewModel : ReactiveObject, ICopyWindo
     private readonly IObservable<bool> _canCancel;
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (SigningOutcome Report, string Path)? _resultDescription;
+    private SavedCopyReport<SigningOutcome>? _resultDescription;
 
     /// <summary>The resource identity of the displayed StatusText.</summary>
     private LocalizedMessage _localizedStatusText = LocalizedMessage.Get(UiText, "Ready. Choose what to add, then Save Copy.");
@@ -220,7 +220,7 @@ public sealed partial class ValidationDataViewModel : ReactiveObject, ICopyWindo
     /// <returns>A cold signal that ends once the copy is saved, refused or stopped.</returns>
     private IObservable<RxVoid> Update(string path)
     {
-        if (SignedCopyFile.IsSameFile(path, _sourcePath))
+        if (FilePaths.AreSame(path, _sourcePath))
         {
             SetError(LocalizedMessage.Get(UiText, "That would replace the file you have open. Choose a different name for the copy."));
             return Signal.Return(RxVoid.Default);
@@ -253,7 +253,7 @@ public sealed partial class ValidationDataViewModel : ReactiveObject, ICopyWindo
         SavedPath = path;
         ProgressPercent = FullBar;
         SetStatusText(LocalizedMessage.Get(UiText, "Done. The copy is saved."));
-        _resultDescription = (outcome, path);
+        _resultDescription = new(outcome, path);
         RefreshResultText();
         return RxVoid.Default;
     }

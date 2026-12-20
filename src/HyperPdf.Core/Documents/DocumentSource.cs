@@ -50,8 +50,11 @@ public sealed class DocumentSource
         Id = Interlocked.Increment(ref _lastId);
     }
 
-    /// <summary>Gets an identifier that changes whenever the file is reloaded, used to key cached tiles.</summary>
+    /// <summary>Gets an identifier that changes whenever the file is reloaded or its pages are rearranged, so work started before the change can be told apart.</summary>
     public int Id { get; private set; }
+
+    /// <summary>Gets the identifier the document's cached tiles are kept under, which never changes, so a view of the pages stays with its document through every edit.</summary>
+    public int TileId { get; } = NewTileId();
 
     /// <summary>Gets the file path.</summary>
     public string FilePath { get; }

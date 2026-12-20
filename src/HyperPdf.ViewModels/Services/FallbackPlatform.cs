@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using HyperPdf.Core.Platform;
 
 namespace HyperPdf.ViewModels.Services;
@@ -29,16 +28,4 @@ public sealed class FallbackPlatform : IDesktopPlatform
 
     /// <inheritdoc/>
     public IPrintService Printer { get; } = new NullPrintService();
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public string? GetLaunchActivationToken() => null;
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IObservable<bool> TryForward(OpenRequest request) => Signal.Return(false);
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IObservable<ISingleInstance?> TryClaimSingleInstance() => Signal.Return<ISingleInstance?>(null);
 }

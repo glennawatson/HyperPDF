@@ -44,10 +44,14 @@ public sealed partial class FillAndSignViewModel : ReactiveObject, ILocalisation
     /// <param name="services">The services.</param>
     public FillAndSignViewModel(DocumentTabViewModel owner, AppServices services)
     {
-        (_owner, _services) = (owner, services);
+        _owner = owner;
+        _services = services;
         _isPlacing = this.WhenChanged(static vm => vm.Placement).Select(static placement => placement is not null);
         _canChangePlaced = this.WhenChanged(static vm => vm.HasPlacedMark, static vm => vm.Placement, static (placed, placement) => placed && placement is null);
         RefreshSavedMarks();
+
+        // The watch follows only this object, so it lives exactly as long as it does.
+        _ = TabTasks.Follow(owner, TabTask.FillAndSign, this.WhenChanged(static vm => vm.IsActive));
     }
 
     /// <summary>Gets the steps shown while a mark is being placed.</summary>
@@ -226,20 +230,15 @@ public sealed partial class FillAndSignViewModel : ReactiveObject, ILocalisation
         LocalisationRefresh.RefreshCore(_services, visited);
     }
 
-    /// <summary>Picks what to remember after the mark window closes.</summary>
-    /// <param name="request">The window's state.</param>
-    /// <param name="mark">The mark the user chose to use, or <see langword="null"/> when they cancelled.</param>
-    /// <param name="remembered">The mark remembered before the window opened.</param>
-    /// <returns>The mark to remember, or <see langword="null"/> to remember none.</returns>
-    private static SignatureMark? ToRemember(SignatureMarkViewModel request, SignatureMark? mark, SignatureMark? remembered)
+    /// <summary>Puts the tools away, cancelling any placing, when they are out.</summary>
+    internal void EndFilling()
     {
-        if (mark is not null)
+        if (!IsActive)
         {
-            return request.Remember ? mark : null;
+            return;
         }
 
-        // Forgetting is its own choice, so it holds even when the window is cancelled.
-        return request.Forgotten ? null : remembered;
+        Done();
     }
 
     /// <summary>Gets a page's size, or Letter when it is unknown.</summary>
@@ -356,7 +355,7 @@ public sealed partial class FillAndSignViewModel : ReactiveObject, ILocalisation
     {
         var remembered = _services.SignatureMarks.Get(kind);
         var mark = accepted ? request.Result : null;
-        var keep = ToRemember(request, mark, remembered);
+        var keep = RememberedMarks.ToRemember(request, mark, remembered);
         if (!ReferenceEquals(keep, remembered))
         {
             _services.SignatureMarks.Set(kind, keep);

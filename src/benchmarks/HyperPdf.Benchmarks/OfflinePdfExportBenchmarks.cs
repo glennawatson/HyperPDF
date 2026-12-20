@@ -74,7 +74,7 @@ public class OfflinePdfExportBenchmarks
     public async Task<int> SplitPdfIntoParts()
     {
         var manager = DocumentFeature<IPageManagementSource>.Get(_source)!.PageManager;
-        var result = await PageManagementViewModel.WriteSplitAsync(manager, _output, "part", PageCount, new(PartSize, false), null, CancellationToken.None).ConfigureAwait(false);
+        var result = await PageSplitWriting.WriteSplitAsync(manager, _output, "part", PageCount, new(PartSize, false), null, CancellationToken.None).ConfigureAwait(false);
         foreach (var path in Directory.EnumerateFiles(_output, "part-*.pdf"))
         {
             File.Delete(path);
@@ -95,7 +95,7 @@ public class OfflinePdfExportBenchmarks
     public async Task<int> CreatePdfFromClipboard()
     {
         await using var output = new MemoryStream();
-        var created = await MainViewModel.WriteClipboardPdf(_clipboard, output).ToTask(CancellationToken.None).ConfigureAwait(false);
+        var created = await OpenSources.WriteClipboardPdf(_clipboard, output).ToTask(CancellationToken.None).ConfigureAwait(false);
         return created.PageCount;
     }
 

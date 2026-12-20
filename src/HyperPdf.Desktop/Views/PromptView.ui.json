@@ -9,12 +9,12 @@
       {
         "type": "Column",
         "children": [
-          { "type": "Label", "name": "label", "text": { "bind": "Label" } },
-          { "type": "TextField", "name": "entry", "columns": 40, "text": { "bind": "Text", "mode": "twoWay" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "label", "text": { "bind": "Label" } },
+          { "type": "TextField", "name": "entry", "columns": 40, "text": { "bind": "Text", "mode": "twoWay" }, "toolTip": "Type your answer here." },
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "accept", "text": { "bind": "AcceptText" }, "isDefault": true, "dialogAction": "accept" },
+              { "type": "Button", "name": "accept", "text": { "bind": "AcceptText" }, "toolTip": "Use what you typed.", "isDefault": true, "dialogAction": "accept" },
               { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
             ]
           }

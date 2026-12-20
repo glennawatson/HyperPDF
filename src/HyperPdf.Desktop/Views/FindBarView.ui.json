@@ -1,0 +1,52 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.FindBarView",
+  "viewModel": "HyperPdf.ViewModels.Finding.SearchViewModel",
+  "icons": {
+    "Accent": { "file": "../Icons/Accent.svg", "tone": "navigation" },
+    "Case": { "file": "../Icons/Case.svg", "tone": "navigation" },
+    "Close": { "file": "../Icons/Close.svg", "tone": "remove" },
+    "Filter": { "file": "../Icons/Filter.svg", "tone": "navigation" },
+    "More": { "file": "../Icons/More.svg" },
+    "PageDown": { "file": "../Icons/PageDown.svg", "tone": "navigation" },
+    "PageUp": { "file": "../Icons/PageUp.svg", "tone": "navigation" },
+    "Save": { "file": "../Icons/Save.svg", "tone": "add" },
+    "Sidebar": { "file": "../Icons/Sidebar.svg", "tone": "navigation" },
+    "Stop": { "file": "../Icons/Stop.svg", "tone": "navigation" },
+    "Strike": { "file": "../Icons/Strike.svg", "tone": "edit" },
+    "WholeWord": { "file": "../Icons/WholeWord.svg", "tone": "navigation" }
+  },
+  "root": {
+    "type": "ToolBar",
+    "name": "findBar",
+    "accessibleLandmark": "search",
+    "accessibleName": "Find in this document",
+    "isVisible": { "bind": "IsOpen" },
+    "children": [
+      { "type": "TextField", "name": "query", "kind": "search", "columns": 28, "takesFocusWhenShown": true, "placeholder": "Find in this document", "text": { "bind": "Query", "mode": "twoWay" }, "toolTip": "Type the words to find. Press Enter for the next result or Shift+Enter for the one before.", "submitted": { "command": "NextCommand" } },
+      { "type": "ToolButton", "name": "previous", "text": "Previous match", "showText": false, "iconName": "PageUp", "toolTip": "Go to the previous result. Shortcut: Shift+F3", "clicked": { "command": "PreviousCommand" } },
+      { "type": "ToolButton", "name": "next", "text": "Next match", "showText": false, "iconName": "PageDown", "toolTip": "Go to the next result. Shortcut: F3", "clicked": { "command": "NextCommand" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "matchCase", "text": "Match case", "showText": false, "iconName": "Case", "toolTip": "Only find text with the same capital and small letters.", "isChecked": { "bind": "MatchCase" }, "clicked": { "command": "ToggleMatchCaseCommand" } },
+      { "type": "ToolButton", "name": "wholeWord", "text": "Whole words only", "showText": false, "iconName": "WholeWord", "toolTip": "Only find whole words, not parts of longer words.", "isChecked": { "bind": "WholeWord" }, "clicked": { "command": "ToggleWholeWordCommand" } },
+      { "type": "ToolButton", "name": "ignoreAccents", "text": "Ignore accents", "showText": false, "iconName": "Accent", "toolTip": "Find letters with or without accents, so resume also finds résumé.", "isChecked": { "bind": "IgnoreDiacritics" }, "clicked": { "command": "ToggleIgnoreDiacriticsCommand" } },
+      {
+        "type": "MenuButton",
+        "name": "more",
+        "text": "More",
+        "iconName": "More",
+        "children": [
+          { "type": "MenuItem", "text": "Show Every Result in the Side Panel", "iconName": "Sidebar", "clicked": { "command": "ShowResultsCommand" } },
+          { "type": "MenuItem", "text": "Search _Options…", "iconName": "Filter", "clicked": { "command": "ShowOptionsCommand" } },
+          { "type": "MenuItem", "text": "Save results as CSV…", "iconName": "Save", "clicked": { "command": "SaveResultsCommand" } },
+          { "type": "Separator" },
+          { "type": "MenuItem", "text": "Mark Search Matches for _Redaction…", "iconName": "Strike", "clicked": { "command": "MarkSearchMatchesCommand" } }
+        ]
+      },
+      { "type": "Label", "name": "status", "kind": "hint", "announcesChanges": true, "text": { "bind": "Status" } },
+      { "type": "ToolButton", "name": "stop", "text": "Stop and keep results", "showText": true, "iconName": "Stop", "isVisible": { "bind": "IsSearching" }, "clicked": { "command": "StopSearchCommand" } },
+      { "type": "Spacer", "grow": 1 },
+      { "type": "ToolButton", "name": "close", "text": "Close", "showText": false, "iconName": "Close", "toolTip": "Close the find bar. Shortcut: Esc", "clicked": { "command": "CloseCommand" } }
+    ]
+  }
+}

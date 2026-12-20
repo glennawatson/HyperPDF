@@ -10,25 +10,17 @@ using HyperPdf.Core.Platform;
 using HyperPdf.Platform.Windows.Printing;
 using HyperPdf.Platform.Windows.Shell;
 using HyperPdf.Platform.Windows.Theme;
-using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Platform.Windows;
 
 /// <summary>
-/// The Windows desktop: light or dark mode and accent colour, File Explorer, the Jump List, one window per user through
-/// a named pipe, printing through the spooler and the Windows print dialog, and sound through WASAPI.
+/// The Windows desktop: light or dark mode and accent colour, File Explorer, the Jump List, printing through the spooler and the Windows print dialog, and sound through WASAPI.
 /// </summary>
 [DebuggerDisplay("WindowsPlatform: {Name}")]
 public sealed class WindowsPlatform : IDesktopPlatform
 {
-    /// <summary>The application name, used for the pipe and the data folder.</summary>
+    /// <summary>The application name, used for the data folder.</summary>
     private const string ApplicationName = "HyperPDF";
-
-    /// <summary>Lets any process take the foreground, so the running window can come to the front (ASFW_ANY).</summary>
-    private const uint AnyProcess = uint.MaxValue;
-
-    /// <summary>The pipe and mutex name for this user.</summary>
-    private static readonly string InstanceName = PipeSingleInstance.NameFor(ApplicationName);
 
     /// <summary>Initializes a new instance of the <see cref="WindowsPlatform"/> class.</summary>
     /// <param name="engine">The engine that draws pages for printing.</param>
@@ -60,22 +52,4 @@ public sealed class WindowsPlatform : IDesktopPlatform
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IStreamingAudioOutput CreateStreamingAudioOutput() => PlatformAudioOutputs.Create() ?? NullStreamingAudioOutput.Instance;
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public string? GetLaunchActivationToken() => null;
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IObservable<bool> TryForward(OpenRequest request) =>
-        Signal.Defer(() =>
-        {
-            // The running window may only take the foreground if this launch, which has it, allows it.
-            _ = NativeMethods.AllowSetForegroundWindow(AnyProcess);
-            return PipeSingleInstance.TryForward(InstanceName, request);
-        });
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IObservable<ISingleInstance?> TryClaimSingleInstance() => Signal.Defer(static () => Signal.Return<ISingleInstance?>(PipeSingleInstance.TryStart(InstanceName)));
 }

@@ -49,18 +49,6 @@ internal static class SfntTag
     /// <summary>Gets the font variations table, which marks a variable font.</summary>
     internal static uint Fvar => 0x66766172; // fvar
 
-    /// <summary>Gets the control value table.</summary>
-    internal static uint Cvt => 0x63767420; // "cvt "
-
-    /// <summary>Gets the font program.</summary>
-    internal static uint Fpgm => 0x6670676D; // fpgm
-
-    /// <summary>Gets the control value program.</summary>
-    internal static uint Prep => 0x70726570; // prep
-
-    /// <summary>Gets the grid-fitting and scan-conversion procedure table.</summary>
-    internal static uint Gasp => 0x67617370; // gasp
-
     /// <summary>Gets the collection header.</summary>
     internal static uint Ttcf => 0x74746366; // ttcf
 }

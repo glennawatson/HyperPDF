@@ -52,7 +52,7 @@ public sealed class DocumentTabViewDrawingTests
             tab.SidebarVisible = true;
             tab.SidebarMode = SidebarMode.Thumbnails;
             await Assert.That(view.PageList.Tiles.Count).IsEqualTo(Pages);
-            await Assert.That(view.OutlinePane.IsVisible).IsFalse();
+            await Assert.That(view.SidebarPane.SelectedIndex).IsEqualTo((int)SidebarMode.Thumbnails);
 
             // Reading a tile asks for its picture, as drawing the list does.
             await WaitForAsync(() => view.PageList.Tiles[0].Image is not null, cancellationToken);
@@ -61,8 +61,7 @@ public sealed class DocumentTabViewDrawingTests
             await ViewPictures.DrawAsync(backend, pages.Content, "document-tab-pages.png", cancellationToken);
 
             tab.SidebarMode = SidebarMode.Outline;
-            await Assert.That(view.OutlinePane.IsVisible).IsTrue();
-            await Assert.That(view.PageList.IsVisible).IsFalse();
+            await Assert.That(view.SidebarPane.SelectedIndex).IsEqualTo((int)SidebarMode.Outline);
             await Assert.That(view.Outline.RowCount).IsEqualTo(Pages);
 
             var window = new MainView();

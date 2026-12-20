@@ -28,32 +28,6 @@ public static class SignaturePixels
     /// <summary>The bits of the alpha byte in a pixel read as one number, on this machine's byte order.</summary>
     private static readonly uint AlphaBits = BitConverter.IsLittleEndian ? 0xFF000000U : 0x000000FFU;
 
-    /// <summary>Converts premultiplied BGRA pixels, as decoders produce them, to the straight alpha signatures store.</summary>
-    /// <param name="pixels">Tightly packed BGRA pixels. The buffer is updated in place.</param>
-    /// <exception cref="ArgumentException">The buffer ends with an incomplete pixel.</exception>
-    public static void Unpremultiply(Span<byte> pixels)
-    {
-        ThrowIfPartial(pixels);
-        var words = MemoryMarshal.Cast<byte, uint>(pixels);
-        var done = 0;
-        if (Vector.IsHardwareAccelerated)
-        {
-            var width = Vector<uint>.Count;
-            var alphaBits = new Vector<uint>(AlphaBits);
-            for (; done <= words.Length - width; done += width)
-            {
-                // A run of clear and opaque pixels is already straight.
-                var alpha = new Vector<uint>(words.Slice(done, width)) & alphaBits;
-                if (!Vector.EqualsAll(Vector.Equals(alpha, Vector<uint>.Zero) | Vector.Equals(alpha, alphaBits), Vector<uint>.AllBitsSet))
-                {
-                    UnpremultiplyEach(pixels.Slice(done * Channels, width * Channels));
-                }
-            }
-        }
-
-        UnpremultiplyEach(pixels[(done * Channels)..]);
-    }
-
     /// <summary>Removes white paper while retaining soft ink edges. Leaves images with existing transparency unchanged.</summary>
     /// <param name="pixels">Tightly packed, unpremultiplied BGRA pixels. The buffer is updated in place.</param>
     /// <exception cref="ArgumentException">The buffer ends with an incomplete pixel.</exception>
@@ -127,25 +101,6 @@ public static class SignaturePixels
         }
 
         return true;
-    }
-
-    /// <summary>Unpremultiplies pixels one at a time.</summary>
-    /// <param name="pixels">The pixels.</param>
-    private static void UnpremultiplyEach(Span<byte> pixels)
-    {
-        ReadOnlySpan<byte> table = SignaturePixelTables.Unpremultiplied;
-        for (var offset = 0; offset < pixels.Length; offset += Channels)
-        {
-            var alpha = pixels[offset + AlphaOffset];
-            if (alpha is 0 or Opaque)
-            {
-                continue;
-            }
-
-            pixels[offset] = table[SignaturePixelTables.IndexOf(alpha, pixels[offset])];
-            pixels[offset + GreenOffset] = table[SignaturePixelTables.IndexOf(alpha, pixels[offset + GreenOffset])];
-            pixels[offset + RedOffset] = table[SignaturePixelTables.IndexOf(alpha, pixels[offset + RedOffset])];
-        }
     }
 
     /// <summary>Removes the paper from pixels one at a time.</summary>

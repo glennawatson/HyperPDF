@@ -48,7 +48,15 @@ public static class DesktopApp
 
         // The tree is in the window before it binds, so the layout's title reaches the window.
         subscriptions.Add(session.View.Bind(main, NullLogger.Instance));
-        subscriptions.Add(instance.Requests.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(path => main.Open([path]), ErrorTrace.Write));
+        subscriptions.Add(WindowClosing.AskFirst(ui.CloseRequested, main, ui.Close));
+        subscriptions.Add(WindowKeys.Follow(session.Keys, ui.Host, session.View.Page, main));
+        subscriptions.Add(OpenRequests(instance.Requests, main, ui.Platform));
+        subscriptions.Add(CommandFailures.ShowIn(main.ReportFailure));
+        if (services.ThemeSource is { } desktop)
+        {
+            subscriptions.Add(desktop.Palette.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(services.SetDesktopPalette, ErrorTrace.Write));
+        }
+
         subscriptions.Add(OpenDrops(ui.Platform.Drops, main));
 
         // Another window opens only the documents it was started on; the first window brings back the last session.
@@ -59,6 +67,25 @@ public static class DesktopApp
 
         main.Open(instance.Paths);
         subscriptions.Add(main.AskForLanguageCommand.Execute().SubscribeSafe(static _ => { }, ErrorTrace.Write));
+    }
+
+    /// <summary>Opens the files of later launches in the window, and brings it to the front.</summary>
+    /// <param name="requests">What later launches ask for, from whichever thread reads them.</param>
+    /// <param name="main">The window's view model.</param>
+    /// <param name="window">The window.</param>
+    /// <returns>The watch, which ends when disposed.</returns>
+    public static IDisposable OpenRequests(IObservable<LaunchRequest> requests, MainViewModel main, IPlatformWindow window)
+    {
+        ArgumentNullException.ThrowIfNull(requests);
+        ArgumentNullException.ThrowIfNull(main);
+        ArgumentNullException.ThrowIfNull(window);
+        return requests.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(
+            request =>
+            {
+                main.Open(request.Paths);
+                window.Raise(request.ActivationToken);
+            },
+            ErrorTrace.Write);
     }
 
     /// <summary>Opens the files a reader drops on the window.</summary>
@@ -100,7 +127,7 @@ public static class DesktopApp
         var scheduler = new SynchronizationContextSequencer(context);
         _ = RxAppBuilder.CreateReactiveUIBuilder()
             .WithMainThreadScheduler(scheduler)
-            .WithExceptionHandler(ErrorLogObserver.Instance)
+            .WithExceptionHandler(CommandFailures.Observer)
             .WithCoreServices()
             .BuildApp();
         RxSchedulers.MainThreadScheduler = scheduler;

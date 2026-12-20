@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Numerics;
 using HyperPdf.Ocr.Layout;
 using HyperPdf.Ocr.Lstm;
 
@@ -89,7 +88,7 @@ public sealed class RecognitionScratch
     /// <returns>The array, at least as long as needed. Give it back with <see cref="Return(float[])"/>.</returns>
     public float[] RentFloats(int length)
     {
-        var size = RoundUp(length);
+        var size = ScratchSizes.RoundUp(length);
         for (var i = _floatFree.Count - 1; i >= 0; i--)
         {
             if (_floatFree[i].Length != size)
@@ -120,7 +119,7 @@ public sealed class RecognitionScratch
     /// <returns>The array, at least as long as needed. Give it back with <see cref="Return(byte[])"/>.</returns>
     public byte[] RentBytes(int length)
     {
-        var size = RoundUp(length);
+        var size = ScratchSizes.RoundUp(length);
         for (var i = _byteFree.Count - 1; i >= 0; i--)
         {
             if (_byteFree[i].Length != size)
@@ -175,9 +174,4 @@ public sealed class RecognitionScratch
         _pending.Reset(start);
         return _pending;
     }
-
-    /// <summary>Rounds a length up to a power of two, so arrays of nearly the same length are interchangeable.</summary>
-    /// <param name="length">The length.</param>
-    /// <returns>The rounded length, at least 1.</returns>
-    private static int RoundUp(int length) => length <= 1 ? 1 : (int)BitOperations.RoundUpToPowerOf2((uint)length);
 }

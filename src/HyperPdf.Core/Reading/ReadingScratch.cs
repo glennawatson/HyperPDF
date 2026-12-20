@@ -17,9 +17,6 @@ internal sealed class ReadingScratch
     /// <summary>The room a new array starts with.</summary>
     private const int InitialCapacity = 256;
 
-    /// <summary>How many times larger an array grows when it is full.</summary>
-    private const int GrowthFactor = 2;
-
     /// <summary>Gets the text of every line, one line after another.</summary>
     internal char[] Chars { get; private set; } = new char[InitialCapacity];
 
@@ -74,8 +71,8 @@ internal sealed class ReadingScratch
         var needed = CharCount + extra;
         var chars = Chars;
         var indices = Indices;
-        Grow(ref chars, needed);
-        Grow(ref indices, needed);
+        ReadingBuffers.Grow(ref chars, needed);
+        ReadingBuffers.Grow(ref indices, needed);
         Chars = chars;
         Indices = indices;
     }
@@ -85,7 +82,7 @@ internal sealed class ReadingScratch
     internal int AddLine()
     {
         var lines = Lines;
-        Grow(ref lines, LineCount + 1);
+        ReadingBuffers.Grow(ref lines, LineCount + 1);
         Lines = lines;
         var line = LineCount;
         lines[line] = new() { Start = CharCount, Next = -1 };
@@ -98,7 +95,7 @@ internal sealed class ReadingScratch
     internal int AddBlock()
     {
         var blocks = Blocks;
-        Grow(ref blocks, BlockCount + 1);
+        ReadingBuffers.Grow(ref blocks, BlockCount + 1);
         Blocks = blocks;
         var block = BlockCount;
         BlockCount++;
@@ -111,8 +108,8 @@ internal sealed class ReadingScratch
     {
         var subset = Subset;
         var indices = SubsetIndices;
-        Grow(ref subset, count);
-        Grow(ref indices, count);
+        ReadingBuffers.Grow(ref subset, count);
+        ReadingBuffers.Grow(ref indices, count);
         Subset = subset;
         SubsetIndices = indices;
     }
@@ -123,8 +120,8 @@ internal sealed class ReadingScratch
     {
         var first = ElementFirst;
         var lines = ElementLines;
-        Grow(ref first, count);
-        Grow(ref lines, count);
+        ReadingBuffers.Grow(ref first, count);
+        ReadingBuffers.Grow(ref lines, count);
         ElementFirst = first;
         ElementLines = lines;
     }
@@ -135,25 +132,9 @@ internal sealed class ReadingScratch
     {
         var keys = SizeKeys;
         var counts = SizeCounts;
-        Grow(ref keys, count);
-        Grow(ref counts, count);
+        ReadingBuffers.Grow(ref keys, count);
+        ReadingBuffers.Grow(ref counts, count);
         SizeKeys = keys;
         SizeCounts = counts;
-    }
-
-    /// <summary>Grows an array to hold at least a number of items, keeping what it holds.</summary>
-    /// <typeparam name="T">The item type.</typeparam>
-    /// <param name="array">The array; replaced when it is too small.</param>
-    /// <param name="needed">The items needed.</param>
-    private static void Grow<T>(ref T[] array, int needed)
-    {
-        if (array.Length >= needed)
-        {
-            return;
-        }
-
-        var larger = new T[Math.Max(needed, array.Length * GrowthFactor)];
-        array.AsSpan().CopyTo(larger);
-        array = larger;
     }
 }

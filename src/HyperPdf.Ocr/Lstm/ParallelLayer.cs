@@ -17,7 +17,7 @@ public sealed class ParallelLayer : NetworkLayer
     /// <param name="name">The layer's name.</param>
     /// <param name="layers">The layers.</param>
     public ParallelLayer(string name, NetworkLayer[] layers)
-        : base(name, layers.Length > 0 ? layers[0].Inputs : 0, SumOutputs(layers)) => _layers = layers;
+        : base(name, layers.Length > 0 ? layers[0].Inputs : 0, LayerSizes.SumOutputs(layers)) => _layers = layers;
 
     /// <summary>Gets the layers.</summary>
     public NetworkLayer[] Layers => _layers;
@@ -52,19 +52,5 @@ public sealed class ParallelLayer : NetworkLayer
         }
 
         return output ?? input;
-    }
-
-    /// <summary>Adds up the features the layers give.</summary>
-    /// <param name="layers">The layers.</param>
-    /// <returns>The total.</returns>
-    private static int SumOutputs(NetworkLayer[] layers)
-    {
-        var total = 0;
-        foreach (var layer in layers)
-        {
-            total += layer.Outputs;
-        }
-
-        return total;
     }
 }

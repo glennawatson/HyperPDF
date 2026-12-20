@@ -39,7 +39,7 @@ public sealed partial class TextPropertiesViewModel : ReactiveObject
         CombCells = format.CombCells;
         WrapWidth = (decimal)wrapWidth;
         Color = format.Color;
-        ColorIndex = IndexOfColor(format.Color);
+        ColorIndex = TextColorNames.IndexOfColor(format.Color);
         Answered = Signal.Merge(AcceptCommand, CancelCommand);
     }
 
@@ -52,7 +52,7 @@ public sealed partial class TextPropertiesViewModel : ReactiveObject
     ]);
 
     /// <summary>Gets the colours offered, by name.</summary>
-    public static IReadOnlyList<string> ColorNames { get; } = UiText.CreateChoices(Names());
+    public static IReadOnlyList<string> ColorNames { get; } = UiText.CreateChoices(TextColorNames.Names());
 
     /// <summary>Gets the font families offered.</summary>
     public string[] FontFamilies { get; }
@@ -133,35 +133,6 @@ public sealed partial class TextPropertiesViewModel : ReactiveObject
         CharacterSpacing = (float)CharacterSpacing,
         CombCells = (int)CombCells,
     }.Clamped();
-
-    /// <summary>Lists the names of the colours offered.</summary>
-    /// <returns>The names.</returns>
-    private static string[] Names()
-    {
-        var names = new string[AnnotationsViewModel.TextColors.Length];
-        for (var i = 0; i < names.Length; i++)
-        {
-            names[i] = AnnotationsViewModel.TextColors[i].NameKey;
-        }
-
-        return names;
-    }
-
-    /// <summary>Finds a colour among those offered.</summary>
-    /// <param name="color">The colour.</param>
-    /// <returns>Its index, or -1.</returns>
-    private static int IndexOfColor(uint color)
-    {
-        for (var i = 0; i < AnnotationsViewModel.TextColors.Length; i++)
-        {
-            if (AnnotationsViewModel.TextColors[i].Color == color)
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
 
     /// <summary>Gives up without changing the text.</summary>
     /// <returns>Always <see langword="false"/>.</returns>

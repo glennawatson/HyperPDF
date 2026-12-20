@@ -35,15 +35,9 @@ public sealed class DocumentSheets(IDocument document, int id) : ISheetSource
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool PrepareAhead(in SheetRender render, CancellationToken cancellationToken) => document.PrepareAhead(InfoOf(render), cancellationToken);
+    public bool PrepareAhead(in SheetRender render, CancellationToken cancellationToken) => document.PrepareAhead(SheetPages.InfoOf(render), cancellationToken);
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool Render(in SheetRender render, RenderTarget target) => document.Render(InfoOf(render), target);
-
-    /// <summary>Turns a sheet render into the document's page render.</summary>
-    /// <param name="render">The sheet render.</param>
-    /// <returns>The page render, upright and with default flags.</returns>
-    private static PageRenderInfo InfoOf(in SheetRender render) =>
-        new(render.Sheet, render.Scale, PageRotation.None, render.OffsetX, render.OffsetY, RenderFlags.None);
+    public bool Render(in SheetRender render, RenderTarget target) => document.Render(SheetPages.InfoOf(render), target);
 }

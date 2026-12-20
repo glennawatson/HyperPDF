@@ -24,12 +24,6 @@ public sealed partial class OptimizeCopyViewModel : ReactiveObject, ICopyWindowR
     /// <summary>The ending of the temporary file the copy is written to.</summary>
     private const string TemporarySuffix = ".optimising";
 
-    /// <summary>The bytes in a megabyte, for telling people how big the model is.</summary>
-    private const long BytesPerMegabyte = 1_000_000;
-
-    /// <summary>Half a megabyte, added before dividing so the size rounds to the nearest megabyte.</summary>
-    private const long HalfMegabyte = BytesPerMegabyte / 2;
-
     /// <summary>How pictures are described, or <see langword="null"/> when the window offers no such choice.</summary>
     private readonly PictureDescriptionSetup? _pictureDescription;
 
@@ -49,7 +43,7 @@ public sealed partial class OptimizeCopyViewModel : ReactiveObject, ICopyWindowR
     private readonly MultipleDisposable _lifetime = [];
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (OptimizeReport Report, string Path)? _resultDescription;
+    private SavedCopyReport<OptimizeReport>? _resultDescription;
 
     /// <summary>Stops the run in progress; <see langword="null"/> when none is.</summary>
     private CancellationTokenSource? _cancel;
@@ -132,7 +126,7 @@ public sealed partial class OptimizeCopyViewModel : ReactiveObject, ICopyWindowR
     public bool CanDescribePictures => _pictureDescription is not null;
 
     /// <summary>Gets what to tell people about describing pictures: that it runs on this computer and what it costs to start.</summary>
-    public string PictureDescriptionNote => DescribeModel(_pictureDescription);
+    public string PictureDescriptionNote => SpeechModelText.DescribeModel(_pictureDescription);
 
     /// <summary>
     /// Gets or sets a value indicating whether the pictures found while a reading structure is guessed are described by a model
@@ -201,33 +195,6 @@ public sealed partial class OptimizeCopyViewModel : ReactiveObject, ICopyWindowR
         LocalisationRefresh.RefreshCore(Presets, visited);
     }
 
-    /// <summary>Tells people what describing pictures costs: a one-off download, and that it runs on this computer.</summary>
-    /// <param name="setup">How pictures are described, or <see langword="null"/>.</param>
-    /// <returns>The note, or empty when pictures cannot be described.</returns>
-    private static string DescribeModel(PictureDescriptionSetup? setup)
-    {
-        if (setup is null)
-        {
-            return string.Empty;
-        }
-
-        var missing = setup.MissingBytes();
-        var megabytes = (missing + HalfMegabyte) / BytesPerMegabyte;
-        return missing > 0
-            ? UiText.Format("Runs on this computer. The first time, it downloads about {0} MB from this project's release.", megabytes)
-            : UiText.Get("Runs on this computer. Nothing is sent anywhere.");
-    }
-
-    /// <summary>Determines whether two paths name the same file.</summary>
-    /// <param name="first">The first path.</param>
-    /// <param name="second">The second path.</param>
-    /// <returns><see langword="true"/> when they do.</returns>
-    private static bool IsSameFile(string first, string second)
-    {
-        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), comparison);
-    }
-
     /// <summary>Stops the copy in progress.</summary>
     [ReactiveCommand(CanExecute = nameof(_canCancel))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -257,7 +224,7 @@ public sealed partial class OptimizeCopyViewModel : ReactiveObject, ICopyWindowR
             return Signal.Return(RxVoid.Default);
         }
 
-        if (IsSameFile(path, _sourcePath))
+        if (FilePaths.AreSame(path, _sourcePath))
         {
             SetError(LocalizedMessage.Get(UiText, "That would replace the file you have open. Choose a different name for the copy."));
             return Signal.Return(RxVoid.Default);
@@ -380,7 +347,7 @@ public sealed partial class OptimizeCopyViewModel : ReactiveObject, ICopyWindowR
         SavedPath = path;
         ProgressPercent = OptimizeReportText.OverallPercent(new(OptimizeStep.Done, 0, 0));
         SetStatusText(LocalizedMessage.Get(UiText, "Done. The copy is saved."));
-        _resultDescription = (report, path);
+        _resultDescription = new(report, path);
         this.RaisePropertyChanged(nameof(PictureDescriptionNote));
         RefreshResultText();
         return RxVoid.Default;

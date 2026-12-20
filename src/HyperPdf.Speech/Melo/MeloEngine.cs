@@ -2,13 +2,10 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Buffers;
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using HyperPdf.Core.Speech;
-using HyperPdf.Speech.English;
 using Microsoft.ML.OnnxRuntime;
 using ReactiveUI.Primitives.Concurrency;
 using ReactiveUI.Primitives.Signals;
@@ -23,11 +20,8 @@ namespace HyperPdf.Speech.Melo;
 [DebuggerDisplay("MeloEngine: {Name}, ready={IsReady}")]
 public sealed class MeloEngine : ISpeechEngine
 {
-    /// <summary>The longest piece of text read at once, in characters, as MeloTTS splits long text.</summary>
-    private const int MaxPieceLength = 400;
-
     /// <summary>The width of a BERT feature.</summary>
-    private const int BertWidth = 768;
+    internal const int BertWidth = 768;
 
     /// <summary>How much the voice varies from one reading to the next; MeloTTS's default.</summary>
     private const float Noise = 0.6F;
@@ -47,20 +41,11 @@ public sealed class MeloEngine : ISpeechEngine
     /// <summary>The most threads inference uses, leaving the rest of the computer responsive.</summary>
     private const int MaxThreads = 4;
 
-    /// <summary>The level below which a sample counts as silence.</summary>
-    private const float Quiet = 0.005F;
-
-    /// <summary>The silence kept after speech, in seconds.</summary>
-    private const double TrailingPause = 0.45;
-
     /// <summary>The slowest speed.</summary>
     private const float MinSpeed = 0.25F;
 
     /// <summary>The fastest speed.</summary>
     private const float MaxSpeed = 4F;
-
-    /// <summary>The characters MeloTTS drops before reading: brackets and double quotes.</summary>
-    private static readonly SearchValues<char> Dropped = SearchValues.Create("<>()[]\"«»“”");
 
     /// <summary>The voice variation, as the model's input.</summary>
     private static readonly float[] NoiseValue = [Noise];
@@ -161,7 +146,7 @@ public sealed class MeloEngine : ISpeechEngine
             {
                 ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
                 var frontEnd = GetFrontEnd();
-                frontEnd.Prepare(Normalize(text, MeloModel.IsBritish(voiceId), _normalizing), _input);
+                frontEnd.Prepare(MeloPieces.Normalize(text, MeloModel.IsBritish(voiceId), _normalizing), _input);
                 var names = new StringBuilder();
                 foreach (var id in _input.Phones)
                 {
@@ -178,113 +163,6 @@ public sealed class MeloEngine : ISpeechEngine
         {
             ReleaseIfDisposed();
         }
-    }
-
-    /// <summary>
-    /// Prepares text as MeloTTS does before its front end: words in camel case are split, quotes straightened, brackets
-    /// dropped, then numbers, dates and symbols written out in lower case.
-    /// </summary>
-    /// <param name="text">The text.</param>
-    /// <param name="british">Whether dates and spellings are British.</param>
-    /// <returns>The prepared text.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static string Normalize(string text, bool british) => new(Normalize(text, british, new()));
-
-    /// <summary>Prepares text using the caller's normalization buffers.</summary>
-    /// <param name="text">The text.</param>
-    /// <param name="british">Whether dates and spellings are British.</param>
-    /// <param name="buffers">The buffers owned by the caller.</param>
-    /// <returns>The prepared text; valid until the buffers are reused.</returns>
-    internal static ReadOnlySpan<char> Normalize(string text, bool british, MeloNormalization buffers)
-    {
-        var builder = buffers.Input;
-        builder.Clear();
-        for (var i = 0; i < text.Length; i++)
-        {
-            var c = text[i];
-            if (i > 0 && char.IsAsciiLetterUpper(c) && char.IsAsciiLetterLower(text[i - 1]))
-            {
-                builder.Append(' ');
-            }
-
-            Append(builder, c);
-        }
-
-        var normalized = TextNormalizer.Normalize(builder.AsSpan(), british, buffers.Steps);
-        buffers.Output.Clear();
-        buffers.Output.AppendLowerInvariant(normalized);
-        return buffers.Output.AsSpan();
-    }
-
-    /// <summary>Appends a character as MeloTTS reads it: brackets and double quotes dropped, single quotes straightened.</summary>
-    /// <param name="builder">The text so far.</param>
-    /// <param name="c">The character.</param>
-    private static void Append(SpokenText builder, char c)
-    {
-        if (!Dropped.Contains(c))
-        {
-            builder.Append(c is '‘' or '’' ? '\'' : c);
-        }
-    }
-
-    /// <summary>Cuts long text into pieces of at most 400 characters at spaces.</summary>
-    /// <param name="text">The text.</param>
-    /// <param name="start">Where the next piece starts.</param>
-    /// <returns>The piece's length.</returns>
-    private static int NextPiece(ReadOnlySpan<char> text, int start)
-    {
-        var remaining = text.Length - start;
-        if (remaining <= MaxPieceLength)
-        {
-            return remaining;
-        }
-
-        var space = text.Slice(start + 1, MaxPieceLength).LastIndexOf(' ');
-        return space >= 0 ? space + 1 : MaxPieceLength;
-    }
-
-    /// <summary>
-    /// Finds where speech ends plus a natural pause. MeloTTS ends every reading with about 0.8 s of silence; Read Aloud
-    /// adds its own pause between sentences, so the tail is cut to <see cref="TrailingPause"/> to keep pauses even.
-    /// </summary>
-    /// <param name="samples">The samples.</param>
-    /// <param name="sampleRate">The sample rate.</param>
-    /// <returns>How many samples to keep.</returns>
-    private static int Trimmed(List<float> samples, int sampleRate)
-    {
-        var span = CollectionsMarshal.AsSpan(samples);
-        var last = span.Length - 1;
-        while (last >= 0 && Math.Abs(span[last]) < Quiet)
-        {
-            last--;
-        }
-
-        return Math.Min(span.Length, last + 1 + (int)(TrailingPause * sampleRate));
-    }
-
-    /// <summary>Lines BERT's features up with the phones: each phone takes the feature of the token covering it.</summary>
-    /// <param name="hidden">BERT's output, one row of 768 per token.</param>
-    /// <param name="input">The model's input.</param>
-    /// <returns>The features as one 768 by phone-count matrix.</returns>
-    private static float[] AlignFeatures(ReadOnlySpan<float> hidden, MeloInput input)
-    {
-        var phones = input.Phones.Count;
-        var features = new float[BertWidth * phones];
-        var phone = 0;
-        var counts = CollectionsMarshal.AsSpan(input.PhonesPerToken);
-        for (var token = 0; token < counts.Length; token++)
-        {
-            var row = hidden.Slice(token * BertWidth, BertWidth);
-            for (var n = 0; n < counts[token] && phone < phones; n++, phone++)
-            {
-                for (var d = 0; d < BertWidth; d++)
-                {
-                    features[(d * phones) + phone] = row[d];
-                }
-            }
-        }
-
-        return features;
     }
 
     /// <summary>Speaks text, one piece at a time.</summary>
@@ -307,12 +185,12 @@ public sealed class MeloEngine : ISpeechEngine
                     speaker = symbols.Speakers[MeloModel.Voices[0].Id];
                 }
 
-                var prepared = Normalize(text, MeloModel.IsBritish(voiceId), _normalizing);
+                var prepared = MeloPieces.Normalize(text, MeloModel.IsBritish(voiceId), _normalizing);
                 var samples = new List<float>();
                 for (var start = 0; start < prepared.Length;)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    var length = NextPiece(prepared, start);
+                    var length = MeloPieces.NextPiece(prepared, start);
                     frontEnd.Prepare(prepared[start..(start + length)], _input);
                     start += length;
                     if (_input.Phones.Count >= MinPhones)
@@ -321,7 +199,7 @@ public sealed class MeloEngine : ISpeechEngine
                     }
                 }
 
-                return new(CollectionsMarshal.AsSpan(samples)[..Trimmed(samples, symbols.SampleRate)].ToArray(), symbols.SampleRate);
+                return new(CollectionsMarshal.AsSpan(samples)[..MeloPieces.Trimmed(samples, symbols.SampleRate)].ToArray(), symbols.SampleRate);
             }
         }
         finally
@@ -377,7 +255,7 @@ public sealed class MeloEngine : ISpeechEngine
         using (var types = OrtValue.CreateTensorValueFromMemory(new long[tokens.Length], [1, tokens.Length]))
         using (var hidden = bert.Run(options, ["input_ids", "attention_mask", "token_type_ids"], [ids, attention, types], ["hidden"]))
         {
-            features = AlignFeatures(hidden[0].GetTensorDataAsSpan<float>(), _input);
+            features = MeloPieces.AlignFeatures(hidden[0].GetTensorDataAsSpan<float>(), _input);
         }
 
         var phones = _input.Phones.Count;
@@ -425,9 +303,4 @@ public sealed class MeloEngine : ISpeechEngine
 
         return new(_synthesizer, _bert);
     }
-
-    /// <summary>The two loaded ONNX sessions.</summary>
-    /// <param name="Synthesizer">The synthesizer session.</param>
-    /// <param name="Bert">The BERT session.</param>
-    private readonly record struct MeloSessions(InferenceSession Synthesizer, InferenceSession Bert);
 }

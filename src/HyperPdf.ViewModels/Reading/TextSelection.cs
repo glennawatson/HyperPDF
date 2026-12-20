@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 
@@ -36,25 +35,12 @@ public sealed class TextSelection
         _rects.Clear();
     }
 
-    /// <summary>Forgets every page's cached rectangles, after something other than the focus changed them.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void ForgetRects() => _rects.Clear();
-
     /// <summary>Starts a selection at one character.</summary>
     /// <param name="position">The character.</param>
     public void Begin(CharacterPosition position)
     {
         Anchor = position;
         Focus = position;
-    }
-
-    /// <summary>Selects a run of characters on one page.</summary>
-    /// <param name="page">The page.</param>
-    /// <param name="characterCount">How many characters the page has.</param>
-    public void SelectPage(int page, int characterCount)
-    {
-        Begin(new(page, 0));
-        Focus = new(page, characterCount - 1);
     }
 
     /// <summary>Moves the caret, extending the selection from where the caret was when asked, and otherwise dropping it.</summary>

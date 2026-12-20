@@ -14,24 +14,24 @@
         "children": [
           { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
           { "type": "Label", "text": "What to make better" },
-          { "type": "ComboBox", "name": "preset", "itemList": { "bind": "Presets", "text": "Name", "selected": "SelectedPreset" } },
-          { "type": "Label", "name": "presetAbout", "text": { "bind": "SelectedPreset.Description" } },
-          { "type": "CheckBox", "name": "accessibility", "text": "Fix what screen readers need", "isChecked": { "bind": "FixAccessibility", "mode": "twoWay" } },
+          { "type": "ComboBox", "name": "preset", "toolTip": "Choose how much picture detail may be traded for a smaller file. Use the arrow keys to move between the choices.", "itemList": { "bind": "Presets", "text": "Name", "selected": "SelectedPreset" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "presetAbout", "text": { "bind": "SelectedPreset.Description" } },
+          { "type": "CheckBox", "name": "accessibility", "text": "Fix what screen readers need", "toolTip": "Add the document language, a window title and tag flags when they are missing, so screen readers read the file correctly.", "isChecked": { "bind": "FixAccessibility", "mode": "twoWay" } },
           { "type": "Label", "text": "Language to set when the document has none, such as en-AU", "isVisible": { "bind": "FixAccessibility" } },
-          { "type": "TextField", "name": "language", "columns": 12, "isVisible": { "bind": "FixAccessibility" }, "text": { "bind": "Language", "mode": "twoWay" } },
-          { "type": "CheckBox", "name": "tags", "text": "Add tags worked out from the page layout", "isVisible": { "bind": "FixAccessibility" }, "isChecked": { "bind": "AddInferredTags", "mode": "twoWay" } },
-          { "type": "CheckBox", "name": "describe", "text": "Describe pictures that have no description", "isEnabled": { "bind": "CanDescribePictures", "mode": "oneTime" }, "isChecked": { "bind": "DescribePictures", "mode": "twoWay" } },
-          { "type": "Label", "name": "describeNote", "text": { "bind": "PictureDescriptionNote", "mode": "oneTime" } },
-          { "type": "CheckBox", "name": "cleanUp", "text": "Remove thumbnails and hidden extras", "isChecked": { "bind": "CleanUp", "mode": "twoWay" } },
+          { "type": "TextField", "name": "language", "columns": 12, "isVisible": { "bind": "FixAccessibility" }, "text": { "bind": "Language", "mode": "twoWay" }, "toolTip": "The language of the text, such as en-AU. It is used only when the document does not say." },
+          { "type": "CheckBox", "name": "tags", "text": "Add tags worked out from the page layout", "toolTip": "Guess headings, paragraphs and pictures from the page layout when the document has no reading structure. The guess can be wrong, so check it.", "isVisible": { "bind": "FixAccessibility" }, "isChecked": { "bind": "AddInferredTags", "mode": "twoWay" } },
+          { "type": "CheckBox", "name": "describe", "text": "Describe pictures that have no description", "toolTip": "Write a short description of each picture as its alternate text, so a screen reader can say what it shows. A small model on this computer makes the description, and nothing is sent anywhere. The first time, it downloads the model from this project's release. The descriptions can be wrong, so check them. Needs the reading structure box.", "isEnabled": { "bind": "CanDescribePictures", "mode": "oneTime" }, "isChecked": { "bind": "DescribePictures", "mode": "twoWay" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "describeNote", "text": { "bind": "PictureDescriptionNote", "mode": "oneTime" } },
+          { "type": "CheckBox", "name": "cleanUp", "text": "Remove thumbnails and hidden extras", "toolTip": "Remove page thumbnails, private application data, unused resources and empty comment lists. Pages look the same.", "isChecked": { "bind": "CleanUp", "mode": "twoWay" } },
           { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsRunning" }, "value": { "bind": "ProgressPercent", "convert": "HyperPdf.Desktop.Views.PercentValues.Fraction" } },
-          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "error", "kind": "error", "message": { "bind": "Error" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "result", "kind": "success", "message": { "bind": "ResultText" } },
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "save", "text": "Save copy…", "isDefault": true, "clicked": { "command": "SaveCommand" } },
-              { "type": "Button", "name": "stop", "text": "Stop", "isVisible": { "bind": "IsRunning" }, "clicked": { "command": "CancelCommand" } },
+              { "type": "Button", "name": "save", "text": "Save copy…", "toolTip": "Choose where to save the copy, then write it. The open file is never replaced.", "isDefault": true, "clicked": { "command": "SaveCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "toolTip": "Stop writing the copy. No file is saved.", "isVisible": { "bind": "IsRunning" }, "clicked": { "command": "CancelCommand" } },
               { "type": "Button", "name": "close", "text": "Close", "clicked": { "command": "CloseCommand" }, "dialogAction": "cancel" }
             ]
           }

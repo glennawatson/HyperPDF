@@ -25,7 +25,7 @@ internal sealed class PendingPrintFile : IDisposable
     public void Dispose()
     {
         _ = Interlocked.Exchange(ref _disposed, 1);
-        PrintPreviewViewModel.Delete(Interlocked.Exchange(ref _path, null));
+        PrintPreviewFiles.Delete(Interlocked.Exchange(ref _path, null));
     }
 
     /// <summary>Keeps the file the build wrote, or deletes it at once when the build was already replaced.</summary>

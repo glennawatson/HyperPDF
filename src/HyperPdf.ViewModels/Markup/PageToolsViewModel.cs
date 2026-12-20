@@ -4,7 +4,6 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Navigation;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -14,8 +13,14 @@ namespace HyperPdf.ViewModels.Markup;
 [DebuggerDisplay("PageToolsViewModel: {PageTool}")]
 public sealed partial class PageToolsViewModel : ReactiveObject, ILocalisationChildren
 {
+    /// <summary>The fastest speed the pages scroll by themselves at; the slowest is one.</summary>
+    internal const int FastestScroll = 9;
+
     /// <summary>The file name suggested when a snapshot is saved as a picture.</summary>
     private const string SnapshotFileName = "snapshot.png";
+
+    /// <summary>The speed auto-scroll starts at: slow enough to read along.</summary>
+    private const int UsualScrollSpeed = 3;
 
     /// <summary>Gets the suggested name of a saved snapshot.</summary>
     public string SnapshotName => SnapshotFileName;
@@ -40,13 +45,13 @@ public sealed partial class PageToolsViewModel : ReactiveObject, ILocalisationCh
     [Reactive]
     public partial bool IsAutoScrolling { get; set; }
 
-    /// <summary>Gets the auto-scroll speed, from <see cref="AutoScroller.MinSpeed"/> to <see cref="AutoScroller.MaxSpeed"/>.</summary>
+    /// <summary>Gets the auto-scroll speed, from one to <see cref="FastestScroll"/>.</summary>
     [Reactive(nameof(AutoScrollText))]
-    public partial int AutoScrollSpeed { get; private set; } = AutoScroller.DefaultSpeed;
+    public partial int AutoScrollSpeed { get; private set; } = UsualScrollSpeed;
 
     /// <summary>Gets the auto-scroll bar's text: the speed and how to change it or stop.</summary>
     public string AutoScrollText =>
-        UiText.Format("Scrolling by itself at speed {0} of {1}. Up and Down change the speed. Escape or a click stops.", AutoScrollSpeed, AutoScroller.MaxSpeed);
+        UiText.Format("Scrolling by itself at speed {0} of {1}. Up and Down change the speed. Escape or a click stops.", AutoScrollSpeed, FastestScroll);
 
     /// <summary>Gets the interaction asking where to save a snapshot when the clipboard cannot hold pictures.</summary>
     public Interaction<string, string?> SaveImageInteraction { get; } = new();
@@ -56,7 +61,7 @@ public sealed partial class PageToolsViewModel : ReactiveObject, ILocalisationCh
     /// <returns><see langword="true"/> when the speed changed.</returns>
     public bool ChangeAutoScrollSpeed(int steps)
     {
-        var speed = AutoScroller.ClampSpeed(AutoScrollSpeed + steps);
+        var speed = Math.Clamp(AutoScrollSpeed + steps, 1, FastestScroll);
         if (speed == AutoScrollSpeed)
         {
             return false;

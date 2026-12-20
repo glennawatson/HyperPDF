@@ -84,21 +84,6 @@ public sealed partial class FocusPageViewModel : ReactiveObject
         }
     }
 
-    /// <summary>Counts the consecutive list items starting at a block.</summary>
-    /// <param name="blocks">The page's blocks.</param>
-    /// <param name="start">The first item.</param>
-    /// <returns>The number of items.</returns>
-    private static int ListLength(ReadOnlySpan<ReadingBlock> blocks, int start)
-    {
-        var end = start;
-        while (end < blocks.Length && blocks[end].Kind == ReadingBlockKind.ListItem)
-        {
-            end++;
-        }
-
-        return end - start;
-    }
-
     /// <summary>Claims the load and reads the page on the pool, or completes at once when there is nothing to do.</summary>
     /// <returns>The signal for this subscription.</returns>
     private IObservable<RxVoid> StartLoad() =>
@@ -149,7 +134,7 @@ public sealed partial class FocusPageViewModel : ReactiveObject
             // Consecutive list items form one list, so each can say "item 2 of 5".
             var isItem = page.Blocks[i].Kind == ReadingBlockKind.ListItem;
             listStart = isItem && i > 0 && page.Blocks[i - 1].Kind == ReadingBlockKind.ListItem ? listStart : i;
-            blocks[i] = new(PageIndex, page.Blocks[i], offset) { PositionInList = isItem ? i - listStart + 1 : 0, ListSize = isItem ? ListLength(page.Blocks, listStart) : 0 };
+            blocks[i] = new(PageIndex, page.Blocks[i], offset) { PositionInList = isItem ? i - listStart + 1 : 0, ListSize = isItem ? FocusLists.ListLength(page.Blocks, listStart) : 0 };
             offset += page.Blocks[i].Text.Length + SeparatorLength;
         }
 

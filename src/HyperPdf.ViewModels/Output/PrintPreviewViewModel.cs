@@ -15,6 +15,7 @@ using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
+using SheetRenderer = HyperPresentation.Controls.Sheets.SheetRenderer;
 
 namespace HyperPdf.ViewModels.Output;
 
@@ -133,9 +134,6 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
         Answered = Signal.Merge(ConfirmCommand, SystemDialogCommand, CancelCommand);
     }
 
-    /// <summary>Gets the most copies offered.</summary>
-    public static int MostCopies => MaxCopies;
-
     /// <summary>Gets the layout choices: pages in order, a booklet, or posters of 2, 3 or 4 sheets across.</summary>
     public static IReadOnlyList<string> LayoutChoices { get; } =
     UiText.CreateChoices(["Pages in order", "Booklet (fold in half)", "Poster, 2 × 2 sheets a page", "Poster, 3 × 3 sheets a page", "Poster, 4 × 4 sheets a page"]);
@@ -152,7 +150,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
     /// <summary>Gets the edges to turn two-sided sheets on, in the order of <see cref="DuplexBinding"/>.</summary>
     public static IReadOnlyList<string> BindingChoices { get; } = UiText.CreateChoices(["Turn on the long edge", "Turn on the short edge"]);
 
-    /// <summary>Gets the pages per sheet as text, in the order of <see cref="PagesPerSheetChoices"/>.</summary>
+    /// <summary>Gets the pages per sheet as text, in the order of <see cref="SheetGrid.Choices"/>.</summary>
     public static IReadOnlyList<string> PagesPerSheetLabels { get; } = Array.ConvertAll(SheetGrid.Choices, static pages => UiText.Format("{0} per sheet", pages));
 
     /// <summary>Gets the sheets that will print, as a sheet view shows them, or <see langword="null"/> before one is built.</summary>
@@ -160,7 +158,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
     public partial HyperPresentation.Controls.Sheets.ISheetSource? SheetSource { get; private set; }
 
     /// <summary>Gets the renderer that draws the sheets.</summary>
-    public HyperPresentation.Controls.Sheets.SheetRenderer SheetRenderer => _services.RenderHub.Sheets;
+    public SheetRenderer SheetRenderer => _services.SheetRenderer;
 
     /// <summary>Gets the document's file name, for the window title.</summary>
     public string FileName => _tab.FileName;
@@ -202,7 +200,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
     [Reactive]
     public partial string CustomPages { get; set; } = string.Empty;
 
-    /// <summary>Gets or sets the index into <see cref="PagesPerSheetChoices"/>.</summary>
+    /// <summary>Gets or sets the index into <see cref="PagesPerSheetLabels"/>.</summary>
     [Reactive(nameof(ShowsPaper), nameof(ShowsScaling), nameof(ShowsScalePercent))]
     public partial int PagesPerSheetIndex { get; set; }
 
@@ -212,9 +210,6 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
 
     /// <summary>Gets a value indicating whether the paper size matters: for a printer, several pages per sheet, a booklet or a poster.</summary>
     public bool ShowsPaper => PagesPerSheetIndex > 0 || LayoutIndex > 0 || Destination == PrintDestination.Printer;
-
-    /// <summary>Gets the choices for pages per sheet.</summary>
-    public int[] PagesPerSheetChoices => SheetGrid.Choices;
 
     /// <summary>Gets or sets the paper used when several pages share a sheet.</summary>
     [Reactive]
@@ -266,20 +261,12 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
     [Reactive]
     public partial int SelectedSheetIndex { get; set; } = -1;
 
-    /// <summary>Gets the file that will print, once built.</summary>
-    public string? PreviewPath => Preview?.Path;
-
     /// <summary>Gets the answer, which closes the window: <see langword="true"/> to print.</summary>
     public IObservable<bool> Answered { get; }
 
     /// <summary>Gets the preview shown: the file that will print and the document read from it, or <see langword="null"/> before one is built.</summary>
     [Reactive]
     internal partial PrintPreviewFile? Preview { get; private set; }
-
-    /// <summary>Describes a sheet count.</summary>
-    /// <param name="sheets">The sheets.</param>
-    /// <returns>The description.</returns>
-    public static string DescribeSheets(int sheets) => sheets == 1 ? UiText.Get("1 sheet") : UiText.Format("{0} sheets", sheets);
 
     /// <summary>Gets the layout the settings describe.</summary>
     /// <returns>The layout.</returns>
@@ -314,71 +301,6 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
         LocalisationRefresh.RefreshCore(Sheets, visited);
         LocalisationRefresh.RefreshCore(_tab, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
-    }
-
-    /// <summary>Deletes a file, ignoring failures.</summary>
-    /// <param name="path">The file.</param>
-    internal static void Delete(string? path)
-    {
-        if (path is null)
-        {
-            return;
-        }
-
-        try
-        {
-            File.Delete(path);
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
-    }
-
-    /// <summary>Writes the chosen pages to a new temporary file.</summary>
-    /// <param name="exporter">The document.</param>
-    /// <param name="pages">The pages.</param>
-    /// <param name="layout">The sheet layout.</param>
-    /// <returns>The file, or <see langword="null"/> on failure.</returns>
-    private static string? Build(IPageExporter exporter, int[] pages, in SheetLayout layout)
-    {
-        var path = Path.Combine(Path.GetTempPath(), $"hyperpdf-print-{Guid.NewGuid():N}.pdf");
-        try
-        {
-            bool written;
-            using (var stream = File.Create(path))
-            {
-                written = exporter.ExportPages(pages, layout, stream);
-            }
-
-            if (written)
-            {
-                return path;
-            }
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
-
-        Delete(path);
-        return null;
-    }
-
-    /// <summary>Writes the sheets and hands the file to the pending owner, which deletes it if the build was replaced meanwhile.</summary>
-    /// <param name="pending">Owns the file until it is shown.</param>
-    /// <param name="exporter">The document.</param>
-    /// <param name="pages">The pages.</param>
-    /// <param name="layout">The sheet layout.</param>
-    /// <returns>The completion value.</returns>
-    private static RxVoid Write(PendingPrintFile pending, IPageExporter exporter, int[] pages, in SheetLayout layout)
-    {
-        pending.Set(Build(exporter, pages, layout));
-        return RxVoid.Default;
     }
 
     /// <summary>Closes the window without printing.</summary>
@@ -495,7 +417,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
         var builtFor = Destination;
         return Signal.Using(
             static () => new PendingPrintFile(),
-            pending => Signal.Start(() => Write(pending, exporter, pages, layout), TaskPoolSequencer.Default)
+            pending => Signal.Start(() => PrintPreviewFiles.Write(pending, exporter, pages, layout), TaskPoolSequencer.Default)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Select(_ => Publish(pending, builtFor)));
     }
@@ -561,7 +483,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
         if (SheetSource is { } shown)
         {
             SheetSource = null;
-            _services.RenderHub.RemoveDocumentTiles(shown.Id);
+            SheetRenderer.Forget(shown.Id);
         }
 
         Sheets.Clear();
@@ -589,7 +511,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
             Document.Dispose();
             if (Volatile.Read(ref _handedOver) == 0)
             {
-                Delete(Path);
+                PrintPreviewFiles.Delete(Path);
             }
         }
 

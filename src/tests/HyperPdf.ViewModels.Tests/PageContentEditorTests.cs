@@ -352,7 +352,7 @@ public sealed class PageContentEditorTests
         var tab = main.SelectedTab!;
         var editor = DocumentFeature<IPageContentEditor>.Get(tab.TryGetDocument())!;
         var before = (await editor.ReadObjects(0).ToTask()).First(static o => o.Kind == PageObjectKind.Text);
-        var change = HyperPdf.ViewModels.Markup.PageObjectHandles.Fit(before.Bounds, before.Bounds with { Width = before.Bounds.Width * Double, Height = before.Bounds.Height * Double });
+        var change = HyperPdf.ViewModels.Markup.PageObjectBoxes.Fit(before.Bounds, before.Bounds with { Width = before.Bounds.Width * Double, Height = before.Bounds.Height * Double });
 
         await editor.Transform(0, before.Index, change).ToTask();
         var bigger = (await editor.ReadObjects(0).ToTask()).First(o => o.Text == before.Text);

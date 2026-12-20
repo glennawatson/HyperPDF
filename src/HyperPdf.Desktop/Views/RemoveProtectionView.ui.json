@@ -13,17 +13,17 @@
         "type": "Column",
         "children": [
           { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
-          { "type": "Label", "text": "Saves a copy that opens without a password. The open document keeps its protection." },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "text": "Saves a copy that opens without a password. The open document keeps its protection." },
           { "type": "Label", "text": "Owner password", "isVisible": { "bind": "NeedsOwnerPassword", "mode": "oneTime" } },
           { "type": "TextField", "name": "ownerPassword", "kind": "password", "columns": 30, "isVisible": { "bind": "NeedsOwnerPassword", "mode": "oneTime" }, "text": { "bind": "OwnerPassword", "mode": "twoWay" } },
           { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsRunning" }, "value": { "bind": "ProgressPercent", "convert": "HyperPdf.Desktop.Views.PercentValues.Fraction" } },
-          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "error", "kind": "error", "message": { "bind": "Error" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "result", "kind": "success", "message": { "bind": "ResultText" } },
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "save", "text": "Save unprotected copy…", "isDefault": true, "clicked": { "command": "SaveCommand" } },
+              { "type": "Button", "name": "save", "text": "Save unprotected copy…", "toolTip": "Choose where to save, then make the copy without protection. The open file is never replaced.", "isDefault": true, "clicked": { "command": "SaveCommand" } },
               { "type": "Button", "name": "stop", "text": "Stop", "isVisible": { "bind": "IsRunning" }, "clicked": { "command": "CancelCommand" } },
               { "type": "Button", "name": "close", "text": "Close", "clicked": { "command": "CloseCommand" }, "dialogAction": "cancel" }
             ]

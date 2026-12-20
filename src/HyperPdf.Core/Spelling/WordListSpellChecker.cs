@@ -24,9 +24,6 @@ public sealed class WordListSpellChecker : ISpellChecker, IDisposable
     /// <summary>The most suggestions offered.</summary>
     private const int MaxSuggestions = 5;
 
-    /// <summary>The capital letters, to tell a word written all in capitals.</summary>
-    private static readonly System.Buffers.SearchValues<char> UpperCase = System.Buffers.SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞ");
-
     /// <summary>Guards building and using the correction index.</summary>
     private readonly Lock _gate = new();
 
@@ -159,22 +156,8 @@ public sealed class WordListSpellChecker : ISpellChecker, IDisposable
         var corrections = CollectionsMarshal.AsSpan(suggestions)[first..];
         foreach (ref var correction in corrections)
         {
-            correction = MatchCase(word, correction);
+            correction = SuggestionCase.MatchCase(word, correction);
         }
-    }
-
-    /// <summary>Gives a correction the misspelling's capitals: a first capital, or all capitals.</summary>
-    /// <param name="typed">The misspelling.</param>
-    /// <param name="correction">The correction in lower case.</param>
-    /// <returns>The correction as it should be written.</returns>
-    private static string MatchCase(string typed, string correction)
-    {
-        if (typed.Length > 1 && !typed.AsSpan().ContainsAnyExcept(UpperCase))
-        {
-            return correction.ToUpperInvariant();
-        }
-
-        return char.IsUpper(typed[0]) ? string.Concat(correction[..1].ToUpperInvariant(), correction.AsSpan(1)) : correction;
     }
 
     /// <summary>Gets the correction index, building it from the words the first time. Callers hold the gate.</summary>

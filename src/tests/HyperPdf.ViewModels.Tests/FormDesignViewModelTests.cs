@@ -13,6 +13,9 @@ namespace HyperPdf.ViewModels.Tests;
 /// <summary>Checks that preparing a form from the tab adds fields to the document.</summary>
 public sealed class FormDesignViewModelTests
 {
+    /// <summary>The buttons in a pair of radio buttons.</summary>
+    private const int RadioPair = 2;
+
     /// <summary>The number of fields the test adds.</summary>
     private const int AddedFields = 4;
 
@@ -42,5 +45,125 @@ public sealed class FormDesignViewModelTests
             await Assert.That(Array.Exists(fields, static f => f.Kind == FormFieldKind.PushButton)).IsTrue();
             await Assert.That(fields.Select(static f => f.Name).Distinct().Count()).IsEqualTo(fields.Length);
         }
+    }
+
+    /// <summary>A list box, a pair of radio buttons and a box to sign are added on a page that had no form.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task AddsListsRadioButtonsAndBoxesToSign(CancellationToken token)
+    {
+        using var pages = await OpenPages.TextAsync(1);
+        var design = pages.Tab.FormDesign;
+
+        _ = await design.AddListBoxCommand.Execute().ToTask(token);
+        _ = await design.AddRadioButtonsCommand.Execute().ToTask(token);
+        _ = await design.AddSignatureFieldCommand.Execute().ToTask(token);
+        var fields = pages.FieldsOn(0);
+
+        await Assert.That(design.IsAvailable).IsTrue();
+        await Assert.That(fields.Count(static field => field.Kind == FormFieldKind.ListBox)).IsEqualTo(1);
+        await Assert.That(fields.Count(static field => field.Kind == FormFieldKind.RadioButton)).IsEqualTo(RadioPair);
+        await Assert.That(fields.Count(static field => field.Kind == FormFieldKind.Signature)).IsEqualTo(1);
+        await Assert.That(design.Status).StartsWith("Added the field ");
+    }
+
+    /// <summary>The focused field is made required and read-only and back, and removed; with none picked it says to pick one.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task ChangesTheFocusedField(CancellationToken token)
+    {
+        using var pages = await OpenPages.TextAsync(1);
+        var tab = pages.Tab;
+        var design = tab.FormDesign;
+        _ = await design.AddTextFieldCommand.Execute().ToTask(token);
+        _ = await design.RemoveFocusedCommand.Execute().ToTask(token);
+        var asked = design.Status;
+
+        tab.Forms.Focus(pages.FieldsOn(0)[0]);
+        _ = await design.ToggleRequiredCommand.Execute().ToTask(token);
+        var required = pages.FieldsOn(0)[0].IsRequired;
+        tab.Forms.Focus(pages.FieldsOn(0)[0]);
+        _ = await design.ToggleRequiredCommand.Execute().ToTask(token);
+        var optional = pages.FieldsOn(0)[0].IsRequired;
+        tab.Forms.Focus(pages.FieldsOn(0)[0]);
+        _ = await design.ToggleReadOnlyCommand.Execute().ToTask(token);
+        var locked = pages.FieldsOn(0)[0].IsReadOnly;
+        tab.Forms.Focus(pages.FieldsOn(0)[0]);
+        _ = await design.ToggleReadOnlyCommand.Execute().ToTask(token);
+        var open = pages.FieldsOn(0)[0].IsReadOnly;
+        tab.Forms.Focus(pages.FieldsOn(0)[0]);
+        _ = await design.RemoveFocusedCommand.Execute().ToTask(token);
+
+        await Assert.That(asked).IsEqualTo("Click a field to pick it first.");
+        await Assert.That(required).IsTrue();
+        await Assert.That(optional).IsFalse();
+        await Assert.That(locked).IsTrue();
+        await Assert.That(open).IsFalse();
+        await Assert.That(pages.FieldsOn(0)).IsEmpty();
+        await Assert.That(design.Status).IsEqualTo("Removed the field.");
+    }
+
+    /// <summary>The order the Tab key visits the fields in is shown, changed and written; a page with one field has no order to change.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task ChangesTheTabOrder(CancellationToken token)
+    {
+        using var pages = await OpenPages.TextAsync(1);
+        var design = pages.Tab.FormDesign;
+        List<string> shown = [];
+        using var window = design.ReviewTabOrderInteraction.RegisterHandler(context =>
+        {
+            shown.AddRange(context.Input.Stops.Select(static stop => stop.Name));
+            context.Input.SelectedIndex = 0;
+            context.Input.Move(1);
+            context.SetOutput(true);
+        });
+        _ = await design.AddTextFieldCommand.Execute().ToTask(token);
+
+        _ = await design.EditTabOrderCommand.Execute().ToTask(token);
+        var alone = design.Status;
+        _ = await design.AddCheckBoxCommand.Execute().ToTask(token);
+        _ = await design.EditTabOrderCommand.Execute().ToTask(token);
+        var written = design.Status;
+        var first = shown.ToArray();
+        shown.Clear();
+        _ = await design.EditTabOrderCommand.Execute().ToTask(token);
+
+        await Assert.That(alone).IsEqualTo("This page has fewer than two fillable fields.");
+        await Assert.That(written).IsEqualTo("Changed the form's tab order on this page.");
+        await Assert.That(shown.ToArray()).IsEquivalentTo(Enumerable.Reverse(first).ToArray());
+        await Assert.That(design.TabOrderPreview).IsNull();
+    }
+
+    /// <summary>A page with no drawn boxes says so, and boxes that already have a field are not offered again.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task DetectsOnlyEmptyBoxes(CancellationToken token)
+    {
+        using var plain = await OpenPages.TextAsync(1);
+        _ = await plain.Tab.FormDesign.DetectFieldsCommand.Execute().ToTask(token);
+        using var printed = await OpenPages.OpenAsync(TestPdf.CreateFlatForm());
+        var design = printed.Tab.FormDesign;
+        var offered = 0;
+        using var review = design.ReviewDetectedFieldsInteraction.RegisterHandler(context =>
+        {
+            offered = context.Input.Regions.Count;
+            context.Input.ChosenRows = [0];
+            context.SetOutput(true);
+        });
+
+        _ = await design.DetectFieldsCommand.Execute().ToTask(token);
+        var added = printed.FieldsOn(0).Count;
+        var all = offered;
+        offered = 0;
+        _ = await design.DetectFieldsCommand.Execute().ToTask(token);
+
+        await Assert.That(plain.Tab.FormDesign.Status).IsEqualTo("No blank fields were found on this page.");
+        await Assert.That(added).IsGreaterThan(0);
+        await Assert.That(offered).IsLessThan(all);
     }
 }

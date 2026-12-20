@@ -1,0 +1,262 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.EditBarView",
+  "viewModel": "HyperPdf.ViewModels.Viewing.DocumentTabViewModel",
+  "icons": {
+    "Add": { "file": "../Icons/Add.svg", "tone": "add" },
+    "Box": { "file": "../Icons/Box.svg", "tone": "edit" },
+    "CheckOn": { "file": "../Icons/CheckOn.svg", "tone": "edit" },
+    "Close": { "file": "../Icons/Close.svg", "tone": "remove" },
+    "Copy": { "file": "../Icons/Copy.svg", "tone": "add" },
+    "Done": { "file": "../Icons/Done.svg", "tone": "add" },
+    "Dual": { "file": "../Icons/Dual.svg", "tone": "navigation" },
+    "Layers": { "file": "../Icons/Layers.svg", "tone": "navigation" },
+    "Line": { "file": "../Icons/Line.svg", "tone": "edit" },
+    "LineWidth": { "file": "../Icons/LineWidth.svg", "tone": "edit" },
+    "Media": { "file": "../Icons/Media.svg", "tone": "navigation" },
+    "Oval": { "file": "../Icons/Oval.svg", "tone": "edit" },
+    "Redo": { "file": "../Icons/Redo.svg", "tone": "edit" },
+    "RotateLeft": { "file": "../Icons/RotateLeft.svg", "tone": "edit" },
+    "RotateRight": { "file": "../Icons/RotateRight.svg", "tone": "edit" },
+    "Shape": { "file": "../Icons/Shape.svg", "tone": "edit" },
+    "Text": { "file": "../Icons/Text.svg", "tone": "edit" },
+    "TextSize": { "file": "../Icons/TextSize.svg", "tone": "edit" },
+    "Undo": { "file": "../Icons/Undo.svg", "tone": "edit" }
+  },
+  "root": {
+    "type": "ToolBar",
+    "name": "editBar",
+    "isVisible": { "bind": "ContentEditIfMade.IsEditing" },
+    "children": [
+      { "type": "ToolButton", "name": "retype", "text": "Retype text", "showText": true, "iconName": "Text", "clicked": { "command": "ContentEditIfMade.EditPickedTextCommand" } },
+      {
+        "type": "MenuButton",
+        "name": "add",
+        "text": "Add",
+        "iconName": "Add",
+        "children": [
+          { "type": "MenuItem", "text": "Add Some _Text", "iconName": "Text", "clicked": { "command": "ContentEditIfMade.AddTextCommand" } },
+          { "type": "MenuItem", "text": "Add a _Rectangle", "iconName": "Box", "clicked": { "command": "ContentEditIfMade.AddRectangleCommand" } },
+          { "type": "MenuItem", "text": "Add an _Ellipse", "iconName": "Oval", "clicked": { "command": "ContentEditIfMade.AddEllipseCommand" } },
+          { "type": "MenuItem", "text": "Add a _Line", "iconName": "Line", "clicked": { "command": "ContentEditIfMade.AddLineCommand" } },
+          { "type": "MenuItem", "text": "Add a _Picture…", "iconName": "Media", "clicked": { "command": "ContentEditIfMade.AddPictureCommand" } }
+        ]
+      },
+      { "type": "Separator" },
+      {
+        "type": "MenuButton",
+        "name": "font",
+        "text": "Font",
+        "iconName": "TextSize",
+        "children": [
+          { "type": "MenuItem", "text": "Text in a Sans Serif Font", "isCheckable": true, "group": "family", "isChecked": { "bind": "ContentEditIfMade.NewTextFamily", "equals": "Sans" }, "clicked": { "command": "ContentEditIfMade.ChooseTextFamilyCommand", "parameter": "Sans" } },
+          { "type": "MenuItem", "text": "Text in a Serif Font", "isCheckable": true, "group": "family", "isChecked": { "bind": "ContentEditIfMade.NewTextFamily", "equals": "Serif" }, "clicked": { "command": "ContentEditIfMade.ChooseTextFamilyCommand", "parameter": "Serif" } },
+          { "type": "MenuItem", "text": "Text in a Fixed Width Font", "isCheckable": true, "group": "family", "isChecked": { "bind": "ContentEditIfMade.NewTextFamily", "equals": "Fixed" }, "clicked": { "command": "ContentEditIfMade.ChooseTextFamilyCommand", "parameter": "Fixed" } },
+          { "type": "MenuItem", "text": "Bold Text", "isCheckable": true, "isChecked": { "bind": "ContentEditIfMade.NewTextBold" }, "clicked": { "command": "ContentEditIfMade.ToggleTextBoldCommand" } },
+          { "type": "MenuItem", "text": "Italic Text", "isCheckable": true, "isChecked": { "bind": "ContentEditIfMade.NewTextItalic" }, "clicked": { "command": "ContentEditIfMade.ToggleTextItalicCommand" } },
+          { "type": "MenuItem", "text": "Set the Picked Text in This Font", "iconName": "Done", "clicked": { "command": "ContentEditIfMade.ApplyTextFontCommand" } },
+          { "type": "MenuItem", "text": "Change the Picked Paragraph…", "iconName": "Text", "clicked": { "command": "ContentEditIfMade.EditPickedParagraphCommand" } },
+          { "type": "Separator" },
+          { "type": "MenuItem", "text": "8 Points", "clicked": { "command": "ContentEditIfMade.SetPickedTextSizeCommand", "parameter": "8" } },
+          { "type": "MenuItem", "text": "10 Points", "clicked": { "command": "ContentEditIfMade.SetPickedTextSizeCommand", "parameter": "10" } },
+          { "type": "MenuItem", "text": "12 Points", "clicked": { "command": "ContentEditIfMade.SetPickedTextSizeCommand", "parameter": "12" } },
+          { "type": "MenuItem", "text": "14 Points", "clicked": { "command": "ContentEditIfMade.SetPickedTextSizeCommand", "parameter": "14" } },
+          { "type": "MenuItem", "text": "18 Points", "clicked": { "command": "ContentEditIfMade.SetPickedTextSizeCommand", "parameter": "18" } },
+          { "type": "MenuItem", "text": "24 Points", "clicked": { "command": "ContentEditIfMade.SetPickedTextSizeCommand", "parameter": "24" } },
+          { "type": "MenuItem", "text": "36 Points", "clicked": { "command": "ContentEditIfMade.SetPickedTextSizeCommand", "parameter": "36" } }
+        ]
+      },
+      {
+        "type": "MenuButton",
+        "name": "fill",
+        "text": "Fill",
+        "iconName": "Shape",
+        "children": [
+          { "type": "MenuItem", "text": "Black", "swatch": "#000000", "clicked": { "command": "ContentEditIfMade.SetPickedFillCommand", "parameter": "000000" } },
+          { "type": "MenuItem", "text": "White", "swatch": "#FFFFFF", "clicked": { "command": "ContentEditIfMade.SetPickedFillCommand", "parameter": "FFFFFF" } },
+          { "type": "MenuItem", "text": "Grey", "swatch": "#808080", "clicked": { "command": "ContentEditIfMade.SetPickedFillCommand", "parameter": "808080" } },
+          { "type": "MenuItem", "text": "Red", "swatch": "#D32F2F", "clicked": { "command": "ContentEditIfMade.SetPickedFillCommand", "parameter": "D32F2F" } },
+          { "type": "MenuItem", "text": "Orange", "swatch": "#F57C00", "clicked": { "command": "ContentEditIfMade.SetPickedFillCommand", "parameter": "F57C00" } },
+          { "type": "MenuItem", "text": "Yellow", "swatch": "#FBC02D", "clicked": { "command": "ContentEditIfMade.SetPickedFillCommand", "parameter": "FBC02D" } },
+          { "type": "MenuItem", "text": "Green", "swatch": "#388E3C", "clicked": { "command": "ContentEditIfMade.SetPickedFillCommand", "parameter": "388E3C" } },
+          { "type": "MenuItem", "text": "Blue", "swatch": "#1976D2", "clicked": { "command": "ContentEditIfMade.SetPickedFillCommand", "parameter": "1976D2" } },
+          { "type": "MenuItem", "text": "Purple", "swatch": "#7B1FA2", "clicked": { "command": "ContentEditIfMade.SetPickedFillCommand", "parameter": "7B1FA2" } },
+          { "type": "Separator" },
+          { "type": "MenuItem", "text": "Blue to White Gradient, Left to Right", "clicked": { "command": "ContentEditIfMade.SetPickedGradientCommand", "parameter": "linear:0:1F4E9E:FFFFFF" } },
+          { "type": "MenuItem", "text": "Blue to White Gradient, Top to Bottom", "clicked": { "command": "ContentEditIfMade.SetPickedGradientCommand", "parameter": "linear:270:1F4E9E:FFFFFF" } },
+          { "type": "MenuItem", "text": "Black to White Gradient, Left to Right", "clicked": { "command": "ContentEditIfMade.SetPickedGradientCommand", "parameter": "linear:0:000000:FFFFFF" } },
+          { "type": "MenuItem", "text": "Gold to Red Gradient, Left to Right", "clicked": { "command": "ContentEditIfMade.SetPickedGradientCommand", "parameter": "linear:0:F2B705:B3261E" } },
+          { "type": "MenuItem", "text": "White to Blue Gradient from the Middle", "clicked": { "command": "ContentEditIfMade.SetPickedGradientCommand", "parameter": "radial:FFFFFF:1F4E9E" } }
+        ]
+      },
+      {
+        "type": "MenuButton",
+        "name": "line",
+        "text": "Line",
+        "iconName": "LineWidth",
+        "children": [
+          { "type": "MenuItem", "text": "Black", "swatch": "#000000", "clicked": { "command": "ContentEditIfMade.SetPickedLineCommand", "parameter": "000000" } },
+          { "type": "MenuItem", "text": "White", "swatch": "#FFFFFF", "clicked": { "command": "ContentEditIfMade.SetPickedLineCommand", "parameter": "FFFFFF" } },
+          { "type": "MenuItem", "text": "Grey", "swatch": "#808080", "clicked": { "command": "ContentEditIfMade.SetPickedLineCommand", "parameter": "808080" } },
+          { "type": "MenuItem", "text": "Red", "swatch": "#D32F2F", "clicked": { "command": "ContentEditIfMade.SetPickedLineCommand", "parameter": "D32F2F" } },
+          { "type": "MenuItem", "text": "Orange", "swatch": "#F57C00", "clicked": { "command": "ContentEditIfMade.SetPickedLineCommand", "parameter": "F57C00" } },
+          { "type": "MenuItem", "text": "Yellow", "swatch": "#FBC02D", "clicked": { "command": "ContentEditIfMade.SetPickedLineCommand", "parameter": "FBC02D" } },
+          { "type": "MenuItem", "text": "Green", "swatch": "#388E3C", "clicked": { "command": "ContentEditIfMade.SetPickedLineCommand", "parameter": "388E3C" } },
+          { "type": "MenuItem", "text": "Blue", "swatch": "#1976D2", "clicked": { "command": "ContentEditIfMade.SetPickedLineCommand", "parameter": "1976D2" } },
+          { "type": "MenuItem", "text": "Purple", "swatch": "#7B1FA2", "clicked": { "command": "ContentEditIfMade.SetPickedLineCommand", "parameter": "7B1FA2" } },
+          { "type": "Separator" },
+          {
+            "type": "MenuItem",
+            "text": "Line Style",
+            "children": [
+              { "type": "MenuItem", "text": "Solid Line", "clicked": { "command": "ContentEditIfMade.SetPickedDashCommand", "parameter": "Solid" } },
+              { "type": "MenuItem", "text": "Dashed Line", "clicked": { "command": "ContentEditIfMade.SetPickedDashCommand", "parameter": "Dashed" } },
+              { "type": "MenuItem", "text": "Dotted Line", "clicked": { "command": "ContentEditIfMade.SetPickedDashCommand", "parameter": "Dotted" } },
+              { "type": "MenuItem", "text": "Dash and Dot Line", "clicked": { "command": "ContentEditIfMade.SetPickedDashCommand", "parameter": "DashDot" } }
+            ]
+          },
+          {
+            "type": "MenuItem",
+            "text": "Line Ends",
+            "children": [
+              { "type": "MenuItem", "text": "Flat Line Ends", "clicked": { "command": "ContentEditIfMade.SetPickedCapCommand", "parameter": "Butt" } },
+              { "type": "MenuItem", "text": "Round Line Ends", "clicked": { "command": "ContentEditIfMade.SetPickedCapCommand", "parameter": "Round" } },
+              { "type": "MenuItem", "text": "Square Line Ends", "clicked": { "command": "ContentEditIfMade.SetPickedCapCommand", "parameter": "Square" } }
+            ]
+          },
+          {
+            "type": "MenuItem",
+            "text": "Corners",
+            "children": [
+              { "type": "MenuItem", "text": "Sharp Corners", "clicked": { "command": "ContentEditIfMade.SetPickedJoinCommand", "parameter": "Miter" } },
+              { "type": "MenuItem", "text": "Round Corners", "clicked": { "command": "ContentEditIfMade.SetPickedJoinCommand", "parameter": "Round" } },
+              { "type": "MenuItem", "text": "Bevelled Corners", "clicked": { "command": "ContentEditIfMade.SetPickedJoinCommand", "parameter": "Bevel" } }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "MenuButton",
+        "name": "solidity",
+        "text": "Solidity",
+        "iconName": "Layers",
+        "children": [
+          { "type": "MenuItem", "text": "100% Solid", "clicked": { "command": "ContentEditIfMade.SetPickedOpacityCommand", "parameter": "100" } },
+          { "type": "MenuItem", "text": "75% Solid", "clicked": { "command": "ContentEditIfMade.SetPickedOpacityCommand", "parameter": "75" } },
+          { "type": "MenuItem", "text": "50% Solid", "clicked": { "command": "ContentEditIfMade.SetPickedOpacityCommand", "parameter": "50" } },
+          { "type": "MenuItem", "text": "25% Solid", "clicked": { "command": "ContentEditIfMade.SetPickedOpacityCommand", "parameter": "25" } },
+          { "type": "Separator" },
+          {
+            "type": "MenuItem",
+            "text": "Mix with What Is Behind",
+            "children": [
+              { "type": "MenuItem", "text": "Normal", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Normal" } },
+              { "type": "MenuItem", "text": "Multiply", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Multiply" } },
+              { "type": "MenuItem", "text": "Screen", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Screen" } },
+              { "type": "MenuItem", "text": "Overlay", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Overlay" } },
+              { "type": "MenuItem", "text": "Darken", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Darken" } },
+              { "type": "MenuItem", "text": "Lighten", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Lighten" } },
+              { "type": "MenuItem", "text": "Colour Dodge", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "ColorDodge" } },
+              { "type": "MenuItem", "text": "Colour Burn", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "ColorBurn" } },
+              { "type": "MenuItem", "text": "Hard Light", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "HardLight" } },
+              { "type": "MenuItem", "text": "Soft Light", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "SoftLight" } },
+              { "type": "MenuItem", "text": "Difference", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Difference" } },
+              { "type": "MenuItem", "text": "Exclusion", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Exclusion" } },
+              { "type": "MenuItem", "text": "Hue", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Hue" } },
+              { "type": "MenuItem", "text": "Saturation", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Saturation" } },
+              { "type": "MenuItem", "text": "Colour", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Color" } },
+              { "type": "MenuItem", "text": "Luminosity", "clicked": { "command": "ContentEditIfMade.SetPickedBlendCommand", "parameter": "Luminosity" } }
+            ]
+          }
+        ]
+      },
+      { "type": "Separator" },
+      {
+        "type": "MenuButton",
+        "name": "arrange",
+        "text": "Arrange",
+        "iconName": "Dual",
+        "children": [
+          { "type": "MenuItem", "text": "Copy the Picked Object", "iconName": "Copy", "clicked": { "command": "ContentEditIfMade.CopyPickedObjectCommand" } },
+          { "type": "MenuItem", "text": "Cut the Picked Object", "iconName": "Close", "clicked": { "command": "ContentEditIfMade.CutPickedObjectCommand" } },
+          { "type": "MenuItem", "text": "Paste the Copied Object", "iconName": "Add", "clicked": { "command": "ContentEditIfMade.PasteObjectCommand" } },
+          { "type": "MenuItem", "text": "Duplicate the Picked Object", "iconName": "Copy", "clicked": { "command": "ContentEditIfMade.DuplicateObjectCommand" } },
+          { "type": "MenuItem", "text": "Pick Every Object on the Page", "iconName": "CheckOn", "clicked": { "command": "ContentEditIfMade.PickEveryObjectCommand" } },
+          { "type": "Separator" },
+          {
+            "type": "MenuItem",
+            "text": "Order",
+            "children": [
+              { "type": "MenuItem", "text": "Bring to the Front", "clicked": { "command": "ContentEditIfMade.BringToFrontCommand" } },
+              { "type": "MenuItem", "text": "Bring Forward One Step", "clicked": { "command": "ContentEditIfMade.BringForwardCommand" } },
+              { "type": "MenuItem", "text": "Send Back One Step", "clicked": { "command": "ContentEditIfMade.SendBackwardCommand" } },
+              { "type": "MenuItem", "text": "Send to the Back", "clicked": { "command": "ContentEditIfMade.SendToBackCommand" } }
+            ]
+          },
+          {
+            "type": "MenuItem",
+            "text": "Line Up",
+            "children": [
+              { "type": "MenuItem", "text": "Line Up on the Left", "clicked": { "command": "ContentEditIfMade.AlignLeftCommand" } },
+              { "type": "MenuItem", "text": "Line Up on Their Middles, Across", "clicked": { "command": "ContentEditIfMade.AlignCentreCommand" } },
+              { "type": "MenuItem", "text": "Line Up on the Right", "clicked": { "command": "ContentEditIfMade.AlignRightCommand" } },
+              { "type": "MenuItem", "text": "Line Up on the Top", "clicked": { "command": "ContentEditIfMade.AlignTopCommand" } },
+              { "type": "MenuItem", "text": "Line Up on Their Middles, Down", "clicked": { "command": "ContentEditIfMade.AlignMiddleCommand" } },
+              { "type": "MenuItem", "text": "Line Up on the Bottom", "clicked": { "command": "ContentEditIfMade.AlignBottomCommand" } },
+              { "type": "Separator" },
+              { "type": "MenuItem", "text": "Spread Evenly Across", "clicked": { "command": "ContentEditIfMade.SpreadAcrossCommand" } },
+              { "type": "MenuItem", "text": "Spread Evenly Down", "clicked": { "command": "ContentEditIfMade.SpreadDownCommand" } }
+            ]
+          },
+          {
+            "type": "MenuItem",
+            "text": "Size and Turn",
+            "children": [
+              { "type": "MenuItem", "text": "Make the Picked Object Larger", "clicked": { "command": "ContentEditIfMade.GrowPickedCommand" } },
+              { "type": "MenuItem", "text": "Make the Picked Object Smaller", "clicked": { "command": "ContentEditIfMade.ShrinkPickedCommand" } },
+              { "type": "Separator" },
+              { "type": "MenuItem", "text": "Turn the Picked Object to the Right", "iconName": "RotateRight", "clicked": { "command": "ContentEditIfMade.TurnRightCommand" } },
+              { "type": "MenuItem", "text": "Turn the Picked Object to the Left", "iconName": "RotateLeft", "clicked": { "command": "ContentEditIfMade.TurnLeftCommand" } },
+              { "type": "MenuItem", "text": "Flip the Picked Object Across", "clicked": { "command": "ContentEditIfMade.FlipAcrossCommand" } },
+              { "type": "MenuItem", "text": "Flip the Picked Object Upside Down", "clicked": { "command": "ContentEditIfMade.FlipDownCommand" } }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "MenuButton",
+        "name": "picture",
+        "text": "Picture",
+        "iconName": "Media",
+        "children": [
+          { "type": "MenuItem", "text": "Draw Another Picture in Its Place…", "clicked": { "command": "ContentEditIfMade.ReplacePickedPictureCommand" } },
+          { "type": "MenuItem", "text": "Save the Picked Picture as a File…", "clicked": { "command": "ContentEditIfMade.SavePickedPictureCommand" } },
+          { "type": "MenuItem", "text": "Change It in Another Program…", "clicked": { "command": "ContentEditIfMade.EditPickedPictureOutsideCommand" } },
+          { "type": "MenuItem", "text": "Make the Picked Object a Link…", "clicked": { "command": "ContentEditIfMade.AddLinkToPickedCommand" } },
+          { "type": "Separator" },
+          {
+            "type": "MenuItem",
+            "text": "Crop",
+            "children": [
+              { "type": "MenuItem", "text": "Crop 5% off Every Side", "clicked": { "command": "ContentEditIfMade.CropPickedPictureCommand", "parameter": "all:5" } },
+              { "type": "MenuItem", "text": "Crop 10% off Every Side", "clicked": { "command": "ContentEditIfMade.CropPickedPictureCommand", "parameter": "all:10" } },
+              { "type": "MenuItem", "text": "Crop 25% off Every Side", "clicked": { "command": "ContentEditIfMade.CropPickedPictureCommand", "parameter": "all:25" } },
+              { "type": "Separator" },
+              { "type": "MenuItem", "text": "Crop 10% off the Left", "clicked": { "command": "ContentEditIfMade.CropPickedPictureCommand", "parameter": "left:10" } },
+              { "type": "MenuItem", "text": "Crop 10% off the Top", "clicked": { "command": "ContentEditIfMade.CropPickedPictureCommand", "parameter": "top:10" } },
+              { "type": "MenuItem", "text": "Crop 10% off the Right", "clicked": { "command": "ContentEditIfMade.CropPickedPictureCommand", "parameter": "right:10" } },
+              { "type": "MenuItem", "text": "Crop 10% off the Bottom", "clicked": { "command": "ContentEditIfMade.CropPickedPictureCommand", "parameter": "bottom:10" } }
+            ]
+          }
+        ]
+      },
+      { "type": "ToolButton", "name": "remove", "text": "Remove", "showText": true, "iconName": "Close", "clicked": { "command": "ContentEditIfMade.RemovePickedCommand" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "undo", "text": "Undo", "showText": false, "iconName": "Undo", "toolTip": "Undo", "clicked": { "command": "PagesInUse.UndoCommand" } },
+      { "type": "ToolButton", "name": "redo", "text": "Redo", "showText": false, "iconName": "Redo", "toolTip": "Redo", "clicked": { "command": "PagesInUse.RedoCommand" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "done", "text": "Done", "showText": true, "iconName": "Done", "toolTip": "Finish editing the page", "clicked": { "command": "ContentEditIfMade.ToggleEditingCommand" } },
+      { "type": "Label", "name": "status", "kind": "hint", "text": { "bind": "ContentEditIfMade.Status" } }
+    ]
+  }
+}

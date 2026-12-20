@@ -6,11 +6,11 @@
     "type": "Dialog",
     "title": { "bind": "Title", "mode": "oneTime" },
     "children": [
-      { "type": "Label", "text": { "bind": "Message", "mode": "oneTime" } },
+      { "type": "Label", "wraps": true, "maxLineChars": 72, "text": { "bind": "Message", "mode": "oneTime" } },
       {
         "type": "DialogButtons",
         "children": [
-          { "type": "Button", "name": "confirm", "text": { "bind": "ConfirmText", "mode": "oneTime" }, "isDefault": true, "dialogAction": "accept" },
+          { "type": "Button", "name": "confirm", "text": { "bind": "ConfirmText", "mode": "oneTime" }, "toolTip": "Go ahead with what this window asks about.", "isDefault": true, "dialogAction": "accept" },
           { "type": "Button", "name": "cancel", "text": "Cancel", "dialogAction": "cancel" }
         ]
       }

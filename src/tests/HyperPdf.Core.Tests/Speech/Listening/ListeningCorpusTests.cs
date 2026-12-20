@@ -146,7 +146,7 @@ public sealed class ListeningCorpusTests : IDisposable
         await MeloModelFixture.EnsureAsync();
         var frontEnd = MeloFrontEnd.Load(MeloModelFixture.Directory);
 
-        frontEnd.Prepare(MeloEngine.Normalize(passage.Text, true), new());
+        frontEnd.Prepare(MeloPieces.Normalize(passage.Text, true), new());
 
         await Assert.That(frontEnd.GuessedWords).IsLessThanOrEqualTo(MaxGuessedWords);
     }

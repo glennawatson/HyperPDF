@@ -1,0 +1,121 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.AnnotateBarView",
+  "viewModel": "HyperPdf.ViewModels.Markup.AnnotationsViewModel",
+  "icons": {
+    "Arrow": { "file": "../Icons/Arrow.svg", "tone": "edit" },
+    "Box": { "file": "../Icons/Box.svg", "tone": "edit" },
+    "Caret": { "file": "../Icons/Caret.svg", "tone": "edit" },
+    "Close": { "file": "../Icons/Close.svg", "tone": "remove" },
+    "Cursor": { "file": "../Icons/Cursor.svg", "tone": "edit" },
+    "Done": { "file": "../Icons/Done.svg", "tone": "add" },
+    "Draw": { "file": "../Icons/Draw.svg", "tone": "edit" },
+    "FreehandHighlight": { "file": "../Icons/FreehandHighlight.svg", "tone": "edit" },
+    "Highlight": { "file": "../Icons/Highlight.svg", "tone": "edit" },
+    "Line": { "file": "../Icons/Line.svg", "tone": "edit" },
+    "LineWidth": { "file": "../Icons/LineWidth.svg", "tone": "edit" },
+    "Media": { "file": "../Icons/Media.svg", "tone": "navigation" },
+    "More": { "file": "../Icons/More.svg" },
+    "Note": { "file": "../Icons/Note.svg", "tone": "edit" },
+    "Oval": { "file": "../Icons/Oval.svg", "tone": "edit" },
+    "Redo": { "file": "../Icons/Redo.svg", "tone": "edit" },
+    "Shape": { "file": "../Icons/Shape.svg", "tone": "edit" },
+    "Stamp": { "file": "../Icons/Stamp.svg", "tone": "edit" },
+    "Strike": { "file": "../Icons/Strike.svg", "tone": "edit" },
+    "Text": { "file": "../Icons/Text.svg", "tone": "edit" },
+    "Underline": { "file": "../Icons/Underline.svg", "tone": "edit" },
+    "Undo": { "file": "../Icons/Undo.svg", "tone": "edit" }
+  },
+  "root": {
+    "type": "ToolBar",
+    "name": "annotateBar",
+    "isVisible": { "bind": "IsAnnotating" },
+    "children": [
+      { "type": "ToolButton", "name": "select", "text": "Select", "showText": false, "iconName": "Cursor", "toolTip": "Select text, or click an annotation to pick it. Drag a picked annotation or its corner squares to move or resize it; arrow keys nudge it.", "isChecked": { "bind": "Tool", "equals": "Select" }, "clicked": { "command": "SetToolCommand", "parameter": "Select" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "highlight", "text": "Highlight", "showText": true, "iconName": "Highlight", "toolTip": "Select text to highlight it.", "isChecked": { "bind": "Tool", "equals": "Highlight" }, "clicked": { "command": "SetToolCommand", "parameter": "Highlight" } },
+      { "type": "ToolButton", "name": "underline", "text": "Underline", "showText": false, "iconName": "Underline", "toolTip": "Select text to underline it.", "isChecked": { "bind": "Tool", "equals": "Underline" }, "clicked": { "command": "SetToolCommand", "parameter": "Underline" } },
+      { "type": "ToolButton", "name": "strikeOut", "text": "Strike out", "showText": false, "iconName": "Strike", "toolTip": "Select text to draw a line through it.", "isChecked": { "bind": "Tool", "equals": "StrikeOut" }, "clicked": { "command": "SetToolCommand", "parameter": "StrikeOut" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "note", "text": "Note", "showText": true, "iconName": "Note", "toolTip": "Click on the page to add a sticky note.", "isChecked": { "bind": "Tool", "equals": "Note" }, "clicked": { "command": "SetToolCommand", "parameter": "Note" } },
+      { "type": "ToolButton", "name": "addText", "text": "Text", "showText": true, "iconName": "Text", "toolTip": "Click on the page and type. Click or double-click text to change it.", "isChecked": { "bind": "Tool", "equals": "Text" }, "clicked": { "command": "SetToolCommand", "parameter": "Text" } },
+      { "type": "ToolButton", "name": "draw", "text": "Draw", "showText": true, "iconName": "Draw", "toolTip": "Drag on the page to draw freehand.", "isChecked": { "bind": "Tool", "equals": "Draw" }, "clicked": { "command": "SetToolCommand", "parameter": "Draw" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "box", "text": "Box", "showText": false, "iconName": "Box", "toolTip": "Draw rectangles. Drag on the page to draw one.", "isChecked": { "bind": "Tool", "equals": "Rectangle" }, "clicked": { "command": "SetToolCommand", "parameter": "Rectangle" } },
+      { "type": "ToolButton", "name": "oval", "text": "Oval", "showText": false, "iconName": "Oval", "toolTip": "Draw ovals and circles. Drag on the page to draw one.", "isChecked": { "bind": "Tool", "equals": "Ellipse" }, "clicked": { "command": "SetToolCommand", "parameter": "Ellipse" } },
+      { "type": "ToolButton", "name": "arrow", "text": "Arrow", "showText": false, "iconName": "Arrow", "toolTip": "Draw arrows. Drag on the page from the tail to the point.", "isChecked": { "bind": "Tool", "equals": "Arrow" }, "clicked": { "command": "SetToolCommand", "parameter": "Arrow" } },
+      { "type": "ToolButton", "name": "line", "text": "Line", "showText": false, "iconName": "Line", "toolTip": "Draw straight lines. Drag on the page to draw one.", "isChecked": { "bind": "Tool", "equals": "Line" }, "clicked": { "command": "SetToolCommand", "parameter": "Line" } },
+      {
+        "type": "MenuButton",
+        "name": "stamp",
+        "text": { "bind": "StampButtonLabel" },
+        "iconName": "Stamp",
+        "toolTip": "Choose a stamp, then click on the page to place it.",
+        "children": [
+          { "type": "MenuItem", "text": "Approved", "isCheckable": true, "group": "stamp", "isChecked": { "bind": "StampLabel", "equals": "APPROVED" }, "clicked": { "command": "SetStampCommand", "parameter": "APPROVED" } },
+          { "type": "MenuItem", "text": "Reviewed", "isCheckable": true, "group": "stamp", "isChecked": { "bind": "StampLabel", "equals": "REVIEWED" }, "clicked": { "command": "SetStampCommand", "parameter": "REVIEWED" } },
+          { "type": "MenuItem", "text": "Draft", "isCheckable": true, "group": "stamp", "isChecked": { "bind": "StampLabel", "equals": "DRAFT" }, "clicked": { "command": "SetStampCommand", "parameter": "DRAFT" } },
+          { "type": "MenuItem", "text": "Confidential", "isCheckable": true, "group": "stamp", "isChecked": { "bind": "StampLabel", "equals": "CONFIDENTIAL" }, "clicked": { "command": "SetStampCommand", "parameter": "CONFIDENTIAL" } },
+          { "type": "MenuItem", "text": "Final", "isCheckable": true, "group": "stamp", "isChecked": { "bind": "StampLabel", "equals": "FINAL" }, "clicked": { "command": "SetStampCommand", "parameter": "FINAL" } },
+          { "type": "MenuItem", "text": "Not approved", "isCheckable": true, "group": "stamp", "isChecked": { "bind": "StampLabel", "equals": "NOT APPROVED" }, "clicked": { "command": "SetStampCommand", "parameter": "NOT APPROVED" } },
+          { "type": "Separator" },
+          { "type": "MenuItem", "text": "Stamp with My Own _Words…", "iconName": "Text", "clicked": { "command": "CustomStampCommand" } },
+          { "type": "MenuItem", "text": "Stamp from a _Picture…", "iconName": "Media", "clicked": { "command": "PictureStampCommand" } }
+        ]
+      },
+      {
+        "type": "MenuButton",
+        "name": "moreTools",
+        "text": "More",
+        "iconName": "More",
+        "children": [
+          { "type": "MenuItem", "text": "_Callout", "iconName": "Note", "isCheckable": true, "group": "tool", "isChecked": { "bind": "Tool", "equals": "Callout" }, "clicked": { "command": "SetToolCommand", "parameter": "Callout" } },
+          { "type": "MenuItem", "text": "_Polygon", "iconName": "Shape", "isCheckable": true, "group": "tool", "isChecked": { "bind": "Tool", "equals": "Polygon" }, "clicked": { "command": "SetToolCommand", "parameter": "Polygon" } },
+          { "type": "MenuItem", "text": "C_loud", "iconName": "Shape", "isCheckable": true, "group": "tool", "isChecked": { "bind": "Tool", "equals": "Cloud" }, "clicked": { "command": "SetToolCommand", "parameter": "Cloud" } },
+          { "type": "MenuItem", "text": "Poly-_line", "iconName": "Line", "isCheckable": true, "group": "tool", "isChecked": { "bind": "Tool", "equals": "PolyLine" }, "clicked": { "command": "SetToolCommand", "parameter": "PolyLine" } },
+          { "type": "MenuItem", "text": "Freehand H_ighlighter", "iconName": "FreehandHighlight", "isCheckable": true, "group": "tool", "isChecked": { "bind": "Tool", "equals": "FreehandHighlight" }, "clicked": { "command": "SetToolCommand", "parameter": "FreehandHighlight" } },
+          { "type": "MenuItem", "text": "Insert Te_xt Here", "iconName": "Caret", "isCheckable": true, "group": "tool", "isChecked": { "bind": "Tool", "equals": "Caret" }, "clicked": { "command": "SetToolCommand", "parameter": "Caret" } },
+          { "type": "Separator" },
+          { "type": "MenuItem", "text": "Redact an _Area", "iconName": "Box", "isCheckable": true, "group": "tool", "isChecked": { "bind": "Tool", "equals": "Redact" }, "clicked": { "command": "SetToolCommand", "parameter": "Redact" } },
+          { "type": "MenuItem", "text": "Redact Selected Te_xt", "iconName": "Strike", "isCheckable": true, "group": "tool", "isChecked": { "bind": "Tool", "equals": "RedactText" }, "clicked": { "command": "SetToolCommand", "parameter": "RedactText" } }
+        ]
+      },
+      { "type": "Separator" },
+      {
+        "type": "MenuButton",
+        "name": "color",
+        "text": { "bind": "ColorName" },
+        "iconName": "Shape",
+        "toolTip": "Choose the colour for new annotations, drawings and text, and for the annotation you picked.",
+        "children": [
+          { "type": "MenuItem", "text": "Yellow", "swatch": "#F0DC96", "isCheckable": true, "group": "color", "isChecked": { "bind": "Color", "equals": "#00F0DC96" }, "clicked": { "command": "SetColorCommand", "parameter": "Yellow" } },
+          { "type": "MenuItem", "text": "Green", "swatch": "#BCDCB0", "isCheckable": true, "group": "color", "isChecked": { "bind": "Color", "equals": "#00BCDCB0" }, "clicked": { "command": "SetColorCommand", "parameter": "Green" } },
+          { "type": "MenuItem", "text": "Blue", "swatch": "#B4CCDC", "isCheckable": true, "group": "color", "isChecked": { "bind": "Color", "equals": "#00B4CCDC" }, "clicked": { "command": "SetColorCommand", "parameter": "Blue" } },
+          { "type": "MenuItem", "text": "Red", "swatch": "#E8BCB4", "isCheckable": true, "group": "color", "isChecked": { "bind": "Color", "equals": "#00E8BCB4" }, "clicked": { "command": "SetColorCommand", "parameter": "Red" } },
+          { "type": "MenuItem", "text": "Purple", "swatch": "#D4C8E4", "isCheckable": true, "group": "color", "isChecked": { "bind": "Color", "equals": "#00D4C8E4" }, "clicked": { "command": "SetColorCommand", "parameter": "Purple" } },
+          { "type": "MenuItem", "text": "Orange", "swatch": "#F0CCA8", "isCheckable": true, "group": "color", "isChecked": { "bind": "Color", "equals": "#00F0CCA8" }, "clicked": { "command": "SetColorCommand", "parameter": "Orange" } },
+          { "type": "MenuItem", "text": "Grey", "swatch": "#D0D0CC", "isCheckable": true, "group": "color", "isChecked": { "bind": "Color", "equals": "#00D0D0CC" }, "clicked": { "command": "SetColorCommand", "parameter": "Grey" } },
+          { "type": "MenuItem", "text": "Dark blue", "swatch": "#23324A", "isCheckable": true, "group": "color", "isChecked": { "bind": "Color", "equals": "#0023324A" }, "clicked": { "command": "SetColorCommand", "parameter": "Dark blue" } }
+        ]
+      },
+      {
+        "type": "MenuButton",
+        "name": "lineWidth",
+        "text": { "bind": "LineWidthName" },
+        "iconName": "LineWidth",
+        "toolTip": "Choose how thick new drawings, lines and shapes are, and the one you picked.",
+        "children": [
+          { "type": "MenuItem", "text": "Thin", "clicked": { "command": "SetLineWidthCommand", "parameter": "Thin" } },
+          { "type": "MenuItem", "text": "Medium", "clicked": { "command": "SetLineWidthCommand", "parameter": "Medium" } },
+          { "type": "MenuItem", "text": "Thick", "clicked": { "command": "SetLineWidthCommand", "parameter": "Thick" } }
+        ]
+      },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "undo", "text": "Undo", "showText": false, "iconName": "Undo", "toolTip": "Undo your last annotation change: adding, deleting, moving, colour, style, note or reply. Shortcut: Ctrl+Z", "clicked": { "command": "UndoCommand" } },
+      { "type": "ToolButton", "name": "redo", "text": "Redo", "showText": false, "iconName": "Redo", "toolTip": "Make the annotation change you undid again. Shortcut: Ctrl+Y or Ctrl+Shift+Z", "clicked": { "command": "RedoCommand" } },
+      { "type": "ToolButton", "name": "remove", "text": "Remove the picked mark", "showText": false, "iconName": "Close", "toolTip": "Remove the picked mark", "clicked": { "command": "DeleteCommand" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "done", "text": "Done", "showText": true, "iconName": "Done", "toolTip": "Put the annotation tools away.", "clicked": { "command": "DoneCommand" } }
+    ]
+  }
+}

@@ -7,7 +7,6 @@ using System.Runtime.InteropServices;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Extensions;
-using ReactiveUI.Primitives.ObservableEvents;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Core.Documents;
@@ -50,24 +49,6 @@ public sealed class FolderWatches
             .Where(_ => File.Exists(fullPath)));
     }
 
-    /// <summary>Bridges a watcher's notifications into the names of the entries that changed, and starts raising them.</summary>
-    /// <param name="watcher">The watcher.</param>
-    /// <returns>The names.</returns>
-    private static IObservable<string?> Observe(FileSystemWatcher watcher)
-    {
-        var changed = watcher.Events().Changed.Select(static change => change.Name);
-        var created = watcher.Events().Created.Select(static change => change.Name);
-        var renamed = watcher.Events().Renamed.Select(static change => change.Name);
-        watcher.EnableRaisingEvents = true;
-        return Signal.Merge(changed, created, renamed);
-    }
-
-    /// <summary>Creates the watcher of a folder.</summary>
-    /// <param name="folder">The folder.</param>
-    /// <returns>The watcher.</returns>
-    private static FileSystemWatcher CreateWatcher(string folder) =>
-        new(folder) { NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size };
-
     /// <summary>Gets the names of the entries that change in a folder, or nothing when the folder does not exist.</summary>
     /// <param name="folder">The folder.</param>
     /// <returns>The names, from one watcher that runs while anything follows them.</returns>
@@ -84,7 +65,7 @@ public sealed class FolderWatches
             ref var shared = ref CollectionsMarshal.GetValueRefOrAddDefault(_folders, folder, out var known);
             if (!known)
             {
-                shared = Signal.Using(() => CreateWatcher(folder), Observe).Publish().RefCount();
+                shared = Signal.Using(() => FolderWatchers.CreateWatcher(folder), FolderWatchers.Observe).Publish().RefCount();
             }
 
             return Required.Value(shared);

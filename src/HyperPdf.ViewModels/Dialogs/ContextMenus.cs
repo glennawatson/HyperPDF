@@ -5,7 +5,6 @@
 using System.Windows.Input;
 using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
-using HyperPdf.Core.Forms;
 using HyperPdf.Core.Geometry;
 
 namespace HyperPdf.ViewModels.Dialogs;
@@ -31,15 +30,15 @@ public static class ContextMenus
         return
         [
 
-            MenuEntry.Item(UiText.Get("_Copy"), "Ctrl+C", copy, selectedText, true),
-            MenuEntry.Item(UiText.Get("_Read Aloud from Here"), null, tab.ReadAloud.ReadFromCharacterCommand, readFrom, true),
+            MenuEntry.Item(UiText.Get("_Copy"), "Ctrl+C", copy, selectedText, true, "Copy"),
+            MenuEntry.Item(UiText.Get("_Read Aloud from Here"), null, tab.ReadAloud.ReadFromCharacterCommand, readFrom, true, "Speaker"),
             MenuEntry.Separator(),
             MenuEntry.Submenu(
                 UiText.Get("_Highlight"),
                 editable,
-                [..ColorItems(mark, lines, static (selected, color) => new MarkSelectionRequest(AnnotationKind.Highlight, color, selected))]),
-            MenuEntry.Item(UiText.Get("_Underline"), null, mark, new MarkSelectionRequest(AnnotationKind.Underline, annotations.Color, lines), editable),
-            MenuEntry.Item(UiText.Get("_Strike Out"), null, mark, new MarkSelectionRequest(AnnotationKind.StrikeOut, AnnotationColors.Clay, lines), editable),
+                [..ColorItems(mark, lines, static (selected, color) => new MarkSelectionRequest(AnnotationKind.Highlight, color, selected))]).WithIcon("Highlight"),
+            MenuEntry.Item(UiText.Get("_Underline"), null, mark, new MarkSelectionRequest(AnnotationKind.Underline, annotations.Color, lines), editable, "Underline"),
+            MenuEntry.Item(UiText.Get("_Strike Out"), null, mark, new MarkSelectionRequest(AnnotationKind.StrikeOut, AnnotationColors.Clay, lines), editable, "Strike"),
             MenuEntry.Item(UiText.Get("S_quiggly Underline"), null, mark, new MarkSelectionRequest(AnnotationKind.Squiggly, AnnotationColors.Clay, lines), editable),
             MenuEntry.Separator(),
             MenuEntry.Item(UiText.Get("_Link the Selected Text…"), null, annotations.LinkSelectionCommand, lines, editable, "Follow")
@@ -59,13 +58,13 @@ public static class ContextMenus
         if (annotation.Kind == AnnotationKind.TextBox)
         {
             // A text box's contents are its text, edited on the page rather than as a note.
-            items.Add(MenuEntry.Item(UiText.Get("_Edit Text"), "Enter", annotations.EditSelectedTextCommand, null, true));
+            items.Add(MenuEntry.Item(UiText.Get("_Edit Text"), "Enter", annotations.EditSelectedTextCommand, null, true, "Text"));
             items.Add(MenuEntry.Item(UiText.Get("Text _Properties…"), null, annotations.EditTextPropertiesCommand, null, true));
         }
         else
         {
             items.Add(
-                MenuEntry.Item(annotation.Contents.Length > 0 ? UiText.Get("_Edit Note") : UiText.Get("Add _Note"), null, annotations.OpenBubbleForCommand, null, true));
+                MenuEntry.Item(annotation.Contents.Length > 0 ? UiText.Get("_Edit Note") : UiText.Get("Add _Note"), null, annotations.OpenBubbleForCommand, null, true, "Note"));
         }
 
         items.AddRange(
@@ -78,7 +77,7 @@ public static class ContextMenus
                     true,
                     [..ColorItems(annotations.RecolorAnnotationCommand, annotation, static (picked, color) => new AnnotationColorChoice(picked, color))]),
             MenuEntry.Separator(),
-            MenuEntry.Item(UiText.Format("_Delete {0}", name), "Delete", annotations.DeleteCommand, null, true)
+            MenuEntry.Item(UiText.Format("_Delete {0}", name), "Delete", annotations.DeleteCommand, null, true, "Close")
         ]);
         return items;
     }
@@ -98,25 +97,25 @@ public static class ContextMenus
         return
         [
 
-            MenuEntry.Item(UiText.Get("_Read Aloud from Here"), null, tab.ReadAloud.ReadFromPointCommand, location, true),
+            MenuEntry.Item(UiText.Get("_Read Aloud from Here"), null, tab.ReadAloud.ReadFromPointCommand, location, true, "Speaker"),
             MenuEntry.Separator(),
-            MenuEntry.Item(UiText.Get("Add _Note Here"), null, annotations.BeginNoteBubbleHereCommand, location, editable),
-            MenuEntry.Item(UiText.Get("_Type Text Here"), null, annotations.TypeTextHereCommand, location, editable),
-            MenuEntry.Item(UiText.Get("_Annotate…"), null, annotations.StartCommand, null, editable),
-            MenuEntry.Item(UiText.Get("Add a Boo_kmark Here…"), null, bookmarks.AddCommand, null, ((ICommand)bookmarks.AddCommand).CanExecute(null)),
+            MenuEntry.Item(UiText.Get("Add _Note Here"), null, annotations.BeginNoteBubbleHereCommand, location, editable, "Note"),
+            MenuEntry.Item(UiText.Get("_Type Text Here"), null, annotations.TypeTextHereCommand, location, editable, "Text"),
+            MenuEntry.Item(UiText.Get("_Annotate…"), null, annotations.StartCommand, null, editable, "Highlight"),
+            MenuEntry.Item(UiText.Get("Add a Boo_kmark Here…"), null, bookmarks.AddCommand, null, ((ICommand)bookmarks.AddCommand).CanExecute(null), "Outline"),
             MenuEntry.Separator(),
             MenuEntry.Radio(UiText.Get("_Select Text"), pages.SetPageToolCommand, MenuParameters.Of(PageTool.SelectText), !marking && pages.PageTool == PageTool.SelectText),
             MenuEntry.Radio(UiText.Get("_Hand"), pages.SetPageToolCommand, MenuParameters.Of(PageTool.Hand), !marking && pages.PageTool == PageTool.Hand),
             MenuEntry.Radio(UiText.Get("_Zoom to Area"), pages.SetPageToolCommand, MenuParameters.Of(PageTool.ZoomArea), !marking && pages.PageTool == PageTool.ZoomArea),
             MenuEntry.Separator(),
-            MenuEntry.Item(UiText.Get("_Back"), null, tab.GoBackCommand, null, tab.CanGoBack),
-            MenuEntry.Item(UiText.Get("For_ward"), null, tab.GoForwardCommand, null, tab.CanGoForward),
+            MenuEntry.Item(UiText.Get("_Back"), null, tab.GoBackCommand, null, tab.CanGoBack, "Back"),
+            MenuEntry.Item(UiText.Get("For_ward"), null, tab.GoForwardCommand, null, tab.CanGoForward, "Forward"),
             MenuEntry.Separator(),
-            MenuEntry.Item(UiText.Get("Rotate _Left"), null, tab.RotateLeftCommand, null, true),
-            MenuEntry.Item(UiText.Get("Rotate _Right"), null, tab.RotateRightCommand, null, true),
+            MenuEntry.Item(UiText.Get("Rotate _Left"), null, tab.RotateLeftCommand, null, true, "RotateLeft"),
+            MenuEntry.Item(UiText.Get("Rotate _Right"), null, tab.RotateRightCommand, null, true, "RotateRight"),
             MenuEntry.Separator(),
-            MenuEntry.Item(UiText.Get("F_ind…"), "Ctrl+F", tab.FindCommand, null, true),
-            MenuEntry.Item(UiText.Get("_Print…"), "Ctrl+P", tab.Printing.PrintCommand, null, tab.IsLoaded)
+            MenuEntry.Item(UiText.Get("F_ind…"), "Ctrl+F", tab.FindCommand, null, true, "Search"),
+            MenuEntry.Item(UiText.Get("_Print…"), "Ctrl+P", tab.Printing.PrintCommand, null, tab.IsLoaded, "Print")
         ];
     }
 
@@ -135,27 +134,10 @@ public static class ContextMenus
         items.InsertRange(
             0,
             [
-                MenuEntry.Item(UiText.Get("_Open the Link"), null, tab.FollowLinkCommand, link.Target, true),
-                MenuEntry.Item(UiText.Get("_Copy the Link Address"), null, copy, address, !string.IsNullOrEmpty(address)),
+                MenuEntry.Item(UiText.Get("_Open the Link"), null, tab.FollowLinkCommand, link.Target, true, "Follow"),
+                MenuEntry.Item(UiText.Get("_Copy the Link Address"), null, copy, address, !string.IsNullOrEmpty(address), "Copy"),
                 MenuEntry.Separator()
             ]);
-        return items;
-    }
-
-    /// <summary>Builds the menu of a choice field's options, with the current one ticked.</summary>
-    /// <param name="forms">The form state.</param>
-    /// <param name="field">The field.</param>
-    /// <returns>The entries.</returns>
-    public static List<MenuEntry> ForChoices(FormsViewModel forms, FormField field)
-    {
-        ArgumentNullException.ThrowIfNull(forms);
-        ArgumentNullException.ThrowIfNull(field);
-        var items = new List<MenuEntry>(field.Options.Length);
-        for (var i = 0; i < field.Options.Length; i++)
-        {
-            items.Add(MenuEntry.Radio(field.Options[i], forms.ChooseOptionCommand, new FormChoice(field, i), i == field.SelectedOption));
-        }
-
         return items;
     }
 

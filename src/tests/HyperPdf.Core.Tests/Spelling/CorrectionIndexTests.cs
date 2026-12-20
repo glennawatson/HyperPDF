@@ -48,7 +48,7 @@ public sealed class CorrectionIndexTests
     [Arguments("", "an", 2)]
     [Arguments("ca", "abc", 3)]
     public async Task CountsChanges(string first, string second, int expected) =>
-        await Assert.That(CorrectionIndex.Distance(first, second, CorrectionIndex.MaxEditDistance + 1)).IsEqualTo(expected);
+        await Assert.That(WordEdits.Distance(first, second, CorrectionIndex.MaxEditDistance + 1)).IsEqualTo(expected);
 
     /// <summary>Verifies the bit-parallel count matches a plain table on made-up words, including other alphabets and full-length words.</summary>
     /// <returns>A task.</returns>
@@ -64,8 +64,8 @@ public sealed class CorrectionIndexTests
             var first = MakeWord(ref state, letters);
             var second = Next(ref state, Limit) == 0 ? MakeWord(ref state, letters) : Change(ref state, first, letters);
             var expected = TableDistance(first, second);
-            var unbounded = CorrectionIndex.Distance(first, second, CorrectionIndex.MaxWordLength * TwoBack);
-            var bounded = CorrectionIndex.Distance(first, second, CorrectionIndex.MaxEditDistance);
+            var unbounded = WordEdits.Distance(first, second, CorrectionIndex.MaxWordLength * TwoBack);
+            var bounded = WordEdits.Distance(first, second, CorrectionIndex.MaxEditDistance);
             var boundedRight = expected <= CorrectionIndex.MaxEditDistance ? bounded == expected : bounded > CorrectionIndex.MaxEditDistance;
             if (unbounded != expected || !boundedRight)
             {
@@ -77,7 +77,7 @@ public sealed class CorrectionIndexTests
         var fullSwapped = string.Concat(full.AsSpan(0, CorrectionIndex.MaxWordLength - TwoBack), "ba");
 
         await Assert.That(mismatches).IsEqualTo(0);
-        await Assert.That(CorrectionIndex.Distance(full, fullSwapped, CorrectionIndex.MaxEditDistance)).IsEqualTo(1);
+        await Assert.That(WordEdits.Distance(full, fullSwapped, CorrectionIndex.MaxEditDistance)).IsEqualTo(1);
     }
 
     /// <summary>Verifies the count stops just past the limit.</summary>
@@ -85,8 +85,8 @@ public sealed class CorrectionIndexTests
     [Test]
     public async Task StopsPastTheLimit()
     {
-        await Assert.That(CorrectionIndex.Distance("abcdef", "uvwxyz", 1)).IsEqualTo(1 + 1);
-        await Assert.That(CorrectionIndex.Distance("a", "abcdef", CorrectionIndex.MaxEditDistance)).IsEqualTo(CorrectionIndex.MaxEditDistance + 1);
+        await Assert.That(WordEdits.Distance("abcdef", "uvwxyz", 1)).IsEqualTo(1 + 1);
+        await Assert.That(WordEdits.Distance("a", "abcdef", CorrectionIndex.MaxEditDistance)).IsEqualTo(CorrectionIndex.MaxEditDistance + 1);
     }
 
     /// <summary>Verifies only the closest words are offered, in word list order.</summary>
@@ -161,12 +161,12 @@ public sealed class CorrectionIndexTests
             var closest = CorrectionIndex.MaxEditDistance + 1;
             foreach (var word in words)
             {
-                closest = Math.Min(closest, CorrectionIndex.Distance(typo, word, closest));
+                closest = Math.Min(closest, WordEdits.Distance(typo, word, closest));
             }
 
             var expected = closest > CorrectionIndex.MaxEditDistance
                 ? []
-                : words.Distinct().Where(word => CorrectionIndex.Distance(typo, word, closest) == closest).Order(StringComparer.Ordinal).ToArray();
+                : words.Distinct().Where(word => WordEdits.Distance(typo, word, closest) == closest).Order(StringComparer.Ordinal).ToArray();
             if (!found.Order(StringComparer.Ordinal).SequenceEqual(expected))
             {
                 mismatches++;

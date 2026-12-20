@@ -1,0 +1,86 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.OrganiseBarView",
+  "viewModel": "HyperPdf.ViewModels.Viewing.PageManagementViewModel",
+  "icons": {
+    "Add": { "file": "../Icons/Add.svg", "tone": "add" },
+    "CheckOn": { "file": "../Icons/CheckOn.svg", "tone": "edit" },
+    "Close": { "file": "../Icons/Close.svg", "tone": "remove" },
+    "Copy": { "file": "../Icons/Copy.svg", "tone": "add" },
+    "Document": { "file": "../Icons/Document.svg", "tone": "navigation" },
+    "Done": { "file": "../Icons/Done.svg", "tone": "add" },
+    "Media": { "file": "../Icons/Media.svg", "tone": "navigation" },
+    "Open": { "file": "../Icons/Open.svg", "tone": "add" },
+    "PageDown": { "file": "../Icons/PageDown.svg", "tone": "navigation" },
+    "PageUp": { "file": "../Icons/PageUp.svg", "tone": "navigation" },
+    "Redo": { "file": "../Icons/Redo.svg", "tone": "edit" },
+    "Replace": { "file": "../Icons/Replace.svg", "tone": "edit" },
+    "Reverse": { "file": "../Icons/Reverse.svg", "tone": "edit" },
+    "RotateLeft": { "file": "../Icons/RotateLeft.svg", "tone": "edit" },
+    "RotateRight": { "file": "../Icons/RotateRight.svg", "tone": "edit" },
+    "Save": { "file": "../Icons/Save.svg", "tone": "add" },
+    "Split": { "file": "../Icons/Split.svg", "tone": "add" },
+    "Undo": { "file": "../Icons/Undo.svg", "tone": "edit" }
+  },
+  "root": {
+    "type": "ToolBar",
+    "name": "organiseBar",
+    "isVisible": { "bind": "IsOrganising" },
+    "children": [
+      {
+        "type": "MenuButton",
+        "name": "select",
+        "text": "Select",
+        "iconName": "CheckOn",
+        "children": [
+          { "type": "MenuItem", "text": "Select _Every Page", "clicked": { "command": "SelectAllCommand" } },
+          { "type": "MenuItem", "text": "Select the _Odd Pages", "clicked": { "command": "SelectOddCommand" } },
+          { "type": "MenuItem", "text": "Select the Eve_n Pages", "clicked": { "command": "SelectEvenCommand" } },
+          { "type": "MenuItem", "text": "Add the Page I Am On to the Selection", "clicked": { "command": "AddCurrentToSelectionCommand" } }
+        ]
+      },
+      {
+        "type": "MenuButton",
+        "name": "add",
+        "text": "Add",
+        "iconName": "Add",
+        "children": [
+          { "type": "MenuItem", "text": "Add a _Blank Page", "iconName": "Document", "clicked": { "command": "InsertBlankPageCommand" } },
+          { "type": "MenuItem", "text": "_Insert Pages from Files…", "iconName": "Open", "clicked": { "command": "InsertFilesCommand" } },
+          { "type": "MenuItem", "text": "Insert _Pictures as Pages…", "iconName": "Media", "clicked": { "command": "InsertImagesCommand" } },
+          { "type": "MenuItem", "text": "_Merge Files…", "iconName": "Add", "clicked": { "command": "MergeFilesCommand" } },
+          { "type": "MenuItem", "text": "S_huffle In the Pages of a File…", "iconName": "Reverse", "clicked": { "command": "InterleaveCommand" } }
+        ]
+      },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "turnLeft", "text": "Turn left", "showText": false, "iconName": "RotateLeft", "toolTip": "Turn the selected pages anticlockwise by a quarter turn.", "clicked": { "command": "RotateCounterclockwiseCommand" } },
+      { "type": "ToolButton", "name": "turnRight", "text": "Turn right", "showText": false, "iconName": "RotateRight", "toolTip": "Turn the selected pages clockwise by a quarter turn.", "clicked": { "command": "RotateClockwiseCommand" } },
+      { "type": "ToolButton", "name": "moveEarlier", "text": "Move earlier", "showText": false, "iconName": "PageUp", "toolTip": "Move the selected pages one place toward the start. Shortcut: Ctrl+Alt+Up.", "clicked": { "command": "MoveEarlierCommand" } },
+      { "type": "ToolButton", "name": "moveLater", "text": "Move later", "showText": false, "iconName": "PageDown", "toolTip": "Move the selected pages one place toward the end. Shortcut: Ctrl+Alt+Down.", "clicked": { "command": "MoveLaterCommand" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "duplicate", "text": "Duplicate", "showText": true, "iconName": "Copy", "toolTip": "Add copies of the selected pages after the selection.", "clicked": { "command": "DuplicateCommand" } },
+      { "type": "ToolButton", "name": "delete", "text": "Delete", "showText": true, "iconName": "Close", "toolTip": "Remove the selected pages. Undo can restore them. Shortcut: Delete.", "clicked": { "command": "DeleteCommand" } },
+      { "type": "ToolButton", "name": "replace", "text": "Replace…", "showText": true, "iconName": "Replace", "clicked": { "command": "ReplaceCommand" } },
+      { "type": "ToolButton", "name": "extract", "text": "Extract…", "showText": true, "iconName": "Save", "toolTip": "Save the selected pages in a new PDF file.", "clicked": { "command": "ExtractCommand" } },
+      {
+        "type": "MenuButton",
+        "name": "split",
+        "text": "Split",
+        "iconName": "Split",
+        "children": [
+          { "type": "MenuItem", "text": "Save Each Page as Its Own _File…", "clicked": { "command": "SplitPagesCommand" } },
+          { "type": "MenuItem", "text": "Save the Parts Between _Bookmarks as Files…", "clicked": { "command": "SplitAtBookmarksCommand" } },
+          { "type": "MenuItem", "text": "Split by Page _Count…", "clicked": { "command": "SplitByPageCountCommand" } },
+          { "type": "MenuItem", "text": "Split by File Si_ze…", "clicked": { "command": "SplitByFileSizeCommand" } }
+        ]
+      },
+      { "type": "ToolButton", "name": "reverse", "text": "Reverse the order", "showText": false, "iconName": "Reverse", "toolTip": "Reverse the order of the picked pages", "clicked": { "command": "ReverseCommand" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "undo", "text": { "bind": "UndoText" }, "showText": false, "iconName": "Undo", "toolTip": { "bind": "UndoText" }, "clicked": { "command": "UndoCommand" } },
+      { "type": "ToolButton", "name": "redo", "text": { "bind": "RedoText" }, "showText": false, "iconName": "Redo", "toolTip": { "bind": "RedoText" }, "clicked": { "command": "RedoCommand" } },
+      { "type": "Separator" },
+      { "type": "ToolButton", "name": "done", "text": "Done", "showText": true, "iconName": "Done", "toolTip": "Finish organising the pages", "clicked": "ToggleOrganising" },
+      { "type": "Label", "name": "status", "kind": "hint", "text": { "bind": "Status" } }
+    ]
+  }
+}

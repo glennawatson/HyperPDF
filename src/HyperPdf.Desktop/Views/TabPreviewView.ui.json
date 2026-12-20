@@ -5,12 +5,22 @@
   "root": {
     "type": "Popover",
     "name": "preview",
-    "width": 220,
+    "width": 200,
     "leavesPointer": true,
+    "spacing": 2,
     "children": [
-      { "type": "ImageView", "name": "picture", "height": 180, "description": "The page the document is on", "image": { "bind": "PreviewImage" } },
+      {
+        "type": "Row",
+        "name": "pictureRow",
+        "isVisible": { "bind": "PreviewCaption", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" },
+        "children": [
+          { "type": "Spacer", "grow": 1 },
+          { "type": "ImageView", "name": "picture", "height": 160, "description": "The page the document is on", "image": { "bind": "PreviewImage" } },
+          { "type": "Spacer", "grow": 1 }
+        ]
+      },
       { "type": "Label", "name": "documentName", "text": { "bind": "WindowName" } },
-      { "type": "Label", "name": "place", "kind": "hint", "text": { "bind": "PreviewCaption" } }
+      { "type": "Label", "name": "place", "kind": "hint", "text": { "bind": "PreviewCaption" }, "isVisible": { "bind": "PreviewCaption", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } }
     ]
   }
 }

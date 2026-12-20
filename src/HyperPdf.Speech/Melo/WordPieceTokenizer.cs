@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -101,25 +100,6 @@ internal sealed class WordPieceTokenizer
         TokenizeClean(Ascii.IsValid(text) ? Clean(text, true) : Clean(text.ToString()), ids);
     }
 
-    /// <summary>Determines whether a character is punctuation as BERT counts it: ASCII symbols and Unicode punctuation.</summary>
-    /// <param name="c">The character.</param>
-    /// <returns><see langword="true"/> for punctuation.</returns>
-    private static bool IsPunctuation(char c) =>
-        c is > ' ' and < '\u007F' ? !char.IsAsciiLetterOrDigit(c) : char.IsPunctuation(c);
-
-    /// <summary>Determines whether a character is a Chinese, Japanese or Korean ideograph, which BERT treats as a word.</summary>
-    /// <param name="c">The character.</param>
-    /// <returns><see langword="true"/> for an ideograph.</returns>
-    private static bool IsIdeograph(char c) =>
-        c is (>= '一' and <= '鿿') or (>= '㐀' and <= '䶿') or (>= '豈' and <= '﫿');
-
-    /// <summary>Determines whether BERT drops a character: nulls, replacement characters, accents and control characters.</summary>
-    /// <param name="c">The character, already known not to be white space.</param>
-    /// <returns><see langword="true"/> when dropped.</returns>
-    private static bool IsDropped(char c) =>
-        c is '\0' or '\uFFFD'
-        || CharUnicodeInfo.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.Control or UnicodeCategory.Format;
-
     /// <summary>Turns cleaned words into piece ids.</summary>
     /// <param name="clean">The cleaned text.</param>
     /// <param name="ids">Receives the pieces.</param>
@@ -167,13 +147,13 @@ internal sealed class WordPieceTokenizer
                 _clean[length] = ' ';
                 length++;
             }
-            else if (IsPunctuation(c) || IsIdeograph(c))
+            else if (WordPieceCharacters.IsPunctuation(c) || WordPieceCharacters.IsIdeograph(c))
             {
                 " _ ".CopyTo(_clean.AsSpan(length));
                 _clean[length + 1] = c;
                 length += SpacedLength;
             }
-            else if (!IsDropped(c))
+            else if (!WordPieceCharacters.IsDropped(c))
             {
                 _clean[length] = c;
                 length++;

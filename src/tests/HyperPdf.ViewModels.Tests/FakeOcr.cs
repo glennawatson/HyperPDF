@@ -61,6 +61,9 @@ internal sealed class FakeOcr : IOcrEngine
     /// <summary>Gets or sets the confidence of the word read on each scanned page.</summary>
     internal float Confidence { get; set; } = Clear;
 
+    /// <summary>Gets or sets why downloads fail; <see langword="null"/> when they work.</summary>
+    internal Exception? DownloadError { get; set; }
+
     /// <summary>Gets the number of downloads asked for.</summary>
     internal int Downloads { get; private set; }
 
@@ -107,6 +110,11 @@ internal sealed class FakeOcr : IOcrEngine
         Signal.Defer(() =>
         {
             Downloads++;
+            if (DownloadError is { } error)
+            {
+                return Signal.Throw<RxVoid>(error);
+            }
+
             _ = Directory.CreateDirectory(directory);
             foreach (var pack in packs)
             {

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.SignatureItemView",
+  "viewModel": "HyperPdf.Core.Signatures.DocumentSignature",
+  "root": {
+    "type": "Column",
+    "spacing": 2,
+    "children": [
+      { "type": "Label", "name": "signer", "kind": "heading", "text": { "bind": "Heading", "mode": "oneTime" } },
+      { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "summary", "text": { "bind": "Summary", "mode": "oneTime" } },
+      { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "facts", "text": { "bind": "Facts", "mode": "oneTime" } }
+    ]
+  }
+}

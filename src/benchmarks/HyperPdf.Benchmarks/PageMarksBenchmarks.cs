@@ -8,12 +8,12 @@ using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels;
-using HyperPdf.ViewModels.Finding;
 using HyperPdf.ViewModels.Markup;
 using HyperPdf.ViewModels.Reading;
 using HyperPdf.ViewModels.Tests;
 using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Controls.Sheets;
+using HyperPresentation.Core.Input;
 
 namespace HyperPdf.Benchmarks;
 
@@ -35,17 +35,11 @@ public class PageMarksBenchmarks
     /// <summary>The buffer each snapshot is encoded into, reused so only the encoding is measured.</summary>
     private readonly ArrayBufferWriter<byte> _picture = new(1 << 20);
 
-    /// <summary>The ink being traced, cleared before each measured stroke.</summary>
-    private readonly PageDrawingState _ink = new();
-
-    /// <summary>Room for a page's comments while a click looks for one to pick.</summary>
-    private readonly List<PageAnnotation> _pickScratch = [];
-
     /// <summary>A point on the left edge of the rectangle drawn for the pick and move benchmarks.</summary>
-    private readonly SheetPoint _onComment = new(0, Edge + 1, Edge + Edge);
+    private readonly SheetPoint _onComment = new(0, Edge + 1, Edge + (Edge / (1 + 1)));
 
     /// <summary>A drag from the rectangle's edge, part way to a new place.</summary>
-    private readonly SheetSpan _moveDrag = new(new(0, Edge + 1, Edge + Edge), new(0, Edge + Edge, Edge + Edge + Edge), false);
+    private readonly SheetSpan _moveDrag = new(new(0, Edge + 1, Edge + (Edge / (1 + 1))), new(0, Edge + Edge, Edge + Edge), false);
 
     /// <summary>The annotation tools, with the Draw tool chosen.</summary>
     private AnnotationsViewModel _annotations = null!;
@@ -56,14 +50,11 @@ public class PageMarksBenchmarks
     /// <summary>The window holding the searched tab.</summary>
     private MainViewModel _main = null!;
 
-    /// <summary>The finished search.</summary>
-    private SearchViewModel _search = null!;
+    /// <summary>The searched tab.</summary>
+    private DocumentTabViewModel _tab = null!;
 
     /// <summary>The searched document.</summary>
     private IDocument _document = null!;
-
-    /// <summary>The selection a drag moves.</summary>
-    private TextSelection _selection = null!;
 
     /// <summary>A drag from the first match to the end of the same word.</summary>
     private SheetSpan _shortDrag;
@@ -79,22 +70,23 @@ public class PageMarksBenchmarks
         _test = new();
         _main = new(_test.Services);
         await TestServices.OpenAndWaitAsync(_main, [_test.CreateDocument("marks.pdf", Pages)]);
-        _search = _main.SelectedTab!.Search;
-        _search.Open();
-        _search.Query = SearchWord;
-        _ = await TestWait.UntilAsync(() => _search.Results.Count >= Pages && !_search.IsSearching);
-        _search.Next();
-        _document = _main.SelectedTab!.TryGetDocument()!;
-        _annotations = _main.SelectedTab.Annotations;
+        _tab = _main.SelectedTab!;
+        _ = _tab.Surface;
+        var search = _tab.Search;
+        search.Open();
+        search.Query = SearchWord;
+        _ = await TestWait.UntilAsync(() => search.Results.Count >= Pages && !search.IsSearching);
+        search.Next();
+        _document = _tab.TryGetDocument()!;
+        _tab.IsCaretMode = true;
+        _annotations = _tab.Annotations;
         _ = _annotations.AddShape(0, AnnotationKind.Rectangle, new(Edge, Edge), new(Edge * (1 + 1 + 1), Edge * (1 + 1 + 1)));
-        _ = PageDrawing.Pick(_main.SelectedTab, _onComment, _pickScratch);
-        _annotations.Tool = AnnotationTool.Draw;
+        PageClicks.Click(_tab, _document, _onComment);
 
         // Making the annotation tools starts a scan of the system fonts in the background; finishing it here keeps it out of the measurements.
         _ = _test.Services.FontCatalog;
-        _selection = new();
-        var first = _search.Results[0].Hit!;
-        var next = _search.Results[1].Hit!;
+        var first = search.Results[0].Hit!;
+        var next = search.Results[1].Hit!;
         var start = MiddleOf(first.Match.PageIndex, first.Bounds[0], false);
         _shortDrag = new(start, MiddleOf(first.Match.PageIndex, first.Bounds[0], true), false);
         _longDrag = new(start, MiddleOf(next.Match.PageIndex, next.Bounds[0], true), false);
@@ -108,47 +100,88 @@ public class PageMarksBenchmarks
         _test.Dispose();
     }
 
-    /// <summary>Builds the marks of every match, one of them current.</summary>
-    /// <returns>The marks.</returns>
+    /// <summary>Puts a page into words for a screen reader, as turning to it does.</summary>
+    /// <returns>How many parts the page has.</returns>
     [Benchmark]
-    public SheetMark[] BuildSearchMarks() => PageMarkLists.Build(_search, null);
+    public int ReadPage() => PageReadings.Current(_tab, 0, null)!.Parts.Length;
 
-    /// <summary>Moves a text selection's end between two words, as two steps of a drag do, and marks the selection each time.</summary>
-    /// <returns>The marks of the last step.</returns>
+    /// <summary>Tells a screen reader where the text cursor is on a page it has read already, as each step of the cursor does.</summary>
+    /// <returns>The place in the text.</returns>
     [Benchmark]
-    public SheetMark[] DragSelection()
+    public int ReadMovedCursor() => _tab.Surface.Reader.Read(0)!.Caret;
+
+    /// <summary>Makes every mark again, as a move to another match does: the matches, one of them current, and the comments near the page.</summary>
+    /// <returns>How many marks there are.</returns>
+    [Benchmark]
+    public int RemakeMarks()
     {
-        _ = PageTextChoosing.Follow(_selection, _document, _shortDrag);
-        _ = PageMarkLists.Build(null, null, _selection, _document);
-        _ = PageTextChoosing.Follow(_selection, _document, _longDrag);
-        return PageMarkLists.Build(null, null, _selection, _document);
+        _tab.RemakePageMarks();
+        return _tab.PageMarks.Count;
     }
 
-    /// <summary>Traces two pointer moves of freehand ink, as a drag with the Draw tool does, and marks the points each time.</summary>
-    /// <returns>The marks of the last move.</returns>
+    /// <summary>Moves a text selection's end between two words, as two steps of a drag do, and draws the marks again each time.</summary>
+    /// <returns>How many marks there are.</returns>
     [Benchmark]
-    public SheetMark[] TraceInk()
+    public int DragSelection()
     {
-        _ink.Clear();
-        _ = PageDrawing.Drag(_annotations, _ink, _selection, _document, _shortDrag);
-        _ = PageMarkLists.Build(null, null, null, null, _ink);
-        _ = PageDrawing.Drag(_annotations, _ink, _selection, _document, _longDrag);
-        return PageMarkLists.Build(null, null, null, null, _ink);
+        _ = PageTextChoosing.Follow(_tab.Selection, _document, _shortDrag);
+        _tab.RefreshPageMarks();
+        _ = PageTextChoosing.Follow(_tab.Selection, _document, _longDrag);
+        _tab.RefreshPageMarks();
+        return _tab.PageMarks.Count;
     }
 
-    /// <summary>Picks the comment under a click on its outline, as a click with no annotation tool does.</summary>
-    /// <returns>Whether a comment was picked.</returns>
+    /// <summary>Traces two pointer moves of freehand ink, as a drag with the Draw tool does, and draws the marks again each time.</summary>
+    /// <returns>How many marks there are.</returns>
     [Benchmark]
-    public bool PickComment() => PageDrawing.Pick(_main.SelectedTab!, _onComment, _pickScratch);
-
-    /// <summary>Follows one pointer move of a drag that moves the picked comment, and marks its new place.</summary>
-    /// <returns>The marks.</returns>
-    [Benchmark]
-    public SheetMark[] MoveComment()
+    public int TraceInk()
     {
-        _ = PageDrawing.Move(_annotations, _ink, _moveDrag);
-        return PageMarkLists.Build(null, null, null, null, _ink);
+        _annotations.Tool = AnnotationTool.Draw;
+        _tab.Drawing.Clear();
+        _ = PageDrawing.Drag(_annotations, _tab.Drawing, _tab.Selection, _document, _shortDrag);
+        _tab.RefreshPageMarks();
+        _ = PageDrawing.Drag(_annotations, _tab.Drawing, _tab.Selection, _document, _longDrag);
+        _tab.RefreshPageMarks();
+        _tab.Drawing.Clear();
+        return _tab.PageMarks.Count;
     }
+
+    /// <summary>Follows two pointer moves of a drag that moves the picked comment, and draws its new place each time.</summary>
+    /// <returns>How many marks there are.</returns>
+    [Benchmark]
+    public int MoveComment()
+    {
+        _ = CommentDrags.Follow(_tab, _document, _moveDrag, true);
+        _tab.RefreshPageMarks();
+        _ = CommentDrags.Follow(_tab, _document, _moveDrag, false);
+        _tab.RefreshPageMarks();
+        _tab.Drawing.Box = default;
+        _tab.Drawing.Moved = null;
+        return _tab.PageMarks.Count;
+    }
+
+    /// <summary>Follows the pointer over a word and over a comment's grip, as moves over the pages with no button held do.</summary>
+    /// <returns>The last shape of the pointer.</returns>
+    [Benchmark]
+    public PointerCursor Hover()
+    {
+        _ = PageHover.Over(_tab, _shortDrag.Start);
+        return PageHover.Over(_tab, _onComment);
+    }
+
+    /// <summary>Steps the text cursor right and left again, drawing it and keeping it in view.</summary>
+    /// <returns>Whether the last key was used.</returns>
+    [Benchmark]
+    public bool StepCaret()
+    {
+        _ = PageCaret.Handle(_tab, Key.Right, KeyModifiers.None);
+        return PageCaret.Handle(_tab, Key.Left, KeyModifiers.None);
+    }
+
+    /// <summary>Offers the pages a key that nothing on them uses, as scrolling with the keys does.</summary>
+    /// <returns>Whether it was used.</returns>
+    [Benchmark]
+    public bool LeaveAKey() => PageKeys.Handle(_tab, Key.PageDown, KeyModifiers.None);
 
     /// <summary>Renders a box a third of a page wide as a sharp snapshot and encodes it as a PNG, into a reused buffer.</summary>
     /// <returns>How many bytes the picture took.</returns>

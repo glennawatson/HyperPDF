@@ -33,12 +33,6 @@ public sealed class AnnotationHistory
     /// <summary>Gets a value indicating whether there is a change to redo.</summary>
     public bool CanRedo => _redo.Count > 0;
 
-    /// <summary>Gets the number of changes that can be undone.</summary>
-    public int UndoCount => _undo.Count;
-
-    /// <summary>Gets the number of changes that can be redone.</summary>
-    public int RedoCount => _redo.Count;
-
     /// <summary>Records a change that was just made, and forgets what could be redone.</summary>
     /// <param name="change">The change.</param>
     public void Record(AnnotationChange change)

@@ -15,11 +15,17 @@ namespace HyperPdf.Core.Geometry;
 [DebuggerDisplay("PageRect: ({Left}, {Top}, {Width}, {Height})")]
 public readonly record struct PageRect(float Left, float Top, float Width, float Height)
 {
+    /// <summary>Half, to find the middle.</summary>
+    private const float Half = 0.5F;
+
     /// <summary>Gets the right edge.</summary>
     public float Right => Left + Width;
 
     /// <summary>Gets the bottom edge.</summary>
     public float Bottom => Top + Height;
+
+    /// <summary>Gets the point in the middle.</summary>
+    public PagePoint Middle => new(Left + (Width * Half), Top + (Height * Half));
 
     /// <summary>Creates a rectangle from its edges, normalising inverted edges.</summary>
     /// <param name="left">The left edge.</param>
@@ -38,6 +44,12 @@ public readonly record struct PageRect(float Left, float Top, float Width, float
     /// <param name="point">The point.</param>
     /// <returns><see langword="true"/> when the point is inside.</returns>
     public bool Contains(PagePoint point) => point.X >= Left && point.X <= Right && point.Y >= Top && point.Y <= Bottom;
+
+    /// <summary>Returns the rectangle with every edge moved outwards.</summary>
+    /// <param name="margin">How far each edge moves.</param>
+    /// <returns>The larger rectangle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public PageRect Grown(float margin) => FromEdges(Left - margin, Top - margin, Right + margin, Bottom + margin);
 
     /// <summary>Returns the smallest rectangle containing both rectangles.</summary>
     /// <param name="other">The other rectangle.</param>

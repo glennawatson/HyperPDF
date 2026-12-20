@@ -3,12 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Geometry;
+using HyperPdf.Engine;
 using HyperPdf.ViewModels.Viewing;
+using HyperPdfLibrary.Forms.Detection;
 using ReactiveUI;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.SourceGenerators;
@@ -55,14 +56,14 @@ public sealed partial class FormDesignViewModel : ReactiveObject, IDisposable
     /// <summary>Half of a length.</summary>
     private const float Half = 0.5F;
 
-    /// <summary>The words of a new text field's tooltip.</summary>
-    private const string FieldPrefix = "Field";
-
     /// <summary>The tab holding the document.</summary>
     private readonly DocumentTabViewModel _owner;
 
     /// <summary>Cancelled when the tab closes.</summary>
     private readonly CancellationDisposable _lifetime = new();
+
+    /// <summary>Reads the drawn form areas.</summary>
+    private readonly PdfFlatFormFinder _fieldFinder = new();
 
     /// <summary>Initializes a new instance of the <see cref="FormDesignViewModel"/> class.</summary>
     /// <param name="owner">The tab holding the document.</param>
@@ -79,6 +80,20 @@ public sealed partial class FormDesignViewModel : ReactiveObject, IDisposable
     /// <summary>Gets a value indicating whether the open document can have its form prepared.</summary>
     public bool IsAvailable => _owner.IsLoaded && Designer is not null;
 
+    /// <summary>Gets the review of possible fields for the current page.</summary>
+    public Interaction<DetectedFormFieldsViewModel, bool> ReviewDetectedFieldsInteraction { get; } = new();
+
+    /// <summary>Gets the field suggestions currently shown on the page.</summary>
+    [Reactive]
+    public partial DetectedFormFieldsViewModel? DetectedFieldsPreview { get; private set; }
+
+    /// <summary>Gets the dialog for editing the order of the current page's widgets.</summary>
+    public Interaction<FormTabOrderViewModel, bool> ReviewTabOrderInteraction { get; } = new();
+
+    /// <summary>Gets the order to draw over the page while it is being reviewed.</summary>
+    [Reactive]
+    public partial FormTabOrderViewModel? TabOrderPreview { get; private set; }
+
     /// <summary>Gets what is said when a change asks for a field and none is picked, in the language in use now.</summary>
     private static string PickFirst => UiText.Get("Click a field to pick it first.");
 
@@ -88,28 +103,6 @@ public sealed partial class FormDesignViewModel : ReactiveObject, IDisposable
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => _lifetime.Dispose();
-
-    /// <summary>Finds a field name that no field of the form has: Field1, Field2 and on.</summary>
-    /// <param name="fields">The form's fields.</param>
-    /// <returns>The name.</returns>
-    private static string NextName(ReadOnlySpan<FormFieldInfo> fields)
-    {
-        var taken = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var field in fields)
-        {
-            _ = taken.Add(field.Name);
-        }
-
-        var number = 1;
-        var name = string.Concat(FieldPrefix, number.ToString(CultureInfo.InvariantCulture));
-        while (taken.Contains(name))
-        {
-            number++;
-            name = string.Concat(FieldPrefix, number.ToString(CultureInfo.InvariantCulture));
-        }
-
-        return name;
-    }
 
     /// <summary>Adds a text field in the middle of the page being read.</summary>
     /// <returns>A signal that ends once the field is added.</returns>
@@ -229,7 +222,7 @@ public sealed partial class FormDesignViewModel : ReactiveObject, IDisposable
         Designer is not { } designer
             ? Signal.Return(RxVoid.Default)
             : designer.GetFields()
-                .SwitchMap(fields => Create(designer, NextName(fields), template, page))
+                .SwitchMap(fields => Create(designer, FormFieldPlans.NextName(fields), template, page))
                 .TakeUntil(_lifetime.Token)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Catch<RxVoid, OperationCanceledException>(Stopped);
@@ -294,4 +287,164 @@ public sealed partial class FormDesignViewModel : ReactiveObject, IDisposable
         Status = result.Succeeded ? done : result.Problem ?? UiText.Get("The form could not be changed.");
         return RxVoid.Default;
     }
+
+    /// <summary>Finds fields on the current page and shows them for review.</summary>
+    /// <returns>A signal ending when the review or edit ends.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> DetectFields()
+    {
+        if (Designer is not { } designer || !_owner.IsLoaded)
+        {
+            return Signal.Return(RxVoid.Default);
+        }
+
+        var page = PageBeingRead();
+        var source = new DetectionSource(_owner.Source.Id, _owner.ContentVersion);
+        Status = UiText.Format("Looking for blank fields on page {0}…", page + 1);
+        return designer.GetFields()
+            .SwitchMap(fields => DetectFields(designer, fields, page, source))
+            .TakeUntil(_lifetime.Token)
+            .Catch<RxVoid, OperationCanceledException>(Stopped);
+    }
+
+    /// <summary>Runs detection on the pool after preparing the page.</summary>
+    /// <param name="designer">The open form design.</param>
+    /// <param name="fields">The existing fields.</param>
+    /// <param name="page">The page to inspect.</param>
+    /// <param name="source">The document and content version inspected.</param>
+    /// <returns>A signal ending after the user reviews the results.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> DetectFields(IFormDesigner designer, FormFieldInfo[] fields, int page, DetectionSource source) =>
+        designer.Document.PreparePage(page)
+            .SwitchMap(_ => Signal.FromAsync(token => Task.FromResult(FindNewAreas(designer.Document, page, fields, token)), _owner.LifetimeToken).SubscribeOn(TaskPoolSequencer.Default))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .SwitchMap(regions => ReviewFields(designer, fields, new(page, regions), source));
+
+    /// <summary>Finds form areas that do not already have fields.</summary>
+    /// <param name="document">The open document.</param>
+    /// <param name="page">The page to inspect.</param>
+    /// <param name="fields">The existing fields.</param>
+    /// <param name="token">Stops the work.</param>
+    /// <returns>The detected empty areas.</returns>
+    private List<PdfFormRegion> FindNewAreas(IDocument document, int page, FormFieldInfo[] fields, CancellationToken token)
+    {
+        var regions = new List<PdfFormRegion>();
+        if (document is HyperPdfDocument { Library: { } library })
+        {
+            _fieldFinder.Find(library, page, regions, token);
+        }
+
+        _ = regions.RemoveAll(region => FormFieldPlans.OverlapsWidget(fields, page, PageRect.FromEdges(region.Bounds.Left, region.Bounds.Top, region.Bounds.Right, region.Bounds.Bottom)));
+        return regions;
+    }
+
+    /// <summary>Offers suggested fields and applies the selection.</summary>
+    /// <param name="designer">The open form design.</param>
+    /// <param name="existing">The existing fields.</param>
+    /// <param name="review">The areas for the author to choose from.</param>
+    /// <param name="source">The document and content version inspected.</param>
+    /// <returns>A signal ending after the review or edit.</returns>
+    private IObservable<RxVoid> ReviewFields(IFormDesigner designer, FormFieldInfo[] existing, DetectedFormFieldsViewModel review, DetectionSource source)
+    {
+        if (review.Regions.Count == 0)
+        {
+            Status = UiText.Get("No blank fields were found on this page.");
+            return Signal.Return(RxVoid.Default);
+        }
+
+        Status = UiText.Format("{0} possible fields found.", review.Regions.Count);
+        DetectedFieldsPreview = review;
+        return ReviewDetectedFieldsInteraction.Handle(review).ToSignal()
+            .SwitchMap(accepted => accepted && review.SelectedCount > 0
+                ? ApplyDetectedFields(designer, existing, review, source)
+                : Signal.Return(RxVoid.Default))
+            .Finally(() => DetectedFieldsPreview = null);
+    }
+
+    /// <summary>Applies the approved fields if the inspected page is current.</summary>
+    /// <param name="designer">The open form design.</param>
+    /// <param name="existing">The existing fields.</param>
+    /// <param name="review">The selected areas.</param>
+    /// <param name="source">The document and content version inspected.</param>
+    /// <returns>A signal ending after the edit.</returns>
+    private IObservable<RxVoid> ApplyDetectedFields(IFormDesigner designer, FormFieldInfo[] existing, DetectedFormFieldsViewModel review, DetectionSource source)
+    {
+        if (source.DocumentId != _owner.Source.Id || source.ContentVersion != _owner.ContentVersion)
+        {
+            Status = UiText.Get("The pages changed. Detect fields again before adding them.");
+            return Signal.Return(RxVoid.Default);
+        }
+
+        var designs = FormFieldPlans.BuildDetectedFields(review, existing);
+        return designer.CreateFields(designs)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Select(result => Finish(result, review.PageIndex, UiText.Format("Added {0} fillable fields.", designs.Length)));
+    }
+
+    /// <summary>Opens the tab order editor for the page being read.</summary>
+    /// <returns>A signal ending when the editor or save ends.</returns>
+    [ReactiveCommand]
+    private IObservable<RxVoid> EditTabOrder()
+    {
+        if (Designer is not { } designer || DocumentFeature<IFormOrder>.Get(designer.Document) is not { } order)
+        {
+            return Signal.Return(RxVoid.Default);
+        }
+
+        var page = PageBeingRead();
+        var sourceId = _owner.Source.Id;
+        var content = _owner.ContentVersion;
+        return designer.GetFields()
+            .Select(fields => FormFieldPlans.GetTabStops(order, fields, page))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .SwitchMap(stops => ShowTabOrder(order, new(page, stops), sourceId, content))
+            .TakeUntil(_lifetime.Token)
+            .Catch<RxVoid, OperationCanceledException>(Stopped);
+    }
+
+    /// <summary>Offers the current order, then saves any chosen change.</summary>
+    /// <param name="order">The form's ordering service.</param>
+    /// <param name="preview">The editable tab order.</param>
+    /// <param name="sourceId">The document id before editing.</param>
+    /// <param name="content">The version of the page content.</param>
+    /// <returns>A signal ending when the editor or save ends.</returns>
+    private IObservable<RxVoid> ShowTabOrder(IFormOrder order, FormTabOrderViewModel preview, int sourceId, int content)
+    {
+        if (preview.Stops.Count < 2)
+        {
+            Status = UiText.Get("This page has fewer than two fillable fields.");
+            return Signal.Return(RxVoid.Default);
+        }
+
+        TabOrderPreview = preview;
+        return ReviewTabOrderInteraction.Handle(preview).ToSignal()
+            .SwitchMap(accepted => accepted ? ApplyTabOrder(order, preview, sourceId, content) : Signal.Return(RxVoid.Default))
+            .Finally(() => TabOrderPreview = null);
+    }
+
+    /// <summary>Checks the page has not changed and writes the chosen navigation order.</summary>
+    /// <param name="order">The form's ordering service.</param>
+    /// <param name="preview">The final order.</param>
+    /// <param name="sourceId">The document id before editing.</param>
+    /// <param name="content">The version of the page content.</param>
+    /// <returns>A signal ending when the save ends.</returns>
+    private IObservable<RxVoid> ApplyTabOrder(IFormOrder order, FormTabOrderViewModel preview, int sourceId, int content)
+    {
+        if (sourceId != _owner.Source.Id || content != _owner.ContentVersion)
+        {
+            Status = UiText.Get("The fields changed. Open the tab order editor again.");
+            return Signal.Return(RxVoid.Default);
+        }
+
+        return preview.Version == 0
+            ? Signal.Return(RxVoid.Default)
+            : order.SetTabOrder(preview.PageIndex, preview.ToOrder())
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Select(result => Finish(result, preview.PageIndex, UiText.Get("Changed the form's tab order on this page.")));
+    }
+
+    /// <summary>Identifies the document state read by detection.</summary>
+    /// <param name="DocumentId">The loaded document's id.</param>
+    /// <param name="ContentVersion">The page content version.</param>
+    private readonly record struct DetectionSource(int DocumentId, int ContentVersion);
 }

@@ -2,8 +2,6 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
-    <!-- BenchmarkDotNet needs Microsoft.CodeAnalysis.CSharp 5.6.0 or newer, and the central entry holds Roslyn at 5.0.0 for the source generators. -->
-    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
     <Description>Allocation and throughput benchmarks for HyperPDF.</Description>
     <UsesRecognitionData>true</UsesRecognitionData>
   </PropertyGroup>
@@ -40,11 +38,6 @@
     <ProjectReference Include="..\..\tests\HyperPdf.TestAssets\HyperPdf.TestAssets.csproj" />
   </ItemGroup>
 
-  <!-- The batched tile operation, the zoom label and the single-walk page removal exist only on newer refs; a baseline ref lacks them, so their benchmarks compile only where the sources are. -->
-  <PropertyGroup Condition="$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\HyperPdf.Core\Rendering\TileCache.cs').Contains('int otherDocumentId'))">
-    <DefineConstants>$(DefineConstants);HYPERPDF_REMOVE_PAGE_PAIR</DefineConstants>
-  </PropertyGroup>
-
   <ItemGroup Condition="!$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\tests\HyperPdf.TestAssets\TestPdf.cs').Contains('CreateTextFilled'))">
     <Compile Remove="SelectionRectsBenchmarks.cs" />
   </ItemGroup>
@@ -72,11 +65,6 @@
   <ItemGroup>
     <Using Include="HyperPdf.ViewModels.Services" />
     <Using Include="HyperPdf.ViewModels.Rendering" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Short Opus files coded by each layer, which the audio decoding benchmarks decode. -->
-    <!-- Predicted H.264 and H.265 files, which the video decoding benchmarks decode. -->
   </ItemGroup>
 
   <ItemGroup>

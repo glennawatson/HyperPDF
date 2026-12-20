@@ -80,16 +80,16 @@ internal sealed class HyperPdfAnnotations
     internal PdfObjectStore Store => _store;
 
     /// <summary>Gets the Names state.</summary>
-    internal AnnotationNames Names => Volatile.Read(ref _names) ?? Publish(ref _names, AnnotationNames.Create(_store.Names));
+    internal AnnotationNames Names => Volatile.Read(ref _names) ?? AnnotationPublishing.Publish(ref _names, AnnotationNames.Create(_store.Names));
 
     /// <summary>Gets the PagesWithRemoved state.</summary>
-    internal HashSet<int> PagesWithRemoved => Volatile.Read(ref _pagesWithRemoved) ?? Publish(ref _pagesWithRemoved, []);
+    internal HashSet<int> PagesWithRemoved => Volatile.Read(ref _pagesWithRemoved) ?? AnnotationPublishing.Publish(ref _pagesWithRemoved, []);
 
     /// <summary>Gets the number of pages with removed annotations, without making the set when none were removed.</summary>
     internal int RemovedPageCount => Volatile.Read(ref _pagesWithRemoved)?.Count ?? 0;
 
     /// <summary>Gets the Layout state.</summary>
-    internal TextBoxLayout Layout => Volatile.Read(ref _layout) ?? Publish(ref _layout, new());
+    internal TextBoxLayout Layout => Volatile.Read(ref _layout) ?? AnnotationPublishing.Publish(ref _layout, new());
 
     /// <summary>Gets the font cache selected by the engine.</summary>
     internal TextBoxFontState FontState => _fontState.Value;
@@ -159,12 +159,4 @@ internal sealed class HyperPdfAnnotations
             Volatile.Read(ref _pagesWithRemoved)?.Clear();
         }
     }
-
-    /// <summary>Stores a value made on first use, keeping another thread's copy if it won.</summary>
-    /// <typeparam name="T">The value's type.</typeparam>
-    /// <param name="slot">Where the value is kept.</param>
-    /// <param name="created">The value just made.</param>
-    /// <returns>The value that is kept.</returns>
-    private static T Publish<T>(ref T? slot, T created)
-        where T : class => Interlocked.CompareExchange(ref slot, created, null) ?? created;
 }

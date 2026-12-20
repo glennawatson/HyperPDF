@@ -31,7 +31,7 @@ internal sealed class DownloadFiles
                 return found;
             }
 
-            var file = new DownloadFile(TargetIn(directory, localName));
+            var file = new DownloadFile(DownloadTargets.TargetIn(directory, localName));
             if (_files.Count >= MaxFiles)
             {
                 _files.Clear();
@@ -40,23 +40,6 @@ internal sealed class DownloadFiles
             _files[key] = file;
             return file;
         }
-    }
-
-    /// <summary>Gets a file's path inside a folder, refusing names that would place it outside.</summary>
-    /// <param name="directory">The folder.</param>
-    /// <param name="localName">The file's path inside the folder.</param>
-    /// <returns>The full path.</returns>
-    /// <exception cref="InvalidDataException">Thrown when the name leaves the folder.</exception>
-    private static string TargetIn(string directory, string localName)
-    {
-        var root = Path.GetFullPath(directory);
-        var target = Path.GetFullPath(Path.Combine(root, localName));
-        if (!target.StartsWith(Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-        {
-            throw new InvalidDataException($"{localName} is outside the download folder.");
-        }
-
-        return target;
     }
 
     /// <summary>A folder and the name of a file inside it.</summary>

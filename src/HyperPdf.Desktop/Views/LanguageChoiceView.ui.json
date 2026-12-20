@@ -9,7 +9,7 @@
       {
         "type": "Column",
         "children": [
-          { "type": "Label", "text": "Choose the language of the viewer. You can change it later in the preferences." },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "text": "Choose the language of the viewer. You can change it later in the preferences." },
           { "type": "ComboBox", "name": "language", "items": { "bind": "Options", "mode": "oneTime" }, "selectedIndex": { "bind": "SelectedIndex", "mode": "twoWay" } },
           {
             "type": "DialogButtons",

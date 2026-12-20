@@ -8,7 +8,6 @@ using System.Runtime.InteropServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Ocr;
 using HyperPdf.Core.Reactive;
-using HyperPdf.Http.Ocr;
 using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
@@ -27,12 +26,6 @@ namespace HyperPdf.ViewModels.Preferences;
 [DebuggerDisplay("TextRecognitionViewModel: Recognizing={IsRunning}, LanguageBar={IsLanguageBarOpen}")]
 public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposable, ILocalisationChildren
 {
-    /// <summary>
-    /// Below this mean word confidence, out of 100, the first page probably is not in the chosen language. Clean English
-    /// scans read above 85 with the English data; text in another script reads far lower.
-    /// </summary>
-    private const float UnsureConfidence = 60;
-
     /// <summary>The owning tab.</summary>
     private readonly DocumentTabViewModel _owner;
 
@@ -66,8 +59,8 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
         _chosen = OcrLanguageCatalog.Parse(services.Settings.OcrLanguage);
         _isRunning = this.WhenChanged(static vm => vm.IsRunning);
         _isIdle = this.WhenChanged(static vm => vm.IsBusy).Select(static busy => !busy);
-        LanguageIndex = IndexOf(_chosen[0]);
-        LanguageActionText = DescribeAction(services.Ocr, CollectionsMarshal.AsSpan(_chosen));
+        LanguageIndex = RecognitionRuns.IndexOf(_chosen[0]);
+        LanguageActionText = RecognitionRuns.DescribeAction(services.Ocr, CollectionsMarshal.AsSpan(_chosen));
 
         // A language the reader picks is the one the next run uses; the bar setting its own index is not a pick. The
         // filter reads the view model's own flag: a constructor cannot hand 'this' to a state-passing operator.
@@ -77,7 +70,7 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
     }
 
     /// <summary>Gets the languages offered in the language bar, English first.</summary>
-    public static string[] LanguageNames { get; } = BuildLanguageNames();
+    public static string[] LanguageNames { get; } = RecognitionRuns.BuildLanguageNames();
 
     /// <summary>Gets the interaction that shows the window that manages the languages; the output says whether the window was accepted.</summary>
     public Interaction<OcrLanguagesViewModel, bool> ManageLanguagesInteraction { get; } = new();
@@ -126,6 +119,9 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
     [Reactive]
     public partial double DownloadProgress { get; private set; }
 
+    /// <summary>Gets the dialog for correcting recognised words.</summary>
+    public Interaction<OcrReviewViewModel, bool> CorrectWordsInteraction { get; } = new();
+
     /// <summary>Gets or sets the recognition in progress, which disposing stops, or <see langword="null"/> when none is.</summary>
     [Reactive]
     private partial CancellationDisposable? RecognitionRun { get; set; }
@@ -143,105 +139,6 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
     {
         LocalisationRefresh.RefreshCore(_owner, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
-    }
-
-    /// <summary>Describes the outcome of a run.</summary>
-    /// <param name="recognized">Pages given text.</param>
-    /// <param name="alreadyText">Pages that already had text.</param>
-    /// <param name="pageCount">Pages in the document.</param>
-    /// <param name="stopped">Whether the user stopped early.</param>
-    /// <returns>The message.</returns>
-    internal static string Describe(int recognized, int alreadyText, int pageCount, bool stopped)
-    {
-        if (alreadyText == pageCount)
-        {
-            return UiText.Get("Every page already has text, so there was nothing to recognise.");
-        }
-
-        var pages = recognized == 1 ? UiText.Get("1 page") : UiText.Format("{0} pages", recognized);
-        var prefix = stopped ? UiText.Get("Stopped. ") : string.Empty;
-        return recognized == 0
-            ? UiText.Format("{0}No text was found on the scanned pages.", prefix)
-            : UiText
-            .Format("{0}Text recognised on {1}. You can now search, select and copy it. Save to keep it.", prefix, pages);
-    }
-
-    /// <summary>Describes the language bar's button for a choice of languages.</summary>
-    /// <param name="setup">The text recognition setup.</param>
-    /// <param name="codes">The chosen language codes.</param>
-    /// <returns>"Download …" when packs are missing, otherwise "Recognise in …".</returns>
-    internal static string DescribeAction(OcrSetup setup, ReadOnlySpan<string> codes)
-    {
-        var needed = setup.PacksNeededFor([..codes], []);
-        if (needed.Count > 0)
-        {
-            var missing = CollectionsMarshal.AsSpan(needed);
-            return UiText.Format("Download {0} ({1})", OcrLanguagesViewModel.DescribePacks(missing), OcrLanguageCatalog.DescribeSize(OcrLanguagePackDownloader.TotalBytes(missing)));
-        }
-
-        var names = new List<OcrLanguagePack>(codes.Length);
-        foreach (var code in codes)
-        {
-            if (OcrLanguageCatalog.Find(code) is { } pack)
-            {
-                names.Add(pack);
-            }
-        }
-
-        return UiText.Format("Recognise in {0}", OcrLanguagesViewModel.DescribePacks(CollectionsMarshal.AsSpan(names)));
-    }
-
-    /// <summary>Gets a language's place in <see cref="LanguageNames"/>.</summary>
-    /// <param name="code">The language code.</param>
-    /// <returns>The index; English when the language is not offered.</returns>
-    private static int IndexOf(string code)
-    {
-        var packs = OcrLanguageCatalog.Packs;
-        for (var i = 0; i < packs.Length; i++)
-        {
-            if (string.Equals(packs[i].Code, code, StringComparison.Ordinal))
-            {
-                return i;
-            }
-        }
-
-        return 0;
-    }
-
-    /// <summary>Builds the language names.</summary>
-    /// <returns>The names in catalogue order.</returns>
-    private static string[] BuildLanguageNames()
-    {
-        var packs = OcrLanguageCatalog.Packs;
-        var names = new string[packs.Length];
-        for (var i = 0; i < names.Length; i++)
-        {
-            names[i] = packs[i].Name;
-        }
-
-        return names;
-    }
-
-    /// <summary>Recognises one page and writes its words, unless the page must be checked first and reads too poorly to trust.</summary>
-    /// <param name="document">The document.</param>
-    /// <param name="writer">The document's text layer writer.</param>
-    /// <param name="engine">The recogniser.</param>
-    /// <param name="pageIndex">The page.</param>
-    /// <param name="words">A reusable list for the words.</param>
-    /// <param name="check">Whether to check how well the page reads before writing.</param>
-    /// <param name="cancellationToken">Stops the work between the strips rendered.</param>
-    /// <returns>What happened.</returns>
-    private static OcrPageResult RecognizeOne(IDocument document, ITextLayerWriter writer, IOcrEngine engine, int pageIndex, List<OcrWord> words, bool check, CancellationToken cancellationToken)
-    {
-        // The words go back to the page they were read from, even if pages are inserted, deleted or moved meanwhile.
-        var pageToken = writer.GetPageToken(pageIndex);
-        var status = OcrRunner.RecognizeWords(document, engine, pageIndex, words, cancellationToken);
-        if (status != OcrPageStatus.Recognized)
-        {
-            return new(pageIndex, status, 0);
-        }
-
-        return check && OcrRunner.AverageConfidence(words) < UnsureConfidence ? new(pageIndex, OcrPageStatus.Unsure, 0) : OcrRunner.WriteWords(writer, pageIndex, pageToken, words);
     }
 
     /// <summary>Recognises the pages in the chosen languages, asking first only if the first page reads poorly.</summary>
@@ -304,7 +201,7 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
     {
         var packs = OcrLanguageCatalog.Packs;
         _chosen = [packs[Math.Clamp(index, 0, packs.Length - 1)].Code];
-        LanguageActionText = DescribeAction(_services.Ocr, CollectionsMarshal.AsSpan(_chosen));
+        LanguageActionText = RecognitionRuns.DescribeAction(_services.Ocr, CollectionsMarshal.AsSpan(_chosen));
     }
 
     /// <summary>Shows the language bar with the current choice.</summary>
@@ -312,10 +209,10 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
     private void OpenLanguageBar(string message)
     {
         _settingIndex = true;
-        LanguageIndex = IndexOf(_chosen[0]);
+        LanguageIndex = RecognitionRuns.IndexOf(_chosen[0]);
         _settingIndex = false;
         LanguageBarText = message;
-        LanguageActionText = DescribeAction(_services.Ocr, CollectionsMarshal.AsSpan(_chosen));
+        LanguageActionText = RecognitionRuns.DescribeAction(_services.Ocr, CollectionsMarshal.AsSpan(_chosen));
         IsLanguageBarOpen = true;
     }
 
@@ -329,7 +226,7 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
         IsDownloading = true;
         IsBusy = true;
         DownloadProgress = 0;
-        LanguageBarText = UiText.Format("Downloading {0}. It stays on this computer for next time.", OcrLanguagesViewModel.DescribePacks([..packs]));
+        LanguageBarText = UiText.Format("Downloading {0}. It stays on this computer for next time.", OcrLanguageText.DescribePacks([..packs]));
         var progress = new Progress<double>(fraction => DownloadProgress = fraction);
 
         return _services.Ocr.Download([..packs], progress)
@@ -516,7 +413,7 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
         var check = state.CheckFirst;
 
         return document.PreparePage(index).ThrowWhenCancelled(cancellation)
-            .SwitchMap(_ => Signal.Start(() => RecognizeOne(document, writer, engine, index, state.Words, check, cancellation), TaskPoolSequencer.Default))
+            .SwitchMap(_ => Signal.Start(() => RecognitionRuns.RecognizeOne(document, writer, engine, index, state.Words, check, cancellation), TaskPoolSequencer.Default))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(result => PageDone(state, result, index));
     }
@@ -577,7 +474,7 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
         if (run.Unsure)
         {
             OpenLanguageBar(
-                UiText.Format("The first scanned page does not read well as {0}, ", OcrLanguagesViewModel.DescribePacks([..CollectionsMarshal.AsSpan(ChosenPacks())]))
+                UiText.Format("The first scanned page does not read well as {0}, ", OcrLanguageText.DescribePacks([..CollectionsMarshal.AsSpan(ChosenPacks())]))
                 + UiText.Get("so nothing has been changed yet. Choose the language of this document."));
             return RxVoid.Default;
         }
@@ -587,7 +484,7 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
         _owner.SetNotice(
             run.Closed
                 ? LocalizedMessage.Get(UiText, "Text recognition stopped because the document was closed.")
-                : LocalizedMessage.Literal(Describe(run.Recognized, run.AlreadyText, document.PageCount, cancellation.IsCancellationRequested)));
+                : LocalizedMessage.Literal(RecognitionRuns.Describe(run.Recognized, run.AlreadyText, document.PageCount, cancellation.IsCancellationRequested)));
         return RxVoid.Default;
     }
 
@@ -636,7 +533,7 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
 
         if (needed.Count > 0)
         {
-            OpenLanguageBar(UiText.Format("This document is set to {0}, which is not on this computer yet.", OcrLanguagesViewModel.DescribePacks([..CollectionsMarshal.AsSpan(ChosenPacks())])));
+            OpenLanguageBar(UiText.Format("This document is set to {0}, which is not on this computer yet.", OcrLanguageText.DescribePacks([..CollectionsMarshal.AsSpan(ChosenPacks())])));
             return false;
         }
 
@@ -653,4 +550,109 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
         IsLanguageBarOpen = false;
         return true;
     }
+
+    /// <summary>Recognises the current scanned page and offers corrections before writing its text.</summary>
+    /// <returns>A signal ending when the review or write finishes.</returns>
+    [ReactiveCommand(CanExecute = nameof(_isIdle))]
+    private IObservable<RxVoid> ReviewPageText()
+    {
+        var page = _owner.CurrentPageIndex;
+        if (_owner.TryGetDocument() is not { } document || (uint)page >= (uint)document.PageCount
+            || DocumentFeature<ITextLayerWriter>.Get(document) is not { } writer || !CheckReady())
+        {
+            return Signal.Return(RxVoid.Default);
+        }
+
+        var recognition = new CancellationDisposable();
+        RecognitionRun = recognition;
+        IsRunning = true;
+        IsBusy = true;
+        ProgressText = UiText.Format("Reading page {0} for text review…", page + 1);
+        var run = new OcrReviewRun(page, writer.GetPageToken(page), _owner.Source.Id, _owner.ContentVersion, recognition.Token);
+        return document.PreparePage(page)
+            .SwitchMap(_ => Signal.Start(() => ReadForReview(document, run), TaskPoolSequencer.Default))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .SwitchMap(draft => OfferCorrections(document, writer, run, draft))
+            .ThrowWhenCancelled(recognition.Token)
+            .Catch<RxVoid, Exception>(RunFailed)
+            .Finally(() => EndRun(recognition));
+    }
+
+    /// <summary>Reads a scanned page without adding searchable text.</summary>
+    /// <param name="document">The scanned document.</param>
+    /// <param name="run">The page and token for this review.</param>
+    /// <returns>The recognised words and their status.</returns>
+    private OcrDraft ReadForReview(IDocument document, in OcrReviewRun run)
+    {
+        run.Token.ThrowIfCancellationRequested();
+        using var engine = _services.CreateOcrEngine();
+        var words = new List<OcrWord>();
+        var status = OcrRunner.RecognizeWords(document, engine, run.Page, words, run.Token);
+        return new(status, words);
+    }
+
+    /// <summary>Shows the unsaved OCR results or explains why the page did not produce words.</summary>
+    /// <param name="document">The scanned document.</param>
+    /// <param name="writer">The document's text-layer writer.</param>
+    /// <param name="run">The state inspected by this review.</param>
+    /// <param name="draft">The recognised words and status.</param>
+    /// <returns>A signal ending with the review or write.</returns>
+    private IObservable<RxVoid> OfferCorrections(IDocument document, ITextLayerWriter writer, OcrReviewRun run, OcrDraft draft)
+    {
+        if (draft.Status == OcrPageStatus.Recognized)
+        {
+            return Signal.Using(
+                () => new OcrReviewViewModel(document, run.Page, draft.Words),
+                review => CorrectWordsInteraction.Handle(review).ToSignal().Select(accepted => accepted ? CommitReviewedWords(writer, run, review) : RxVoid.Default));
+        }
+
+        _owner.SetNotice(draft.Status switch
+        {
+            OcrPageStatus.AlreadyHasText => LocalizedMessage.Get(UiText, "This page already contains searchable text. Text Review works on scanned pages before adding their text."),
+            OcrPageStatus.Unavailable => OcrSetup.EngineUnavailableMessage,
+            _ => LocalizedMessage.Get(UiText, "No text could be read on this scanned page."),
+        });
+        return Signal.Return(RxVoid.Default);
+    }
+
+    /// <summary>Writes the corrected values to the page they came from.</summary>
+    /// <param name="writer">The document's text-layer writer.</param>
+    /// <param name="run">The state inspected by this review.</param>
+    /// <param name="review">The corrected words.</param>
+    /// <returns>The completion value.</returns>
+    private RxVoid CommitReviewedWords(ITextLayerWriter writer, in OcrReviewRun run, OcrReviewViewModel review)
+    {
+        run.Token.ThrowIfCancellationRequested();
+        if (_owner.Source.Id != run.SourceId || _owner.ContentVersion != run.ContentVersion)
+        {
+            _owner.SetNotice(LocalizedMessage.Get(UiText, "The page changed. Start Text Review again to check its current scan."));
+            return RxVoid.Default;
+        }
+
+        var written = OcrRunner.WriteWords(writer, run.Page, run.PageToken, review.CorrectedWords());
+        if (written.Status == OcrPageStatus.Recognized)
+        {
+            LastPageChange = LastPageChange.Next(run.Page);
+            _owner.Search.Refresh();
+            _owner.InvalidateReading();
+        }
+
+        _owner.SetNotice(written.Status == OcrPageStatus.Recognized
+            ? LocalizedMessage.Get(UiText, "Added the reviewed text. Save the PDF to keep it.")
+            : LocalizedMessage.Get(UiText, "There was no reviewed text to add."));
+        return RxVoid.Default;
+    }
+
+    /// <summary>The state and lifetime of one text review.</summary>
+    /// <param name="Page">The reviewed page index.</param>
+    /// <param name="PageToken">The identity of the reviewed page.</param>
+    /// <param name="SourceId">The identifier of the loaded PDF.</param>
+    /// <param name="ContentVersion">The version rendered for recognition.</param>
+    /// <param name="Token">Stops the review.</param>
+    private readonly record struct OcrReviewRun(int Page, long PageToken, int SourceId, int ContentVersion, CancellationToken Token);
+
+    /// <summary>The recognition that will be checked before saving.</summary>
+    /// <param name="Status">The result of recognition.</param>
+    /// <param name="Words">The recognised words.</param>
+    private readonly record struct OcrDraft(OcrPageStatus Status, List<OcrWord> Words);
 }

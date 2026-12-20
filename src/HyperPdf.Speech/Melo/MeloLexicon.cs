@@ -20,10 +20,10 @@ internal sealed class MeloLexicon
     private const int MaxWordLength = 256;
 
     /// <summary>Where each word's phones start and how many there are, by lower-case word.</summary>
-    private readonly Dictionary<string, (int Start, int Count)> _words;
+    private readonly Dictionary<string, PhoneSpan> _words;
 
     /// <summary>The words, looked up by span.</summary>
-    private readonly Dictionary<string, (int Start, int Count)>.AlternateLookup<ReadOnlySpan<char>> _lookup;
+    private readonly Dictionary<string, PhoneSpan>.AlternateLookup<ReadOnlySpan<char>> _lookup;
 
     /// <summary>Every word's packed phones, end to end.</summary>
     private readonly int[] _phones;
@@ -31,7 +31,7 @@ internal sealed class MeloLexicon
     /// <summary>Initializes a new instance of the <see cref="MeloLexicon"/> class.</summary>
     /// <param name="words">The words.</param>
     /// <param name="phones">The phones.</param>
-    private MeloLexicon(Dictionary<string, (int Start, int Count)> words, int[] phones)
+    private MeloLexicon(Dictionary<string, PhoneSpan> words, int[] phones)
     {
         _words = words;
         _lookup = words.GetAlternateLookup<ReadOnlySpan<char>>();
@@ -49,7 +49,7 @@ internal sealed class MeloLexicon
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(symbols);
-        var words = new Dictionary<string, (int Start, int Count)>(StringComparer.Ordinal);
+        var words = new Dictionary<string, PhoneSpan>(StringComparer.Ordinal);
         var phones = new List<int>(text.Length / BytesPerPhone);
         Span<char> lower = stackalloc char[MaxWordLength];
         foreach (var line in text.AsSpan().EnumerateLines())
@@ -71,7 +71,7 @@ internal sealed class MeloLexicon
             }
 
             var length = line[..tab].ToLowerInvariant(lower);
-            _ = words.TryAdd(lower[..length].ToString(), (start, phones.Count - start));
+            _ = words.TryAdd(lower[..length].ToString(), new(start, phones.Count - start));
         }
 
         return new(words, [.. phones]);

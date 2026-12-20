@@ -31,7 +31,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <HyperPresentationVersion>6.2.1</HyperPresentationVersion>
+    <HyperPresentationVersion>7.1.0</HyperPresentationVersion>
     <HyperPdfLibraryVersion>6.3.1</HyperPdfLibraryVersion>
   </PropertyGroup>
 
@@ -75,7 +75,7 @@
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
     <PackageVersion Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />
   </ItemGroup>
 
   <ItemGroup Label="Packaging tools">

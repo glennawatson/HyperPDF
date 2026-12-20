@@ -13,9 +13,6 @@ namespace HyperPdf.Ocr.Lstm;
 [DebuggerDisplay("ConvolveLayer: {Name}, reaches {_reachX} by {_reachY}")]
 public sealed class ConvolveLayer : NetworkLayer
 {
-    /// <summary>The number of blocks of neighbours a reach covers: one each side of the centre, and the centre.</summary>
-    private const int SidesAndCentre = 2;
-
     /// <summary>The distance to the neighbours to the left and right.</summary>
     private readonly int _reachX;
 
@@ -28,7 +25,7 @@ public sealed class ConvolveLayer : NetworkLayer
     /// <param name="reachX">The distance to the neighbours to the left and right.</param>
     /// <param name="reachY">The distance to the neighbours above and below.</param>
     public ConvolveLayer(string name, int inputs, int reachX, int reachY)
-        : base(name, inputs, inputs * Extent(reachX) * Extent(reachY))
+        : base(name, inputs, inputs * ConvolvePadding.Extent(reachX) * ConvolvePadding.Extent(reachY))
     {
         _reachX = reachX;
         _reachY = reachY;
@@ -38,7 +35,7 @@ public sealed class ConvolveLayer : NetworkLayer
     public override FeatureMap Forward(FeatureMap input, RecognitionScratch scratch)
     {
         var output = scratch.RentMap(input.Height, input.Width, Outputs);
-        var group = Extent(_reachY) * Inputs;
+        var group = ConvolvePadding.Extent(_reachY) * Inputs;
         for (var y = 0; y < input.Height; y++)
         {
             var insideRows = y >= _reachY && y < input.Height - _reachY;
@@ -61,22 +58,6 @@ public sealed class ConvolveLayer : NetworkLayer
         }
 
         return output;
-    }
-
-    /// <summary>Gets the number of steps a reach covers along its axis.</summary>
-    /// <param name="reach">The distance to the neighbours on each side.</param>
-    /// <returns>The number of steps.</returns>
-    private static int Extent(int reach) => (SidesAndCentre * reach) + 1;
-
-    /// <summary>Fills values with noise.</summary>
-    /// <param name="values">The values.</param>
-    /// <param name="random">The generator.</param>
-    private static void Randomize(Span<float> values, LehmerRandom random)
-    {
-        for (var i = 0; i < values.Length; i++)
-        {
-            values[i] = random.NextSigned();
-        }
     }
 
     /// <summary>Copies the block around a step that lies wholly inside the picture, with no checks for the edge.</summary>
@@ -115,7 +96,7 @@ public sealed class ConvolveLayer : NetworkLayer
     {
         if ((uint)x >= (uint)input.Width)
         {
-            Randomize(destination, random);
+            ConvolvePadding.Randomize(destination, random);
             return;
         }
 
@@ -124,7 +105,7 @@ public sealed class ConvolveLayer : NetworkLayer
             var part = destination.Slice((dy + _reachY) * Inputs, Inputs);
             if ((uint)(y + dy) >= (uint)input.Height)
             {
-                Randomize(part, random);
+                ConvolvePadding.Randomize(part, random);
             }
             else
             {

@@ -125,31 +125,6 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_owner, visited);
 
-    /// <summary>Finds an entry's place among its siblings.</summary>
-    /// <param name="items">The entries at one level.</param>
-    /// <param name="parentId">The object number of the level's parent; 0 for the top level.</param>
-    /// <param name="parentParentId">The object number of the parent's parent.</param>
-    /// <param name="parentIndex">The parent's position among its siblings.</param>
-    /// <param name="id">The entry's object number.</param>
-    /// <returns>The place, or <see langword="null"/> when the entry is not in the tree.</returns>
-    internal static OutlinePlace? Locate(ReadOnlySpan<OutlineItemViewModel> items, int parentId, int parentParentId, int parentIndex, int id)
-    {
-        for (var i = 0; i < items.Length; i++)
-        {
-            if (items[i].Id == id)
-            {
-                return new(parentId, parentParentId, parentIndex, i, items.Length, i > 0 ? items[i - 1].Id : 0);
-            }
-
-            if (Locate(items[i].Children, items[i].Id, parentId, i, id) is { } found)
-            {
-                return found;
-            }
-        }
-
-        return null;
-    }
-
     /// <summary>Adds a bookmark to the current page, below the selected bookmark or at the top level.</summary>
     /// <returns>A signal that ends once the bookmark is added or the question was given up.</returns>
     [ReactiveCommand(CanExecute = nameof(_canAdd))]
@@ -239,7 +214,7 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
 
     /// <summary>Gets the selected bookmark's place in the tree.</summary>
     /// <returns>The place, or <see langword="null"/> when nothing is selected.</returns>
-    private OutlinePlace? Place() => _owner.SelectedOutlineItem is { } item ? Locate(_owner.Outline, 0, 0, 0, item.Id) : null;
+    private OutlinePlace? Place() => _owner.SelectedOutlineItem is { } item ? OutlinePlaces.Locate(_owner.Outline, 0, 0, 0, item.Id) : null;
 
     /// <summary>Asks for a title and, when one is typed, runs the edit it asks for.</summary>
     /// <param name="prompt">The question.</param>
@@ -293,9 +268,9 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
     private void ShowEdited(int selectId)
     {
         var expanded = new HashSet<int>();
-        OutlineItemViewModel.CollectExpanded(_owner.Outline, expanded);
-        var items = _owner.TryGetDocument() is { } document ? OutlineItemViewModel.Create(document.GetOutline()) : [];
-        OutlineItemViewModel.ApplyExpanded(items, expanded);
+        OutlineItems.CollectExpanded(_owner.Outline, expanded);
+        var items = _owner.TryGetDocument() is { } document ? OutlineItems.Create(document.GetOutline()) : [];
+        OutlineItems.ApplyExpanded(items, expanded);
         _owner.ShowEditedOutline(items, selectId);
     }
 
@@ -311,13 +286,4 @@ public sealed partial class OutlineEditViewModel : ReactiveObject, IDisposable, 
         CanIndent = CanChange && place is { PreviousId: > 0 };
         CanOutdent = CanChange && place is { ParentId: > 0 };
     }
-
-    /// <summary>Where a bookmark sits in the tree.</summary>
-    /// <param name="ParentId">The parent's object number; 0 for the top level.</param>
-    /// <param name="GrandParentId">The parent's parent's object number.</param>
-    /// <param name="ParentIndex">The parent's position among its siblings.</param>
-    /// <param name="Index">The bookmark's position among its siblings.</param>
-    /// <param name="Count">The number of siblings, counting the bookmark.</param>
-    /// <param name="PreviousId">The previous sibling's object number; 0 when first.</param>
-    internal readonly record struct OutlinePlace(int ParentId, int GrandParentId, int ParentIndex, int Index, int Count, int PreviousId);
 }

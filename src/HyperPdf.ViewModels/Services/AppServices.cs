@@ -20,6 +20,7 @@ using HyperPdf.Core.Text.Fonts;
 using HyperPdf.Core.Theming;
 using HyperPdf.Http.Remote;
 using HyperPdf.ViewModels;
+using HyperPresentation.Controls.Sheets;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -95,13 +96,13 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
         SignatureMarkStore = SignatureMarkStore.Beside(settingsStore);
         SignatureMarks = SignatureMarkStore.Load();
         Engine = engine;
-        RenderHub = new(Math.Max(MinCacheMegabytes, Settings.TileCacheMegabytes) * BytesPerMegabyte, head);
+        SheetRenderer = new(head.Surfaces, Math.Max(MinCacheMegabytes, Settings.TileCacheMegabytes) * BytesPerMegabyte, RenderScheduler.DefaultWorkers);
         Pool = new(engine, Math.Max(1, Settings.MaxOpenDocuments));
         Downloader = new(Path.Combine(Path.GetTempPath(), "hyperpdf-downloads"));
         CurrentTheme = ThemeResolver.Resolve(Settings, null);
         Speech = SpeechSetup.CreateDefault(platform);
         Theme = this.WhenChanged(static services => services.CurrentTheme);
-        _subscriptions.Add(RenderHub);
+        _subscriptions.Add(SheetRenderer);
         _subscriptions.Add(Pool);
         if (ThemeSource is IDisposable themeSource)
         {
@@ -139,8 +140,8 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     /// <summary>Gets the screen fonts retained for this application.</summary>
     public PageFontFamilies PageFontFamilies { get; } = new();
 
-    /// <summary>Gets the render hub.</summary>
-    public RenderHub RenderHub { get; }
+    /// <summary>Gets the renderer whose threads and tile cache every page view draws from.</summary>
+    public SheetRenderer SheetRenderer { get; }
 
     /// <summary>Gets the desktop integration.</summary>
     public IDesktopPlatform Platform { get; }
@@ -175,9 +176,6 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     /// <summary>Gets the installed fonts, scanning on first use.</summary>
     public FontCatalog FontCatalog => _fontCatalog.Value;
 
-    /// <summary>Gets the installed fonts if the scan has completed.</summary>
-    public FontCatalog? LoadedFontCatalog => _fontCatalog.IsValueCreated ? _fontCatalog.Value : null;
-
     /// <summary>Gets the sound output shared by every tab.</summary>
     public IStreamingAudioOutput Audio => _audio ??= Own(Speech.CreateAudio());
 
@@ -205,7 +203,7 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     internal LicenceNotices LicenceNotices => _licenceNotices ??= new(Head.NoticesFolder);
 
     /// <summary>Gets the tint over fillable form fields the settings choose.</summary>
-    internal FormHighlight FormHighlight => ReadHighlight(this);
+    internal FormHighlight FormHighlight => SavedColours.ReadHighlight(this);
 
     /// <summary>Gets the page sharpness choices the settings hold.</summary>
     internal RenderSharpness Sharpness => Settings.Sharpness;
@@ -224,7 +222,7 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
         AppServices? services = null;
 
         var catalog = new Lazy<FontCatalog>(static () => FontCatalog.Scan(FontCatalog.SystemDirectories()));
-        var engine = new HighlightedHyperPdfEngine(() => ReadHighlight(services), () => services?.Settings.Sharpness ?? RenderSharpness.Default, catalog);
+        var engine = new HighlightedHyperPdfEngine(() => SavedColours.ReadHighlight(services), () => services?.Settings.Sharpness ?? RenderSharpness.Default, catalog);
         services = new(new SettingsStore(), engine, platform, head, catalog) { CreateSpellChecker = createSpellChecker };
         return services;
     }
@@ -334,18 +332,8 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     }
 
     /// <inheritdoc/>
-    void ILocalisationChildren.Refresh(HashSet<object> visited)
-    {
-        LocalisationRefresh.RefreshCore(_reader, visited);
-        LocalisationRefresh.RefreshCore(RenderHub, visited);
-    }
-
-    /// <summary>Reads the tint over fillable form fields from the settings.</summary>
-    /// <param name="services">The services, or <see langword="null"/> before they exist.</param>
-    /// <returns>The tint; the default one before the settings exist.</returns>
-    private static FormHighlight ReadHighlight(AppServices? services) => services is null
-        ? FormHighlight.Default
-        : new(services.Settings.FormHighlightColor, (byte)Math.Clamp(services.Settings.FormHighlightAlpha, 0, byte.MaxValue));
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_reader, visited);
 
     /// <summary>Resolves the theme again; the reactive property tells subscribers only when the theme changed.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

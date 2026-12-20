@@ -54,7 +54,7 @@ public class HyperPdfAdeptOpenBenchmarks
         }
         catch (PdfException error)
         {
-            return HyperPdfEngine.CreateOpenException(error, _path).Error;
+            return DocumentOpening.CreateOpenException(error, _path).Error;
         }
     }
 

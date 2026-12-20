@@ -94,19 +94,6 @@ internal sealed class HyperPdfPageInkPreviewSession : IPageInkPreviewSession
         return result;
     }
 
-    /// <summary>Adds a plate's tints to the combined coverage.</summary>
-    /// <param name="plate">The ink coverage of each pixel.</param>
-    /// <param name="totals">The coverage at each pixel.</param>
-    /// <param name="token">Cancels the counting.</param>
-    private static void AddPlate(ReadOnlySpan<byte> plate, Span<int> totals, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        for (var i = 0; i < totals.Length; i++)
-        {
-            totals[i] += plate[i];
-        }
-    }
-
     /// <summary>Reads and retains each plate on first use.</summary>
     /// <param name="ink">The ink to draw.</param>
     /// <param name="token">Cancels the render.</param>
@@ -198,7 +185,7 @@ internal sealed class HyperPdfPageInkPreviewSession : IPageInkPreviewSession
                     return default;
                 }
 
-                AddPlate(plate, totals, token);
+                InkPlates.AddPlate(plate, totals, token);
             }
 
             lock (_gate)

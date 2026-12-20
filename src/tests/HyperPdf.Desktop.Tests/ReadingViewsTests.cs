@@ -209,7 +209,7 @@ public sealed class ReadingViewsTests
             {
                 main.SelectedTab!.SetPresenting(true);
                 var presenting = main.IsFullScreen;
-                main.SelectedTab.SetPresenting(false);
+                main.SelectedTab!.SetPresenting(false);
                 var after = main.IsFullScreen;
                 main.IsKeptFullScreen = true;
 

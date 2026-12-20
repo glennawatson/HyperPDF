@@ -7,7 +7,7 @@
     "title": "Save a summary of the comments",
     "dialogResult": { "bind": "Answered" },
     "children": [
-      { "type": "Label", "text": "Save the comments shown now as a PDF to read or print, or as plain text to paste somewhere else." },
+      { "type": "Label", "wraps": true, "maxLineChars": 72, "text": "Save the comments shown now as a PDF to read or print, or as plain text to paste somewhere else." },
       {
         "type": "DialogButtons",
         "children": [

@@ -22,11 +22,11 @@ public sealed record SignatureMark
     /// <summary>The height of a typed line, as a multiple of the text size.</summary>
     internal const float TypedLineHeight = 1.25F;
 
+    /// <summary>The coordinates in each stored point.</summary>
+    internal const int Coordinates = 2;
+
     /// <summary>The most smoothed points held on the stack while a drawn mark is made.</summary>
     private const int StackPoints = 256;
-
-    /// <summary>The coordinates in each stored point.</summary>
-    private const int Coordinates = 2;
 
     /// <summary>The bytes per BGRA pixel.</summary>
     private const int Channels = 4;
@@ -67,7 +67,7 @@ public sealed record SignatureMark
     public bool IsValid => Width > 0 && Height > 0 && Style switch
     {
         SignatureMarkStyle.Typed => !string.IsNullOrWhiteSpace(Text),
-        SignatureMarkStyle.Drawn => Points.Length >= Coordinates && Points.Length % Coordinates == 0 && SumOf(StrokeLengths.Span) * Coordinates == Points.Length,
+        SignatureMarkStyle.Drawn => Points.Length >= Coordinates && Points.Length % Coordinates == 0 && StrokeSmoothing.SumOf(StrokeLengths.Span) * Coordinates == Points.Length,
         SignatureMarkStyle.Image => Pixels.Length == (long)Width * (long)Height * Channels,
         _ => false,
     };
@@ -92,7 +92,7 @@ public sealed record SignatureMark
     /// <exception cref="ArgumentException">The stroke lengths do not add up to the number of points.</exception>
     public static SignatureMark? Drawn(SignatureMarkKind kind, ReadOnlySpan<PagePoint> points, ReadOnlySpan<int> strokeLengths)
     {
-        if (SumOf(strokeLengths) != points.Length)
+        if (StrokeSmoothing.SumOf(strokeLengths) != points.Length)
         {
             throw new ArgumentException("The stroke lengths must add up to the number of points.", nameof(strokeLengths));
         }
@@ -102,7 +102,7 @@ public sealed record SignatureMark
             return null;
         }
 
-        var bounds = Bounds(points);
+        var bounds = StrokeSmoothing.Bounds(points);
         var smoothedTotal = 0;
         var strokeCount = 0;
         foreach (var length in strokeLengths)
@@ -123,7 +123,7 @@ public sealed record SignatureMark
         try
         {
             var lengths = new int[strokeCount];
-            SmoothStrokes(points, strokeLengths, smoothed, lengths);
+            StrokeSmoothing.SmoothStrokes(points, strokeLengths, smoothed, lengths);
             var coordinates = new float[smoothedTotal * Coordinates];
             for (var i = 0; i < smoothedTotal; i++)
             {
@@ -158,86 +158,5 @@ public sealed record SignatureMark
     {
         ArgumentNullException.ThrowIfNull(image);
         return new() { Kind = kind, Style = SignatureMarkStyle.Image, Width = image.Width, Height = image.Height, Pixels = image.Pixels };
-    }
-
-    /// <summary>Smooths each stroke into one run of points.</summary>
-    /// <param name="points">The samples, stroke after stroke.</param>
-    /// <param name="strokeLengths">The number of samples in each stroke.</param>
-    /// <param name="smoothed">Receives the smoothed strokes one after another.</param>
-    /// <param name="lengths">Receives the number of points in each smoothed stroke, leaving out empty strokes.</param>
-    private static void SmoothStrokes(ReadOnlySpan<PagePoint> points, ReadOnlySpan<int> strokeLengths, Span<PagePoint> smoothed, int[] lengths)
-    {
-        var source = 0;
-        var target = 0;
-        var stroke = 0;
-        foreach (var length in strokeLengths)
-        {
-            if (length == 0)
-            {
-                continue;
-            }
-
-            var written = SmoothStroke(points.Slice(source, length), smoothed[target..]);
-            lengths[stroke] = written;
-            stroke++;
-            source += length;
-            target += written;
-        }
-    }
-
-    /// <summary>Adds up stroke lengths.</summary>
-    /// <param name="lengths">The lengths.</param>
-    /// <returns>The total.</returns>
-    private static int SumOf(ReadOnlySpan<int> lengths)
-    {
-        var total = 0;
-        foreach (var length in lengths)
-        {
-            if (length < 0)
-            {
-                return -1;
-            }
-
-            total = checked(total + length);
-        }
-
-        return total;
-    }
-
-    /// <summary>Finds the rectangle around every point.</summary>
-    /// <param name="points">The points; not empty.</param>
-    /// <returns>The rectangle.</returns>
-    private static PageRect Bounds(ReadOnlySpan<PagePoint> points)
-    {
-        var left = float.MaxValue;
-        var top = float.MaxValue;
-        var right = float.MinValue;
-        var bottom = float.MinValue;
-        foreach (var point in points)
-        {
-            left = Math.Min(left, point.X);
-            top = Math.Min(top, point.Y);
-            right = Math.Max(right, point.X);
-            bottom = Math.Max(bottom, point.Y);
-        }
-
-        return PageRect.FromEdges(left, top, right, bottom);
-    }
-
-    /// <summary>Smooths one stroke, doubling a single tap so it still draws.</summary>
-    /// <param name="stroke">The samples.</param>
-    /// <param name="destination">Where the smoothed points go.</param>
-    /// <returns>The points written.</returns>
-    private static int SmoothStroke(ReadOnlySpan<PagePoint> stroke, Span<PagePoint> destination)
-    {
-        if (stroke.Length == 1)
-        {
-            destination[0] = stroke[0];
-            destination[1] = stroke[0];
-            return Coordinates;
-        }
-
-        SignatureStrokes.Smooth(stroke, destination);
-        return SignatureStrokes.SmoothedLength(stroke.Length);
     }
 }

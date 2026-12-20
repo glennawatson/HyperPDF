@@ -42,7 +42,7 @@ public sealed partial class Pdf20CopyViewModel : ReactiveObject, ICopyWindowRequ
     private readonly MultipleDisposable _subscriptions = [];
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (Pdf20CopyResult Report, string Path)? _resultDescription;
+    private SavedCopyReport<Pdf20CopyResult>? _resultDescription;
 
     /// <summary>The resource identity of the displayed StatusText.</summary>
     private LocalizedMessage _localizedStatusText = LocalizedMessage.Get(UiText, "Ready. Choose Save Copy to make a PDF 2.0 file.");
@@ -126,16 +126,6 @@ public sealed partial class Pdf20CopyViewModel : ReactiveObject, ICopyWindowRequ
         this.RaisePropertyChanged(nameof(Error));
     }
 
-    /// <summary>Determines whether two paths name the same file.</summary>
-    /// <param name="first">The first path.</param>
-    /// <param name="second">The second path.</param>
-    /// <returns><see langword="true"/> when they do.</returns>
-    private static bool IsSameFile(string first, string second)
-    {
-        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), comparison);
-    }
-
     /// <summary>Stops the copy in progress.</summary>
     [ReactiveCommand(CanExecute = nameof(_canCancel))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -165,7 +155,7 @@ public sealed partial class Pdf20CopyViewModel : ReactiveObject, ICopyWindowRequ
             return Signal.Return(RxVoid.Default);
         }
 
-        if (IsSameFile(path, _sourcePath))
+        if (FilePaths.AreSame(path, _sourcePath))
         {
             SetError(LocalizedMessage.Get(UiText, "That would replace the file you have open. Choose a different name for the copy."));
             return Signal.Return(RxVoid.Default);
@@ -227,7 +217,7 @@ public sealed partial class Pdf20CopyViewModel : ReactiveObject, ICopyWindowRequ
         SavedPath = result.Converted ? path : null;
         ProgressPercent = result.Converted ? FullBar : 0;
         SetStatusText(result.Converted ? LocalizedMessage.Get(UiText, "Done. The copy is saved.") : LocalizedMessage.Get(UiText, "The copy could not be made. See the reasons below."));
-        _resultDescription = (result, path);
+        _resultDescription = new(result, path);
         RefreshResultText();
         return RxVoid.Default;
     }

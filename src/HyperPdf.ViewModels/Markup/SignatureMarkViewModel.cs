@@ -70,13 +70,13 @@ public sealed partial class SignatureMarkViewModel : ReactiveObject, IDisposable
             SourceImage = new(SavedPictureName, saved.Pixels, (int)saved.Width, (int)saved.Height);
         }
 
-        _imageMarkHelper = this.WhenChanged(static vm => vm.SourceImage, static vm => vm.RemovePaper, PrepareImage).ToProperty(this, static vm => vm.ImageMark);
+        _imageMarkHelper = this.WhenChanged(static vm => vm.SourceImage, static vm => vm.RemovePaper, SignaturePictures.PrepareImage).ToProperty(this, static vm => vm.ImageMark);
         _previewHelper = this.WhenChanged(
             static vm => vm.Style,
             static vm => vm.Text,
             static vm => vm.Drawing,
             static vm => vm.ImageMark,
-            Choose)
+            SignaturePictures.Choose)
             .ToProperty(this, static vm => vm.Preview);
         _subscriptions.Add(_imageMarkHelper);
         _subscriptions.Add(_previewHelper);
@@ -172,8 +172,14 @@ public sealed partial class SignatureMarkViewModel : ReactiveObject, IDisposable
     public IObservable<bool> Answered { get; }
 
     /// <summary>Gets the mark to place, made from the current choices, or <see langword="null"/> when there is nothing yet.</summary>
-    public SignatureMark? Result =>
-        Choose(Style, Text, Drawing, Style == SignatureMarkStyle.Image ? PrepareImage(SourceImage, RemovePaper) : null) is { } mark ? mark with { Kind = Kind } : null;
+    public SignatureMark? Result
+    {
+        get
+        {
+            var picture = Style == SignatureMarkStyle.Image ? SignaturePictures.PrepareImage(SourceImage, RemovePaper) : null;
+            return SignaturePictures.Choose(Style, Text, Drawing, picture) is { } mark ? mark with { Kind = Kind } : null;
+        }
+    }
 
     /// <summary>Gets the name shown for a remembered picture.</summary>
     private static string SavedPictureName => UiText.Get("Remembered picture");
@@ -219,31 +225,6 @@ public sealed partial class SignatureMarkViewModel : ReactiveObject, IDisposable
         this.RaisePropertyChanged(nameof(TextLabel));
         this.RaisePropertyChanged(nameof(UseText));
     }
-
-    /// <summary>Prepares a picture: removes white paper when asked and trims empty margins.</summary>
-    /// <param name="image">The picture.</param>
-    /// <param name="removePaper">Whether white paper becomes transparent.</param>
-    /// <returns>The mark, or <see langword="null"/> when there is no picture or nothing visible in it.</returns>
-    private static SignatureMark? PrepareImage(DecodedImage? image, bool removePaper) =>
-        image is not null && SignatureImage.Create(image.Pixels.Span, image.Width, image.Height, removePaper) is { } prepared
-            ? SignatureMark.FromImage(
-        SignatureMarkKind.Signature,
-        prepared)
-            : null;
-
-    /// <summary>Picks the mark for the chosen style.</summary>
-    /// <param name="style">The style.</param>
-    /// <param name="text">The typed text.</param>
-    /// <param name="drawing">The drawn mark.</param>
-    /// <param name="image">The picture mark.</param>
-    /// <returns>The mark, or <see langword="null"/>.</returns>
-    private static SignatureMark? Choose(SignatureMarkStyle style, string text, SignatureMark? drawing, SignatureMark? image) => style switch
-    {
-        SignatureMarkStyle.Typed => SignatureMark.Typed(SignatureMarkKind.Signature, text),
-        SignatureMarkStyle.Drawn => drawing,
-        SignatureMarkStyle.Image => image,
-        _ => null,
-    };
 
     /// <summary>Uses the mark, which closes the window.</summary>
     /// <returns>Always <see langword="true"/>.</returns>

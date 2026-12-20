@@ -29,26 +29,17 @@ namespace HyperPdf.ViewModels.Reading;
 [DebuggerDisplay("ReadAloudViewModel: Open={IsOpen}, Playing={IsPlaying}, Page={SpokenPage}")]
 public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, ILocalisationChildren
 {
-    /// <summary>Bytes in a megabyte.</summary>
-    private const double BytesPerMegabyte = 1024 * 1024;
-
     /// <summary>The most documents whose reading position is remembered.</summary>
-    private const int MaxRememberedPositions = 200;
-
-    /// <summary>The index of normal speed in <see cref="SpeedValues"/>.</summary>
-    private const int NormalSpeedIndex = 2;
+    internal const int MaxRememberedPositions = 200;
 
     /// <summary>How far from a click to look for the text to start reading from, in points.</summary>
     private const float ReadFromTolerance = 24F;
 
+    /// <summary>The speeds offered, where 1 is normal speed.</summary>
+    private static readonly double[] OfferedSpeeds = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
+
     /// <summary>How often the word mark moves.</summary>
     private static readonly TimeSpan WordInterval = TimeSpan.FromMilliseconds(90);
-
-    /// <summary>The speeds offered.</summary>
-    private static readonly double[] SpeedValues = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
-
-    /// <summary>The voices offered, in the order of <see cref="VoiceNames"/>: every voice of every engine.</summary>
-    private static readonly SpeechVoiceChoice[] Offered = SpeechSetup.AllVoices;
 
     /// <summary>The owning tab.</summary>
     private readonly DocumentTabViewModel _owner;
@@ -113,11 +104,11 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         ArgumentNullException.ThrowIfNull(services);
         _owner = owner;
         _services = services;
-        SpeedNames = BuildSpeedNames();
-        VoiceNames = BuildVoiceNames();
+        SpeedNames = ReadAloudWords.BuildSpeedNames();
+        VoiceNames = ReadAloudWords.BuildVoiceNames();
         _listing = true;
         VoiceIndex = ChosenVoice();
-        SpeedIndex = NearestSpeed(services.Settings.SpeechSpeed);
+        SpeedIndex = ReadAloudWords.NearestSpeed(services.Settings.SpeechSpeed);
         _listing = false;
 
         _canDownloadVoice = this.WhenChanged(static vm => vm.IsDownloading).Select(static busy => !busy);
@@ -191,9 +182,6 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
 
     /// <summary>Gets the full name of the voice chosen, as the list of voices words it.</summary>
     public string VoiceName => (uint)VoiceIndex < (uint)VoiceNames.Length ? VoiceNames[VoiceIndex] : string.Empty;
-
-    /// <summary>Gets the short name of the voice chosen, such as "Kokoro: Heart", for the button that opens the list of voices.</summary>
-    public string VoiceShortName => (uint)VoiceIndex < (uint)Offered.Length ? $"{Offered[VoiceIndex].EngineName}: {Offered[VoiceIndex].Voice.Name}" : string.Empty;
 
     /// <summary>Gets the name of the speed chosen, for the button that opens the list of speeds.</summary>
     public string SpeedName => (uint)SpeedIndex < (uint)SpeedNames.Length ? SpeedNames[SpeedIndex] : string.Empty;
@@ -307,6 +295,12 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     [Reactive]
     public partial PageRect[] SpokenBounds { get; private set; } = [];
 
+    /// <summary>Gets the speeds offered.</summary>
+    internal static ReadOnlySpan<double> SpeedValues => OfferedSpeeds;
+
+    /// <summary>Gets the voices offered, in the order of <see cref="VoiceNames"/>: every voice of every engine.</summary>
+    internal static SpeechVoiceChoice[] Offered => SpeechSetup.AllVoices;
+
     /// <summary>Gets a value indicating whether an Azure voice is chosen and its key or region has not been typed yet.</summary>
     private bool LacksAzureKey => UsesAzure && (_services.Settings.AzureSpeechKey.Length == 0 || _services.Settings.AzureSpeechRegion.Length == 0);
 
@@ -357,169 +351,6 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         this.RaisePropertyChanged(nameof(StatusText));
         LocalisationRefresh.RefreshCore(_owner, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
-    }
-
-    /// <summary>Describes a size in megabytes.</summary>
-    /// <param name="bytes">The bytes.</param>
-    /// <returns>For example "95 MB".</returns>
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    internal static string Megabytes(long bytes) => UiText.Format("{0:0} MB", Math.Max(1, Math.Round(bytes / BytesPerMegabyte)));
-
-    /// <summary>Finds the offered speed nearest a remembered one.</summary>
-    /// <param name="speed">The speed.</param>
-    /// <returns>The index in <see cref="SpeedValues"/>.</returns>
-    internal static int NearestSpeed(double speed)
-    {
-        var nearest = NormalSpeedIndex;
-        for (var i = 0; i < SpeedValues.Length; i++)
-        {
-            if (Math.Abs(SpeedValues[i] - speed) < Math.Abs(SpeedValues[nearest] - speed))
-            {
-                nearest = i;
-            }
-        }
-
-        return nearest;
-    }
-
-    /// <summary>Gets a page's text in reading order, or as the engine gives it when the layout is unknown.</summary>
-    /// <param name="document">The document.</param>
-    /// <param name="reading">The reading order, if available.</param>
-    /// <param name="page">The page.</param>
-    /// <returns>The text and the page character index of each of its characters.</returns>
-    internal static (string Text, int[] Map) LoadText(IDocument document, ReadingDocument? reading, int page)
-    {
-        if (reading is not null)
-        {
-            var flattened = ReadingDocument.Flatten(reading.GetPage(page), out var map);
-            return (flattened, map);
-        }
-
-        var text = document.GetText(page, 0, document.GetCharacterCount(page));
-        var identity = new int[text.Length];
-        for (var i = 0; i < identity.Length; i++)
-        {
-            identity[i] = i;
-        }
-
-        return (text, identity);
-    }
-
-    /// <summary>Finds where a page character is in the reading text: the same character, or the nearest one read.</summary>
-    /// <param name="map">The reading text's page character indices.</param>
-    /// <param name="charIndex">The page character.</param>
-    /// <returns>The offset in the reading text.</returns>
-    internal static int ReadingOffset(int[] map, int charIndex)
-    {
-        var best = 0;
-        var bestDistance = int.MaxValue;
-        for (var i = 0; i < map.Length && bestDistance > 0; i++)
-        {
-            var distance = map[i] < 0 ? int.MaxValue : Math.Abs(map[i] - charIndex);
-            if (distance >= bestDistance)
-            {
-                continue;
-            }
-
-            best = i;
-            bestDistance = distance;
-        }
-
-        return best;
-    }
-
-    /// <summary>Finds the word a share of the way through a sentence.</summary>
-    /// <param name="text">The page's reading text.</param>
-    /// <param name="sentence">The sentence.</param>
-    /// <param name="fraction">How far through it, from 0 to 1.</param>
-    /// <returns>The word.</returns>
-    internal static TextRange WordAt(string text, SpeechSentence sentence, double fraction)
-    {
-        var end = Math.Min(text.Length, sentence.Start + sentence.Length);
-        var at = Math.Clamp(sentence.Start + (int)(fraction * sentence.Length), sentence.Start, Math.Max(sentence.Start, end - 1));
-        while (at < end && char.IsWhiteSpace(text[at]))
-        {
-            at++;
-        }
-
-        var start = at;
-        while (start > sentence.Start && !char.IsWhiteSpace(text[start - 1]))
-        {
-            start--;
-        }
-
-        var stop = at;
-        while (stop < end && !char.IsWhiteSpace(text[stop]))
-        {
-            stop++;
-        }
-
-        return stop > start ? new(start, stop - start) : TextRange.None;
-    }
-
-    /// <summary>Finds the sentence holding a character.</summary>
-    /// <param name="sentences">The sentences.</param>
-    /// <param name="charIndex">The character.</param>
-    /// <returns>The sentence index; the last sentence starting before the character.</returns>
-    internal static int SentenceAt(List<SpeechSentence> sentences, int charIndex)
-    {
-        var found = 0;
-        for (var i = 0; i < sentences.Count && sentences[i].Start <= charIndex; i++)
-        {
-            found = i;
-        }
-
-        return found;
-    }
-
-    /// <summary>Names every voice offered, with the engine that speaks it first.</summary>
-    /// <returns>The names, in the order of <see cref="Offered"/>.</returns>
-    private static string[] BuildVoiceNames()
-    {
-        var names = new string[Offered.Length];
-        for (var i = 0; i < Offered.Length; i++)
-        {
-            names[i] = $"{Offered[i].EngineName}: {Offered[i].Voice.Name}, {Offered[i].Voice.Description}";
-        }
-
-        return names;
-    }
-
-    /// <summary>Names the speeds offered.</summary>
-    /// <returns>For example "Normal speed" and "1.25× speed".</returns>
-    private static string[] BuildSpeedNames()
-    {
-        var names = new string[SpeedValues.Length];
-        for (var i = 0; i < names.Length; i++)
-        {
-            names[i] = i == NormalSpeedIndex ? UiText.Get("Normal speed") : UiText.Format("{0:0.##}× speed", SpeedValues[i]);
-        }
-
-        return names;
-    }
-
-    /// <summary>Forgets documents that have gone; if that is not enough, starts the list afresh.</summary>
-    /// <param name="positions">The remembered positions.</param>
-    private static void Prune(Dictionary<string, ReadingPosition> positions)
-    {
-        var gone = new List<string>();
-        foreach (var path in positions.Keys)
-        {
-            if (!File.Exists(path))
-            {
-                gone.Add(path);
-            }
-        }
-
-        foreach (var path in gone)
-        {
-            _ = positions.Remove(path);
-        }
-
-        if (positions.Count >= MaxRememberedPositions)
-        {
-            positions.Clear();
-        }
     }
 
     /// <summary>Starts reading from the requested place, or the top of the current page.</summary>
@@ -603,18 +434,6 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Previous() => Step(-1);
-
-    /// <summary>Chooses a voice by its name in <see cref="VoiceNames"/>, as a list of voices does.</summary>
-    /// <param name="name">The voice's name.</param>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ChooseVoice(string name) => VoiceIndex = Math.Max(0, Array.IndexOf(VoiceNames, name));
-
-    /// <summary>Chooses a speed by its name in <see cref="SpeedNames"/>, as a list of speeds does.</summary>
-    /// <param name="name">The speed's name.</param>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ChooseSpeed(string name) => SpeedIndex = Math.Max(0, Array.IndexOf(SpeedNames, name));
 
     /// <summary>Turns the dimming of the page away from the sentence being read on or off.</summary>
     [ReactiveCommand]
@@ -854,7 +673,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
                         LocalizedMessage.Format(
                             UiText,
                             "The natural voice runs on this computer and needs a one-time download of about {0}. ",
-                            Megabytes(_services.Speech.MissingBytesFor(_services.Settings))),
+                            ReadAloudWords.Megabytes(_services.Speech.MissingBytesFor(_services.Settings))),
                         LocalizedMessage.Get(UiText, "What you read is never sent anywhere."))
                     : LocalizedMessage.Get(UiText, "Enter your Azure Speech key and region in the Read Aloud settings, or choose a voice that runs on this computer."));
             return false;
@@ -1077,7 +896,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     /// <param name="fraction">How far through it, from 0 to 1.</param>
     private void MarkWord(SpeechSentence sentence, double fraction)
     {
-        var word = WordAt(_pageText, sentence, fraction);
+        var word = ReadAloudWords.WordAt(_pageText, sentence, fraction);
         if (word == SpokenWord || _owner.TryGetDocument() is not { } document)
         {
             return;
@@ -1113,7 +932,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         var positions = _services.Settings.ReadingPositions;
         if (positions.Count >= MaxRememberedPositions && !positions.ContainsKey(_owner.FilePath))
         {
-            Prune(positions);
+            ReadAloudWords.Prune(positions);
         }
 
         positions[_owner.FilePath] = new(SpokenPage, character);
@@ -1178,7 +997,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         var reading = _owner.GetReadingDocument();
 
         return document.PreparePage(page).ThrowWhenCancelled(cancellationToken)
-            .SwitchMap(_ => Signal.Start(() => LoadText(document, reading, page), TaskPoolSequencer.Default))
+            .SwitchMap(_ => Signal.Start(() => ReadAloudWords.LoadText(document, reading, page), TaskPoolSequencer.Default))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(loaded =>
             {
@@ -1197,7 +1016,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         _sentences.Clear();
         SentenceSplitter.Split(_pageText, _sentences);
         _loadedPage = page;
-        _sentence = _startChar == int.MaxValue ? Math.Max(0, _sentences.Count - 1) : SentenceAt(_sentences, ReadingOffset(_map, _startChar));
+        _sentence = _startChar == int.MaxValue ? Math.Max(0, _sentences.Count - 1) : ReadAloudWords.SentenceAt(_sentences, ReadAloudWords.ReadingOffset(_map, _startChar));
         _startChar = 0;
         if (_sentences.Count > 0 && page != _owner.CurrentPageIndex)
         {

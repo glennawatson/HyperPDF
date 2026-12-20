@@ -14,48 +14,60 @@
       {
         "type": "Column",
         "children": [
-          { "type": "Label", "text": "Certificates you asked to remember", "isVisible": { "bind": "HasRemembered" } },
           {
-            "type": "ListView",
-            "name": "remembered",
-            "visibleRows": 4,
-            "isVisible": { "bind": "HasRemembered" },
-            "itemList": { "bind": "Remembered", "text": "Subject", "selected": "SelectedCertificate" }
-          },
-          { "type": "Button", "name": "forget", "text": "Forget this certificate", "isVisible": { "bind": "HasRemembered" }, "clicked": { "command": "ForgetCommand" } },
-          { "type": "Label", "text": "Certificate file" },
-          {
-            "type": "Row",
+            "type": "ScrollView",
+            "grow": 1,
             "children": [
-              { "type": "TextField", "name": "certificatePath", "grow": 1, "columns": 40, "text": { "bind": "CertificatePath", "mode": "twoWay" } },
-              { "type": "Button", "name": "browse", "text": "Choose…", "clicked": { "command": "BrowseCommand" } }
+              {
+                "type": "Column",
+                "children": [
+                  { "type": "Label", "text": "Certificates you asked to remember", "isVisible": { "bind": "HasRemembered" } },
+                  {
+                    "type": "ListView",
+                    "name": "remembered",
+                    "toolTip": "Pick a certificate you asked this computer to remember.",
+                    "visibleRows": 4,
+                    "isVisible": { "bind": "HasRemembered" },
+                    "itemList": { "bind": "Remembered", "text": "Subject", "selected": "SelectedCertificate" }
+                  },
+                  { "type": "Button", "name": "forget", "text": "Forget this certificate", "toolTip": "Forget the picked certificate. The certificate file itself is not changed.", "isVisible": { "bind": "HasRemembered" }, "clicked": { "command": "ForgetCommand" } },
+                  { "type": "Label", "text": "Certificate file" },
+                  {
+                    "type": "Row",
+                    "children": [
+                      { "type": "TextField", "name": "certificatePath", "grow": 1, "columns": 40, "text": { "bind": "CertificatePath", "mode": "twoWay" }, "toolTip": "Type where your certificate file is, a .p12 or .pfx file." },
+                      { "type": "Button", "name": "browse", "text": "Choose…", "toolTip": "Choose your certificate file from a folder.", "clicked": { "command": "BrowseCommand" } }
+                    ]
+                  },
+                  { "type": "Label", "text": "Password" },
+                  { "type": "TextField", "name": "password", "kind": "password", "columns": 30, "text": { "bind": "Password", "mode": "twoWay" }, "toolTip": "Type the password for your certificate. It is never saved." },
+                  { "type": "CheckBox", "name": "remember", "text": "Remember this certificate on this computer", "toolTip": "Offer this certificate next time. Only where the file is and the name in it are kept, never the password.", "isChecked": { "bind": "Remember", "mode": "twoWay" } },
+                  { "type": "Label", "text": "Why you are signing (optional)" },
+                  { "type": "TextField", "name": "reason", "columns": 40, "text": { "bind": "Reason", "mode": "twoWay" }, "toolTip": "Optional. Type why you are signing, such as Approved." },
+                  { "type": "Label", "text": "Where you are signing (optional)" },
+                  { "type": "TextField", "name": "location", "columns": 40, "text": { "bind": "Location", "mode": "twoWay" }, "toolTip": "Optional. Type where you are signing." },
+                  { "type": "Label", "text": "Kind of signature" },
+                  { "type": "ComboBox", "name": "certification", "toolTip": "Choose a plain approval, or certify the document and say which later changes are allowed.", "items": { "bind": "CertificationChoices", "mode": "oneTime" }, "selectedIndex": { "bind": "CertificationIndex", "mode": "twoWay" } },
+                  { "type": "CheckBox", "name": "visible", "text": "Show the signature on the page", "toolTip": "Draws the signer, reason, location and date on the page, so people can see the signature.", "isChecked": { "bind": "IsVisibleSignature", "mode": "twoWay" } },
+                  { "type": "Label", "text": "Save the signed copy as" },
+                  {
+                    "type": "Row",
+                    "children": [
+                      { "type": "TextField", "name": "destination", "grow": 1, "columns": 40, "text": { "bind": "DestinationPath", "mode": "twoWay" } },
+                      { "type": "Button", "name": "chooseDestination", "text": "Choose…", "clicked": { "command": "ChooseDestinationCommand" } }
+                    ]
+                  },
+                  { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "preview", "isVisible": { "bind": "HasPreview", "mode": "oneTime" }, "text": { "bind": "PreviewText" } }
+                ]
+              }
             ]
           },
-          { "type": "Label", "text": "Password" },
-          { "type": "TextField", "name": "password", "kind": "password", "columns": 30, "text": { "bind": "Password", "mode": "twoWay" } },
-          { "type": "CheckBox", "name": "remember", "text": "Remember this certificate on this computer", "isChecked": { "bind": "Remember", "mode": "twoWay" } },
-          { "type": "Label", "text": "Why you are signing (optional)" },
-          { "type": "TextField", "name": "reason", "columns": 40, "text": { "bind": "Reason", "mode": "twoWay" } },
-          { "type": "Label", "text": "Where you are signing (optional)" },
-          { "type": "TextField", "name": "location", "columns": 40, "text": { "bind": "Location", "mode": "twoWay" } },
-          { "type": "Label", "text": "Kind of signature" },
-          { "type": "ComboBox", "name": "certification", "items": { "bind": "CertificationChoices", "mode": "oneTime" }, "selectedIndex": { "bind": "CertificationIndex", "mode": "twoWay" } },
-          { "type": "CheckBox", "name": "visible", "text": "Show the signature on the page", "isChecked": { "bind": "IsVisibleSignature", "mode": "twoWay" } },
-          { "type": "Label", "text": "Save the signed copy as" },
-          {
-            "type": "Row",
-            "children": [
-              { "type": "TextField", "name": "destination", "grow": 1, "columns": 40, "text": { "bind": "DestinationPath", "mode": "twoWay" } },
-              { "type": "Button", "name": "chooseDestination", "text": "Choose…", "clicked": { "command": "ChooseDestinationCommand" } }
-            ]
-          },
-          { "type": "Label", "name": "preview", "isVisible": { "bind": "HasPreview", "mode": "oneTime" }, "text": { "bind": "PreviewText" } },
-          { "type": "Label", "name": "error", "text": { "bind": "Error" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "error", "text": { "bind": "Error" } },
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "sign", "text": "Sign", "isDefault": true, "clicked": { "command": "SignCommand" } },
-              { "type": "Button", "name": "cancel", "text": "Cancel", "clicked": { "command": "CancelCommand" } }
+              { "type": "Button", "name": "sign", "text": "Sign", "toolTip": "Choose where to save the signed copy, then sign it.", "isDefault": true, "clicked": { "command": "SignCommand" } },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "toolTip": "Close this window without making any changes. Shortcut: Esc", "clicked": { "command": "CancelCommand" } }
             ]
           }
         ]

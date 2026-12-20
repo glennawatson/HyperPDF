@@ -28,16 +28,16 @@ internal sealed class CorrectionIndex : IDisposable
     internal const int MaxWordLength = 64;
 
     /// <summary>The leading letters indexed; later letters are compared but not indexed, which keeps the index small.</summary>
-    private const int PrefixLength = DeleteHasher.PrefixLength;
+    internal const int PrefixLength = DeleteHasher.PrefixLength;
 
     /// <summary>The letters deleted to make each pair delete.</summary>
-    private const int PairDeleted = 2;
+    internal const int PairDeleted = 2;
+
+    /// <summary>The numbers of letters deleted: none, one and two.</summary>
+    internal const int Levels = MaxEditDistance + 1;
 
     /// <summary>The most deletes of a prefix: itself, each letter deleted, and each pair deleted (1 + 7 + 21).</summary>
     private const int MaxDeletes = 1 + PrefixLength + (PrefixLength * (PrefixLength - 1) / PairDeleted);
-
-    /// <summary>The numbers of letters deleted: none, one and two.</summary>
-    private const int Levels = MaxEditDistance + 1;
 
     /// <summary>The low bits of a posting that hold the word's number; the bits above hold its length.</summary>
     private const int NumberBits = 24;
@@ -56,9 +56,6 @@ internal sealed class CorrectionIndex : IDisposable
 
     /// <summary>The most directory bits, which keeps the directory to a few megabytes.</summary>
     private const int MaxDirectoryBits = 20;
-
-    /// <summary>Flips a hash's sign bit so signed order becomes unsigned order.</summary>
-    private const uint SignBit = 0x8000_0000;
 
     /// <summary>The bits in a word of the lower-case marks.</summary>
     private const int MarkBits = 64;
@@ -130,11 +127,11 @@ internal sealed class CorrectionIndex : IDisposable
         ArgumentNullException.ThrowIfNull(pool);
         _pool = pool;
         _wordCount = Math.Min(pool.Count, MaxWords);
-        _lowerMarks = Rent<ulong>((_wordCount + MarkBits - 1) / MarkBits);
-        _seen = Rent<int>(_wordCount);
-        _asciiMasks = Rent<ulong>(LetterMasks.AsciiLetters);
+        _lowerMarks = WordEdits.Rent<ulong>((_wordCount + MarkBits - 1) / MarkBits);
+        _seen = WordEdits.Rent<int>(_wordCount);
+        _asciiMasks = WordEdits.Rent<ulong>(LetterMasks.AsciiLetters);
         _otherLetters = ArrayPool<char>.Shared.Rent(MaxWordLength);
-        _otherMasks = Rent<ulong>(MaxWordLength);
+        _otherMasks = WordEdits.Rent<ulong>(MaxWordLength);
         _matches = ArrayPool<int>.Shared.Rent(FirstMatchRoom);
         _shortest = int.MaxValue;
         var estimate = 0L;
@@ -149,12 +146,12 @@ internal sealed class CorrectionIndex : IDisposable
             _indexed++;
             _shortest = Math.Min(_shortest, length);
             _longest = Math.Max(_longest, length);
-            estimate += DeletesOf(length);
+            estimate += WordEdits.DeletesOf(length);
         }
 
         var bits = Math.Clamp(BitOperations.Log2((ulong)Math.Max(estimate, 1)) - EntriesPerBucketBits, 1, MaxDirectoryBits);
         _directoryShift = HashBits - bits;
-        _directory = Rent<int>((1 << bits) + 1);
+        _directory = WordEdits.Rent<int>((1 << bits) + 1);
         var total = CountEntries(_directory);
         _hashes = ArrayPool<int>.Shared.Rent(Math.Max(total, 1));
         _postings = ArrayPool<int>.Shared.Rent(Math.Max(total, 1));
@@ -174,15 +171,6 @@ internal sealed class CorrectionIndex : IDisposable
         ArrayPool<ulong>.Shared.Return(_otherMasks);
         ArrayPool<int>.Shared.Return(_matches);
     }
-
-    /// <summary>Counts the changes between two words: letters added, removed, replaced, or two neighbours swapped.</summary>
-    /// <param name="first">The first word, no longer than <see cref="MaxWordLength"/>.</param>
-    /// <param name="second">The second word, no longer than <see cref="MaxWordLength"/>.</param>
-    /// <param name="limit">The most changes that matter.</param>
-    /// <returns>The changes, or more than <paramref name="limit"/> once past it.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static int Distance(ReadOnlySpan<char> first, ReadOnlySpan<char> second, int limit) =>
-        new LetterMasks(first, stackalloc ulong[LetterMasks.AsciiLetters], stackalloc char[MaxWordLength], stackalloc ulong[MaxWordLength]).Distance(second, limit);
 
     /// <summary>Adds the words closest to a misspelling, up to two letters away, in word list order.</summary>
     /// <param name="word">The misspelling in lower case, no longer than <see cref="MaxWordLength"/>.</param>
@@ -215,92 +203,6 @@ internal sealed class CorrectionIndex : IDisposable
         }
     }
 
-    /// <summary>Rents a zeroed array.</summary>
-    /// <typeparam name="T">The element type.</typeparam>
-    /// <param name="length">The elements needed.</param>
-    /// <returns>An array at least that long, with its first elements zero.</returns>
-    private static T[] Rent<T>(int length)
-    {
-        var array = ArrayPool<T>.Shared.Rent(Math.Max(length, 1));
-        array.AsSpan(0, length).Clear();
-        return array;
-    }
-
-    /// <summary>Gets the most delete hashes a word makes, before repeated ones are dropped.</summary>
-    /// <param name="length">The word's length.</param>
-    /// <returns>The hashes.</returns>
-    private static int DeletesOf(int length)
-    {
-        var prefix = Math.Min(length, PrefixLength);
-        return 1 + prefix + (prefix * (prefix - 1) / PairDeleted);
-    }
-
-    /// <summary>Writes the distinct hashes of a word's first letters with none, one and two of them deleted.</summary>
-    /// <param name="word">The word.</param>
-    /// <param name="hashes">Receives the hashes; <see cref="MaxDeletes"/> long.</param>
-    /// <returns>How many were written.</returns>
-    private static int DeleteHashes(ReadOnlySpan<char> word, Span<int> hashes)
-    {
-        var prefix = word[..Math.Min(word.Length, PrefixLength)];
-        var count = 0;
-        for (var level = 0; level < Levels; level++)
-        {
-            count += LevelHashes(prefix, level, hashes[count..]);
-        }
-
-        return count;
-    }
-
-    /// <summary>Writes the distinct hashes of a prefix with a number of its letters deleted.</summary>
-    /// <param name="prefix">The prefix, no longer than <see cref="PrefixLength"/>.</param>
-    /// <param name="level">The letters deleted: none, one or two.</param>
-    /// <param name="hashes">Receives the hashes.</param>
-    /// <returns>How many were written.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int LevelHashes(ReadOnlySpan<char> prefix, int level, Span<int> hashes) =>
-        Distinct(hashes[..DeleteHasher.Write(prefix, level, hashes)]);
-
-    /// <summary>Sorts hashes and moves the distinct ones to the front; repeated letters give repeated deletes.</summary>
-    /// <param name="hashes">The hashes.</param>
-    /// <returns>How many are distinct.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int Distinct(Span<int> hashes)
-    {
-        hashes.Sort();
-        var distinct = 0;
-        foreach (var hash in hashes)
-        {
-            if (distinct > 0 && hashes[distinct - 1] == hash)
-            {
-                continue;
-            }
-
-            hashes[distinct] = hash;
-            distinct++;
-        }
-
-        return distinct;
-    }
-
-    /// <summary>Maps a hash to an unsigned number in the same order, so its top bits pick its bucket.</summary>
-    /// <param name="hash">The hash.</param>
-    /// <returns>The number.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static uint Ordered(int hash) => (uint)hash ^ SignBit;
-
-    /// <summary>Finds the next entry in a bucket with the same hash.</summary>
-    /// <param name="run">The bucket's hashes.</param>
-    /// <param name="hash">The hash.</param>
-    /// <param name="after">The position of the entry just handled.</param>
-    /// <returns>The next position, or -1.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int NextEqual(ReadOnlySpan<int> run, int hash, int after)
-    {
-        var next = after + 1;
-        var found = run[next..].IndexOf(hash);
-        return found < 0 ? -1 : next + found;
-    }
-
     /// <summary>Counts the entries each directory bucket will hold and turns the counts into start positions, marking lower-case words on the way.</summary>
     /// <param name="directory">The zeroed directory; ends up holding where each bucket's entries start.</param>
     /// <returns>The number of entries.</returns>
@@ -322,9 +224,9 @@ internal sealed class CorrectionIndex : IDisposable
                 _lowerMarks[number / MarkBits] |= 1UL << (number % MarkBits);
             }
 
-            foreach (var hash in hashes[..DeleteHashes(term, hashes)])
+            foreach (var hash in hashes[..WordEdits.DeleteHashes(term, hashes)])
             {
-                directory[(int)(Ordered(hash) >> _directoryShift)]++;
+                directory[(int)(WordEdits.Ordered(hash) >> _directoryShift)]++;
             }
         }
 
@@ -356,9 +258,9 @@ internal sealed class CorrectionIndex : IDisposable
 
             var term = Term(number, scratch);
             var posting = (int)((uint)(term.Length << NumberBits) | (uint)number);
-            foreach (var hash in hashes[..DeleteHashes(term, hashes)])
+            foreach (var hash in hashes[..WordEdits.DeleteHashes(term, hashes)])
             {
-                var at = _directory[(int)(Ordered(hash) >> _directoryShift)]++;
+                var at = _directory[(int)(WordEdits.Ordered(hash) >> _directoryShift)]++;
                 _hashes[at] = hash;
                 _postings[at] = posting;
             }
@@ -423,7 +325,7 @@ internal sealed class CorrectionIndex : IDisposable
                     break;
                 }
 
-                var count = LevelHashes(prefix, level, hashes);
+                var count = WordEdits.LevelHashes(prefix, level, hashes);
                 best = Search(masks, hashes[..count], prefix.Length - level, lookup, best, scratch);
             }
         }
@@ -446,10 +348,10 @@ internal sealed class CorrectionIndex : IDisposable
         foreach (var hash in hashes)
         {
             // A bucket holds a handful of entries, so a vectorised scan beats a binary search; equal hashes sit together.
-            var bucket = (int)(Ordered(hash) >> _directoryShift);
+            var bucket = (int)(WordEdits.Ordered(hash) >> _directoryShift);
             var start = _directory[bucket];
             var run = _hashes.AsSpan(start, _directory[bucket + 1] - start);
-            for (var at = run.IndexOf(hash); at >= 0; at = NextEqual(run, hash, at))
+            for (var at = run.IndexOf(hash); at >= 0; at = WordEdits.NextEqual(run, hash, at))
             {
                 best = Compare(word, _postings[start + at], keyLength, lookup, best, scratch);
             }

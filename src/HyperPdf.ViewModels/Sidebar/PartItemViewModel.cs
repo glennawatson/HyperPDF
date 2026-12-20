@@ -21,10 +21,10 @@ public sealed class PartItemViewModel : ReactiveObject, ILocalisationChildren
         ArgumentNullException.ThrowIfNull(children);
         Name = part.Name;
         Details = part.Details;
-        PagesText = DescribePages(part.StartPage, part.EndPage);
+        PagesText = DocumentPartText.DescribePages(part.StartPage, part.EndPage);
         Children = children;
-        TargetPage = part.StartPage ?? FirstTarget(children);
-        SpokenName = Speak(part, PagesText);
+        TargetPage = part.StartPage ?? DocumentPartText.FirstTarget(children);
+        SpokenName = DocumentPartText.Speak(part, PagesText);
     }
 
     /// <summary>Gets the part's name.</summary>
@@ -32,9 +32,6 @@ public sealed class PartItemViewModel : ReactiveObject, ILocalisationChildren
 
     /// <summary>Gets the part's metadata as "key: value" pairs, or an empty string.</summary>
     public string Details { get; }
-
-    /// <summary>Gets a value indicating whether the part has metadata to show.</summary>
-    public bool HasDetails => Details.Length > 0;
 
     /// <summary>Gets the pages the part covers in words, such as "Pages 2 to 3", or an empty string for a part that only groups others.</summary>
     public string PagesText { get; }
@@ -48,48 +45,7 @@ public sealed class PartItemViewModel : ReactiveObject, ILocalisationChildren
     /// <summary>Gets how a screen reader says the entry.</summary>
     public string SpokenName { get; }
 
-    /// <summary>Puts a page range into words.</summary>
-    /// <param name="start">The zero based first page, or <see langword="null"/>.</param>
-    /// <param name="end">The zero based last page, or <see langword="null"/>.</param>
-    /// <returns>The words, such as "Page 4" or "Pages 2 to 3"; empty for none.</returns>
-    public static string DescribePages(int? start, int? end)
-    {
-        if (start is not { } first)
-        {
-            return string.Empty;
-        }
-
-        var last = Math.Max(first, end ?? first);
-        return first == last ? UiText.Format("Page {0}", first + 1) : UiText.Format("Pages {0} to {1}", first + 1, last + 1);
-    }
-
     /// <inheritdoc/>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(Children, visited);
-
-    /// <summary>Finds the page the first part that has one starts on.</summary>
-    /// <param name="children">The parts.</param>
-    /// <returns>The page, or <see langword="null"/>.</returns>
-    private static int? FirstTarget(ReadOnlySpan<PartItemViewModel> children)
-    {
-        foreach (var child in children)
-        {
-            if (child.TargetPage is { } page)
-            {
-                return page;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>Says an entry as a screen reader should.</summary>
-    /// <param name="part">The part.</param>
-    /// <param name="pages">The pages in words.</param>
-    /// <returns>The words.</returns>
-    private static string Speak(DocumentPart part, string pages)
-    {
-        var spoken = pages.Length == 0 ? part.Name : $"{part.Name}, {pages}";
-        return part.Details.Length == 0 ? spoken : $"{spoken}. {part.Details}";
-    }
 }

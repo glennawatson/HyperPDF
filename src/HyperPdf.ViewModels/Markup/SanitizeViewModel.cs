@@ -72,18 +72,6 @@ public sealed partial class SanitizeViewModel : ReactiveObject
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool Accept() => true;
 
-    /// <summary>Says what was taken out.</summary>
-    /// <param name="summary">What was taken out.</param>
-    /// <returns>The words.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static string Describe(SanitizeSummary summary) =>
-        UiText.Format(
-            "Removed {0} scripts, {1} attachments and {2} comments. The details were cleared: {3}. Undo is in the Pages menu.",
-            summary.Scripts,
-            summary.Attachments,
-            summary.Comments,
-            summary.MetadataCleared ? UiText.Get("yes") : UiText.Get("no"));
-
     /// <summary>Takes the chosen things out when the window was accepted.</summary>
     /// <param name="accepted">Whether the window was accepted.</param>
     private void ApplyIfAccepted(bool accepted)
@@ -107,7 +95,7 @@ public sealed partial class SanitizeViewModel : ReactiveObject
         {
             var summary = sanitizer.Sanitize(new(Metadata, Scripts, Attachments, Comments));
             _owner.Pages.NotifyStructureChanged();
-            _owner.SetNotice(LocalizedMessage.Literal(Describe(summary)));
+            _owner.SetNotice(LocalizedMessage.Literal(SanitizeText.Describe(summary)));
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotSupportedException)
         {

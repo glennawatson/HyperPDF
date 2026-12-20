@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Geometry;
-using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Controls.Sheets;
 using ReactiveUI.Primitives;
 
@@ -55,7 +54,6 @@ public sealed class PageMarksTests
         await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("plain.pdf", Pages)]);
 
         await Assert.That(main.SelectedTab!.PageMarks).IsEmpty();
-        await Assert.That(PageMarkLists.Build(null, null)).IsEmpty();
     }
 
     /// <summary>Verifies that a search marks every area of every match, the match in hand as current, and closing it takes the marks away.</summary>
@@ -74,7 +72,7 @@ public sealed class PageMarksTests
         search.Next();
         var current = search.CurrentHit!;
         var areas = search.Results.Sum(static result => result.Hit?.Bounds.Length ?? 0);
-        var marks = tab.PageMarks;
+        SheetMark[] marks = [.. tab.PageMarks];
         var currentMarks = marks.Where(static mark => mark.Kind == SheetMarkKind.Current).ToArray();
         search.Close();
 
@@ -143,12 +141,12 @@ public sealed class PageMarksTests
 
         _ = await tab.ChooseOnPagesCommand.Execute(span).ToTask();
         var selected = tab.Selection.GetText(tab.TryGetDocument());
-        var marks = tab.PageMarks.Length;
+        var marks = tab.PageMarks.Count;
         _ = await tab.CopySelectionCommand.Execute().ToTask();
         _ = await tab.PreparePageMenuCommand.Execute(span.End).ToTask();
         var menu = tab.PageMenu;
         _ = await tab.ClickPageCommand.Execute(OffTheLink).ToTask();
-        var afterClick = tab.PageMarks.Length;
+        var afterClick = tab.PageMarks.Count;
         tab.PageTools.PageTool = Markup.PageTool.Hand;
         _ = await tab.ChooseOnPagesCommand.Execute(span).ToTask();
 
@@ -179,10 +177,10 @@ public sealed class PageMarksTests
 
         tab.PageTools.PageTool = Markup.PageTool.ZoomArea;
         _ = await tab.ChooseOnPagesCommand.Execute(new(start, end, false)).ToTask();
-        var held = tab.PageMarks;
+        SheetMark[] held = [.. tab.PageMarks];
         _ = await tab.ChooseOnPagesCommand.Execute(new(start, end, true)).ToTask();
         var shown = tab.ShownArea;
-        var afterZoom = tab.PageMarks.Length;
+        var afterZoom = tab.PageMarks.Count;
         tab.PageTools.PageTool = Markup.PageTool.Snapshot;
         _ = await tab.ChooseOnPagesCommand.Execute(new(start, end, true)).ToTask();
         var picture = await File.ReadAllBytesAsync(saved);

@@ -41,6 +41,10 @@ public sealed class ToolBarViewsTests
                 tab.Measure.IsOn = true;
                 view.Distance.Click();
                 var distanceStaysOn = view.Distance.IsChecked;
+
+                // A command takes the next press once it has finished with the last one.
+                await WindowThread.SettleAsync();
+                await Assert.That(() => view.Area.IsEnabled).WaitsFor(static ready => ready.IsTrue(), LoadLimit);
                 view.Area.Click();
                 tab.Measure.ScaleText = "nonsense";
 
@@ -65,7 +69,7 @@ public sealed class ToolBarViewsTests
                 var scroll = new AutoScrollBarView();
                 using var scrollBindings = scroll.Bind(tab.PageTools, NullLogger.Instance);
                 var sign = new FillAndSignBarView();
-                using var signBindings = sign.Bind(tab.FillAndSign, NullLogger.Instance);
+                using var signBindings = sign.Bind(tab, NullLogger.Instance);
                 var signatures = new SignatureBarView();
                 using var signatureBindings = signatures.Bind(tab.Signatures, NullLogger.Instance);
                 var scrollBefore = scroll.Content.IsVisible;
@@ -78,26 +82,6 @@ public sealed class ToolBarViewsTests
                 await Assert.That(signBefore).IsFalse();
                 await Assert.That(sign.StopPlacing.IsVisible).IsFalse();
                 await Assert.That(signatures.Content.IsVisible).IsFalse();
-            },
-            cancellationToken);
-
-    /// <summary>The page navigator moves through the document it is given.</summary>
-    /// <param name="cancellationToken">Ends the test early.</param>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    public Task PageNavigator_GivenADocument_MovesThroughIt(CancellationToken cancellationToken) =>
-        WithTabAsync(
-            static async (tab, _) =>
-            {
-                var view = new DocumentTabView();
-                using var bindings = view.Bind(tab, NullLogger.Instance);
-                view.Navigator.ToLast.Click();
-                var last = tab.Destination.PageIndex;
-                view.Navigator.Page.Edit("2", 1);
-                var typed = tab.PageEntry;
-
-                await Assert.That(last).IsEqualTo(Pages - 1);
-                await Assert.That(typed).IsEqualTo("2");
             },
             cancellationToken);
 
@@ -126,7 +110,10 @@ public sealed class ToolBarViewsTests
         try
         {
             using var backend = new CpuRenderBackend(static (_, _, _) => { });
-            using var services = new AppServices(new SettingsStore(Path.Combine(folder, "settings.json")), new HyperPdfEngine(), new FallbackPlatform(), new CpuRenderHead(backend));
+            using var services = new AppServices(new SettingsStore(Path.Combine(folder, "settings.json")), new HyperPdfEngine(), new FallbackPlatform(), new CpuRenderHead(backend))
+            {
+                CreateSpellChecker = static () => FakeSpellChecker.Instance,
+            };
             using var main = new MainViewModel(services);
             var path = Path.Combine(folder, "pages.pdf");
             await File.WriteAllBytesAsync(path, document, cancellationToken);

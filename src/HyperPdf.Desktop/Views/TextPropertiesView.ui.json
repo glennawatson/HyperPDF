@@ -11,27 +11,27 @@
         "type": "Column",
         "children": [
           { "type": "Label", "text": "Text" },
-          { "type": "TextField", "name": "text", "kind": "multiLine", "rows": 4, "columns": 40, "text": { "bind": "Text", "mode": "twoWay" } },
+          { "type": "TextField", "name": "text", "kind": "multiLine", "rows": 4, "columns": 40, "text": { "bind": "Text", "mode": "twoWay" }, "toolTip": "The text. Enter starts a new line." },
           {
             "type": "Grid",
             "columns": 2,
             "children": [
               { "type": "Label", "text": "Font" },
-              { "type": "TextField", "name": "font", "columns": 24, "suggestions": { "bind": "FontFamilies", "mode": "oneTime" }, "text": { "bind": "FontFamily", "mode": "twoWay" } },
+              { "type": "TextField", "name": "font", "columns": 24, "suggestions": { "bind": "FontFamilies", "mode": "oneTime" }, "text": { "bind": "FontFamily", "mode": "twoWay" }, "toolTip": "Choose the typeface for the text." },
               { "type": "Label", "text": "Size in points" },
-              { "type": "NumberBox", "name": "size", "minimum": 1, "maximum": 400, "step": 1, "decimals": 1, "value": { "bind": "FontSize", "mode": "twoWay" } },
+              { "type": "NumberBox", "name": "size", "toolTip": "Choose or type the text size in points.", "minimum": 1, "maximum": 400, "step": 1, "decimals": 1, "value": { "bind": "FontSize", "mode": "twoWay" } },
               { "type": "Label", "text": "Colour" },
-              { "type": "ComboBox", "name": "colour", "items": { "bind": "ColorNames", "mode": "oneTime" }, "selectedIndex": { "bind": "ColorIndex", "mode": "twoWay" } },
+              { "type": "ComboBox", "name": "colour", "toolTip": "Choose the colour of the text you type, or of the text you picked.", "items": { "bind": "ColorNames", "mode": "oneTime" }, "selectedIndex": { "bind": "ColorIndex", "mode": "twoWay" } },
               { "type": "Label", "text": "Line up" },
-              { "type": "ComboBox", "name": "alignment", "items": { "bind": "Alignments", "mode": "oneTime" }, "selectedIndex": { "bind": "AlignmentIndex", "mode": "twoWay" } },
+              { "type": "ComboBox", "name": "alignment", "toolTip": "Choose where lines sit across the text box.", "items": { "bind": "Alignments", "mode": "oneTime" }, "selectedIndex": { "bind": "AlignmentIndex", "mode": "twoWay" } },
               { "type": "Label", "text": "Line height, times the size" },
-              { "type": "NumberBox", "name": "lineSpacing", "minimum": 0.5, "maximum": 5, "step": 0.1, "decimals": 2, "value": { "bind": "LineSpacing", "mode": "twoWay" } },
+              { "type": "NumberBox", "name": "lineSpacing", "toolTip": "Choose the space between lines and between letters.", "minimum": 0.5, "maximum": 5, "step": 0.1, "decimals": 2, "value": { "bind": "LineSpacing", "mode": "twoWay" } },
               { "type": "Label", "text": "Space between letters in points" },
-              { "type": "NumberBox", "name": "characterSpacing", "minimum": -10, "maximum": 50, "step": 0.5, "decimals": 1, "value": { "bind": "CharacterSpacing", "mode": "twoWay" } },
+              { "type": "NumberBox", "name": "characterSpacing", "toolTip": "Choose the space between lines and between letters.", "minimum": -10, "maximum": 50, "step": 0.5, "decimals": 1, "value": { "bind": "CharacterSpacing", "mode": "twoWay" } },
               { "type": "Label", "text": "Boxes for one letter each, 0 for none" },
-              { "type": "NumberBox", "name": "combCells", "minimum": 0, "maximum": 200, "step": 1, "decimals": 0, "value": { "bind": "CombCells", "mode": "twoWay" } },
+              { "type": "NumberBox", "name": "combCells", "toolTip": "Put one letter in each of this many evenly spaced boxes, as on forms with a box per letter. 0 writes running text.", "minimum": 0, "maximum": 200, "step": 1, "decimals": 0, "value": { "bind": "CombCells", "mode": "twoWay" } },
               { "type": "Label", "text": "Wrap lines at, in points, 0 to grow" },
-              { "type": "NumberBox", "name": "wrapWidth", "minimum": 0, "maximum": 5000, "step": 10, "decimals": 0, "value": { "bind": "WrapWidth", "mode": "twoWay" } }
+              { "type": "NumberBox", "name": "wrapWidth", "toolTip": "The width lines wrap at, in points. 0 lets the box grow as you type.", "minimum": 0, "maximum": 5000, "step": 10, "decimals": 0, "value": { "bind": "WrapWidth", "mode": "twoWay" } }
             ]
           },
           {
@@ -45,7 +45,7 @@
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "accept", "text": "Apply", "isDefault": true, "clicked": { "command": "AcceptCommand" } },
+              { "type": "Button", "name": "accept", "text": "Apply", "toolTip": "Use these settings for the text.", "isDefault": true, "clicked": { "command": "AcceptCommand" } },
               { "type": "Button", "name": "cancel", "text": "Cancel", "clicked": { "command": "CancelCommand" } }
             ]
           }

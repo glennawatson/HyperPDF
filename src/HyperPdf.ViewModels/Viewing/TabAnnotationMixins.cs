@@ -31,6 +31,16 @@ public static class TabAnnotationMixins
         public IObservable<bool> AnnotatingChanges => tab.WhenChanged(static t => t.AnnotationsInUse)
             .SwitchMap(static marks => marks is null ? Signal.Return(false) : marks.WhenChanged(static m => m.IsAnnotating));
 
+        /// <summary>Gets whether text marks are being worked on, now and as it changes: the text tool is out, a text box is picked, or one is being typed in.</summary>
+        public IObservable<bool> WritingChanges => tab.WhenChanged(static t => t.AnnotationsInUse)
+            .SwitchMap(static marks => marks is null
+                ? Signal.Return(false)
+                : marks.WhenChanged(
+                    static m => m.Tool,
+                    static m => m.Selected,
+                    static m => m.TextEdit,
+                    static (tool, picked, edit) => tool == AnnotationTool.Text || edit is not null || picked is { Kind: AnnotationKind.TextBox }));
+
         /// <summary>Gets whether Fill and Sign is on, now and as it changes. It is not until it has been used.</summary>
         public IObservable<bool> FillingChanges => tab.MadeParts.OfType<FillAndSignViewModel>()
             .Take(1)

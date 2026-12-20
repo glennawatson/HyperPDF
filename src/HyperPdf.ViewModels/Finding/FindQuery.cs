@@ -61,20 +61,6 @@ internal sealed class FindQuery
         return RequireAll;
     }
 
-    /// <summary>Checks that both ends of a match are outside a word.</summary>
-    /// <param name="text">The full text.</param>
-    /// <param name="start">The first character in the match.</param>
-    /// <param name="end">The first character after the match.</param>
-    /// <returns>Whether both ends are word boundaries.</returns>
-    private static bool IsWhole(string text, int start, int end) =>
-        (start == 0 || !IsWordCharacter(text[start - 1])) && (end == text.Length || !IsWordCharacter(text[end]));
-
-    /// <summary>Checks whether a character can join a word in landmark text.</summary>
-    /// <param name="value">The character.</param>
-    /// <returns>Whether the character is a word constituent.</returns>
-    private static bool IsWordCharacter(char value) =>
-        char.IsLetterOrDigit(value) || char.GetUnicodeCategory(value) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.ConnectorPunctuation;
-
     /// <summary>Checks a term against the text and its word boundaries.</summary>
     /// <param name="text">The text to check.</param>
     /// <param name="term">The term to find.</param>
@@ -92,7 +78,7 @@ internal sealed class FindQuery
             }
 
             var start = text.Length - remaining.Length + index;
-            if ((Options & SearchOptions.WholeWord) == 0 || IsWhole(text, start, start + length))
+            if ((Options & SearchOptions.WholeWord) == 0 || WordEdges.IsWhole(text, start, start + length))
             {
                 return true;
             }

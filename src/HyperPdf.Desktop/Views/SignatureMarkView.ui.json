@@ -16,35 +16,36 @@
       {
         "type": "Column",
         "children": [
-          { "type": "RadioButton", "name": "typed", "groupName": "style", "text": "Type it", "isChecked": { "bind": "IsTyped", "mode": "twoWay" } },
-          { "type": "Label", "text": { "bind": "TextLabel" }, "isVisible": { "bind": "IsTyped" } },
-          { "type": "TextField", "name": "text", "columns": 40, "isVisible": { "bind": "IsTyped" }, "text": { "bind": "Text", "mode": "twoWay" } },
-          { "type": "RadioButton", "name": "drawn", "groupName": "style", "text": "Draw it", "isChecked": { "bind": "IsDrawn", "mode": "twoWay" } },
+          { "type": "RadioButton", "name": "typed", "groupName": "style", "text": "Type it", "toolTip": "Make it by typing. This works with only a keyboard.", "isChecked": { "bind": "IsTyped", "mode": "twoWay" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "text": { "bind": "TextLabel" }, "isVisible": { "bind": "IsTyped" } },
+          { "type": "TextField", "name": "text", "columns": 40, "isVisible": { "bind": "IsTyped" }, "text": { "bind": "Text", "mode": "twoWay" }, "toolTip": "Type it as you want it to appear." },
+          { "type": "RadioButton", "name": "drawn", "groupName": "style", "text": "Draw it", "toolTip": "Make it by drawing with a mouse, pen or finger.", "isChecked": { "bind": "IsDrawn", "mode": "twoWay" } },
           {
             "type": "InkPad",
             "name": "pad",
             "text": "Draw here with a mouse, pen or finger",
+            "toolTip": "Draw here. Each line you draw is added until you clear it.",
             "isVisible": { "bind": "IsDrawn" },
             "strokes": { "bind": "Strokes" },
             "strokeDrawn": "Draw"
           },
-          { "type": "Button", "name": "clear", "text": "Clear the drawing", "isVisible": { "bind": "IsDrawn" }, "clicked": { "command": "ClearDrawingCommand" } },
-          { "type": "RadioButton", "name": "image", "groupName": "style", "text": "Use a picture", "isChecked": { "bind": "IsImage", "mode": "twoWay" } },
+          { "type": "Button", "name": "clear", "text": "Clear the drawing", "toolTip": "Rub out the drawing and start again.", "isVisible": { "bind": "IsDrawn" }, "clicked": { "command": "ClearDrawingCommand" } },
+          { "type": "RadioButton", "name": "image", "groupName": "style", "text": "Use a picture", "toolTip": "Make it from a picture, such as a photo or scan of your signature.", "isChecked": { "bind": "IsImage", "mode": "twoWay" } },
           {
             "type": "Row",
             "isVisible": { "bind": "IsImage" },
             "children": [
-              { "type": "Button", "name": "chooseImage", "text": "Choose a picture…", "clicked": { "command": "ChooseImageCommand" } },
-              { "type": "CheckBox", "name": "removePaper", "text": "Remove the white paper", "isChecked": { "bind": "RemovePaper", "mode": "twoWay" } }
+              { "type": "Button", "name": "chooseImage", "text": "Choose a picture…", "toolTip": "Choose a picture of your signature from a folder.", "clicked": { "command": "ChooseImageCommand" } },
+              { "type": "CheckBox", "name": "removePaper", "text": "Remove the white paper", "toolTip": "Make white paper see-through so only the ink shows. Untick to keep the picture as it is.", "isChecked": { "bind": "RemovePaper", "mode": "twoWay" } }
             ]
           },
-          { "type": "Label", "name": "imageError", "text": { "bind": "ImageError" } },
-          { "type": "CheckBox", "name": "remember", "text": "Remember it on this computer", "isChecked": { "bind": "Remember", "mode": "twoWay" } },
-          { "type": "Button", "name": "forget", "text": "Forget the remembered one", "isVisible": { "bind": "HasSaved" }, "clicked": { "command": "ForgetCommand" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "imageError", "text": { "bind": "ImageError" } },
+          { "type": "CheckBox", "name": "remember", "text": "Remember it on this computer", "toolTip": "Keep it on this computer to use again. Untick to forget it after this time.", "isChecked": { "bind": "Remember", "mode": "twoWay" } },
+          { "type": "Button", "name": "forget", "text": "Forget the remembered one", "toolTip": "Forget the remembered one now. Signatures already placed are not changed.", "isVisible": { "bind": "HasSaved" }, "clicked": { "command": "ForgetCommand" } },
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "use", "isDefault": true, "text": { "bind": "UseText" }, "clicked": { "command": "UseCommand" } },
+              { "type": "Button", "name": "use", "isDefault": true, "text": { "bind": "UseText" }, "toolTip": "Use this, then choose where it goes on the page.", "clicked": { "command": "UseCommand" } },
               { "type": "Button", "name": "cancel", "text": "Cancel", "clicked": { "command": "CancelCommand" } }
             ]
           }

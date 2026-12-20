@@ -35,8 +35,8 @@
           { "type": "CheckBox", "name": "removeAttachments", "text": "Remove attached files", "isChecked": { "bind": "RemoveAttachments", "mode": "twoWay" } },
           { "type": "CheckBox", "name": "optimize", "text": "Make the files smaller", "isChecked": { "bind": "Optimize", "mode": "twoWay" } },
           { "type": "BusyIndicator", "name": "busy", "isVisible": { "bind": "IsRunning" } },
-          { "type": "ListView", "name": "results", "grow": 1, "visibleRows": 10, "itemList": { "bind": "Results" } },
-          { "type": "Label", "name": "status", "text": { "bind": "Status" } },
+          { "type": "ListView", "name": "results", "accessibleName": "What was done to each file", "grow": 1, "visibleRows": 10, "itemList": { "bind": "Results" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "Status" } },
           {
             "type": "DialogButtons",
             "children": [

@@ -10,8 +10,6 @@ using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
-using ReactiveUI.Primitives.Extensions;
-using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.Viewing;
@@ -53,7 +51,7 @@ public sealed partial class PagePresentationViewModel : ReactiveObject, IDisposa
                 .DistinctUntilChanged()
                 .SubscribeSafe(Show, ErrorTrace.Write),
             this.WhenChanged(static vm => vm.Current)
-                .SwitchMap(WaitForAdvance)
+                .SwitchMap(PresentationTiming.WaitForAdvance)
                 .SubscribeSafe(_ => Advance(), ErrorTrace.Write)
         ];
     }
@@ -72,12 +70,6 @@ public sealed partial class PagePresentationViewModel : ReactiveObject, IDisposa
         LocalisationRefresh.RefreshCore(_owner, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
     }
-
-    /// <summary>Waits the time a step's page asked to stay, or never when it asked for none.</summary>
-    /// <param name="step">The step.</param>
-    /// <returns>A stream that ticks once when the wait is over.</returns>
-    private static IObservable<RxVoid> WaitForAdvance(PresentationStep? step) =>
-        step?.AdvanceAfterSeconds is { } seconds ? Signal.Timer(TimeSpan.FromSeconds(seconds), RxSchedulers.MainThreadScheduler).AsSignal() : Signal.Never<RxVoid>();
 
     /// <summary>Plans how the page now shown appears.</summary>
     /// <param name="showing">Whether the tab presents, and the page shown.</param>

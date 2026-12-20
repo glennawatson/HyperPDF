@@ -26,10 +26,7 @@ namespace HyperPdf.ViewModels.Sidebar;
 public sealed partial class AttachmentsViewModel : ReactiveObject, ILocalisationChildren
 {
     /// <summary>Bytes in a kilobyte.</summary>
-    private const double Kilobyte = 1024;
-
-    /// <summary>Bytes in a megabyte.</summary>
-    private const double Megabyte = Kilobyte * Kilobyte;
+    internal const double Kilobyte = 1024;
 
     /// <summary>The temporary folder opened attachments are written to.</summary>
     private const string TempFolderName = "hyperpdf-attachments";
@@ -82,34 +79,6 @@ public sealed partial class AttachmentsViewModel : ReactiveObject, ILocalisation
     /// <summary>Gets the interaction asking whether to take a file out of the document. Cancel is the answer a plain Enter gives.</summary>
     public Interaction<ConfirmRequest, bool> RemoveInteraction { get; } = new();
 
-    /// <summary>Describes a portfolio in words.</summary>
-    /// <param name="portfolio">The portfolio.</param>
-    /// <returns>The description.</returns>
-    public static string DescribePortfolio(PortfolioSummary portfolio)
-    {
-        ArgumentNullException.ThrowIfNull(portfolio);
-        var view = portfolio.View.ToUpperInvariant() switch
-        {
-            "T" => UiText.Get("tiles"),
-            "H" => UiText.Get("hidden"),
-            _ => UiText.Get("details"),
-        };
-        var files = portfolio.FileCount == 1 ? UiText.Get("1 file") : UiText.Format("{0} files", portfolio.FileCount);
-        var first = string.IsNullOrEmpty(portfolio.InitialFile) ? string.Empty : UiText.Format(" It opens at {0}.", portfolio.InitialFile);
-        return UiText.Format("PDF portfolio: {0}, {1} view.{2}", files, view, first);
-    }
-
-    /// <summary>Describes a file size in words, for example "12 KB".</summary>
-    /// <param name="bytes">The size in bytes.</param>
-    /// <returns>The description.</returns>
-    public static string FormatSize(long bytes) => bytes switch
-    {
-        1 => UiText.Get("1 byte"),
-        < (long)Kilobyte => UiText.Format("{0} bytes", bytes),
-        < (long)Megabyte => UiText.Format("{0:0} KB", bytes / Kilobyte),
-        _ => UiText.Format("{0:0.0} MB", bytes / Megabyte),
-    };
-
     /// <summary>Lists the document's files; called when the document loads.</summary>
     public void Refresh()
     {
@@ -124,22 +93,18 @@ public sealed partial class AttachmentsViewModel : ReactiveObject, ILocalisation
             var attachments = new List<DocumentAttachment>(source.GetAttachments());
 
             // Files the portfolio sorts come first, in its order; the rest keep their own order after them.
-            attachments.Sort(static (first, second) => PortfolioRank(first).CompareTo(PortfolioRank(second)));
+            attachments.Sort(static (first, second) => AttachedFiles.PortfolioRank(first).CompareTo(AttachedFiles.PortfolioRank(second)));
             foreach (var attachment in attachments)
             {
                 Items.Add(attachment);
             }
 
             Portfolio = source.GetPortfolioSummary();
-            PortfolioText = Portfolio is null ? null : DescribePortfolio(Portfolio);
+            PortfolioText = Portfolio is null ? null : AttachedFiles.DescribePortfolio(Portfolio);
             Selected = Portfolio is null ? null : FindInitial();
         }
 
         HasAttachments = Items.Count > 0;
-        if (!HasAttachments && _owner.IsAttachmentsMode)
-        {
-            _owner.SidebarMode = SidebarMode.Thumbnails;
-        }
     }
 
     /// <summary>
@@ -214,45 +179,6 @@ public sealed partial class AttachmentsViewModel : ReactiveObject, ILocalisation
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_owner, visited);
 
-    /// <summary>Gets the place a file takes in the list: the portfolio's order, then the files it does not describe in their own order.</summary>
-    /// <param name="attachment">The file.</param>
-    /// <returns>The rank, which is the portfolio order when the file has one and a larger number otherwise.</returns>
-    private static long PortfolioRank(DocumentAttachment attachment) =>
-        attachment.PortfolioOrder >= 0 ? attachment.PortfolioOrder : (long)int.MaxValue + attachment.Index;
-
-    /// <summary>Reads each file and attaches it.</summary>
-    /// <param name="library">The library document.</param>
-    /// <param name="paths">The files.</param>
-    /// <param name="cancellationToken">Stops the work.</param>
-    /// <returns>The number of files attached.</returns>
-    private static async Task<int> AttachAllAsync(PdfDocument library, string[] paths, CancellationToken cancellationToken)
-    {
-        var added = 0;
-        foreach (var path in paths)
-        {
-            var bytes = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
-            var name = Path.GetFileName(path);
-            var result = await LibraryEdit.RunAsync(library, (document, token) => AttachmentEdits.AddAsync(document, name, bytes, token), cancellationToken).ConfigureAwait(false);
-            if (result.Succeeded)
-            {
-                added++;
-            }
-        }
-
-        return added;
-    }
-
-    /// <summary>Extracts an embedded file into a new file.</summary>
-    /// <param name="source">The document's attachments.</param>
-    /// <param name="index">The attachment.</param>
-    /// <param name="path">Where to write it.</param>
-    /// <returns><see langword="true"/> when written.</returns>
-    private static bool WriteFile(IAttachmentSource source, int index, string path)
-    {
-        using var stream = File.Create(path);
-        return source.SaveAttachment(index, stream);
-    }
-
     /// <summary>Finds the file the portfolio names as the one to show first.</summary>
     /// <returns>The file, or <see langword="null"/> when the portfolio names none.</returns>
     private DocumentAttachment? FindInitial()
@@ -280,7 +206,7 @@ public sealed partial class AttachmentsViewModel : ReactiveObject, ILocalisation
         }
 
         var index = attachment.Index;
-        return Signal.Start(() => WriteFile(source, index, path), TaskPoolSequencer.Default)
+        return Signal.Start(() => AttachedFiles.WriteFile(source, index, path), TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(written => Read(attachment, written))
             .Catch<bool, Exception>(error => Failed(attachment, error));
@@ -368,7 +294,7 @@ public sealed partial class AttachmentsViewModel : ReactiveObject, ILocalisation
     /// <returns>A signal that ends once every file is attached.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> AttachAll(PdfDocument library, string[] paths) =>
-        Signal.FromAsync(token => AttachAllAsync(library, paths, token), _owner.LifetimeToken)
+        Signal.FromAsync(token => AttachedFiles.AttachAllAsync(library, paths, token), _owner.LifetimeToken)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(added => AttachmentsChanged(new(added > 0, null), added == 1 ? UiText.Get("Attached 1 file.") : UiText.Format("Attached {0} files.", added)))
             .Catch<RxVoid, IOException>(error => Refused(error.Message))

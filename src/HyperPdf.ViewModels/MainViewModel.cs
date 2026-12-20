@@ -6,13 +6,13 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using HyperPdf.Core.Creation;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Platform;
 using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Settings;
-using HyperPdf.Core.Tabs;
 using HyperPdf.Http.Remote;
-using HyperPresentation.Core.Reactive;
+using HyperPdfLibrary;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -87,7 +87,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     context.SetOutput(RxVoid.Default);
         }));
         _subscriptions.Add(services.WhenChanged(static x => x.SettingsVersion).Skip(1).SubscribeSafe(_ => TakeSettings(), ErrorTrace.Write));
-        _subscriptions.Add(this.WhenChanged(static x => x.TabQuery).Skip(1).SubscribeSafe(_ => RefreshFoundTabs(), ErrorTrace.Write));
 
         // Leaving a tab stops its work and puts away a second view of another document; the tab shown starts its work.
         _subscriptions.Add(
@@ -145,12 +144,11 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Gets the open tabs.</summary>
     public ObservableCollection<DocumentTabViewModel> Tabs { get; } = [];
 
-    /// <summary>Gets the tabs matching <see cref="TabQuery"/>, shown in the tab finder.</summary>
-    public ObservableCollection<DocumentTabViewModel> FoundTabs { get; } = [];
+    /// <summary>Gets the headers of the tabs, with the menu of one.</summary>
+    public TabHeadersViewModel TabHeaders => field ??= new(this);
 
-    /// <summary>Gets or sets what the user typed in the tab finder.</summary>
-    [Reactive]
-    public partial string TabQuery { get; set; } = string.Empty;
+    /// <summary>Gets the interaction that finds one of the open documents; the answer says whether to go to the one chosen.</summary>
+    public Interaction<TabFinderViewModel, bool> FindTabInteraction { get; } = new();
 
     /// <summary>Gets the recently opened documents shown on the start page.</summary>
     public ObservableCollection<RecentDocument> RecentDocuments { get; } = [];
@@ -178,6 +176,18 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Gets a value indicating whether any tab is open.</summary>
     [Reactive]
     public partial bool HasTabs { get; private set; }
+
+    /// <summary>Gets a value indicating whether more than one tab is open.</summary>
+    [Reactive]
+    public partial bool HasSeveralTabs { get; private set; }
+
+    /// <summary>Gets a value indicating whether there are recent documents to show.</summary>
+    [Reactive]
+    public partial bool HasRecentDocuments { get; private set; }
+
+    /// <summary>Gets a value indicating whether a closed tab can be opened again.</summary>
+    [Reactive]
+    public partial bool HasClosedTabs { get; private set; }
 
     /// <summary>Gets a value indicating whether the user is being asked whether to discard unsaved edits.</summary>
     [Reactive]
@@ -214,10 +224,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Gets a status message, for example a failed download; it stays until dismissed.</summary>
     public string? StatusMessage { get => _statusMessage.Value; private set => SetStatusMessage(LocalizedMessage.Literal(value)); }
 
-    /// <summary>Gets or sets a value indicating whether the tab finder is open; a command sets it to open the finder, and closing the finder clears it.</summary>
-    [Reactive]
-    public partial bool IsTabFinderOpen { get; set; }
-
     /// <summary>Gets the second view of the selected document while the view is split, or <see langword="null"/>.</summary>
     [Reactive]
     public partial DocumentTabViewModel? SplitTab { get; private set; }
@@ -250,6 +256,31 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Gets the folder search, kept so its results stay while the window is closed and opened again.</summary>
     public FolderSearchViewModel FolderSearch => _folderSearch ??= new(_services, OpenAt);
 
+    /// <summary>Gets the interaction that shows a local batch action.</summary>
+    public Interaction<BatchActionsViewModel, RxVoid> BatchActionsInteraction { get; } = new();
+
+    /// <summary>Gets the request to read the current window's clipboard text.</summary>
+    public Interaction<RxVoid, string?> ClipboardTextInteraction { get; } = new();
+
+    /// <summary>Gets or sets the recent document chosen on the start page.</summary>
+    [Reactive]
+    public partial RecentDocument? SelectedRecent { get; set; }
+
+    /// <summary>Gets whether a recent document is chosen.</summary>
+    private IObservable<bool> HasSelectedRecent => this.WhenChanged(static main => main.SelectedRecent).Select(static recent => recent is not null);
+
+    /// <summary>Gets whether there are recent documents to choose from, as it changes.</summary>
+    private IObservable<bool> WhenAnyRecent => this.WhenChanged(static main => main.HasRecentDocuments);
+
+    /// <summary>Gets whether any document is open, as it changes.</summary>
+    private IObservable<bool> WhenAnyTab => this.WhenChanged(static main => main.HasTabs);
+
+    /// <summary>Gets whether there is another document to go to, as it changes.</summary>
+    private IObservable<bool> WhenSeveralTabs => this.WhenChanged(static main => main.HasSeveralTabs);
+
+    /// <summary>Gets whether a closed document can be opened again, as it changes.</summary>
+    private IObservable<bool> WhenAnyClosed => this.WhenChanged(static main => main.HasClosedTabs);
+
     /// <summary>Clears the status message.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -269,7 +300,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
                 continue;
             }
 
-            var path = ToLocalPath(item);
+            var path = OpenSources.ToLocalPath(item);
             if (path is not null)
             {
                 last = OpenOrFind(path, StartPage(path));
@@ -357,35 +388,29 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     }
 
     /// <summary>Records the window size and state for the next start.</summary>
-    /// <param name="width">The window width.</param>
-    /// <param name="height">The window height.</param>
+    /// <param name="width">The width the window has when it is not maximised.</param>
+    /// <param name="height">The height it has then.</param>
     /// <param name="maximized">Whether the window is maximised.</param>
-    /// <param name="restored">Whether the window is in its normal state, so its size is meaningful.</param>
-    public void RememberWindow(double width, double height, bool maximized, bool restored)
+    public void RememberWindow(double width, double height, bool maximized)
     {
         var settings = _services.Settings;
         settings.WindowMaximized = maximized;
-        if (!restored)
-        {
-            return;
-        }
-
         settings.WindowWidth = width;
         settings.WindowHeight = height;
     }
 
     /// <summary>Moves a tab, used by drag and drop reordering.</summary>
-    /// <param name="oldIndex">The current index.</param>
-    /// <param name="newIndex">The new index.</param>
-    public void MoveTab(int oldIndex, int newIndex)
+    /// <param name="fromIndex">The current index.</param>
+    /// <param name="toIndex">The new index.</param>
+    public void MoveTab(int fromIndex, int toIndex)
     {
-        if (oldIndex == newIndex || (uint)oldIndex >= (uint)Tabs.Count || (uint)newIndex >= (uint)Tabs.Count)
+        if (fromIndex == toIndex || (uint)fromIndex >= (uint)Tabs.Count || (uint)toIndex >= (uint)Tabs.Count)
         {
             return;
         }
 
         var selected = SelectedTab;
-        Tabs.Move(oldIndex, newIndex);
+        Tabs.Move(fromIndex, toIndex);
         SelectedTab = selected;
     }
 
@@ -406,25 +431,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
         Remember([tab]);
         Close(tab, index);
-    }
-
-    /// <summary>Refreshes the tab finder's list from <see cref="TabQuery"/>.</summary>
-    public void RefreshFoundTabs()
-    {
-        var summaries = new TabSummary[Tabs.Count];
-        for (var i = 0; i < summaries.Length; i++)
-        {
-            var tab = Tabs[i];
-            summaries[i] = new(tab.FileName, tab.Title, tab.Folder);
-        }
-
-        var matches = new int[summaries.Length];
-        var count = TabFilter.Filter(TabQuery, summaries, matches);
-        FoundTabs.Clear();
-        for (var i = 0; i < count; i++)
-        {
-            FoundTabs.Add(Tabs[matches[i]]);
-        }
     }
 
     /// <summary>Asks whether to discard unsaved edits in every tab; true when there are none.</summary>
@@ -453,7 +459,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Closes a tab, asking first when it has unsaved edits.</summary>
     /// <param name="tab">The tab; null closes the selected tab.</param>
     /// <returns>A signal that ends once the tab is closed or the close was given up.</returns>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyTab))]
     public IObservable<RxVoid> CloseTab(DocumentTabViewModel? tab)
     {
         tab ??= SelectedTab;
@@ -492,6 +498,8 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         {
             RecentDocuments.Add(recent);
         }
+
+        HasRecentDocuments = RecentDocuments.Count > 0;
     }
 
     /// <summary>Removes one recent entry from the start page and menu.</summary>
@@ -515,43 +523,6 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         LocalisationRefresh.RefreshCore(_services, visited);
         LocalisationRefresh.RefreshCore(_activeTab, visited);
         LocalisationRefresh.RefreshCore(Tabs, visited);
-        LocalisationRefresh.RefreshCore(FoundTabs, visited);
-    }
-
-    /// <summary>Converts a path or <c>file://</c> URI to a full local path.</summary>
-    /// <param name="item">The item.</param>
-    /// <returns>The path, or <see langword="null"/> when it is not local.</returns>
-    private static string? ToLocalPath(string item)
-    {
-        if (string.IsNullOrWhiteSpace(item))
-        {
-            return null;
-        }
-
-        if (Uri.TryCreate(item, UriKind.Absolute, out var uri) && uri.IsFile)
-        {
-            return uri.LocalPath;
-        }
-
-        return Path.IsPathRooted(item) || !item.Contains("://", StringComparison.Ordinal) ? Path.GetFullPath(item) : null;
-    }
-
-    /// <summary>Runs the document actions that happen before a document closes, for each tab about to close.</summary>
-    /// <param name="closing">The tabs.</param>
-    /// <returns>A cold signal that ends once every tab's actions have run, one after another.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static IObservable<RxVoid> RunWillClose(List<DocumentTabViewModel> closing) =>
-        LazySequence.Concat(WillCloseEvents(closing)).Count().Select(static _ => RxVoid.Default);
-
-    /// <summary>Makes the will-close actions of each tab, one at a time as the caller moves along.</summary>
-    /// <param name="closing">The tabs.</param>
-    /// <returns>A cold signal per tab.</returns>
-    private static IEnumerable<IObservable<FormActionResult>> WillCloseEvents(List<DocumentTabViewModel> closing)
-    {
-        foreach (var tab in closing)
-        {
-            yield return tab.Forms.RunDocumentEvent(FormDocumentEvent.WillClose);
-        }
     }
 
     /// <summary>Asks whether to discard a tab's unsaved edits, when it has any.</summary>
@@ -875,7 +846,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Asks the view to show properties of the selected document.</summary>
     /// <returns>A signal that ends when the window is put away.</returns>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyTab))]
     private IObservable<RxVoid> Properties() =>
         SelectedTab is { IsLoaded: true } tab
             ? ShowPropertiesInteraction.Handle(tab).ToSignal().Select(static _ => RxVoid.Default)
@@ -912,7 +883,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Shows the selected document in the file manager.</summary>
     /// <returns>A signal that ends once the file manager was asked.</returns>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyTab))]
     private IObservable<RxVoid> ShowInFolder() =>
         SelectedTab is not { } tab
             ? Signal.Return(RxVoid.Default)
@@ -936,7 +907,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Closes every tab except one, asking first when more than one would close.</summary>
     /// <param name="keep">The tab to keep; null keeps the selected tab.</param>
     /// <returns>A signal that ends once the tabs are closed or the close was given up.</returns>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenSeveralTabs))]
     private IObservable<RxVoid> CloseOtherTabs(DocumentTabViewModel? keep)
     {
         keep ??= SelectedTab;
@@ -950,12 +921,12 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         }
 
         return ConfirmClose(closing.Count)
-            .SwitchMap(go => go ? RunWillClose(closing).Select(_ => CloseTabs(closing, false)) : Signal.Return(RxVoid.Default));
+            .SwitchMap(go => go ? ClosingDocuments.RunWillClose(closing).Select(_ => CloseTabs(closing, false)) : Signal.Return(RxVoid.Default));
     }
 
     /// <summary>Closes every tab, asking first when there is more than one.</summary>
     /// <returns>A signal that ends once the tabs are closed or the close was given up.</returns>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyTab))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> CloseAllTabs() =>
         ConfirmClose(Tabs.Count)
@@ -966,7 +937,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     private IObservable<RxVoid> CloseAll()
     {
         List<DocumentTabViewModel> closing = [.. Tabs];
-        return RunWillClose(closing).Select(_ => CloseTabs(closing, true));
+        return ClosingDocuments.RunWillClose(closing).Select(_ => CloseTabs(closing, true));
     }
 
     /// <summary>Closes tabs as one group that reopens together.</summary>
@@ -1046,29 +1017,23 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     }
 
     /// <summary>Selects the next tab, wrapping around.</summary>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenSeveralTabs))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void NextTab() => CycleTab(1);
 
     /// <summary>Selects the previous tab, wrapping around.</summary>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenSeveralTabs))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void PreviousTab() => CycleTab(-1);
 
-    /// <summary>Selects a tab from the tab finder; a null tab keeps the current one.</summary>
-    /// <param name="tab">The tab.</param>
-    [ReactiveCommand]
+    /// <summary>Asks which of the open documents to go to, and shows it.</summary>
+    /// <returns>A signal that ends once the question is answered.</returns>
+    [ReactiveCommand(CanExecute = nameof(WhenAnyTab))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void GoToTab(DocumentTabViewModel? tab) => SelectedTab = tab ?? SelectedTab;
-
-    /// <summary>Opens the tab finder.</summary>
-    [ReactiveCommand]
-    private void ShowTabFinder()
-    {
-        // The list shows the open documents that match the query, so it is made from them when the finder opens.
-        RefreshFoundTabs();
-        IsTabFinderOpen = true;
-    }
+    private IObservable<RxVoid> ShowTabFinder() =>
+        Signal.Using(
+            () => new TabFinderViewModel(Tabs, SelectedTab),
+            finder => FindTabInteraction.Handle(finder).ToSignal().Do(go => SelectedTab = go ? finder.Selected ?? SelectedTab : SelectedTab).Select(static _ => RxVoid.Default));
 
     /// <summary>Publishes a status while retaining its resource identity for culture changes.</summary>
     /// <param name="message">The resource message or literal exception text.</param>
@@ -1098,7 +1063,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Opens a recent document.</summary>
     /// <param name="recent">The document.</param>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyRecent))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OpenRecent(RecentDocument recent) => Open([recent.FilePath]);
 
@@ -1116,7 +1081,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     }
 
     /// <summary>Reopens the most recently closed tab, or every tab of a group closed together.</summary>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(WhenAnyClosed))]
     private void ReopenClosedTab()
     {
         if (_closedTabs.Count == 0)
@@ -1126,6 +1091,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
         var group = _closedTabs[^1];
         _closedTabs.RemoveAt(_closedTabs.Count - 1);
+        HasClosedTabs = _closedTabs.Count > 0;
         DocumentTabViewModel? last = null;
         foreach (var entry in group)
         {
@@ -1157,10 +1123,15 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         }
 
         _closedTabs.Add(group);
+        HasClosedTabs = true;
     }
 
-    /// <summary>Updates <see cref="HasTabs"/>.</summary>
-    private void UpdateHasTabs() => HasTabs = Tabs.Count > 0;
+    /// <summary>Updates <see cref="HasTabs"/> and <see cref="HasSeveralTabs"/>.</summary>
+    private void UpdateHasTabs()
+    {
+        HasTabs = Tabs.Count > 0;
+        HasSeveralTabs = Tabs.Count > 1;
+    }
 
     /// <summary>Saves the page colour toggle and applies it.</summary>
     /// <param name="enabled">Whether the comfort page colour is on.</param>
@@ -1212,5 +1183,85 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         {
             tab.PageTone = tone;
         }
+    }
+
+    /// <summary>Lets the reader prepare and run a reusable action.</summary>
+    /// <returns>A signal ending when the window closes.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ShowBatchActions() => Signal.Using(
+        () => new BatchActionsViewModel(_services),
+        model => BatchActionsInteraction.Handle(model).ToSignal());
+
+    /// <summary>Reads copied text and asks where to save the new PDF.</summary>
+    /// <returns>A signal ending with the export or cancellation.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> CreatePdfFromClipboardText() => ClipboardTextInteraction.Handle(RxVoid.Default).ToSignal()
+        .SwitchMap(ChooseClipboardPdfPath);
+
+    /// <summary>Uses the copied text to suggest a new document.</summary>
+    /// <param name="text">The copied text, or null if there is none.</param>
+    /// <returns>A signal ending with the export or cancellation.</returns>
+    private IObservable<RxVoid> ChooseClipboardPdfPath(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            SetStatusMessage(LocalizedMessage.Get(UiText, "Copy some text, then choose Create PDF from Clipboard Text again."));
+            return Signal.Return(RxVoid.Default);
+        }
+
+        return ConvertDestinationInteraction.Handle(UiText.Get("Clipboard text.pdf")).ToSignal()
+            .SwitchMap(path => string.IsNullOrEmpty(path) ? Signal.Return(RxVoid.Default) : SaveClipboardPdf(text, path));
+    }
+
+    /// <summary>Saves a PDF, then opens it as a new tab.</summary>
+    /// <param name="text">The copied text.</param>
+    /// <param name="path">The chosen file.</param>
+    /// <returns>A signal ending when the PDF is ready.</returns>
+    private IObservable<RxVoid> SaveClipboardPdf(string text, string path)
+    {
+        if (!string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatusMessage(LocalizedMessage.Get(UiText, "Use the .pdf file extension."));
+            return Signal.Return(RxVoid.Default);
+        }
+
+        return CopyFile.WriteSignal(path, $".{Guid.NewGuid():N}.tmp", stream => Signal.Defer(() => OpenSources.WriteClipboardPdf(text, stream)), static written => written.PageCount > 0)
+            .Select(written => OpenClipboardPdf(written, path))
+            .Catch<RxVoid, PdfException>(ConversionFailed)
+            .Catch<RxVoid, IOException>(ConversionFailed)
+            .Catch<RxVoid, UnauthorizedAccessException>(ConversionFailed);
+    }
+
+    /// <summary>Opens the completed PDF or describes why there is no file to open.</summary>
+    /// <param name="result">The outcome of writing the PDF.</param>
+    /// <param name="path">The file to open.</param>
+    /// <returns>The completion value.</returns>
+    private RxVoid OpenClipboardPdf(DocumentCreationResult result, string path)
+    {
+        if (result.PageCount > 0)
+        {
+            Open([path]);
+        }
+        else
+        {
+            SetStatusMessage(LocalizedMessage.Get(UiText, "The clipboard text did not produce a page."));
+        }
+
+        return RxVoid.Default;
+    }
+
+    /// <summary>Forgets the recent document chosen.</summary>
+    [ReactiveCommand(CanExecute = nameof(HasSelectedRecent))]
+    private void RemoveSelectedRecent()
+    {
+        if (SelectedRecent is not { } recent)
+        {
+            return;
+        }
+
+        SelectedRecent = null;
+        RemoveRecent(recent);
     }
 }

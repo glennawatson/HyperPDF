@@ -56,7 +56,7 @@ internal static class HyperPdfVisualReadingOrder
         {
             token.ThrowIfCancellationRequested();
             var node = nodes[i];
-            if (node.Element is { Id.IsValid: true } element && !node.Bounds.IsEmpty && !TaggedBlockWalker.IsGroup(node))
+            if (node.Element is { Id.IsValid: true } element && !node.Bounds.IsEmpty && !TaggedBlocks.IsGroup(node))
             {
                 var box = node.Bounds;
                 result.Add(new(element.Id.Number, new(box.Left, box.Top, box.Width, box.Height)));

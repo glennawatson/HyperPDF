@@ -24,7 +24,7 @@ namespace HyperPdf.Engine;
 /// Safe to call from any thread.
 /// </summary>
 [DebuggerDisplay("HyperPdfDocument: {FilePath}")]
-public sealed class HyperPdfDocument : IDocument, IHyperPdfGpuRenderer
+public sealed class HyperPdfDocument : IDocument
 {
     /// <summary>The managed document.</summary>
     private readonly PdfDocument _document;
@@ -261,19 +261,7 @@ public sealed class HyperPdfDocument : IDocument, IHyperPdfGpuRenderer
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    bool IHyperPdfGpuRenderer.Render(in PageRenderInfo info, HyperPdfLibrary.Drawing.IPdfRenderTarget target) => HyperPdfRendering.RenderGpu(this, info, target);
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool Prepare(in PageRenderInfo info, CancellationToken cancellationToken) => HyperPdfRendering.Prepare(this, info, cancellationToken);
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool PrepareAhead(in PageRenderInfo info, CancellationToken cancellationToken) => HyperPdfRendering.PrepareAhead(this, info, cancellationToken);
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IObservable<bool> PrepareWhenReady(PageRenderInfo info) => HyperPdfRendering.PrepareWhenReady(this, info);
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -103,7 +103,9 @@ public sealed class AnnotationUndoTests
         var moved = annotations.Move(note, note.Bounds with { Top = note.Bounds.Top + Shift }, false);
         var thick = annotations.Restyle(Get(annotations, AnnotationKind.Rectangle), Thick);
         _ = await annotations.AddText(0, TextAt).ToTask();
-        var larger = annotations.Resize(Get(annotations, AnnotationKind.TextBox), ExtraLarge);
+        annotations.Select(Get(annotations, AnnotationKind.TextBox));
+        annotations.TextPoints = ExtraLarge;
+        var larger = Get(annotations, AnnotationKind.TextBox).FontSize;
         _ = await annotations.Reply(Get(annotations, AnnotationKind.Note)).ToTask();
         var accepted = annotations.SetStatus(Get(annotations, AnnotationKind.Note), ReviewState.Accepted);
         annotations.Delete(Get(annotations, AnnotationKind.Rectangle));
@@ -126,7 +128,7 @@ public sealed class AnnotationUndoTests
         _ = await annotations.UndoCommand.Execute().ToTask();
         _ = annotations.AddShape(0, AnnotationKind.Ellipse, From, To);
 
-        await Assert.That(moved && thick && larger && accepted).IsTrue();
+        await Assert.That(moved && thick && accepted && larger >= ExtraLarge).IsTrue();
         await Assert.That(undone[0]).Contains("Rectangle");
         await Assert.That(undone[1]).DoesNotContain("Accepted");
         await Assert.That(undone[2]).DoesNotContain("A reply");
@@ -220,7 +222,8 @@ public sealed class AnnotationUndoTests
 
         _ = await annotations.SetColorCommand.Execute("Green").ToTask();
         _ = await annotations.SetLineWidthCommand.Execute("Thick").ToTask();
-        _ = await annotations.SetFontSizeCommand.Execute("Large").ToTask();
+        annotations.TextPoints = Large;
+        _ = await annotations.SetTextColorCommand.Execute("Red").ToTask();
         _ = annotations.AddInk(0, Stroke, [Stroke.Length], AnnotationKind.Ink);
         _ = annotations.AddShape(0, AnnotationKind.Rectangle, From, To);
         _ = await annotations.AddText(0, TextAt).ToTask();
@@ -236,12 +239,12 @@ public sealed class AnnotationUndoTests
         var undone = Get(annotations, AnnotationKind.Ink);
 
         await Assert.That(annotations.LineWidthName).IsEqualTo("Line: Thin");
-        await Assert.That(annotations.FontSizeName).IsEqualTo("Text: Large");
+        await Assert.That(annotations.TextPoints).IsEqualTo(Large);
         await Assert.That(ink.Color).IsEqualTo(AnnotationColors.Deep(AnnotationColors.Sage));
         await Assert.That(ink.LineWidth).IsEqualTo(Thick);
         await Assert.That(box.LineWidth).IsEqualTo(Thick);
         await Assert.That(text.FontSize).IsEqualTo(Large);
-        await Assert.That(text.Color).IsEqualTo(AnnotationColors.Deep(AnnotationColors.Sage));
+        await Assert.That(text.Color).IsEqualTo(annotations.TextColor);
         await Assert.That(restyled.Color).IsEqualTo(AnnotationColors.Deep(AnnotationColors.Clay));
         await Assert.That(restyled.LineWidth).IsEqualTo(1F);
         await Assert.That(undone.Color).IsEqualTo(AnnotationColors.Deep(AnnotationColors.Sage));

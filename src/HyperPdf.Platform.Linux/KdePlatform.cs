@@ -11,7 +11,6 @@ using HyperPdf.Core.Platform;
 using HyperPdf.Platform.Linux.DBus;
 using HyperPdf.Platform.Linux.Kde;
 using HyperPdf.Platform.Linux.Recent;
-using ReactiveUI.Primitives;
 
 namespace HyperPdf.Platform.Linux;
 
@@ -45,19 +44,4 @@ public sealed class KdePlatform : IDesktopPlatform
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VideoDecoder? CreateVideoDecoder(MediaTrack track) => PlatformVideoDecoders.Create(track);
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public string? GetLaunchActivationToken() => SingleInstanceHost.GetLaunchActivationToken();
-
-    /// <inheritdoc/>
-    public IObservable<bool> TryForward(OpenRequest request)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return SingleInstanceHost.TryForward(request.Uris, request.ActivationToken);
-    }
-
-    /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IObservable<ISingleInstance?> TryClaimSingleInstance() => SingleInstanceHost.TryStart().Select(static host => (ISingleInstance?)host);
 }

@@ -3,18 +3,19 @@
   "class": "HyperPdf.Desktop.Views.SignatureBarView",
   "viewModel": "HyperPdf.ViewModels.Signing.SignaturesViewModel",
   "icons": {
-    "Certificate": { "file": "../Icons/Certificate.svg" },
-    "Signature": { "file": "../Icons/Signature.svg" }
+    "Certificate": { "file": "../Icons/Certificate.svg", "tone": "navigation" },
+    "Document": { "file": "../Icons/Document.svg", "tone": "navigation" },
+    "Signature": { "file": "../Icons/Signature.svg", "tone": "edit" }
   },
   "root": {
-    "type": "WrapPanel",
+    "type": "ToolBar",
     "isVisible": { "bind": "IsSigned" },
     "children": [
       { "type": "Label", "name": "status", "text": { "bind": "BarText" } },
-      { "type": "Button", "name": "details", "text": "Details…", "isVisible": { "bind": "CanShowDetails" }, "clicked": { "command": "ShowDetailsCommand" } },
-      { "type": "Button", "name": "check", "text": "Check signatures", "iconName": "Certificate", "isVisible": { "bind": "IsChecked", "invert": true }, "clicked": { "command": "CheckInlineCommand" } },
-      { "type": "Button", "name": "checkAgain", "text": "Check again", "iconName": "Certificate", "isVisible": { "bind": "IsChecked" }, "clicked": { "command": "CheckInlineCommand" } },
-      { "type": "Button", "name": "sign", "text": "Sign with a certificate…", "iconName": "Signature", "clicked": { "command": "SignWithCertificateCommand" } }
+      { "type": "ToolButton", "name": "details", "text": "Details…", "showText": true, "iconName": "Document", "isVisible": { "bind": "CanShowDetails" }, "clicked": { "command": "ShowDetailsCommand" } },
+      { "type": "ToolButton", "name": "check", "text": "Check signatures", "showText": true, "iconName": "Certificate", "toolTip": "Check who signed this document and whether it changed after signing. This may go online.", "isVisible": { "bind": "IsChecked", "invert": true }, "clicked": { "command": "CheckInlineCommand" } },
+      { "type": "ToolButton", "name": "checkAgain", "text": "Check again", "showText": true, "iconName": "Certificate", "toolTip": "Check who signed this document and whether it changed after signing. This may go online.", "isVisible": { "bind": "IsChecked" }, "clicked": { "command": "CheckInlineCommand" } },
+      { "type": "ToolButton", "name": "sign", "text": "Sign with a certificate…", "showText": true, "iconName": "Signature", "toolTip": "Sign a copy of the document with your digital certificate, a .p12 or .pfx file.", "clicked": { "command": "SignWithCertificateCommand" } }
     ]
   }
 }

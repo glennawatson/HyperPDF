@@ -32,66 +32,6 @@ public sealed partial class TabPrintingViewModel : ReactiveObject, ILocalisation
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_owner, visited);
 
-    /// <summary>Deletes a file, ignoring failures.</summary>
-    /// <param name="path">The file.</param>
-    /// <returns><see langword="true"/> when deleted.</returns>
-    private static bool TryDelete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-            return true;
-        }
-        catch (IOException)
-        {
-            return false;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return false;
-        }
-    }
-
-    /// <summary>Writes the given pages of the document to a new file.</summary>
-    /// <param name="exporter">The document's page exporter.</param>
-    /// <param name="pages">The zero based pages.</param>
-    /// <param name="file">The file to create.</param>
-    /// <returns><see langword="true"/> when the pages were written.</returns>
-    private static bool ExportPages(IPageExporter exporter, int[] pages, string file)
-    {
-        using var stream = File.Create(file);
-        return exporter.ExportPages(pages, SheetLayout.Default, stream);
-    }
-
-    /// <summary>Copies the printed pages to the path the reader chose.</summary>
-    /// <param name="owner">The owning tab, which says what went wrong.</param>
-    /// <param name="file">The printed pages.</param>
-    /// <param name="path">Where to save them, or empty when the choice was given up.</param>
-    /// <returns><see langword="true"/> when the pages were saved.</returns>
-    private static bool CopyPrinted(DocumentTabViewModel owner, string file, string? path)
-    {
-        if (string.IsNullOrEmpty(path))
-        {
-            return false;
-        }
-
-        try
-        {
-            File.Copy(file, path, true);
-            return true;
-        }
-        catch (IOException ex)
-        {
-            owner.SetNotice(LocalizedMessage.Format(UiText, "Could not save: {0}", ex.Message));
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            owner.SetNotice(LocalizedMessage.Format(UiText, "Could not save: {0}", ex.Message));
-        }
-
-        return false;
-    }
-
     /// <summary>
     /// Shows the print preview, then sends the file it built straight to the chosen printer, saves it as a PDF or opens
     /// the desktop's print dialog, saying what happened in the notice.
@@ -139,7 +79,7 @@ public sealed partial class TabPrintingViewModel : ReactiveObject, ILocalisation
         var file = preview.TakePrintFile();
         if (destination == PrintDestination.SystemDialog)
         {
-            _ = file is not null && TryDelete(file);
+            _ = file is not null && PrintedPageFiles.TryDelete(file);
             return SendToSystemDialog();
         }
 
@@ -149,8 +89,8 @@ public sealed partial class TabPrintingViewModel : ReactiveObject, ILocalisation
         }
 
         return (destination == PrintDestination.SaveAsPdf ? SavePrintAsPdf(file) : Submit(file, label, job))
-            .Do(_ => TryDelete(file))
-            .Finally(() => TryDelete(file));
+            .Do(_ => PrintedPageFiles.TryDelete(file))
+            .Finally(() => PrintedPageFiles.TryDelete(file));
     }
 
     /// <summary>Hands the printed pages to the platform's print service.</summary>
@@ -197,11 +137,11 @@ public sealed partial class TabPrintingViewModel : ReactiveObject, ILocalisation
         }
 
         // Exporting every page runs on the pool, so the window stays alive while a long document is prepared.
-        return Signal.Start(() => ExportPages(exporter, pages, file), TaskPoolSequencer.Default)
+        return Signal.Start(() => PrintedPageFiles.ExportPages(exporter, pages, file), TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SwitchMap(written => written ? OpenDialog(file) : CouldNotPrepare())
-            .Do(_ => TryDelete(file))
-            .Finally(() => TryDelete(file));
+            .Do(_ => PrintedPageFiles.TryDelete(file))
+            .Finally(() => PrintedPageFiles.TryDelete(file));
     }
 
     /// <summary>Says the document could not be prepared for printing.</summary>
@@ -239,5 +179,5 @@ public sealed partial class TabPrintingViewModel : ReactiveObject, ILocalisation
     /// <returns>A cold signal giving <see langword="true"/> when the pages were saved.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<bool> SavePrintAsPdf(string file) =>
-        _owner.SaveAsInteraction.Handle(_owner.FileName).ToSignal().Select(path => CopyPrinted(_owner, file, path));
+        _owner.SaveAsInteraction.Handle(_owner.FileName).ToSignal().Select(path => PrintedPageFiles.CopyPrinted(_owner, file, path));
 }

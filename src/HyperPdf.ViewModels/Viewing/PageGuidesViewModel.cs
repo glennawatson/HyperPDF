@@ -53,9 +53,6 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
     /// <summary>Guides by zero-based page number.</summary>
     private readonly Dictionary<int, List<PageGuide>> _guides = [];
 
-    /// <summary>Labels for the point distances, built outside drawing.</summary>
-    private string[] _labels = [];
-
     /// <summary>The source version to which the guides refer.</summary>
     private int _sourceId;
 
@@ -112,18 +109,15 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
     /// <summary>Gets whether any guides apply to the current document.</summary>
     public bool HasGuides => _sourceId == _owner.Source.Id && _guides.Count > 0;
 
+    /// <summary>Gets the prepared labels of the ruler, from its start on.</summary>
+    internal string[] RulerLabels { get; private set; } = [];
+
     /// <summary>Gets the guides on a page of the current document version.</summary>
     /// <param name="page">The page index.</param>
     /// <returns>The reference lines.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<PageGuide> GetPageGuides(int page) =>
         _sourceId == _owner.Source.Id && _guides.TryGetValue(page, out var guides) ? guides : [];
-
-    /// <summary>Gets a prepared ruler label.</summary>
-    /// <param name="ordinal">The label position.</param>
-    /// <returns>The distance label, or empty at a very large distance.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public string Label(int ordinal) => (uint)ordinal < (uint)_labels.Length ? _labels[ordinal] : string.Empty;
 
     /// <summary>Snaps the dragged object's top-left corner to a grid intersection.</summary>
     /// <param name="origin">The object's original rectangle.</param>
@@ -156,8 +150,8 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
         var left = origin.Left + delta.X;
         var top = origin.Top + delta.Y;
         return new(
-            SnapAxis(lines, true, left, origin.Right + delta.X, tolerance, origin.Left + grid.X) - origin.Left,
-            SnapAxis(lines, false, top, origin.Bottom + delta.Y, tolerance, origin.Top + grid.Y) - origin.Top);
+            GuideSnapping.SnapAxis(lines, true, left, origin.Right + delta.X, tolerance, origin.Left + grid.X) - origin.Left,
+            GuideSnapping.SnapAxis(lines, false, top, origin.Bottom + delta.Y, tolerance, origin.Top + grid.Y) - origin.Top);
     }
 
     /// <summary>Places a guide at the chosen point on the page.</summary>
@@ -191,49 +185,13 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
         return true;
     }
 
-    /// <summary>Aligns the closest of the two edges on one axis.</summary>
-    /// <param name="lines">The guides on the current page.</param>
-    /// <param name="vertical">The guide orientation.</param>
-    /// <param name="leading">The position of the left or top edge.</param>
-    /// <param name="trailing">The position of the right or bottom edge.</param>
-    /// <param name="tolerance">The maximum distance to a guide in points.</param>
-    /// <param name="fallback">The leading edge's position when no guide is close.</param>
-    /// <returns>The leading edge after snapping either edge.</returns>
-    private static float SnapAxis(IReadOnlyList<PageGuide> lines, bool vertical, float leading, float trailing, float tolerance, float fallback)
-    {
-        var closest = tolerance;
-        for (var i = 0; i < lines.Count; i++)
-        {
-            var line = lines[i];
-            if (line.Vertical != vertical)
-            {
-                continue;
-            }
-
-            var leadShift = line.Points - leading;
-            var trailShift = line.Points - trailing;
-            var leadDistance = MathF.Abs(leadShift);
-            var trailDistance = MathF.Abs(trailShift);
-            var distance = MathF.Min(leadDistance, trailDistance);
-            if (distance > closest)
-            {
-                continue;
-            }
-
-            closest = distance;
-            fallback = leading + (leadDistance <= trailDistance ? leadShift : trailShift);
-        }
-
-        return fallback;
-    }
-
     /// <summary>Turns the rulers on or off.</summary>
     [ReactiveCommand]
     private void ToggleRulers()
     {
-        if (_labels.Length == 0)
+        if (RulerLabels.Length == 0)
         {
-            BuildLabels();
+            BuildLabels(RulerUnit);
         }
 
         ShowRulers = !ShowRulers;
@@ -256,8 +214,9 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
     [ReactiveCommand]
     private void ChangeRulerUnit(PageRulerUnit unit)
     {
+        // The labels come first, as what shows the ruler follows its unit.
+        BuildLabels(unit);
         RulerUnit = unit;
-        BuildLabels();
         ShowRulers = true;
         GuideVersion++;
     }
@@ -272,12 +231,13 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
     }
 
     /// <summary>Prepares ruler labels in the selected units outside the draw loop.</summary>
-    private void BuildLabels()
+    /// <param name="unit">The unit.</param>
+    private void BuildLabels(PageRulerUnit unit)
     {
         var labels = new string[LabelCount];
         for (var i = 0; i < labels.Length; i++)
         {
-            labels[i] = RulerUnit switch
+            labels[i] = unit switch
             {
                 PageRulerUnit.Millimetres => UiText.Format("{0} mm", i * MillimetresPerLabel),
                 PageRulerUnit.Inches => UiText.Format("{0} in", i),
@@ -285,7 +245,7 @@ public sealed partial class PageGuidesViewModel : ReactiveObject
             };
         }
 
-        _labels = labels;
+        RulerLabels = labels;
     }
 
     /// <summary>Asks where a horizontal guide belongs.</summary>

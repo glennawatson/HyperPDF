@@ -9,7 +9,7 @@
       {
         "type": "Column",
         "children": [
-          { "type": "Label", "text": "Tick the matches to mark. Nothing is removed until you apply the redactions." },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "text": "Tick the matches to mark. Nothing is removed until you apply the redactions." },
           {
             "type": "ListView",
             "name": "matches",

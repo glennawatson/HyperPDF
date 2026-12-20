@@ -45,7 +45,7 @@ internal static class TextBoxFonts
         }
 
         var standard = ClosestStandard(state, catalog, format, match);
-        if (StandardTextShaper.CoversText(text))
+        if (StandardFontCoverage.CoversText(text))
         {
             return new(standard, null, standard, false, false);
         }

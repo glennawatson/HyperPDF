@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using HyperPdf.Core.Theming;
 using HyperPresentation.Controls.Hosting;
 using HyperPresentation.Controls.Theming;
@@ -47,9 +48,22 @@ public static class WindowThemes
             View = Tinted(basis.View, scheme, scheme.View),
             Header = Tinted(basis.Header, scheme, scheme.Header),
             Tooltip = Tinted(basis.Tooltip, scheme, scheme.Header),
+            Tones = Tones(scheme.Tints),
             Selection = basis.Selection with { Background = Opaque | scheme.Selection, Foreground = Opaque | scheme.Text },
         };
     }
+
+    /// <summary>Gives the colour of each tone the app's icons are drawn in: ways to move about, things that add, things that change and things that remove.</summary>
+    /// <param name="tints">The scheme's icon colours, as 0xRRGGBB.</param>
+    /// <returns>The tones.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static IconTones Tones(in IconTints tints) => IconTones.Of(
+    [
+        new("navigation", Opaque | tints.Navigation),
+        new("add", Opaque | tints.Add),
+        new("edit", Opaque | tints.Edit),
+        new("remove", Opaque | tints.Remove),
+    ]);
 
     /// <summary>Puts a scheme's colours on one of the toolkit's colour sets.</summary>
     /// <param name="basis">The set of the matching brightness.</param>

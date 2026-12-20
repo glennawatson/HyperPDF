@@ -12,9 +12,9 @@
       {
         "type": "Column",
         "children": [
-          { "type": "Label", "name": "version", "text": { "bind": "VersionHeading" } },
-          { "type": "TextField", "name": "search", "kind": "search", "placeholder": "Search licences", "text": { "bind": "Search", "mode": "twoWay" } },
-          { "type": "Label", "name": "summary", "text": { "bind": "Summary" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "version", "text": { "bind": "VersionHeading" } },
+          { "type": "TextField", "name": "search", "kind": "search", "placeholder": "Search licences", "text": { "bind": "Search", "mode": "twoWay" }, "toolTip": "Type part of a name, a licence such as MIT, or where a component comes from, to narrow the list." },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "summary", "text": { "bind": "Summary" } },
           {
             "type": "Row",
             "grow": 1,
@@ -22,6 +22,7 @@
               {
                 "type": "TreeView",
                 "name": "notices",
+                "accessibleName": "Licences",
                 "visibleRows": 16,
                 "itemTree": { "bind": "Nodes", "text": "Title", "children": "Children", "selected": "SelectedNode" }
               },
@@ -29,18 +30,18 @@
                 "type": "Column",
                 "grow": 1,
                 "children": [
-                  { "type": "Label", "name": "detailTitle", "text": { "bind": "DetailTitle" } },
-                  { "type": "Label", "name": "details", "text": { "bind": "Details" } },
-                  { "type": "TextField", "name": "licenceText", "kind": "multiLine", "rows": 14, "isReadOnly": true, "text": { "bind": "LicenceText" } }
+                  { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "detailTitle", "text": { "bind": "DetailTitle" } },
+                  { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "details", "text": { "bind": "Details" } },
+                  { "type": "TextField", "name": "licenceText", "kind": "multiLine", "rows": 14, "isReadOnly": true, "text": { "bind": "LicenceText" }, "toolTip": "The full licence text of the chosen component. You can select and copy parts of it." }
                 ]
               }
             ]
           },
-          { "type": "Label", "name": "status", "text": { "bind": "Status" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "Status" } },
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "copy", "text": "Copy", "clicked": { "command": "CopyCommand" } },
+              { "type": "Button", "name": "copy", "text": "Copy", "toolTip": "Copy the full licence text of the chosen component to the clipboard.", "clicked": { "command": "CopyCommand" } },
               { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "accept" }
             ]
           }

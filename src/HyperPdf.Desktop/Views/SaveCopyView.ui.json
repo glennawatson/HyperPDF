@@ -12,67 +12,78 @@
       {
         "type": "Column",
         "children": [
-          { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
-          { "type": "Label", "text": "Kind of copy" },
-          { "type": "ComboBox", "name": "format", "itemList": { "bind": "Formats", "text": "Name", "selected": "SelectedFormat" } },
-          { "type": "Label", "name": "formatAbout", "text": { "bind": "SelectedFormat.Description" } },
           {
-            "type": "Group",
-            "name": "optimizeOptions",
-            "title": "Optimised copy",
-            "isVisible": { "bind": "IsOptimizeFormat" },
+            "type": "ScrollView",
+            "grow": 1,
             "children": [
               {
                 "type": "Column",
                 "children": [
-                  { "type": "ComboBox", "name": "preset", "itemList": { "bind": "Optimize.Presets", "text": "Name", "selected": "Optimize.SelectedPreset" } },
-                  { "type": "Label", "name": "presetAbout", "text": { "bind": "Optimize.SelectedPreset.Description" } },
-                  { "type": "CheckBox", "name": "accessibility", "text": "Fix what screen readers need", "isChecked": { "bind": "Optimize.FixAccessibility", "mode": "twoWay" } },
-                  { "type": "Label", "text": "Language to set when the document has none, such as en-AU", "isVisible": { "bind": "Optimize.FixAccessibility" } },
-                  { "type": "TextField", "name": "language", "columns": 12, "isVisible": { "bind": "Optimize.FixAccessibility" }, "text": { "bind": "Optimize.Language", "mode": "twoWay" } },
-                  { "type": "CheckBox", "name": "tags", "text": "Add tags worked out from the page layout", "isVisible": { "bind": "Optimize.FixAccessibility" }, "isChecked": { "bind": "Optimize.AddInferredTags", "mode": "twoWay" } },
-                  { "type": "CheckBox", "name": "describe", "text": "Describe pictures that have no description", "isEnabled": { "bind": "Optimize.CanDescribePictures", "mode": "oneTime" }, "isChecked": { "bind": "Optimize.DescribePictures", "mode": "twoWay" } },
-                  { "type": "Label", "name": "describeNote", "text": { "bind": "Optimize.PictureDescriptionNote", "mode": "oneTime" } },
-                  { "type": "CheckBox", "name": "cleanUp", "text": "Remove thumbnails and hidden extras", "isChecked": { "bind": "Optimize.CleanUp", "mode": "twoWay" } }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "Group",
-            "name": "archiveOptions",
-            "title": "PDF/A copy",
-            "isVisible": { "bind": "IsArchiveFormat" },
-            "children": [
-              {
-                "type": "Column",
-                "children": [
-                  { "type": "ComboBox", "name": "level", "itemList": { "bind": "Archive.Levels", "text": "Name", "selected": "Archive.SelectedLevel" } },
-                  { "type": "Label", "name": "levelAbout", "text": { "bind": "Archive.SelectedLevel.Description" } }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "Group",
-            "name": "flattenOptions",
-            "title": "Flattened copy",
-            "isVisible": { "bind": "IsFlattenFormat" },
-            "children": [
-              {
-                "type": "Column",
-                "children": [
-                  { "type": "ComboBox", "name": "scope", "itemList": { "bind": "Flatten.Scopes", "text": "Name", "selected": "Flatten.SelectedScope" } },
-                  { "type": "Label", "name": "scopeAbout", "text": { "bind": "Flatten.SelectedScope.Description" } },
-                  { "type": "ComboBox", "name": "look", "itemList": { "bind": "Flatten.Looks", "text": "Name", "selected": "Flatten.SelectedLook" } },
-                  { "type": "Label", "name": "lookAbout", "text": { "bind": "Flatten.SelectedLook.Description" } },
-                  { "type": "CheckBox", "name": "upright", "text": "Turn pages upright", "isChecked": { "bind": "Flatten.TurnPagesUpright", "mode": "twoWay" } }
+                  { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
+                  { "type": "Label", "text": "Kind of copy" },
+                  { "type": "ComboBox", "name": "format", "toolTip": "Choose the kind of copy to save. Use the arrow keys to move between the choices.", "itemList": { "bind": "Formats", "text": "Name", "selected": "SelectedFormat" } },
+                  { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "formatAbout", "text": { "bind": "SelectedFormat.Description" } },
+                  {
+                    "type": "Group",
+                    "name": "optimizeOptions",
+                    "title": "Optimised copy",
+                    "isVisible": { "bind": "IsOptimizeFormat" },
+                    "children": [
+                      {
+                        "type": "Column",
+                        "children": [
+                          { "type": "ComboBox", "name": "preset", "toolTip": "Choose how much picture detail may be traded for a smaller file. Use the arrow keys to move between the choices.", "itemList": { "bind": "Optimize.Presets", "text": "Name", "selected": "Optimize.SelectedPreset" } },
+                          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "presetAbout", "text": { "bind": "Optimize.SelectedPreset.Description" } },
+                          { "type": "CheckBox", "name": "accessibility", "text": "Fix what screen readers need", "toolTip": "Add the document language, a window title and tag flags when they are missing, so screen readers read the file correctly.", "isChecked": { "bind": "Optimize.FixAccessibility", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Language to set when the document has none, such as en-AU", "isVisible": { "bind": "Optimize.FixAccessibility" } },
+                          { "type": "TextField", "name": "language", "columns": 12, "isVisible": { "bind": "Optimize.FixAccessibility" }, "text": { "bind": "Optimize.Language", "mode": "twoWay" }, "toolTip": "The language of the text, such as en-AU. It is used only when the document does not say." },
+                          { "type": "CheckBox", "name": "tags", "text": "Add tags worked out from the page layout", "toolTip": "Guess headings, paragraphs and pictures from the page layout when the document has no reading structure. The guess can be wrong, so check it.", "isVisible": { "bind": "Optimize.FixAccessibility" }, "isChecked": { "bind": "Optimize.AddInferredTags", "mode": "twoWay" } },
+                          { "type": "CheckBox", "name": "describe", "text": "Describe pictures that have no description", "toolTip": "Write a short description of each picture as its alternate text, so a screen reader can say what it shows. A small model on this computer makes the description, and nothing is sent anywhere. The first time, it downloads the model from this project's release. The descriptions can be wrong, so check them. Needs the reading structure box.", "isEnabled": { "bind": "Optimize.CanDescribePictures", "mode": "oneTime" }, "isChecked": { "bind": "Optimize.DescribePictures", "mode": "twoWay" } },
+                          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "describeNote", "text": { "bind": "Optimize.PictureDescriptionNote", "mode": "oneTime" } },
+                          { "type": "CheckBox", "name": "cleanUp", "text": "Remove thumbnails and hidden extras", "toolTip": "Remove page thumbnails, private application data, unused resources and empty comment lists. Pages look the same.", "isChecked": { "bind": "Optimize.CleanUp", "mode": "twoWay" } }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Group",
+                    "name": "archiveOptions",
+                    "title": "PDF/A copy",
+                    "isVisible": { "bind": "IsArchiveFormat" },
+                    "children": [
+                      {
+                        "type": "Column",
+                        "children": [
+                          { "type": "ComboBox", "name": "level", "toolTip": "Choose the PDF/A level the copy must meet. Use the arrow keys to move between the choices.", "itemList": { "bind": "Archive.Levels", "text": "Name", "selected": "Archive.SelectedLevel" } },
+                          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "levelAbout", "text": { "bind": "Archive.SelectedLevel.Description" } }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Group",
+                    "name": "flattenOptions",
+                    "title": "Flattened copy",
+                    "isVisible": { "bind": "IsFlattenFormat" },
+                    "children": [
+                      {
+                        "type": "Column",
+                        "children": [
+                          { "type": "ComboBox", "name": "scope", "toolTip": "Choose what becomes part of the page. Use the arrow keys to move between the choices.", "itemList": { "bind": "Flatten.Scopes", "text": "Name", "selected": "Flatten.SelectedScope" } },
+                          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "scopeAbout", "text": { "bind": "Flatten.SelectedScope.Description" } },
+                          { "type": "ComboBox", "name": "look", "toolTip": "Choose whether the copy keeps the screen look or the print look. Use the arrow keys to move between the choices.", "itemList": { "bind": "Flatten.Looks", "text": "Name", "selected": "Flatten.SelectedLook" } },
+                          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "lookAbout", "text": { "bind": "Flatten.SelectedLook.Description" } },
+                          { "type": "CheckBox", "name": "upright", "text": "Turn pages upright", "toolTip": "Save pages that are shown turned the right way up, with the turn built into the page. Links and bookmarks on turned pages may land in a different place.", "isChecked": { "bind": "Flatten.TurnPagesUpright", "mode": "twoWay" } }
+                        ]
+                      }
+                    ]
+                  }
                 ]
               }
             ]
           },
           { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsRunning" }, "value": { "bind": "ProgressPercent", "convert": "HyperPdf.Desktop.Views.PercentValues.Fraction" } },
-          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "error", "kind": "error", "message": { "bind": "Error" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "result", "kind": "success", "message": { "bind": "ResultText" } },
           {

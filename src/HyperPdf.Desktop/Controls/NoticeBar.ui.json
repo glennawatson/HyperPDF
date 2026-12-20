@@ -12,9 +12,19 @@
   },
   "root": {
     "type": "Column",
+    "spacing": 0,
     "children": [
-      { "type": "InfoBar", "name": "bar", "kind": { "bind": "Kind" }, "message": { "bind": "Message" }, "isVisible": { "bind": "Message", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" }, "closed": "Close" },
-      { "type": "Button", "name": "toggle", "text": { "bind": "ToggleText" }, "isVisible": { "bind": "ToggleText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" }, "clicked": "RaiseToggled" },
+      {
+        "type": "InfoBar",
+        "name": "bar",
+        "kind": { "bind": "Kind" },
+        "message": { "bind": "Message" },
+        "isVisible": { "bind": "Message", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" },
+        "closed": "Close",
+        "children": [
+          { "type": "Button", "name": "toggle", "text": { "bind": "ToggleText" }, "isVisible": { "bind": "ToggleText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" }, "clicked": "RaiseToggled" }
+        ]
+      },
       { "type": "Label", "name": "more", "text": { "bind": "Details" }, "isVisible": { "bind": "Details", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } }
     ]
   }

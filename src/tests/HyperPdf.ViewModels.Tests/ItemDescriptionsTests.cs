@@ -51,22 +51,6 @@ public sealed class ItemDescriptionsTests
         await Assert.That(ItemDescriptions.DescribeTab(FileName, false)).IsEqualTo(FileName);
     }
 
-    /// <summary>An item's place is spoken as its number out of the total.</summary>
-    /// <returns>A task.</returns>
-    [Test]
-    public async Task PositionIsNumberOutOfTotal()
-    {
-        var text = ItemDescriptions.DescribePosition("an item", SecondItem, ListLength);
-
-        await Assert.That(text).IsEqualTo("2 of 7");
-    }
-
-    /// <summary>An empty list gives no position.</summary>
-    /// <returns>A task.</returns>
-    [Test]
-    public async Task EmptyListHasNoPosition() =>
-        await Assert.That(ItemDescriptions.DescribePosition("an item", 0, 0)).IsNull();
-
     /// <summary>A plain text item names itself, and an unknown item is numbered.</summary>
     /// <returns>A task.</returns>
     [Test]
@@ -84,22 +68,7 @@ public sealed class ItemDescriptionsTests
     [Test]
     public async Task NothingOpenIsDescribedAsSuch()
     {
-        await Assert.That(ItemDescriptions.DescribeReader(null)).IsEqualTo("No document");
         await Assert.That(ItemDescriptions.DescribeSelection(null)).IsEqualTo(string.Empty);
         await Assert.That(ItemDescriptions.DescribeCertificate(null)).IsEqualTo(string.Empty);
-    }
-
-    /// <summary>A loaded document is described by the page the reader is on.</summary>
-    /// <returns>A task.</returns>
-    [Test]
-    public async Task OpenDocumentIsDescribedByPage()
-    {
-        using var test = new TestServices();
-        using var main = new MainViewModel(test.Services);
-        await TestServices.OpenAndWaitAsync(main, [test.CreateDocument("describe.pdf", ListLength)]);
-
-        var text = ItemDescriptions.DescribeReader(main.SelectedTab);
-
-        await Assert.That(text).IsEqualTo("Page 1 of 7");
     }
 }

@@ -5,7 +5,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using System.Text.Json;
 using HyperPdf.Core.Search;
 using HyperPresentation.Core.Reactive;
 using ReactiveUI.Binding;
@@ -107,17 +106,6 @@ public sealed partial class BatchActionsViewModel : ReactiveObject, IDisposable
         _lifetime.Dispose();
         _closed.Cancel();
         _closed.Dispose();
-    }
-
-    /// <summary>Saves the current recipe into the temporary stream.</summary>
-    /// <param name="stream">The JSON destination.</param>
-    /// <param name="recipe">The chosen operations.</param>
-    /// <param name="token">Cancels the save.</param>
-    /// <returns>Whether writing finished.</returns>
-    private static async Task<bool> WriteRecipeAsync(Stream stream, BatchActionRecipe recipe, CancellationToken token)
-    {
-        await JsonSerializer.SerializeAsync(stream, recipe, BatchActionJsonContext.Default.BatchActionRecipe, token).ConfigureAwait(false);
-        return true;
     }
 
     /// <summary>Chooses the files for the batch.</summary>
@@ -241,7 +229,7 @@ public sealed partial class BatchActionsViewModel : ReactiveObject, IDisposable
     private IObservable<RxVoid> SaveRecipe(string path, BatchActionRecipe recipe) => CopyFile.WriteSignal(
             path,
             $".{Guid.NewGuid():N}.tmp",
-            stream => Signal.FromAsync(token => WriteRecipeAsync(stream, recipe, token), _closedToken),
+            stream => Signal.FromAsync(token => BatchRecipes.WriteRecipeAsync(stream, recipe, token), _closedToken),
             static saved => saved)
         .Select(_ => Show(UiText.Format("Saved the action to {0}.", Path.GetFileName(path))))
         .Catch<RxVoid, IOException>(error => Signal.Return(Show(error.Message)))

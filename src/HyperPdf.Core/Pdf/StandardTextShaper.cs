@@ -5,7 +5,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core;
-using HyperPdf.Core.Text;
 using HyperPdf.Core.Text.Layout;
 using HyperPdfLibrary.Annotations;
 
@@ -27,12 +26,6 @@ internal sealed class StandardTextShaper : ITextShaper
 
     /// <summary>The underline thickness in all three families.</summary>
     private const float UnderlineWidth = 0.05F;
-
-    /// <summary>The index of the Times family.</summary>
-    private const int TimesFamily = 1;
-
-    /// <summary>The index of the Courier family.</summary>
-    private const int CourierFamily = 2;
 
     /// <summary>Initializes a new instance of the <see cref="StandardTextShaper"/> class.</summary>
     /// <param name="font">The font.</param>
@@ -78,37 +71,8 @@ internal sealed class StandardTextShaper : ITextShaper
     /// <returns>The shaper.</returns>
     internal static StandardTextShaper For(TextBoxFontState state, string family, bool bold, bool italic)
     {
-        var font = AppearanceFontMetrics.FromStyle(FamilyIndex(family), bold, italic);
+        var font = AppearanceFontMetrics.FromStyle(StandardFontCoverage.FamilyIndex(family), bold, italic);
         ref var slot = ref state.StandardShapers[(int)font];
         return Volatile.Read(ref slot) ?? Interlocked.CompareExchange(ref slot, new(font), null) ?? Required.Value(Volatile.Read(ref slot));
-    }
-
-    /// <summary>Determines whether the built in fonts have every character of some text, line breaks aside.</summary>
-    /// <param name="text">The text.</param>
-    /// <returns><see langword="true"/> for Windows Latin text.</returns>
-    internal static bool CoversText(string text)
-    {
-        foreach (var c in text)
-        {
-            if (c is not ('\r' or '\n') && !AppearanceFontMetrics.TryEncode(c, out _))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>Gets a standard family's index: 0 for Helvetica, 1 for Times, 2 for Courier.</summary>
-    /// <param name="family">The family.</param>
-    /// <returns>The index.</returns>
-    private static int FamilyIndex(string family)
-    {
-        if (string.Equals(family, StandardFontFamilies.Serif, StringComparison.OrdinalIgnoreCase))
-        {
-            return TimesFamily;
-        }
-
-        return string.Equals(family, StandardFontFamilies.Mono, StringComparison.OrdinalIgnoreCase) ? CourierFamily : 0;
     }
 }

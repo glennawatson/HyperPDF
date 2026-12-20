@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Platform;
-using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.ViewModels.Tests;
 
@@ -29,13 +28,4 @@ internal sealed class PrintingPlatform(IPrintService printer, IRecentDocumentSto
 
     /// <inheritdoc/>
     public IPrintService Printer => printer;
-
-    /// <inheritdoc/>
-    public string? GetLaunchActivationToken() => null;
-
-    /// <inheritdoc/>
-    public IObservable<bool> TryForward(OpenRequest request) => Signal.Return(false);
-
-    /// <inheritdoc/>
-    public IObservable<ISingleInstance?> TryClaimSingleInstance() => Signal.Return<ISingleInstance?>(null);
 }

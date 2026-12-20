@@ -9,7 +9,7 @@
       {
         "type": "Column",
         "children": [
-          { "type": "Label", "name": "note", "text": { "bind": "Note", "mode": "oneTime" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "note", "text": { "bind": "Note", "mode": "oneTime" } },
           { "type": "Label", "text": "Tick the languages your documents are written in." },
           {
             "type": "ScrollView",
@@ -20,13 +20,13 @@
             ]
           },
           { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsDownloading" }, "value": { "bind": "DownloadProgress" } },
-          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
           {
             "type": "DialogButtons",
             "children": [
               { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "accept" },
               { "type": "Button", "name": "removeUnticked", "text": "Remove unticked downloads", "clicked": { "command": "RemoveUntickedCommand" } },
-              { "type": "Button", "name": "stop", "text": "Stop download", "isVisible": { "bind": "IsDownloading" }, "clicked": { "command": "StopDownloadCommand" } }
+              { "type": "Button", "name": "stop", "text": "Stop download", "toolTip": "Stop the language download. Languages that already finished are kept.", "isVisible": { "bind": "IsDownloading" }, "clicked": { "command": "StopDownloadCommand" } }
             ]
           }
         ]

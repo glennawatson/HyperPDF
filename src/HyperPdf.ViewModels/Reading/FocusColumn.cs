@@ -12,7 +12,7 @@ using ReactiveUI.Primitives.Signals;
 namespace HyperPdf.ViewModels.Reading;
 
 /// <summary>
-/// Focus Mode's one column of text: every page's paragraphs in order. Pages are read one after another as the reader nears
+/// Focus Mode's one column of text: every page's paragraphs in order, under the page's label when there is more than one page. Pages are read one after another as the reader nears
 /// them, so a long document is not read through before anything shows. Everything but loading a group is used on the main
 /// thread; a group is taken from a snapshot, so the list may load it from any thread.
 /// </summary>
@@ -180,6 +180,11 @@ public sealed class FocusColumn : IChangingBlockSource, IDisposable
         _retries = 0;
         var first = _blocks.Count;
         _starts[PagesRead] = first;
+        if (_pages.Length > 1 && page.Blocks is [{ } opening, ..])
+        {
+            _blocks.Add(FocusHeadings.PageHeading(page, opening));
+        }
+
         _blocks.AddRange(page.Blocks);
         var text = new TextBlock[_blocks.Count];
         _text.CopyTo(text, 0);

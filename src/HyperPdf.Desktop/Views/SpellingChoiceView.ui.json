@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/glennawatson/HyperPresentation/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.SpellingChoiceView",
+  "viewModel": "HyperPdf.ViewModels.Markup.SpellingChoice",
+  "root": {
+    "type": "Button",
+    "text": { "bind": "Text", "mode": "oneTime" },
+    "clicked": { "command": "Runs", "parameter": { "bind": "Fix" } }
+  }
+}

@@ -14,10 +14,10 @@
         "children": [
           { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
           { "type": "Label", "text": "Archive level" },
-          { "type": "ComboBox", "name": "level", "itemList": { "bind": "Levels", "text": "Name", "selected": "SelectedLevel" } },
-          { "type": "Label", "name": "levelAbout", "text": { "bind": "SelectedLevel.Description" } },
+          { "type": "ComboBox", "name": "level", "toolTip": "Choose the PDF/A level the copy must meet. Use the arrow keys to move between the choices.", "itemList": { "bind": "Levels", "text": "Name", "selected": "SelectedLevel" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "levelAbout", "text": { "bind": "SelectedLevel.Description" } },
           { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsRunning" }, "value": { "bind": "ProgressPercent", "convert": "HyperPdf.Desktop.Views.PercentValues.Fraction" } },
-          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "error", "kind": "error", "message": { "bind": "Error" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "result", "kind": "success", "message": { "bind": "ResultText" } },
           {

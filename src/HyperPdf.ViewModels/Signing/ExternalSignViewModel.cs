@@ -55,7 +55,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
     private readonly IObservable<bool> _canCancel;
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (SigningOutcome Report, string Path)? _resultDescription;
+    private SavedCopyReport<SigningOutcome>? _resultDescription;
 
     /// <summary>The signer's certificates, once chosen.</summary>
     private LoadedSigner? _loaded;
@@ -219,7 +219,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
     {
         if (_pending is { } pending)
         {
-            PendingText = DescribePending(pending);
+            PendingText = ExternalSignatures.DescribePending(pending);
         }
 
         RefreshResultText();
@@ -228,40 +228,6 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
         LocalisationRefresh.RefreshCore(KeyChoices, visited);
         LocalisationRefresh.RefreshCore(ResultChoices, visited);
     }
-
-    /// <summary>Determines whether an exception is a signing failure to tell the user about, rather than a bug.</summary>
-    /// <param name="exception">The exception.</param>
-    /// <returns><see langword="true"/> for a damaged file, a refusal, an answer that does not fit, a file error or an unreachable timestamp server.</returns>
-    private static bool IsSigningFailure(Exception exception) =>
-        exception is InvalidDataException or SigningRefusedException or ArgumentException or NotSupportedException or CryptographicException
-            or IOException or UnauthorizedAccessException or HttpRequestException or InvalidOperationException;
-
-    /// <summary>Writes the bytes the signer must sign.</summary>
-    /// <param name="path">Where to save them.</param>
-    /// <param name="bytes">The bytes.</param>
-    /// <returns>The completion value.</returns>
-    private static RxVoid WriteFile(string path, ReadOnlyMemory<byte> bytes)
-    {
-        File.WriteAllBytes(path, bytes.Span);
-        return RxVoid.Default;
-    }
-
-    /// <summary>Describes a prepared signature in plain words, with the digest a hash-based signer needs.</summary>
-    /// <param name="pending">The prepared signature.</param>
-    /// <returns>The description, one point per line.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static string DescribePending(IPendingSignature pending) => OptimizeReportText.Join(
-        [UiText.Format("Signature field: {0}.", pending.FieldName), UiText.Format(
-                "Signature type: {0}, digest {1}.",
-                SigningPreviewText
-                .FormatName(pending.Format),
-                SigningPreviewText.DigestName(pending.Digest)), UiText
-            .Format(
-                "Bytes to sign: {0} bytes (DER signed attributes). Your signer hashes them and signs the hash.",
-                pending
-                .SignedAttributes.Length.ToString(CultureInfo.CurrentCulture)), UiText.Format(
-            "Document digest, if your signing service wants a hash: {0}",
-            Convert.ToHexString(pending.DocumentDigest.Span))]);
 
     /// <summary>Stops the run in progress.</summary>
     [ReactiveCommand(CanExecute = nameof(_canCancel))]
@@ -350,7 +316,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
     {
         _pending = pending;
         HasPending = true;
-        PendingText = DescribePending(pending);
+        PendingText = ExternalSignatures.DescribePending(pending);
         SetStatusText(LocalizedMessage.Get(UiText, "Prepared. Save the bytes to sign, have your signer sign them, then choose Finish."));
         return RxVoid.Default;
     }
@@ -366,7 +332,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
             return Signal.Return(RxVoid.Default);
         }
 
-        if (!IsSigningFailure(error))
+        if (!ExternalSignatures.IsSigningFailure(error))
         {
             return Signal.Throw<RxVoid>(error);
         }
@@ -399,7 +365,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
     /// <returns>A cold signal that ends once the bytes are saved or could not be.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> WriteToSign(string path, ReadOnlyMemory<byte> bytes) =>
-        Signal.Start(() => WriteFile(path, bytes), TaskPoolSequencer.Default)
+        Signal.Start(() => ExternalSignatures.WriteFile(path, bytes), TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(_ => SavedToSign(path))
             .Catch<RxVoid, Exception>(SaveToSignFailed);
@@ -453,7 +419,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
     /// <returns>A cold signal that ends once the copy is saved, refused or stopped.</returns>
     private IObservable<RxVoid> Complete(IPendingSignature pending, string answerPath, string path)
     {
-        if (SignedCopyFile.IsSameFile(path, _sourcePath))
+        if (FilePaths.AreSame(path, _sourcePath))
         {
             SetError(LocalizedMessage.Get(UiText, "That would replace the file you have open. Choose a different name for the copy."));
             return Signal.Return(RxVoid.Default);
@@ -491,7 +457,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
             return Signal.Return(RxVoid.Default);
         }
 
-        if (!IsSigningFailure(error))
+        if (!ExternalSignatures.IsSigningFailure(error))
         {
             return Signal.Throw<RxVoid>(error);
         }
@@ -543,7 +509,7 @@ public sealed partial class ExternalSignViewModel : ReactiveObject, ICopyWindowR
         SavedPath = path;
         ProgressPercent = FullBar;
         SetStatusText(LocalizedMessage.Get(UiText, "Done. The signed copy is saved."));
-        _resultDescription = (outcome, path);
+        _resultDescription = new(outcome, path);
         RefreshResultText();
         Discard();
         _openCopy?.Invoke(path);

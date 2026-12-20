@@ -28,17 +28,6 @@ internal sealed class AdvancedFind(IDocument document, FindQuery query, bool boo
         Signal.Start(ReadBookmarks, TaskPoolSequencer.Default)
             .SwitchMap(index => LazySequence.Concat(ReadPages(start, index)));
 
-    /// <summary>Queues outline entries in document order.</summary>
-    /// <param name="pending">The entries left to visit.</param>
-    /// <param name="nodes">The sibling entries.</param>
-    private static void PushBookmarks(Stack<OutlineNode> pending, OutlineNode[] nodes)
-    {
-        for (var i = nodes.Length - 1; i >= 0; i--)
-        {
-            pending.Push(nodes[i]);
-        }
-    }
-
     /// <summary>Matches page text and notes, reusing the bookmark index built for the search.</summary>
     /// <param name="start">Where to begin.</param>
     /// <param name="index">Matching bookmarks grouped by destination.</param>
@@ -146,10 +135,10 @@ internal sealed class AdvancedFind(IDocument document, FindQuery query, bool boo
         }
 
         var pending = new Stack<OutlineNode>();
-        PushBookmarks(pending, document.GetOutline());
+        FindBookmarks.PushBookmarks(pending, document.GetOutline());
         while (!cancellationToken.IsCancellationRequested && pending.TryPop(out var node))
         {
-            PushBookmarks(pending, node.Children);
+            FindBookmarks.PushBookmarks(pending, node.Children);
             AddBookmark(index, node);
         }
 

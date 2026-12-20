@@ -62,9 +62,6 @@ public sealed partial class LayerItemViewModel : ReactiveObject, ILocalisationCh
     /// <summary>Gets a visible note on the layer, such as that it is locked; empty for none.</summary>
     public string Note { get; }
 
-    /// <summary>Gets a value indicating whether the note has text.</summary>
-    public bool HasNote => Note.Length > 0;
-
     /// <summary>Gets how a screen reader says the entry.</summary>
     public string SpokenName { get; }
 

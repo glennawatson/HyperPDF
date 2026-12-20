@@ -120,27 +120,22 @@ public sealed class TextFormatCodecTests
         await Assert.That(generic.IsBold).IsTrue();
     }
 
-    /// <summary>Rich text has one paragraph per line with XML escaped, and hex strings are ASCII UTF-16.</summary>
+    /// <summary>Rich text has one paragraph per line with XML escaped.</summary>
     /// <returns>A task.</returns>
     [Test]
-    public async Task WritesRichTextAndHexStrings()
+    public async Task WritesRichText()
     {
         var rich = FreeTextStyle.RichText("a<b\n&c", TextFormat.Default);
-        var hex = TextFormatCodec.HexTextString("Aé");
 
         await Assert.That(rich).Contains("<p>a&lt;b</p><p>&amp;c</p>");
         await Assert.That(rich).EndsWith("</body>");
-        await Assert.That(hex).IsEqualTo("<FEFF004100E9>");
     }
 
-    /// <summary>Standard families map to base font names and the closest standard family is picked by name and class.</summary>
+    /// <summary>The closest standard family is picked by name and class.</summary>
     /// <returns>A task.</returns>
     [Test]
     public async Task PicksStandardFonts()
     {
-        await Assert.That(StandardFontFamilies.BaseFontName("Times", true, true)).IsEqualTo("Times-BoldItalic");
-        await Assert.That(StandardFontFamilies.BaseFontName("Courier", false, true)).IsEqualTo("Courier-Oblique");
-        await Assert.That(StandardFontFamilies.BaseFontName("Anything", false, false)).IsEqualTo("Helvetica");
         await Assert.That(StandardFontFamilies.Closest("DejaVu Sans Mono", false, false)).IsEqualTo(StandardFontFamilies.Mono);
         await Assert.That(StandardFontFamilies.Closest("Noto Serif", false, false)).IsEqualTo(StandardFontFamilies.Serif);
         await Assert.That(StandardFontFamilies.Closest("Fancy", true, false)).IsEqualTo(StandardFontFamilies.Serif);

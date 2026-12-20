@@ -35,8 +35,8 @@ public static class AnnotationColors
     public static uint Ink => 0x23324AU;
 
     /// <summary>Gets the named colours in menu order.</summary>
-    public static (string Name, uint Color)[] All { get; } =
-        [("Yellow", Sand), ("Green", Sage), ("Blue", Slate), ("Red", Clay), ("Purple", Heather), ("Orange", Peach), ("Grey", Stone), ("Dark blue", Ink)];
+    public static NamedAnnotationColor[] All { get; } =
+        [new("Yellow", Sand), new("Green", Sage), new("Blue", Slate), new("Red", Clay), new("Purple", Heather), new("Orange", Peach), new("Grey", Stone), new("Dark blue", Ink)];
 
     /// <summary>Gets the name of a colour, matching a soft colour or its deeper tone, or <see langword="null"/> for any other colour.</summary>
     /// <param name="color">The colour.</param>

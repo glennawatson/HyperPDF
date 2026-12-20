@@ -93,9 +93,9 @@ public sealed class AzureSpeechEngineTests
     [Test]
     public async Task RejectsUnsafeRegions()
     {
-        await Assert.That(AzureSpeechEngine.IsValidRegion("westeurope")).IsTrue();
-        await Assert.That(AzureSpeechEngine.IsValidRegion("evil.com/x")).IsFalse();
-        await Assert.That(AzureSpeechEngine.IsValidRegion(string.Empty)).IsFalse();
+        await Assert.That(AzureSpeechReplies.IsValidRegion("westeurope")).IsTrue();
+        await Assert.That(AzureSpeechReplies.IsValidRegion("evil.com/x")).IsFalse();
+        await Assert.That(AzureSpeechReplies.IsValidRegion(string.Empty)).IsFalse();
         await Assert.That(new AzureSpeechSettings("key", "bad region").ToString()).DoesNotContain("key");
     }
 
@@ -107,7 +107,7 @@ public sealed class AzureSpeechEngineTests
         var bytes = new byte[sizeof(short)];
         System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(bytes, HalfScale);
 
-        await Assert.That(AzureSpeechEngine.ToSamples(bytes)[0]).IsEqualTo(Half);
+        await Assert.That(AzureSpeechReplies.ToSamples(bytes)[0]).IsEqualTo(Half);
     }
 
     /// <summary>A clip longer than one vector, with an odd trailing byte, converts every sample the same as one at a time.</summary>
@@ -121,7 +121,7 @@ public sealed class AzureSpeechEngineTests
             System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(i * sizeof(short)), ClipSample(i));
         }
 
-        var samples = AzureSpeechEngine.ToSamples(bytes);
+        var samples = AzureSpeechReplies.ToSamples(bytes);
         var wrong = 0;
         for (var i = 0; i < ClipSamples; i++)
         {

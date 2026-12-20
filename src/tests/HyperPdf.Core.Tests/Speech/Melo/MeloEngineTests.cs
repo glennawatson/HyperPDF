@@ -15,9 +15,9 @@ public sealed class MeloEngineTests
     public async Task ReusesNormalizationBuffers()
     {
         var buffers = new MeloNormalization();
-        var first = MeloEngine.Normalize("Read $1.50.", false, buffers).ToString();
-        var second = MeloEngine.Normalize("HelloWorld", false, buffers).ToString();
-        var empty = MeloEngine.Normalize(string.Empty, false, buffers).ToString();
+        var first = MeloPieces.Normalize("Read $1.50.", false, buffers).ToString();
+        var second = MeloPieces.Normalize("HelloWorld", false, buffers).ToString();
+        var empty = MeloPieces.Normalize(string.Empty, false, buffers).ToString();
 
         await Assert.That(first).IsEqualTo("read 1 dollar and 50 cents.");
         await Assert.That(second).IsEqualTo("hello world");

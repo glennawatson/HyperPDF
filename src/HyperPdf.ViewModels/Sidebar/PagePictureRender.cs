@@ -5,6 +5,7 @@
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Rendering;
+using HyperPdf.ViewModels.Rendering;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Core.Rendering;
 
@@ -47,7 +48,7 @@ public static class PagePictureRender
             return null;
         }
 
-        tone.Apply(target);
+        PageToneValues.ToSheetTone(tone).Apply(target);
         return new(width, height, pixels);
     }
 }

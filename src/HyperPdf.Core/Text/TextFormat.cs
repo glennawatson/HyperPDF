@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using HyperPdf.Core.Annotations;
 
 namespace HyperPdf.Core.Text;
@@ -51,9 +50,6 @@ public sealed record TextFormat(string FontFamily, float FontSize, uint Color)
     /// <summary>Gets the largest font size, in points.</summary>
     public static float MaxFontSize => MaxSize;
 
-    /// <summary>Gets the most comb cells a text box takes.</summary>
-    public static int MaxCombCells => MaxCells;
-
     /// <summary>Gets the format new text starts with: Helvetica, 12 points, in ink.</summary>
     public static TextFormat Default { get; } = new(StandardFontFamilies.Sans, DefaultSize, AnnotationColors.Ink);
 
@@ -88,17 +84,10 @@ public sealed record TextFormat(string FontFamily, float FontSize, uint Color)
         var spacing = float.IsFinite(CharacterSpacing) ? Math.Clamp(CharacterSpacing, size * TightestSpacing, size * WidestSpacing) : 0;
         var alignment = Alignment is TextBoxAlignment.Left or TextBoxAlignment.Center or TextBoxAlignment.Right ? Alignment : TextBoxAlignment.Left;
         var cells = Math.Clamp(CombCells, 0, MaxCells);
-        return IsSame(family, (size, line, spacing), alignment, cells)
+        return IsSame(family, new(size, line, spacing), alignment, cells)
             ? this
             : this with { FontFamily = family, FontSize = size, LineSpacing = line, CharacterSpacing = spacing, Alignment = alignment, CombCells = cells, Color = Color & 0xFFFFFFU };
     }
-
-    /// <summary>Gets whether two numbers are exactly the same value, as clamping a value in range returns it unchanged.</summary>
-    /// <param name="left">One number.</param>
-    /// <param name="right">The other.</param>
-    /// <returns><see langword="true"/> when the bits match.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool SameBits(float left, float right) => BitConverter.SingleToInt32Bits(left) == BitConverter.SingleToInt32Bits(right);
 
     /// <summary>Gets whether clamped values are this format's own, so the format can be kept as it is.</summary>
     /// <param name="family">The font family.</param>
@@ -106,11 +95,11 @@ public sealed record TextFormat(string FontFamily, float FontSize, uint Color)
     /// <param name="alignment">The alignment.</param>
     /// <param name="cells">The comb's character boxes.</param>
     /// <returns><see langword="true"/> when nothing changed.</returns>
-    private bool IsSame(string family, (float Size, float Line, float Spacing) sizes, TextBoxAlignment alignment, int cells) =>
+    private bool IsSame(string family, TextMeasures sizes, TextBoxAlignment alignment, int cells) =>
         ReferenceEquals(family, FontFamily)
-        && SameBits(sizes.Size, FontSize)
-        && SameBits(sizes.Line, LineSpacing)
-        && SameBits(sizes.Spacing, CharacterSpacing)
+        && TextFormatValues.SameBits(sizes.Size, FontSize)
+        && TextFormatValues.SameBits(sizes.Line, LineSpacing)
+        && TextFormatValues.SameBits(sizes.Spacing, CharacterSpacing)
         && alignment == Alignment
         && cells == CombCells
         && Color <= 0xFFFFFFU;

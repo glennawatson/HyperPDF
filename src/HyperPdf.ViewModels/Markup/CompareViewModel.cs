@@ -94,47 +94,6 @@ public sealed partial class CompareViewModel : ReactiveObject
         }
     }
 
-    /// <summary>Converts an engine comparison report into view-model differences.</summary>
-    /// <param name="report">The engine comparison report.</param>
-    /// <returns>The view-model outcome.</returns>
-    private static CompareOutcome ToOutcome(DocumentComparisonReport report)
-    {
-        var pages = new List<ComparedPage>(report.Pages.Count);
-        foreach (var page in report.Pages)
-        {
-            pages.Add(new(page.Page, page.WordsAdded, page.WordsRemoved)
-            {
-                LookChange = page.LookChange,
-                Kind = page.Kind,
-                OtherPage = page.AfterPage,
-                RotationChanged = page.RotationChanged,
-                ChangedRegions = page.ChangedRegions,
-            });
-        }
-
-        return new(pages, [..report.Metadata]);
-    }
-
-    /// <summary>Builds the summary line for a completed comparison.</summary>
-    /// <param name="found">The completed comparison outcome.</param>
-    /// <returns>The plain-language summary.</returns>
-    private static string BuildResultText(CompareOutcome found)
-    {
-        if (found.Pages.Count == 0 && found.Metadata.Length == 0)
-        {
-            return UiText.Get("The words and the look of the two documents are the same.");
-        }
-
-        if (found.Pages.Count == 0)
-        {
-            return UiText.Format("The pages look and read the same; {0} document properties differ.", found.Metadata.Length);
-        }
-
-        return found.Metadata.Length == 0
-            ? UiText.Format("{0} pages differ in their words or in how they look. Text in pictures is not compared.", found.Pages.Count)
-            : UiText.Format("{0} pages and {1} document properties differ. Text in pictures is not compared.", found.Pages.Count, found.Metadata.Length);
-    }
-
     /// <summary>Asks for a file, compares it with the open document and shows the pages that differ.</summary>
     /// <returns>A signal that ends when the window is closed.</returns>
     [ReactiveCommand]
@@ -185,7 +144,7 @@ public sealed partial class CompareViewModel : ReactiveObject
         using var other = _services.Engine.Open(path, null);
         return DocumentFeature<IDocumentComparer>.Get(current) is { } comparer
             && await comparer.CompareAsync(other, cancellationToken).ConfigureAwait(false) is { } report
-            ? ToOutcome(report)
+            ? CompareResults.ToOutcome(report)
             : new(DocumentComparer.Compare(current, other, cancellationToken), []);
     }
 
@@ -201,12 +160,7 @@ public sealed partial class CompareViewModel : ReactiveObject
 
         Differences = [..found.Pages];
         MetadataDifferences = found.Metadata;
-        Result = BuildResultText(found);
+        Result = CompareResults.BuildResultText(found);
         return ShowInteraction.Handle(this).ToSignal();
     }
-
-    /// <summary>The paired page and metadata results of a comparison.</summary>
-    /// <param name="Pages">The differing pages.</param>
-    /// <param name="Metadata">The differing document information properties.</param>
-    private sealed record CompareOutcome(List<ComparedPage> Pages, DocumentMetadataDifference[] Metadata);
 }

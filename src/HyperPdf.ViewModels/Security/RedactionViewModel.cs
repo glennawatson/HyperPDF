@@ -40,7 +40,7 @@ public sealed partial class RedactionViewModel : ReactiveObject, ICopyWindowRequ
     private readonly MultipleDisposable _subscriptions = [];
 
     /// <summary>The completed report and destination retained for language changes.</summary>
-    private (RedactionReport Report, string Path)? _resultDescription;
+    private SavedCopyReport<RedactionReport>? _resultDescription;
 
     /// <summary>The resource identity of the displayed StatusText.</summary>
     private LocalizedMessage _localizedStatusText = LocalizedMessage.Get(UiText, "Ready. Tick the box to confirm, then Apply and Save As.");
@@ -211,16 +211,6 @@ public sealed partial class RedactionViewModel : ReactiveObject, ICopyWindowRequ
         LocalisationRefresh.RefreshCore(LineArtOptions, visited);
     }
 
-    /// <summary>Determines whether two paths name the same file.</summary>
-    /// <param name="first">The first path.</param>
-    /// <param name="second">The second path.</param>
-    /// <returns><see langword="true"/> when they do.</returns>
-    private static bool IsSameFile(string first, string second)
-    {
-        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), comparison);
-    }
-
     /// <summary>Stops the run in progress.</summary>
     [ReactiveCommand(CanExecute = nameof(_canCancel))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -256,7 +246,7 @@ public sealed partial class RedactionViewModel : ReactiveObject, ICopyWindowRequ
             return Signal.Return(RxVoid.Default);
         }
 
-        if (IsSameFile(path, _sourcePath))
+        if (FilePaths.AreSame(path, _sourcePath))
         {
             SetError(LocalizedMessage.Get(UiText, "That would replace the file you have open. Choose a different name for the redacted copy."));
             return Signal.Return(RxVoid.Default);
@@ -319,7 +309,7 @@ public sealed partial class RedactionViewModel : ReactiveObject, ICopyWindowRequ
         Report = report;
         SavedPath = path;
         SetStatusText(LocalizedMessage.Get(UiText, "Done. The redacted copy is saved."));
-        _resultDescription = (report, path);
+        _resultDescription = new(report, path);
         RefreshResultText();
         return RxVoid.Default;
     }

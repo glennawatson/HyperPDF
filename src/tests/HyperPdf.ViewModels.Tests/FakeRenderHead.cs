@@ -9,15 +9,9 @@ using HyperPresentation.Core.Rendering;
 namespace HyperPdf.ViewModels.Tests;
 
 /// <summary>A render head with no toolkit: tiles are plain memory, and it records what the view models ask of it.</summary>
-[DebuggerDisplay("FakeRenderHead: {InvalidateCount} frames")]
+[DebuggerDisplay("FakeRenderHead: {ReadPaths.Count} pictures read")]
 public sealed class FakeRenderHead : IRenderHead
 {
-    /// <summary>The number of frames requested.</summary>
-    private int _invalidateCount;
-
-    /// <summary>Gets the number of frames requested so far.</summary>
-    public int InvalidateCount => Volatile.Read(ref _invalidateCount);
-
     /// <summary>Gets or sets the picture the head returns for any path.</summary>
     public DecodedImage? Image { get; set; }
 
@@ -28,10 +22,7 @@ public sealed class FakeRenderHead : IRenderHead
     public string NoticesFolder { get; set; } = Path.Combine(Path.GetTempPath(), "hyperpdf-no-notices");
 
     /// <inheritdoc/>
-    public IRenderSurfaceFactory Surfaces { get; } = new Factory();
-
-    /// <inheritdoc/>
-    public void InvalidateDisplay() => Interlocked.Increment(ref _invalidateCount);
+    public IRenderSurfaceFactory Surfaces { get; init; } = new Factory();
 
     /// <inheritdoc/>
     public DecodedImage? LoadImage(string path)

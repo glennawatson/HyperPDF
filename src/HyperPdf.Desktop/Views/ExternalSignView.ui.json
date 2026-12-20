@@ -22,41 +22,52 @@
       {
         "type": "Column",
         "children": [
-          { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
-          { "type": "Label", "text": "1. Load the signer's certificates" },
           {
-            "type": "Row",
+            "type": "ScrollView",
+            "grow": 1,
             "children": [
-              { "type": "Label", "name": "signer", "grow": 1, "text": { "bind": "SignerText" } },
-              { "type": "Button", "name": "browse", "text": "Choose…", "clicked": { "command": "BrowseCommand" } }
+              {
+                "type": "Column",
+                "children": [
+                  { "type": "Label", "name": "fileName", "kind": "heading", "text": { "bind": "FileName", "mode": "oneTime" } },
+                  { "type": "Label", "text": "1. Load the signer's certificates" },
+                  {
+                    "type": "Row",
+                    "children": [
+                      { "type": "Label", "name": "signer", "grow": 1, "text": { "bind": "SignerText" } },
+                      { "type": "Button", "name": "browse", "text": "Choose…", "toolTip": "Choose the files that hold the signer's certificate and the certificates that lead to a trusted root.", "clicked": { "command": "BrowseCommand" } }
+                    ]
+                  },
+                  { "type": "Label", "text": "Kind of key" },
+                  { "type": "ComboBox", "name": "key", "toolTip": "Choose the kind of signature the signer's key makes. It is chosen for you from the certificate.", "itemList": { "bind": "KeyChoices", "text": "Name", "selected": "SelectedKey" } },
+                  { "type": "Label", "text": "Why you are signing (optional)" },
+                  { "type": "TextField", "name": "reason", "columns": 40, "text": { "bind": "Reason", "mode": "twoWay" }, "toolTip": "Optional. Type why you are signing, such as Approved." },
+                  { "type": "Label", "text": "Where you are signing (optional)" },
+                  { "type": "TextField", "name": "location", "columns": 40, "text": { "bind": "Location", "mode": "twoWay" }, "toolTip": "Optional. Type where you are signing." },
+                  { "type": "Label", "text": "2. Prepare the signature and save what the signer needs" },
+                  {
+                    "type": "Row",
+                    "children": [
+                      { "type": "Button", "name": "prepare", "text": "Prepare", "toolTip": "Build the file with room for the signature and work out the bytes your signer must sign.", "clicked": { "command": "PrepareCommand" } },
+                      { "type": "Button", "name": "saveToSign", "text": "Save bytes to sign…", "toolTip": "Save the bytes your signer must sign to a file you can give to the signer.", "isEnabled": { "bind": "HasPending" }, "clicked": { "command": "SaveToSignCommand" } }
+                    ]
+                  },
+                  { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "pending", "text": { "bind": "PendingText" }, "isVisible": { "bind": "HasPending" } },
+                  { "type": "Label", "text": "3. Choose what the signer gave back and finish" },
+                  { "type": "ComboBox", "name": "result", "toolTip": "Choose what your signer gave back: a signature value, or a whole signature container.", "itemList": { "bind": "ResultChoices", "text": "Name", "selected": "SelectedResult" } }
+                ]
+              }
             ]
           },
-          { "type": "Label", "text": "Kind of key" },
-          { "type": "ComboBox", "name": "key", "itemList": { "bind": "KeyChoices", "text": "Name", "selected": "SelectedKey" } },
-          { "type": "Label", "text": "Why you are signing (optional)" },
-          { "type": "TextField", "name": "reason", "columns": 40, "text": { "bind": "Reason", "mode": "twoWay" } },
-          { "type": "Label", "text": "Where you are signing (optional)" },
-          { "type": "TextField", "name": "location", "columns": 40, "text": { "bind": "Location", "mode": "twoWay" } },
-          { "type": "Label", "text": "2. Prepare the signature and save what the signer needs" },
-          {
-            "type": "Row",
-            "children": [
-              { "type": "Button", "name": "prepare", "text": "Prepare", "clicked": { "command": "PrepareCommand" } },
-              { "type": "Button", "name": "saveToSign", "text": "Save bytes to sign…", "isEnabled": { "bind": "HasPending" }, "clicked": { "command": "SaveToSignCommand" } }
-            ]
-          },
-          { "type": "Label", "name": "pending", "text": { "bind": "PendingText" }, "isVisible": { "bind": "HasPending" } },
-          { "type": "Label", "text": "3. Choose what the signer gave back and finish" },
-          { "type": "ComboBox", "name": "result", "itemList": { "bind": "ResultChoices", "text": "Name", "selected": "SelectedResult" } },
           { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsRunning" }, "value": { "bind": "ProgressPercent", "convert": "HyperPdf.Desktop.Views.PercentValues.Fraction" } },
-          { "type": "Label", "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "error", "kind": "error", "message": { "bind": "Error" } },
           { "type": "HyperPdf.Desktop.Controls.NoticeBar", "name": "resultText", "kind": "success", "message": { "bind": "ResultText" } },
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "finish", "text": "Finish and save…", "isDefault": true, "clicked": { "command": "FinishCommand" } },
-              { "type": "Button", "name": "stop", "text": "Stop", "isVisible": { "bind": "IsRunning" }, "clicked": { "command": "CancelCommand" } },
+              { "type": "Button", "name": "finish", "text": "Finish and save…", "toolTip": "Choose the file your signer gave back, then choose where to save the signed copy.", "isDefault": true, "clicked": { "command": "FinishCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop", "toolTip": "Stop the step that is running. No file is saved.", "isVisible": { "bind": "IsRunning" }, "clicked": { "command": "CancelCommand" } },
               { "type": "Button", "name": "close", "text": "Close", "clicked": { "command": "CloseCommand" }, "dialogAction": "cancel" }
             ]
           }

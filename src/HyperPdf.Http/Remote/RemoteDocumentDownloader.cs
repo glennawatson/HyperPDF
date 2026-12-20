@@ -43,12 +43,13 @@ public sealed class RemoteDocumentDownloader : IDisposable
     /// <param name="uri">The document URI.</param>
     /// <returns>
     /// A cold signal giving the path of the downloaded file once; unsubscribing cancels the request or the copy. It fails with
-    /// <see cref="HttpRequestException"/> when the server fails the request and with <see cref="InvalidDataException"/> when the document is too large.
+    /// <see cref="HttpRequestException"/> when the server cannot be reached or fails the request and with <see cref="InvalidDataException"/> when the document is too large.
     /// </returns>
     public IObservable<string> Download(Uri uri)
     {
         ArgumentNullException.ThrowIfNull(uri);
         return _clients.For(uri).Download(RefitClients.RequestPathOf(uri))
+            .WithHttpFailures()
 
             // Copying the body to disk blocks for as long as the file takes, so it gets a thread of its own.
             .SelectMany(response => DedicatedThread.Run("HyperPdf download", token => Save(response, uri, token)));

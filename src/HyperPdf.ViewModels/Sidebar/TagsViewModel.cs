@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using HyperPdf.Core.Documents;
+using HyperPdf.Core.Geometry;
 using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
@@ -32,6 +33,9 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Cancelled when the tab closes, which stops an edit or check in flight; its source is owned by <see cref="_subscriptions"/>.</summary>
     private readonly CancellationToken _lifetime;
+
+    /// <summary>The tags' texts read so far.</summary>
+    private readonly TagTextCache _texts = new();
 
     /// <summary>Owns the selection subscriptions.</summary>
     private readonly MultipleDisposable _subscriptions = [];
@@ -96,15 +100,26 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
 
         // An undo or redo of any document edit may have changed the tags.
         _subscriptions.Add(owner.Pages.WhenChanged(static pages => pages.StructureVersion).Skip(1).SubscribeSafe(_ => Refresh(), ErrorTrace.Write));
+        _subscriptions.Add(TagTextReading.Follow(owner, () => Items, _texts, ShowTexts));
     }
 
     /// <summary>Gets the tags in reading order.</summary>
     [Reactive]
     public partial TagItemViewModel[] Items { get; private set; } = [];
 
+    /// <summary>Gets the tags inside no other tag, each with the tags inside it.</summary>
+    [Reactive(nameof(HasTags))]
+    public partial TagItemViewModel[] Roots { get; private set; } = [];
+
+    /// <summary>Gets a value indicating whether the document has any tags.</summary>
+    public bool HasTags => Roots.Length > 0;
+
     /// <summary>Gets what the latest check found.</summary>
-    [Reactive]
+    [Reactive(nameof(HasProblems))]
     public partial TagProblemItem[] Problems { get; private set; } = [];
+
+    /// <summary>Gets a value indicating whether the latest check found anything.</summary>
+    public bool HasProblems => Problems.Length > 0;
 
     /// <summary>Gets or sets the chosen tag.</summary>
     [Reactive]
@@ -260,8 +275,16 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     /// <summary>Gets the question that shows the window where the chosen tag is changed. It is answered when the window is put away.</summary>
     public Interaction<TagsViewModel, RxVoid> EditInteraction { get; } = new();
 
+    /// <summary>Gets whether the numbered overlay is on.</summary>
+    [Reactive]
+    public partial bool ShowReadingOrder { get; private set; }
+
+    /// <summary>Gets the page and tagged regions to draw.</summary>
+    [Reactive]
+    public partial TagReadingOrderPage? ReadingOrderPage { get; private set; }
+
     /// <summary>Gets the choice that means a header scope or list numbering is not given.</summary>
-    private static string NotSet => UiText.Get("Not set");
+    internal static string NotSet => UiText.Get("Not set");
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -281,7 +304,7 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
         try
         {
             FillRoleMap(editor);
-            Items = TagItemViewModel.Create([..tags]);
+            ShowItems(tags);
             IsTagged = tags.Count > 0;
             SelectedItem = selectId > 0 ? FindItem(selectId) : null;
         }
@@ -291,6 +314,31 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
         }
 
         ShowSelected();
+    }
+
+    /// <summary>Selects the editable tag under a pointer within the numbered overlay.</summary>
+    /// <param name="page">The page clicked.</param>
+    /// <param name="point">The point in page space.</param>
+    /// <returns>Whether a region was selected.</returns>
+    public bool SelectReadingRegion(int page, PagePoint point)
+    {
+        if (!ShowReadingOrder || ReadingOrderPage is not { } reading || page != reading.PageIndex)
+        {
+            return false;
+        }
+
+        foreach (var region in reading.Regions)
+        {
+            if (!region.Bounds.Contains(point) || FindItem(region.TagId) is not { } item)
+            {
+                continue;
+            }
+
+            SelectedItem = item;
+            return true;
+        }
+
+        return false;
     }
 
     /// <inheritdoc/>
@@ -303,35 +351,6 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
         this.RaisePropertyChanged(nameof(PlacementChoices));
         LocalisationRefresh.RefreshCore(Problems, visited);
         LocalisationRefresh.RefreshCore(_owner, visited);
-    }
-
-    /// <summary>Gets the choice that shows a list's numbering.</summary>
-    /// <param name="list">The list.</param>
-    /// <returns>The numbering name, or the not-set choice when it has none.</returns>
-    private static string NumberingName(DocumentTag list) => list.ListNumbering.Length == 0 ? NotSet : list.ListNumbering;
-
-    /// <summary>Gets the choice that shows a tag's placement.</summary>
-    /// <param name="tag">The tag.</param>
-    /// <returns>The placement name, or the not-set choice when it has none.</returns>
-    private static string PlacementName(DocumentTag tag) => tag.Placement.Length == 0 ? NotSet : tag.Placement;
-
-    /// <summary>Gets a text, treating a missing one as empty.</summary>
-    /// <param name="value">The text, or <see langword="null"/>.</param>
-    /// <returns>The text, or an empty string.</returns>
-    private static string Text(string? value) => value ?? string.Empty;
-
-    /// <summary>Adds a change when the form text differs from the tag's.</summary>
-    /// <param name="changes">The changes so far.</param>
-    /// <param name="field">The text.</param>
-    /// <param name="current">The tag's text.</param>
-    /// <param name="typed">The form's text.</param>
-    private static void Add(List<TagTextChange> changes, DocumentTagField field, string? current, string typed)
-    {
-        var trimmed = typed.Trim();
-        if (!string.Equals(Text(current), trimmed, StringComparison.Ordinal))
-        {
-            changes.Add(new(field, trimmed));
-        }
     }
 
     /// <summary>Shows the window where the chosen tag is changed, and ends when it is put away.</summary>
@@ -720,10 +739,10 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     private TagTextChange[] TextChanges(DocumentTag tag)
     {
         var changes = new List<TagTextChange>(EditableTexts);
-        Add(changes, DocumentTagField.AlternateText, tag.AlternateText, AlternateText);
-        Add(changes, DocumentTagField.ActualText, tag.ActualText, ActualText);
-        Add(changes, DocumentTagField.Language, tag.Language, Language);
-        Add(changes, DocumentTagField.Title, tag.Title, Title);
+        TagChoices.Add(changes, DocumentTagField.AlternateText, tag.AlternateText, AlternateText);
+        TagChoices.Add(changes, DocumentTagField.ActualText, tag.ActualText, ActualText);
+        TagChoices.Add(changes, DocumentTagField.Language, tag.Language, Language);
+        TagChoices.Add(changes, DocumentTagField.Title, tag.Title, Title);
         return [.. changes];
     }
 
@@ -784,10 +803,10 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     private void ShowSelected()
     {
         var tag = SelectedItem?.Tag;
-        AlternateText = Text(tag?.AlternateText);
-        ActualText = Text(tag?.ActualText);
-        Language = Text(tag?.Language);
-        Title = Text(tag?.Title);
+        AlternateText = TagChoices.Text(tag?.AlternateText);
+        ActualText = TagChoices.Text(tag?.ActualText);
+        Language = TagChoices.Text(tag?.Language);
+        Title = TagChoices.Text(tag?.Title);
         TypeChoices = ChoicesFor(tag);
         SelectedType = tag?.Type;
         ShowTableAndList(tag);
@@ -805,9 +824,9 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
         RowSpanText = (tag?.RowSpan ?? 1).ToString(CultureInfo.InvariantCulture);
         ColumnSpanText = (tag?.ColumnSpan ?? 1).ToString(CultureInfo.InvariantCulture);
         IsList = tag is { IsList: true };
-        SelectedListNumbering = tag is { IsList: true } list ? NumberingName(list) : null;
+        SelectedListNumbering = tag is { IsList: true } list ? TagChoices.NumberingName(list) : null;
         CanChangePlacement = tag is { CanEdit: true };
-        SelectedPlacement = tag is { CanEdit: true } editable ? PlacementName(editable) : null;
+        SelectedPlacement = tag is { CanEdit: true } editable ? TagChoices.PlacementName(editable) : null;
     }
 
     /// <summary>Lists the tags the chosen tag may move into: all but itself and the tags inside it.</summary>
@@ -856,6 +875,30 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     /// <returns>The types; empty when the tag cannot be changed.</returns>
     private string[] ChoicesFor(DocumentTag? tag) =>
         tag is { Id: > 0 } && DocumentFeature<ITagEditor>.Get(_owner.TryGetDocument()) is { } editor ? editor.GetTypeChoices(tag.Id) : [];
+
+    /// <summary>Makes the rows of some tags.</summary>
+    /// <param name="tags">The tags in reading order.</param>
+    private void ShowItems(IReadOnlyList<DocumentTag> tags)
+    {
+        Items = TagRows.Create(tags, _texts.Texts, Items);
+        Roots = TagRows.TopOf(Items);
+    }
+
+    /// <summary>Makes the rows again with the texts read since, leaving the chosen tag and its form alone.</summary>
+    private void ShowTexts()
+    {
+        var chosen = SelectedItem?.Id ?? 0;
+        _refreshing = true;
+        try
+        {
+            ShowItems(Array.ConvertAll(Items, static item => item.Tag));
+            SelectedItem = chosen > 0 ? FindItem(chosen) : null;
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+    }
 
     /// <summary>Fills the form for a tag the person chose, and shows the page it is on.</summary>
     private void ChooseSelected()
@@ -976,17 +1019,41 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
         return false;
     }
 
-    /// <summary>Retains the target tag metadata while resolving its row in the current language.</summary>
-    /// <param name="Tag">The target tag snapshot.</param>
-    private readonly record struct TagRowMessage(DocumentTag Tag)
+    /// <summary>Shows or hides the numbered reading order overlay.</summary>
+    [ReactiveCommand]
+    private void ToggleReadingOrder()
     {
-        /// <inheritdoc/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override string ToString() => TagText.Row(Tag).Trim();
+        ShowReadingOrder = !ShowReadingOrder;
+        if (!ShowReadingOrder)
+        {
+            return;
+        }
+
+        _owner.IsTagsMode = true;
+        _owner.SidebarVisible = true;
     }
 
-    /// <summary>A text in the form that differs from the tag's.</summary>
-    /// <param name="Field">The text.</param>
-    /// <param name="Text">The new text; empty clears it.</param>
-    private readonly record struct TagTextChange(DocumentTagField Field, string Text);
+    /// <summary>Follows page navigation and tag edits while the overlay is active.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void FollowReadingOrder() => _subscriptions.Add(Signal.Merge(
+            _owner.WhenChanged(static tab => tab.CurrentPageIndex).Select(static _ => false),
+            this.WhenChanged(static tags => tags.EditVersion).Select(static _ => false),
+            this.WhenChanged(static tags => tags.ShowReadingOrder))
+        .SwitchMap(announce => announce ? ReadOrder().Do(AnnounceReadingOrder) : ReadOrder())
+        .SubscribeSafe(order => ReadingOrderPage = order, ErrorTrace.Write));
+
+    /// <summary>Reads the current page's ordered regions on the pool.</summary>
+    /// <returns>A signal giving the reading order, or null while it is hidden.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<TagReadingOrderPage?> ReadOrder() =>
+        !ShowReadingOrder || DocumentFeature<ITagEditor>.Get(_owner.TryGetDocument()) is not { } editor
+            ? TagReadingOrders.None
+            : TagReadingOrders.Read(editor, _owner.CurrentPageIndex);
+
+    /// <summary>Shows the overlay instructions once when it is turned on.</summary>
+    /// <param name="order">The current page's tagged regions, if any.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void AnnounceReadingOrder(TagReadingOrderPage? order) => _owner.SetNotice(order is null
+        ? LocalizedMessage.Get(UiText, "There are no editable tagged regions on this page.")
+        : LocalizedMessage.Get(UiText, "Select a numbered region. Use the Tags panel to change its order or type."));
 }

@@ -2,16 +2,14 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Collections;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.ViewModels.Markup;
+using HyperPdf.ViewModels.Output;
 using HyperPdf.ViewModels.Rendering;
-using HyperPdfLibrary;
+using HyperPdf.ViewModels.Sidebar;
 using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
@@ -102,10 +100,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
         _canUndo = this.WhenChanged(static vm => vm.CanUndo);
         _canRedo = this.WhenChanged(static vm => vm.CanRedo);
 
-        // The sidebar's two-way selection binding either replaces the collection or edits it in place; both select the
-        // pages it holds. The first value is the collection the view model starts with, which holds nothing yet.
-        _subscriptions.Add(
-            this.WhenChanged(static vm => vm.SelectedThumbnails).SwitchMap(static thumbnails => thumbnails.CollectionChanges).Skip(1).SubscribeSafe(SelectThumbnailPages, ErrorTrace.Write));
+        _subscriptions.Add(TabTasks.Follow(owner, TabTask.Organise, this.WhenChanged(static vm => vm.IsOrganising)));
         RefreshState();
     }
 
@@ -124,12 +119,15 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     public Interaction<RxVoid, string?> SplitFolderInteraction { get; } = new();
 
     /// <summary>Gets the selected zero-based page indexes in document order.</summary>
-    [Reactive]
+    [Reactive(nameof(TickedPages))]
     public partial int[] SelectedPages { get; private set; } = Array.Empty<int>();
 
-    /// <summary>Gets the selected thumbnail objects for the sidebar's two-way selection binding.</summary>
-    [Reactive]
-    public partial IList SelectedThumbnails { get; set; } = new ObservableCollection<object>();
+    /// <summary>Gets or sets the pages ticked in the page list, which are the selected pages.</summary>
+    public IReadOnlyList<int> TickedPages
+    {
+        get => SelectedPages;
+        set => SelectPages(value);
+    }
 
     /// <summary>Gets a value indicating whether a page-management operation can run.</summary>
     [Reactive]
@@ -201,6 +199,9 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     /// <summary>Gets the interaction asking where to save the selected pages.</summary>
     public Interaction<string, string?> ExtractInteraction { get; } = new();
 
+    /// <summary>Gets the question that asks for a page count or file size.</summary>
+    public Interaction<TextPrompt, string?> SplitRuleInteraction { get; } = new();
+
     /// <summary>Starts or stops organising the pages. Starting with no page chosen chooses the page being read, so the tools have something to change.</summary>
     public void ToggleOrganising()
     {
@@ -228,20 +229,9 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
 
         var selected = new int[indexes.Count];
         indexes.CopyTo(selected);
-        var thumbnails = new object[selected.Length];
-        for (var index = 0; index < selected.Length; index++)
-        {
-            thumbnails[index] = _owner.Thumbnails[selected[index]];
-        }
-
-        if (!SameIndexes(SelectedPages, selected))
+        if (!PageEdits.SameIndexes(SelectedPages, selected))
         {
             SelectedPages = selected;
-        }
-
-        if (!SameThumbnails(SelectedThumbnails, thumbnails))
-        {
-            SelectedThumbnails = new ObservableCollection<object>(thumbnails);
         }
 
         RefreshState();
@@ -279,141 +269,16 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void NotifyStructureChanged() => StructureVersion++;
 
+    /// <summary>Stops organising the pages.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void EndOrganising() => IsOrganising = false;
+
     /// <inheritdoc/>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
         RefreshLabelsAndStatus(GetManager(), SelectedPages.Length);
         LocalisationRefresh.RefreshCore(_owner, visited);
-    }
-
-    /// <summary>Determines whether two paths name the same file.</summary>
-    /// <param name="first">The first path.</param>
-    /// <param name="second">The second path.</param>
-    /// <returns>True when both paths identify the same file.</returns>
-    private static bool SamePath(string first, string second)
-    {
-        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), comparison);
-    }
-
-    /// <summary>Compares two page-index selections without an iterator allocation.</summary>
-    /// <param name="current">The current selection.</param>
-    /// <param name="next">The proposed selection.</param>
-    /// <returns>True when each index matches.</returns>
-    private static bool SameIndexes(ReadOnlySpan<int> current, int[] next)
-    {
-        if (current.Length != next.Length)
-        {
-            return false;
-        }
-
-        for (var index = 0; index < next.Length; index++)
-        {
-            if (current[index] != next[index])
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>Compares thumbnail references without an iterator allocation.</summary>
-    /// <param name="current">The current thumbnail list.</param>
-    /// <param name="next">The proposed thumbnails.</param>
-    /// <returns>True when each object reference matches.</returns>
-    private static bool SameThumbnails(IList current, object[] next)
-    {
-        if (current.Count != next.Length)
-        {
-            return false;
-        }
-
-        for (var index = 0; index < next.Length; index++)
-        {
-            if (!ReferenceEquals(current[index], next[index]))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>Says what a page edit or copy could not keep: separation pages and trap networks.</summary>
-    /// <param name="report">The report.</param>
-    /// <returns>The notice, or <see langword="null"/> when everything was kept.</returns>
-    private static string? CopyNotice(PageEditReport report)
-    {
-        var separations = SeparationText.ChangeNotice(CollectionsMarshal.AsSpan(report.SeparationChanges));
-        if (report.TrapNetworkWarnings.Count == 0)
-        {
-            return separations;
-        }
-
-        var traps = SaveText.TrapNetworkNotice(CollectionsMarshal.AsSpan(report.TrapNetworkWarnings));
-        return separations is null ? traps : $"{separations} {traps}";
-    }
-
-    /// <summary>Copies page indexes from memory without an iterator allocation.</summary>
-    /// <param name="pages">The page indexes.</param>
-    /// <returns>A copy of the page indexes.</returns>
-    private static int[] CopyPages(ReadOnlyMemory<int> pages)
-    {
-        var copy = new int[pages.Length];
-        pages.Span.CopyTo(copy);
-        return copy;
-    }
-
-    /// <summary>Gets a history command label.</summary>
-    /// <param name="label">The edit label.</param>
-    /// <param name="command">The command name, used alone when there is no edit.</param>
-    /// <param name="withLabel">The command name with the edit's place in it, so each language orders the words itself.</param>
-    /// <returns>The command label.</returns>
-    private static string GetHistoryText(string? label, string command, string withLabel) =>
-        label is null ? command : UiText.Format(withLabel, UiText.Get(label));
-
-    /// <summary>Checks whether an operation failure can be shown as a user notice.</summary>
-    /// <param name="exception">The operation failure.</param>
-    /// <returns>True for expected file, parser or stale-document failures.</returns>
-    private static bool IsExpectedFailure(Exception exception) => exception is
-        PdfException or InvalidDataException or IOException or UnauthorizedAccessException or
-        NotSupportedException or InvalidOperationException or ArgumentOutOfRangeException;
-
-    /// <summary>Reads each picture file in order, skipping the ones that cannot be read.</summary>
-    /// <param name="head">The render head that decodes pictures.</param>
-    /// <param name="paths">The picture file paths.</param>
-    /// <param name="cancellationToken">Stops reading between files.</param>
-    /// <returns>The pictures that were read.</returns>
-    private static PageImageSource[] ReadImages(IRenderHead head, string[] paths, CancellationToken cancellationToken)
-    {
-        var images = new List<PageImageSource>(paths.Length);
-        foreach (var path in paths)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (head.LoadImage(path) is { } decoded)
-            {
-                images.Add(new(decoded.Pixels, decoded.Width, decoded.Height));
-            }
-        }
-
-        return [.. images];
-    }
-
-    /// <summary>Creates an array containing a contiguous range of page indexes.</summary>
-    /// <param name="start">The first page index.</param>
-    /// <param name="count">The number of indexes.</param>
-    /// <returns>The page indexes.</returns>
-    private static int[] CopyRange(int start, int count)
-    {
-        var pages = new int[count];
-        for (var index = 0; index < count; index++)
-        {
-            pages[index] = start + index;
-        }
-
-        return pages;
     }
 
     /// <summary>Tells a binding waiting on a part that it has just been made.</summary>
@@ -425,22 +290,6 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     {
         this.RaisePropertyChanged(madeName);
         return part;
-    }
-
-    /// <summary>Selects the pages of the thumbnails the thumbnail control selected, in document order.</summary>
-    /// <param name="thumbnails">The selected thumbnail items.</param>
-    private void SelectThumbnailPages(IList thumbnails)
-    {
-        var indexes = new List<int>(thumbnails.Count);
-        foreach (var thumbnail in thumbnails)
-        {
-            if (thumbnail is ThumbnailItemViewModel item)
-            {
-                indexes.Add(item.PageIndex);
-            }
-        }
-
-        SelectPages(indexes);
     }
 
     /// <summary>Copies the selected indexes into an operation request.</summary>
@@ -668,7 +517,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
         Run(
             manager =>
             {
-                var oldSelection = CopyPages(request.Pages);
+                var oldSelection = PageEdits.CopyPages(request.Pages);
                 var report = new PageEditReport();
                 return OnPool(edit(manager, request, report))
                     .Select(_ => Edited(report, request, oldSelection));
@@ -720,7 +569,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     private PageManagementOperationResult Inserted(PageEditReport report, int index, int previousCount)
     {
         ShowSeparationNotice(report);
-        return new(true, () => CopyRange(index, Math.Max(0, _owner.PageCount - previousCount)));
+        return new(true, () => PageSplitWriting.CopyRange(index, Math.Max(0, _owner.PageCount - previousCount)));
     }
 
     /// <summary>Reads picture files on the pool and inserts each as a page.</summary>
@@ -730,7 +579,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     private IObservable<PageManagementOperationResult> InsertPictures(IPageManager manager, string[] paths)
     {
         var head = _owner.Services.Head;
-        return Signal.Start(() => ReadImages(head, paths, _lifetime), TaskPoolSequencer.Default)
+        return Signal.Start(() => PageEdits.ReadImages(head, paths, _lifetime), TaskPoolSequencer.Default)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SwitchMap(images => images.Length == 0 ? NoPictures() : InsertReadPictures(manager, images, paths.Length));
     }
@@ -767,7 +616,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
             _owner.SetNotice(LocalizedMessage.Get(UiText, "Some of the chosen files could not be read as pictures and were skipped."));
         }
 
-        return new(true, () => CopyRange(index, inserted));
+        return new(true, () => PageSplitWriting.CopyRange(index, inserted));
     }
 
     /// <summary>Lists every other page of the document.</summary>
@@ -853,7 +702,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
             return Signal.Return(default(PageManagementOperationResult));
         }
 
-        if (SamePath(destination, _owner.FilePath))
+        if (FilePaths.AreSame(destination, _owner.FilePath))
         {
             _owner.SetNotice(LocalizedMessage.Get(UiText, "Choose a different file so the open document is not replaced."));
             return Signal.Return(default(PageManagementOperationResult));
@@ -872,7 +721,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     private PageManagementOperationResult Extracted(PageEditReport report)
     {
         _owner.SetNotice(
-            CopyNotice(report) is { } separations
+            PageEdits.CopyNotice(report) is { } separations
                 ? LocalizedMessage.Format(UiText, "Extracted {0} pages. {1}", SelectedPages.Length, separations)
                 : LocalizedMessage.Format(UiText, "Extracted {0} pages.", SelectedPages.Length));
         return default;
@@ -939,7 +788,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
             return Signal.Return(RxVoid.Default);
         }
 
-        if (!IsExpectedFailure(error))
+        if (!PageEdits.IsExpectedFailure(error))
         {
             return Signal.Throw<RxVoid>(error);
         }
@@ -959,7 +808,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     /// <param name="report">The edit's report.</param>
     private void ShowSeparationNotice(PageEditReport report)
     {
-        if (CopyNotice(report) is { } notice)
+        if (PageEdits.CopyNotice(report) is { } notice)
         {
             _owner.SetNotice(LocalizedMessage.Literal(notice));
         }
@@ -1015,8 +864,8 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     /// <param name="selected">The selected page count.</param>
     private void RefreshLabelsAndStatus(IPageManager? manager, int selected)
     {
-        UndoText = GetHistoryText(manager?.UndoLabel, UiText.Get("Undo"), "Undo {0}");
-        RedoText = GetHistoryText(manager?.RedoLabel, UiText.Get("Redo"), "Redo {0}");
+        UndoText = PageEdits.GetHistoryText(manager?.UndoLabel, UiText.Get("Undo"), "Undo {0}");
+        RedoText = PageEdits.GetHistoryText(manager?.RedoLabel, UiText.Get("Redo"), "Redo {0}");
         Status = GetStatus(manager, selected);
     }
 
@@ -1053,7 +902,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     {
         PageEditKind.Rotate or PageEditKind.Reverse => pages,
         PageEditKind.InsertBlank => [value],
-        PageEditKind.Duplicate or PageEditKind.Move => CopyRange(value, pages.Length),
+        PageEditKind.Duplicate or PageEditKind.Move => PageSplitWriting.CopyRange(value, pages.Length),
         PageEditKind.Delete => [Math.Min(pages[0], Math.Max(0, _owner.PageCount - 1))],
         _ => null,
     };
@@ -1061,4 +910,197 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
     /// <summary>Gets a manager exposed by the current open document.</summary>
     /// <returns>The page manager, or null when page management is unavailable.</returns>
     private IPageManager? GetManager() => DocumentFeature<IPageManagementSource>.Get(_owner.TryGetDocument()) is { } source ? source.PageManager : null;
+
+    /// <summary>Asks for a PDF and shuffles its pages in among the document's: the document's first page, the file's first, and on.</summary>
+    /// <returns>A signal that ends once the pages are in, the choice was given up or the edit failed.</returns>
+    [ReactiveCommand(CanExecute = nameof(_canEdit))]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> Interleave() => Run(
+        manager => InsertInteraction.Handle(RxVoid.Default).ToSignal()
+            .SwitchMap(paths => paths.Length > 0 ? InterleaveWith(manager, paths[0]) : Signal.Return(default(PageManagementOperationResult))),
+        UiText.Get("Could not shuffle the pages in."),
+        true);
+
+    /// <summary>Asks for a folder and saves the document there in parts, each starting at a top bookmark's page.</summary>
+    /// <returns>A signal that ends once the files are written, the choice was given up or the edit failed.</returns>
+    [ReactiveCommand(CanExecute = nameof(_canEdit))]
+    private IObservable<RxVoid> SplitAtBookmarks()
+    {
+        if (!_owner.HasOutline)
+        {
+            _owner.SetNotice(LocalizedMessage.Get(UiText, "This document has no bookmarks to split it at."));
+            return Signal.Return(RxVoid.Default);
+        }
+
+        return Run(
+            manager => SplitFolderInteraction.Handle(RxVoid.Default).ToSignal().SwitchMap(folder => SplitIntoParts(manager, folder)),
+            UiText.Get("Could not save the parts as separate files."),
+            false);
+    }
+
+    /// <summary>Shuffles a file's pages in and selects them.</summary>
+    /// <param name="manager">The page manager.</param>
+    /// <param name="path">The file.</param>
+    /// <returns>A cold signal giving the result of the operation.</returns>
+    private IObservable<PageManagementOperationResult> InterleaveWith(IPageManager manager, string path)
+    {
+        var own = _owner.PageCount;
+        var report = new PageEditReport();
+        return OnPool(manager.Interleave(path, report)).Select(_ => Interleaved(report, own));
+    }
+
+    /// <summary>Says what the copy could not keep and selects the pages shuffled in.</summary>
+    /// <param name="report">What the copy could not keep.</param>
+    /// <param name="own">The document's pages before.</param>
+    /// <returns>The result of the operation.</returns>
+    private PageManagementOperationResult Interleaved(PageEditReport report, int own)
+    {
+        ShowSeparationNotice(report);
+        return new(true, () => PageEdits.ShuffledIn(own, Math.Max(0, _owner.PageCount - own)));
+    }
+
+    /// <summary>Saves each part of the document as a PDF of its own in a folder, named after the document and the part's number.</summary>
+    /// <param name="manager">The page manager.</param>
+    /// <param name="folder">The folder, or empty when the choice was given up.</param>
+    /// <returns>A cold signal giving an operation that changed nothing in the open document.</returns>
+    private IObservable<PageManagementOperationResult> SplitIntoParts(IPageManager manager, string? folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder))
+        {
+            return Signal.Return(default(PageManagementOperationResult));
+        }
+
+        var starts = PageSplitWriting.PartStarts(_owner.Outline, _owner.PageCount);
+        return LazySequence.Concat(PartFiles(manager, folder, starts))
+            .Count()
+            .Select(written => PartsDone(written, folder));
+    }
+
+    /// <summary>Makes the writing of one file for each part, started one after another.</summary>
+    /// <param name="manager">The page manager.</param>
+    /// <param name="folder">The folder.</param>
+    /// <param name="starts">The first page of each part.</param>
+    /// <returns>The writes, in part order.</returns>
+    private IEnumerable<IObservable<bool>> PartFiles(IPageManager manager, string folder, List<int> starts)
+    {
+        var name = Path.GetFileNameWithoutExtension(_owner.FileName);
+        for (var part = 0; part < starts.Count; part++)
+        {
+            var end = part + 1 < starts.Count ? starts[part + 1] : _owner.PageCount;
+            var pages = PageSplitWriting.CopyRange(starts[part], end - starts[part]);
+            var destination = Path.Combine(folder, string.Create(CultureInfo.InvariantCulture, $"{name}-part-{part + 1}.pdf"));
+            yield return CopyFile.WriteSignal(destination, TemporarySuffix, stream => manager.Extract(pages, stream).Select(static _ => true), static written => written).TakeUntil(_lifetime);
+        }
+    }
+
+    /// <summary>Says how many parts were written and where.</summary>
+    /// <param name="written">How many files were written.</param>
+    /// <param name="folder">The folder.</param>
+    /// <returns>An operation that changed nothing in the open document.</returns>
+    private PageManagementOperationResult PartsDone(int written, string folder)
+    {
+        _owner.SetNotice(LocalizedMessage.Format(UiText, "Saved the document as {0} parts in {1}, each starting at a bookmark.", written, folder));
+        return default;
+    }
+
+    /// <summary>Asks how many pages should go into each part.</summary>
+    /// <returns>A signal that completes when the choice or export ends.</returns>
+    [ReactiveCommand(CanExecute = nameof(_canEdit))]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> SplitByPageCount() => SplitByRule(
+        new(UiText.Get("Split by Page Count"), UiText.Get("Pages per file"), "10", UiText.Get("Choose Folder"), false),
+        false);
+
+    /// <summary>Asks for the maximum actual size of each PDF part.</summary>
+    /// <returns>A signal that completes when the choice or export ends.</returns>
+    [ReactiveCommand(CanExecute = nameof(_canEdit))]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> SplitByFileSize() => SplitByRule(
+        new(UiText.Get("Split by File Size"), UiText.Get("Maximum size per file in MiB"), "10", UiText.Get("Choose Folder"), false),
+        true);
+
+    /// <summary>Asks for the rule and destination, then saves the parts.</summary>
+    /// <param name="prompt">The question shown before choosing a folder.</param>
+    /// <param name="bySize">Whether the value is a size in mebibytes.</param>
+    /// <returns>A signal that completes when the choice or export ends.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> SplitByRule(TextPrompt prompt, bool bySize) => Run(
+        manager => SplitRuleInteraction.Handle(prompt).ToSignal().SwitchMap(text => ChooseSplitFolder(manager, text, bySize)),
+        UiText.Get("Could not save the PDF parts. Check the destination for parts already saved."),
+        false);
+
+    /// <summary>Validates the requested limit and asks for the output folder.</summary>
+    /// <param name="manager">The page exporter.</param>
+    /// <param name="text">The entered limit.</param>
+    /// <param name="bySize">Whether the limit is a size in mebibytes.</param>
+    /// <returns>The outcome of the export.</returns>
+    private IObservable<PageManagementOperationResult> ChooseSplitFolder(IPageManager manager, string? text, bool bySize)
+    {
+        if (text is null)
+        {
+            return Signal.Return(default(PageManagementOperationResult));
+        }
+
+        if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var limit) || limit < 1)
+        {
+            _owner.SetNotice(LocalizedMessage.Get(UiText, "Enter a whole number greater than zero."));
+            return Signal.Return(default(PageManagementOperationResult));
+        }
+
+        var name = Path.GetFileNameWithoutExtension(_owner.FileName);
+        var total = _owner.PageCount;
+        Task ReportProgressAsync(int page, CancellationToken token) =>
+            Signal.Return(page).ObserveOn(RxSchedulers.MainThreadScheduler).Do(value => ReportSplitProgress(value, total)).ToTask(token);
+
+        return SplitFolderInteraction.Handle(RxVoid.Default).ToSignal()
+            .SwitchMap(folder => string.IsNullOrWhiteSpace(folder)
+                ? Signal.Return(default(PageManagementOperationResult))
+                : Signal.FromAsync(token => PageSplitWriting.WriteSplitAsync(manager, folder, name, total, new(limit, bySize), ReportProgressAsync, token), _owner.LifetimeToken)
+                    .SubscribeOn(TaskPoolSequencer.Default)
+                    .TakeUntil(_lifetime)
+                    .ObserveOn(RxSchedulers.MainThreadScheduler)
+                    .Select(result => DescribeSplit(result, folder))
+                    .Catch<PageManagementOperationResult, Exception>(ReportSplitError));
+    }
+
+    /// <summary>Shows the next page being written in the viewer and the page list.</summary>
+    /// <param name="page">The first page of the current part.</param>
+    /// <param name="total">The total number of pages.</param>
+    private void ReportSplitProgress(int page, int total)
+    {
+        if (!IsBusy)
+        {
+            return;
+        }
+
+        Status = UiText.Format("Saving a PDF part starting at page {0} of {1}…", page, total);
+        _owner.SetNotice(LocalizedMessage.Literal(Status));
+    }
+
+    /// <summary>Shows a plain message for an expected split failure.</summary>
+    /// <param name="error">The cause of the failure.</param>
+    /// <returns>The outcome of the split.</returns>
+    private IObservable<PageManagementOperationResult> ReportSplitError(Exception error)
+    {
+        if (!PageEdits.IsExpectedFailure(error))
+        {
+            return Signal.Throw<PageManagementOperationResult>(error);
+        }
+
+        ErrorTrace.Write(error);
+        _owner.SetNotice(LocalizedMessage.Get(UiText, "Could not save the PDF parts. Check the destination for parts already saved."));
+        return Signal.Return(default(PageManagementOperationResult));
+    }
+
+    /// <summary>Reports the saved parts and any pages over the limit.</summary>
+    /// <param name="result">The completed split.</param>
+    /// <param name="folder">The output folder.</param>
+    /// <returns>An operation that leaves the open document as it was.</returns>
+    private PageManagementOperationResult DescribeSplit(PageSplitResult result, string folder)
+    {
+        _owner.SetNotice(result.Oversized == 0
+            ? LocalizedMessage.Format(UiText, "Saved {0} PDF parts in {1}.", result.Written, folder)
+            : LocalizedMessage.Format(UiText, "Saved {0} PDF parts in {1}. Saved {2} pages over the limit as individual files.", result.Written, folder, result.Oversized));
+        return default;
+    }
 }

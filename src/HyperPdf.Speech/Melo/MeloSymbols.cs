@@ -5,7 +5,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using HyperPdf.Core;
 
 namespace HyperPdf.Speech.Melo;
 
@@ -94,13 +93,13 @@ internal sealed class MeloSymbols
             {
                 case "symbols":
                 {
-                    ReadSymbols(ref reader, symbols);
+                    MeloSymbolTables.ReadSymbols(ref reader, symbols);
                     break;
                 }
 
                 case "speakers":
                 {
-                    ReadSpeakers(ref reader, speakers);
+                    MeloSymbolTables.ReadSpeakers(ref reader, speakers);
                     break;
                 }
 
@@ -126,25 +125,6 @@ internal sealed class MeloSymbols
         return new(symbols, speakers, sampleRate);
     }
 
-    /// <summary>Packs a symbol id and a tone into one value.</summary>
-    /// <param name="id">The symbol id.</param>
-    /// <param name="tone">The tone, 0 to 3.</param>
-    /// <returns>The packed phone.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static int Pack(int id, int tone) => (tone << 16) | id;
-
-    /// <summary>Gets a packed phone's symbol id.</summary>
-    /// <param name="phone">The packed phone.</param>
-    /// <returns>The symbol id.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static int IdOf(int phone) => phone & 0xFFFF;
-
-    /// <summary>Gets a packed phone's tone.</summary>
-    /// <param name="phone">The packed phone.</param>
-    /// <returns>The tone.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static int ToneOf(int phone) => phone >> 16;
-
     /// <summary>Gets a symbol's name.</summary>
     /// <param name="id">The symbol id.</param>
     /// <returns>The name.</returns>
@@ -158,7 +138,7 @@ internal sealed class MeloSymbols
     {
         if (arpabet.Length > MaxPhoneLength)
         {
-            return Pack(Unknown, 0);
+            return MeloSymbolTables.Pack(Unknown, 0);
         }
 
         var tone = 0;
@@ -170,13 +150,13 @@ internal sealed class MeloSymbols
 
         Span<char> lower = stackalloc char[MaxPhoneLength];
         var length = arpabet.ToLowerInvariant(lower);
-        return Pack(Symbol(lower[..length]), tone);
+        return MeloSymbolTables.Pack(Symbol(lower[..length]), tone);
     }
 
     /// <summary>Turns a phone the spelling-to-sound network predicted into a packed phone, as MeloTTS does for unknown words.</summary>
     /// <param name="arpabet">The phone.</param>
     /// <returns>The packed phone; phones outside MeloTTS's ARPAbet list are unknown.</returns>
-    internal int FromPrediction(string arpabet) => Arpabet.Contains(arpabet) ? FromDictionary(arpabet) : Pack(Symbol(arpabet), 0);
+    internal int FromPrediction(string arpabet) => Arpabet.Contains(arpabet) ? FromDictionary(arpabet) : MeloSymbolTables.Pack(Symbol(arpabet), 0);
 
     /// <summary>Gets a symbol's id after MeloTTS's replacements, or the unknown symbol's.</summary>
     /// <param name="symbol">The symbol.</param>
@@ -194,29 +174,5 @@ internal sealed class MeloSymbols
             _ => symbol,
         };
         return _ids.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(symbol, out var id) ? id : Unknown;
-    }
-
-    /// <summary>Reads the symbol list.</summary>
-    /// <param name="reader">The reader, at the list's start.</param>
-    /// <param name="symbols">Receives the symbols.</param>
-    private static void ReadSymbols(ref Utf8JsonReader reader, List<string> symbols)
-    {
-        while (reader.Read() && reader.TokenType == JsonTokenType.String)
-        {
-            symbols.Add(Required.Value(reader.GetString()));
-        }
-    }
-
-    /// <summary>Reads the speakers.</summary>
-    /// <param name="reader">The reader, at the object's start.</param>
-    /// <param name="speakers">Receives the speaker ids by name.</param>
-    private static void ReadSpeakers(ref Utf8JsonReader reader, Dictionary<string, int> speakers)
-    {
-        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
-        {
-            var speaker = Required.Value(reader.GetString());
-            _ = reader.Read();
-            speakers[speaker] = reader.GetInt32();
-        }
     }
 }

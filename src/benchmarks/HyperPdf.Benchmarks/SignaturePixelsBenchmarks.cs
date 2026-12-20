@@ -54,12 +54,4 @@ public class SignaturePixelsBenchmarks
         _original.AsSpan().CopyTo(_pixels);
         SignaturePixels.RemoveWhitePaper(_pixels);
     }
-
-    /// <summary>Restores the scan and converts it from premultiplied to straight alpha, as reading a picture does.</summary>
-    [Benchmark]
-    public void Unpremultiply()
-    {
-        _translucent.AsSpan().CopyTo(_pixels);
-        SignaturePixels.Unpremultiply(_pixels);
-    }
 }

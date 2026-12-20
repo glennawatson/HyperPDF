@@ -29,18 +29,6 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
     /// <summary>The bar's value once a copy is saved.</summary>
     private const double FullBar = 100;
 
-    /// <summary>The index of the Optimized format in <see cref="Formats"/>.</summary>
-    private const int OptimizedIndex = 1;
-
-    /// <summary>The index of the Archive format in <see cref="Formats"/>.</summary>
-    private const int ArchiveIndex = 2;
-
-    /// <summary>The index of the Pdf20 format in <see cref="Formats"/>.</summary>
-    private const int Pdf20Index = 3;
-
-    /// <summary>The index of the Flattened format in <see cref="Formats"/>.</summary>
-    private const int FlattenedIndex = 4;
-
     /// <summary>The ready status resource key.</summary>
     private const string ReadyStatusKey = "Ready. Choose a format and settings, then Save Copy.";
 
@@ -75,7 +63,7 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
     private LocalizedMessage _standardError;
 
     /// <summary>The summary text of the standard copy.</summary>
-    private (string Path, DocumentSaveOutcome Outcome)? _standardDescription;
+    private SavedCopyReport<DocumentSaveOutcome>? _standardDescription;
 
     /// <summary>The saved path of the standard copy, or <see langword="null"/>.</summary>
     private string? _standardSavedPath;
@@ -231,22 +219,7 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
     private partial CancellationDisposable? Run { get; set; }
 
     /// <summary>Gets the completed summary in the current language.</summary>
-    private string StandardResultText => _standardDescription is { } description ? BuildStandardResult(description.Path, description.Outcome) : string.Empty;
-
-    /// <summary>Selects the format matching <paramref name="format"/>.</summary>
-    /// <param name="format">The format to select.</param>
-    public void SelectFormat(SaveCopyFormat format)
-    {
-        var index = format switch
-        {
-            SaveCopyFormat.Optimized => OptimizedIndex,
-            SaveCopyFormat.Archive => ArchiveIndex,
-            SaveCopyFormat.Pdf20 => Pdf20Index,
-            SaveCopyFormat.Flattened => FlattenedIndex,
-            _ => 0,
-        };
-        SelectedFormat = Formats[index];
-    }
+    private string StandardResultText => _standardDescription is { } description ? CopyResults.BuildStandardResult(description.Path, description.Report) : string.Empty;
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -273,41 +246,6 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
         LocalisationRefresh.RefreshCore(Pdf20, visited);
         LocalisationRefresh.RefreshCore(Flatten, visited);
         SyncState();
-    }
-
-    /// <summary>Determines whether two paths name the same file.</summary>
-    /// <param name="first">The first path.</param>
-    /// <param name="second">The second path.</param>
-    /// <returns><see langword="true"/> when they do.</returns>
-    private static bool IsSameFile(string first, string second)
-    {
-        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), comparison);
-    }
-
-    /// <summary>Describes what the editor wrote.</summary>
-    /// <param name="serialized">Whether the editor wrote a complete snapshot.</param>
-    /// <param name="report">What the save found.</param>
-    /// <returns>The save outcome.</returns>
-    private static DocumentSaveOutcome Serialized(bool serialized, DocumentSaveReport report) =>
-        serialized
-            ? new(true, null, report.ClaimRemoved)
-            {
-                ClaimRepaired = report.ClaimRepaired,
-                TrapNetworkWarnings = [..report.TrapNetworkWarnings],
-                RequirementWarnings = [..report.RequirementWarnings],
-                RemovedRequirements = [..report.RemovedRequirements],
-            }
-            : new(false, report.Failure ?? UiText.Get("The document could not be written."));
-
-    /// <summary>Builds the plain-words summary for a finished standard PDF copy.</summary>
-    /// <param name="path">Where the copy was saved.</param>
-    /// <param name="outcome">The save report outcome.</param>
-    /// <returns>The summary text.</returns>
-    private static string BuildStandardResult(string path, in DocumentSaveOutcome outcome)
-    {
-        var summary = UiText.Format("Saved a standard PDF copy to {0}.", path);
-        return SaveText.Notice(outcome) is { } notice ? $"{summary}\n{notice}" : summary;
     }
 
     /// <summary>Forwards a sub-viewmodel's save picker request to this window's <see cref="SaveInteraction"/>.</summary>
@@ -456,7 +394,7 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
     /// <returns>A cold signal that ends once the copy is saved, refused or stopped.</returns>
     private IObservable<RxVoid> CopyStandard(string path)
     {
-        if (IsSameFile(path, _sourcePath))
+        if (FilePaths.AreSame(path, _sourcePath))
         {
             _standardError = LocalizedMessage.Get(UiText, "That would replace the file you have open. Choose a different name for the copy.");
             SyncState();
@@ -527,7 +465,7 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
         var wasDirty = _source?.HasUnsavedChanges ?? editor.HasUnsavedChanges;
         var report = new DocumentSaveReport();
         return CopyFile.WriteSignal(path, TemporarySuffix, stream => editor.SaveToStream(stream, report), static serialized => serialized).ThrowWhenCancelled(cancellationToken)
-            .Select(serialized => Serialized(serialized, report))
+            .Select(serialized => CopyResults.Serialized(serialized, report))
             .Do(_ => KeepDirty(wasDirty))
             .Finally(() => KeepDirty(wasDirty));
     }
@@ -569,7 +507,7 @@ public sealed partial class SaveCopyViewModel : ReactiveObject, ICopyWindowReque
         _standardSavedPath = path;
         _standardProgress = FullBar;
         _standardStatus = LocalizedMessage.Get(UiText, "Done. The copy is saved.");
-        _standardDescription = (path, outcome);
+        _standardDescription = new(outcome, path);
         return RxVoid.Default;
     }
 }

@@ -42,6 +42,9 @@ public sealed record AnnotationItemViewModel(PageAnnotation Annotation, string P
         }
     }
 
+    /// <summary>Gets the row shown in the list: the kind, the page, any review status, then the note.</summary>
+    public string Row => Annotation.Contents.Length > 0 ? $"{Heading} · {Annotation.Contents.ReplaceLineEndings(" ")}" : Heading;
+
     /// <summary>Gets the replies as lines of "author: text", without bare status changes.</summary>
     public string RepliesText
     {
@@ -115,20 +118,7 @@ public sealed record AnnotationItemViewModel(PageAnnotation Annotation, string P
     {
         foreach (var reply in Replies)
         {
-            AppendReply(text, reply);
+            CommentReplyText.AppendReply(text, reply);
         }
-    }
-
-    /// <summary>Appends one reply as "author: text"; bare status changes are left out.</summary>
-    /// <param name="text">The text so far.</param>
-    /// <param name="reply">The reply.</param>
-    private static void AppendReply(StringBuilder text, AnnotationReply reply)
-    {
-        if (reply.Contents.Length == 0)
-        {
-            return;
-        }
-
-        _ = text.Append(text.Length > 0 ? "\n" : string.Empty).Append(reply.Author.Length > 0 ? reply.Author : UiText.Get("Reply")).Append(": ").Append(reply.Contents);
     }
 }

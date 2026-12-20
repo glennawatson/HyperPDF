@@ -148,7 +148,7 @@ internal static class HyperPdfAnnotationTextBoxes
             HyperPdfAnnotationReading.GetFontCatalog(annotationState),
             clamped,
             text);
-        return font is not null ? TextBoxLayout.FirstBaseline(clamped, font.Shaper) : float.NaN;
+        return font is not null ? TextBoxBreaks.FirstBaseline(clamped, font.Shaper) : float.NaN;
     }
 
     /// <summary>Reads free text written by another program from its contents and its default appearance and style.</summary>
@@ -309,7 +309,7 @@ internal static class HyperPdfAnnotationTextBoxes
         {
             for (var i = 0; i < run.Length; i++)
             {
-                builder.AddTextArrayString(code.AsSpan(0, GlyphWriter.Encode(run[i].Glyph, code)));
+                builder.AddTextArrayString(code.AsSpan(0, GlyphCodes.Encode(run[i].Glyph, code)));
                 var adjustment = i + 1 < run.Length ? writer.Width(run[i].Glyph) - ((run[i + 1].X - run[i].X) * Thousand / size) : 0;
                 if (Math.Abs(adjustment) < MinAdjustment)
                 {

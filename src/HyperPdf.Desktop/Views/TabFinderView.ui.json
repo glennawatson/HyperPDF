@@ -1,0 +1,27 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.TabFinderView",
+  "viewModel": "HyperPdf.ViewModels.Finding.TabFinderViewModel",
+  "root": {
+    "type": "Dialog",
+    "title": "Go to a document",
+    "dialogResult": { "bind": "Answered" },
+    "children": [
+      { "type": "TextField", "name": "query", "kind": "search", "columns": 48, "placeholder": "Words in the name or the folder", "text": { "bind": "Query", "mode": "twoWay" }, "toolTip": "Type part of a name, title or folder. Press Enter to go to the first tab found." },
+      {
+        "type": "ListView",
+        "name": "documents",
+        "accessibleName": "Open documents",
+        "visibleRows": 10,
+        "itemList": { "bind": "Found", "text": "HyperPdf.Desktop.Views.TextValues.DocumentRow", "selected": "Selected", "activated": "GoCommand" }
+      },
+      {
+        "type": "DialogButtons",
+        "children": [
+          { "type": "Button", "name": "go", "text": "Go to it", "isDefault": true, "clicked": { "command": "GoCommand" } },
+          { "type": "Button", "name": "cancel", "text": "Cancel", "clicked": { "command": "CancelCommand" } }
+        ]
+      }
+    ]
+  }
+}

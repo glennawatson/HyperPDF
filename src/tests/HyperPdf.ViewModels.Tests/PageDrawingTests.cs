@@ -71,7 +71,7 @@ public sealed class PageDrawingTests
         tab.Annotations.Tool = AnnotationTool.Rectangle;
 
         _ = await tab.ChooseOnPagesCommand.Execute(Span(false)).ToTask();
-        var held = tab.PageMarks;
+        SheetMark[] held = [.. tab.PageMarks];
         _ = await tab.ChooseOnPagesCommand.Execute(Span(true)).ToTask();
 
         await Assert.That(held).IsEquivalentTo([new SheetMark(Page, Near, Near, Far - Near, Far - Near, SheetMarkKind.Outline)]);
@@ -93,7 +93,7 @@ public sealed class PageDrawingTests
 
         _ = await tab.ChooseOnPagesCommand.Execute(new(start, new(Page, Near, Far), false)).ToTask();
         _ = await tab.ChooseOnPagesCommand.Execute(new(start, new(Page, Far, Far), false)).ToTask();
-        var dots = tab.PageMarks.Length;
+        var dots = tab.Drawing.Points.Count;
         _ = await tab.ChooseOnPagesCommand.Execute(new(start, new(Page, Far, Near), true)).ToTask();
 
         await Assert.That(dots).IsEqualTo(Steps);
@@ -142,7 +142,7 @@ public sealed class PageDrawingTests
         _ = await tab.ClickPageCommand.Execute(new(Page, Near, Near)).ToTask();
         _ = await tab.ClickPageCommand.Execute(new(Page, Far, Near)).ToTask();
         _ = await tab.ClickPageCommand.Execute(new(Page, Far, Far)).ToTask();
-        var corners = tab.PageMarks.Length;
+        var corners = tab.Drawing.Points.Count;
         _ = await tab.ClickPageCommand.Execute(new(Page, Near + 1, Near + 1)).ToTask();
 
         await Assert.That(corners).IsEqualTo(Steps);
@@ -192,13 +192,13 @@ public sealed class PageDrawingTests
         tab.GetPageAnnotations(Page, drawn);
         var before = drawn[0].Bounds;
 
-        // A hollow shape is picked by its outline, so the grab is on its left edge.
-        var grab = new SheetPoint(Page, before.Left + 1, before.Top + (before.Height * Half));
+        // A hollow shape is picked by its outline, so the grab is on its left edge, between the grips that resize it.
+        var grab = new SheetPoint(Page, before.Left + 1, before.Top + (before.Height * Half * Half));
 
         _ = await tab.ClickPageCommand.Execute(grab).ToTask();
         var picked = annotations.Selected;
         _ = await tab.ChooseOnPagesCommand.Execute(new(grab, new(Page, grab.X + Step, grab.Y + Step), false)).ToTask();
-        var outline = tab.PageMarks;
+        SheetMark[] outline = [.. tab.PageMarks];
         _ = await tab.ChooseOnPagesCommand.Execute(new(grab, new(Page, grab.X + Step, grab.Y + Step), true)).ToTask();
         var after = annotations.Selected!.Bounds;
         _ = await tab.ClickPageCommand.Execute(new(0, Near, Near)).ToTask();

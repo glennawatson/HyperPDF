@@ -10,9 +10,6 @@ public static class PictureFiles
     /// <summary>The file name endings of the pictures the viewer opens.</summary>
     private static readonly string[] Endings = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff"];
 
-    /// <summary>Gets the file name patterns of the pictures the viewer opens, for a file dialog.</summary>
-    public static string[] Patterns { get; } = ["*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp", "*.tif", "*.tiff"];
-
     /// <summary>Determines whether a file name is one of the pictures the viewer opens.</summary>
     /// <param name="path">The file path or name.</param>
     /// <returns><see langword="true"/> when the ending names a picture.</returns>

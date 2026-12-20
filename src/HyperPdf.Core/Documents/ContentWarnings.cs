@@ -42,15 +42,15 @@ public static class ContentWarnings
     private static class Descriptions
     {
         /// <summary>The parts, in the order they are listed.</summary>
-        private static readonly (UnsupportedContent Part, string Words)[] Parts =
+        private static readonly UnsupportedPart[] Parts =
         [
-            (UnsupportedContent.XfaForm, "an XFA form"),
-            (UnsupportedContent.JavaScript, "form scripts"),
-            (UnsupportedContent.Multimedia, "sound or video"),
-            (UnsupportedContent.ThreeD, "3D models"),
-            (UnsupportedContent.Portfolio, "a PDF portfolio"),
-            (UnsupportedContent.UnreadableImages, "images in an unknown format"),
-            (UnsupportedContent.UnreadableStreams, "page parts packed with a compression it does not know"),
+            new(UnsupportedContent.XfaForm, "an XFA form"),
+            new(UnsupportedContent.JavaScript, "form scripts"),
+            new(UnsupportedContent.Multimedia, "sound or video"),
+            new(UnsupportedContent.ThreeD, "3D models"),
+            new(UnsupportedContent.Portfolio, "a PDF portfolio"),
+            new(UnsupportedContent.UnreadableImages, "images in an unknown format"),
+            new(UnsupportedContent.UnreadableStreams, "page parts packed with a compression it does not know"),
         ];
 
         /// <summary>Gets the message for every supported combination of flags.</summary>

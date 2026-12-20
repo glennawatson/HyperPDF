@@ -3,12 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using HyperPdf.Desktop.Views;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Services;
+using HyperPresentation.App.State;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Controls.KeyBindings;
+using HyperPresentation.Windowing.Windows;
 
 namespace HyperPdf.Desktop;
 
@@ -34,9 +35,20 @@ public sealed class DesktopSession : IDisposable
     /// <summary>Gets the bindings and watches, which end with the session.</summary>
     internal MultipleDisposable Subscriptions { get; } = [];
 
-    /// <summary>Remembers the open documents and where they are read, for the next start.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Save() => Main?.SaveSession();
+    /// <summary>Remembers the window's size, the open documents and where they are read, for the next start.</summary>
+    /// <param name="window">The window.</param>
+    public void Save(IPlatformWindow window)
+    {
+        if (Main is not { } main || Services is not { } services)
+        {
+            return;
+        }
+
+        var settings = services.Settings;
+        var placement = WindowPlacement.Of(window, new((int)settings.WindowWidth, (int)settings.WindowHeight, settings.WindowMaximized));
+        main.RememberWindow(placement.Width, placement.Height, placement.Maximized);
+        main.SaveSession();
+    }
 
     /// <inheritdoc/>
     public void Dispose()

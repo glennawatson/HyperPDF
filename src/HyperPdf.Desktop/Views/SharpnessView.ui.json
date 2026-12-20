@@ -5,22 +5,22 @@
   "root": {
     "type": "Column",
     "children": [
-      { "type": "ComboBox", "name": "sharpnessPreset", "items": { "bind": "PresetOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Preset", "mode": "twoWay" } },
-      { "type": "Label", "name": "sharpnessDescription", "text": { "bind": "PresetDescription" } },
+      { "type": "ComboBox", "name": "sharpnessPreset", "toolTip": "Choose a set of sharpness choices. Smooth uses soft edges. Sharp gives text hard edges. ", "items": { "bind": "PresetOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Preset", "mode": "twoWay" } },
+      { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "sharpnessDescription", "text": { "bind": "PresetDescription" } },
       { "type": "Label", "text": "Text edges" },
-      { "type": "ComboBox", "name": "textEdges", "items": { "bind": "TextEdgeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "TextEdges", "mode": "twoWay" } },
+      { "type": "ComboBox", "name": "textEdges", "toolTip": "Choose how the edges of letters are drawn. Smooth blends them into the page. Sharp gives each pixel only dark or clear. ", "items": { "bind": "TextEdgeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "TextEdges", "mode": "twoWay" } },
       { "type": "Label", "text": "Small text hinting" },
-      { "type": "ComboBox", "name": "textHinting", "items": { "bind": "TextHintingOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "TextHinting", "mode": "twoWay" } },
+      { "type": "ComboBox", "name": "textHinting", "toolTip": "Choose how small letters sit on the screen's pixels. None keeps spacing even. Slight puts each line on whole pixel rows. Full gives the crispest stems with uneven spacing.", "items": { "bind": "TextHintingOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "TextHinting", "mode": "twoWay" } },
       { "type": "Label", "text": "Small text contrast" },
-      { "type": "ComboBox", "name": "textContrast", "items": { "bind": "TextContrastOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "TextContrast", "mode": "twoWay" } },
+      { "type": "ComboBox", "name": "textContrast", "toolTip": "Make the edges of small letters darker so they are easier to read. Normal draws them as the font gives them. Each step above that makes them darker.", "items": { "bind": "TextContrastOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "TextContrast", "mode": "twoWay" } },
       { "type": "Label", "text": "Keep thin lines even" },
-      { "type": "ComboBox", "name": "strokeAdjustment", "items": { "bind": "StrokeAdjustmentOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "StrokeAdjustment", "mode": "twoWay" } },
+      { "type": "ComboBox", "name": "strokeAdjustment", "toolTip": "Fit lines to whole screen pixels so thin lines are drawn a whole number of pixels thick. ", "items": { "bind": "StrokeAdjustmentOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "StrokeAdjustment", "mode": "twoWay" } },
       { "type": "Label", "text": "Thinnest line" },
-      { "type": "ComboBox", "name": "minimumLineWidth", "items": { "bind": "MinimumLineOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "MinimumLineWidth", "mode": "twoWay" } },
-      { "type": "CheckBox", "name": "smoothGraphics", "text": "Smooth the edges of shapes and lines", "isChecked": { "bind": "SmoothGraphics", "mode": "twoWay" } },
-      { "type": "CheckBox", "name": "smoothImages", "text": "Smooth scaled pictures", "isChecked": { "bind": "SmoothImages", "mode": "twoWay" } },
-      { "type": "CheckBox", "name": "areaImageReduction", "text": "Average the pixels of shrunk pictures", "isChecked": { "bind": "AreaImageReduction", "mode": "twoWay" } },
-      { "type": "CheckBox", "name": "smallTextMasks", "text": "Reuse the shapes of small letters", "isChecked": { "bind": "SmallTextMasks", "mode": "twoWay" } }
+      { "type": "ComboBox", "name": "minimumLineWidth", "toolTip": "Make the thinnest lines at least this many screen pixels thick. Off keeps each line as the file draws it.", "items": { "bind": "MinimumLineOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "MinimumLineWidth", "mode": "twoWay" } },
+      { "type": "CheckBox", "name": "smoothGraphics", "text": "Smooth the edges of shapes and lines", "toolTip": "Smooth the edges of lines and shapes. Turn this off for crisp, hard edges.", "isChecked": { "bind": "SmoothGraphics", "mode": "twoWay" } },
+      { "type": "CheckBox", "name": "smoothImages", "text": "Smooth scaled pictures", "toolTip": "Blend the pixels of pictures when they are made bigger or smaller. Turn this off to show the nearest source pixel, with hard edges.", "isChecked": { "bind": "SmoothImages", "mode": "twoWay" } },
+      { "type": "CheckBox", "name": "areaImageReduction", "text": "Average the pixels of shrunk pictures", "toolTip": "When a big picture is shown much smaller, average the pixels it covers instead of picking some of them. This applies to pictures inside the page content as well as stored ones.", "isChecked": { "bind": "AreaImageReduction", "mode": "twoWay" } },
+      { "type": "CheckBox", "name": "smallTextMasks", "text": "Reuse the shapes of small letters", "toolTip": "Draw small letters from shapes made once and reused. Pages of text then draw faster. The fit, contrast and LCD choices turn this on by themselves.", "isChecked": { "bind": "SmallTextMasks", "mode": "twoWay" } }
     ]
   }
 }

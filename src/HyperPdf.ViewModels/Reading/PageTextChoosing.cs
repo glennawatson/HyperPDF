@@ -10,9 +10,6 @@ namespace HyperPdf.ViewModels.Reading;
 /// <summary>Turns a span dragged over the pages into selected text, from the character under its start to the one under its end.</summary>
 public static class PageTextChoosing
 {
-    /// <summary>How far from a character, in page units, a point still finds it.</summary>
-    private const float Reach = 6F;
-
     /// <summary>Moves a selection to follow a drag. A drag that starts on no character selects nothing; an end on no character keeps the last end.</summary>
     /// <param name="selection">The selection.</param>
     /// <param name="document">The document.</param>
@@ -45,14 +42,7 @@ public static class PageTextChoosing
     /// <param name="document">The document.</param>
     /// <param name="point">The point.</param>
     /// <returns>The character, or a position on page -1 when there is none.</returns>
-    private static CharacterPosition CharacterAt(IDocument document, SheetPoint point)
-    {
-        if (!point.IsOnSheet || point.Sheet >= document.PageCount)
-        {
-            return CaretNavigation.None();
-        }
-
-        var index = document.GetCharacterIndexAt(point.Sheet, new((float)point.X, (float)point.Y), Reach);
-        return index >= 0 ? new(point.Sheet, index) : CaretNavigation.None();
-    }
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private static CharacterPosition CharacterAt(IDocument document, in SheetPoint point) =>
+        PageWords.At(document, point.Sheet, new((float)point.X, (float)point.Y));
 }

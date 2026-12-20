@@ -165,7 +165,7 @@ public sealed class PagePartsTests
         var manager = DocumentFeature<IPageManagementSource>.Get(source)!.PageManager;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var progress = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var split = PageManagementViewModel.WriteSplitAsync(manager, test.Directory, "part", OwnPages, new(1, false), (_, ct) => progress.Task.WaitAsync(ct), cancellation.Token);
+        var split = PageSplitWriting.WriteSplitAsync(manager, test.Directory, "part", OwnPages, new(1, false), (_, ct) => progress.Task.WaitAsync(ct), cancellation.Token);
 
         await cancellation.CancelAsync();
 

@@ -5,7 +5,6 @@
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdfLibrary.Document;
-using HyperPdfLibrary.Drawing;
 using HyperPdfLibrary.Rendering;
 using HyperPresentation.Core.Rendering;
 using ReactiveUI.Primitives;
@@ -74,22 +73,6 @@ internal static class HyperPdfRendering
         }
     }
 
-    /// <summary>Records the requested content after its external resources are ready.</summary>
-    /// <param name="self">The owning document.</param>
-    /// <param name="info">The page and flags.</param>
-    /// <param name="cancellationToken">Cancels recording.</param>
-    /// <returns>Whether the page was recorded.</returns>
-    internal static bool Prepare(HyperPdfDocument self, in PageRenderInfo info, CancellationToken cancellationToken)
-    {
-        if (self.IsDisposed || (uint)info.PageIndex >= (uint)self.PageCount)
-        {
-            return false;
-        }
-
-        var request = ToRequest(info);
-        return GetRenderer(self).Prepare(request, cancellationToken);
-    }
-
     /// <summary>Records a page the reader is likely to turn to, without making it the newest page in the picture cache.</summary>
     /// <param name="self">The owning document.</param>
     /// <param name="info">The page and flags.</param>
@@ -103,37 +86,6 @@ internal static class HyperPdfRendering
         }
 
         return GetRenderer(self).PrepareAhead(ToRequest(info), cancellationToken);
-    }
-
-    /// <summary>Loads external page resources, then records the requested content.</summary>
-    /// <param name="self">The owning document.</param>
-    /// <param name="info">The page and flags.</param>
-    /// <returns>A cold signal giving whether the page was recorded; unsubscribing cancels the loading, so nothing is recorded.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static IObservable<bool> PrepareWhenReady(HyperPdfDocument self, PageRenderInfo info) =>
-        PreparePage(self, info.PageIndex).Select(_ => Prepare(self, info, CancellationToken.None));
-
-    /// <summary>Replays a page on the graphics thread into a caller-owned target.</summary>
-    /// <param name="self">The owning document.</param>
-    /// <param name="info">The tile region and flags.</param>
-    /// <param name="target">The target retained through presentation.</param>
-    /// <returns>Whether drawing was submitted.</returns>
-    internal static bool RenderGpu(HyperPdfDocument self, in PageRenderInfo info, IPdfRenderTarget target)
-    {
-        if (self.IsDisposed || (uint)info.PageIndex >= (uint)self.PageCount)
-        {
-            return false;
-        }
-
-        var request = ToRequest(info);
-        try
-        {
-            return GetRenderer(self).RenderToTarget(request, target);
-        }
-        catch (ObjectDisposedException) when (!self.IsDisposed)
-        {
-            return GetRenderer(self).RenderToTarget(request, target);
-        }
     }
 
     /// <summary>Maps viewer render flags to library render flags.</summary>

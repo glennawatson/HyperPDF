@@ -9,6 +9,8 @@ using System.Windows.Input;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Forms;
 using HyperPdf.Core.Geometry;
+using HyperPdf.Core.Reading;
+using HyperPdf.Core.Spelling;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdfLibrary.Forms.Scripting;
 using HyperPresentation.Core.Reactive;
@@ -65,6 +67,12 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
     /// <summary>The tab content version the kept fields were read at.</summary>
     private int _cachedVersion = -1;
 
+    /// <summary>The words the reader chose to keep, read on first use.</summary>
+    private HashSet<string>? _keptWords;
+
+    /// <summary>The spelling of the text in the open editor, or <see langword="null"/> before one is shown.</summary>
+    private SpellingHelpViewModel? _spelling;
+
     /// <summary>Initializes a new instance of the <see cref="FormsViewModel"/> class.</summary>
     /// <param name="owner">The owning tab.</param>
     public FormsViewModel(DocumentTabViewModel owner)
@@ -112,6 +120,44 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
     /// <summary>Gets or sets the text in the open editor.</summary>
     [Reactive]
     public partial string EditText { get; set; } = string.Empty;
+
+    /// <summary>Gets the combo or list box whose choices are shown, or <see langword="null"/>.</summary>
+    [Reactive]
+    public partial FormField? Choosing { get; private set; }
+
+    /// <summary>Gets the choices of the combo or list box shown.</summary>
+    [Reactive]
+    public partial FieldChoiceItem[] Choices { get; private set; } = [];
+
+    /// <summary>Gets or sets the choice marked in the list.</summary>
+    [Reactive]
+    public partial FieldChoiceItem? MarkedChoice { get; set; }
+
+    /// <summary>Gets a value indicating whether a field's editor or choices are open.</summary>
+    [Reactive]
+    public partial bool IsFieldOpen { get; private set; }
+
+    /// <summary>Gets a value indicating whether the field being typed in takes one line.</summary>
+    [Reactive]
+    public partial bool TypesOneLine { get; private set; }
+
+    /// <summary>Gets a value indicating whether the field being typed in takes several lines.</summary>
+    [Reactive]
+    public partial bool TypesLines { get; private set; }
+
+    /// <summary>Gets a value indicating whether the choices of a box are shown.</summary>
+    [Reactive]
+    public partial bool ShowsChoices { get; private set; }
+
+    /// <summary>Gets a number that changes whenever the words kept as spelled change, so marks are found again.</summary>
+    [Reactive]
+    public partial int KeptWordsVersion { get; private set; }
+
+    /// <summary>Gets a value indicating whether typed text is checked: the reader wants it and a dictionary was found.</summary>
+    public bool ChecksSpelling => _owner.Services.Settings.CheckSpelling && _owner.Services.SpellChecker.IsAvailable;
+
+    /// <summary>Gets the spelling of the text in the open editor, made when an editor first shows it.</summary>
+    public SpellingHelpViewModel Spelling => _spelling ??= new(this, this.WhenChanged(static f => f.EditText), text => EditText = text);
 
     /// <summary>Gets the document's form filler, or <see langword="null"/>.</summary>
     private IFormFiller? Filler => _owner.Notices.InteractionBlocked ? null : DocumentFeature<IFormFiller>.Get(_owner.TryGetDocument());
@@ -214,6 +260,7 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
     {
         _pageTurns.Dispose();
         _openField.Dispose();
+        _spelling?.Dispose();
     }
 
     /// <summary>Runs the actions a page does when it opens.</summary>
@@ -260,7 +307,7 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
 
         var scripts = ScriptsFor(field.Name);
         var host = HostFor(scripts);
-        var problem = scripts is null ? null : Problem(scripts, EditText, AsHost(host));
+        var problem = scripts is null ? null : FormFieldRules.Problem(scripts, EditText, FormFieldRules.AsHost(host));
         if (problem is not null)
         {
             // Keep the editor open so the value can be corrected; the message stays until dismissed.
@@ -270,7 +317,7 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         }
 
         Editing = null;
-        var text = scripts is null ? EditText : FormScriptRuns.Format(scripts.Format, EditText, AsHost(host));
+        var text = scripts is null ? EditText : FormScriptRuns.Format(scripts.Format, EditText, FormFieldRules.AsHost(host));
         ApplyScriptChanges(host);
         if (string.Equals(field.Value, text, StringComparison.Ordinal))
         {
@@ -293,11 +340,6 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         return had;
     }
 
-    /// <summary>Commits the editor and opens the next text field, in page order, as Tab does.</summary>
-    /// <returns>The next field, or <see langword="null"/> when there is none.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public FormField? CommitAndMoveNext() => CommitAndMove(false);
-
     /// <summary>
     /// Commits the editor and moves to the next or previous fillable field in page order, as Tab and Shift+Tab do: a
     /// text field opens its editor, other fields take the keyboard focus. Past the last field nothing is focused, so
@@ -317,6 +359,11 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
 
         var next = FindNeighbour(current, backwards);
         Focus(next);
+        if (next is not null)
+        {
+            _owner.Surface.Follow(next.PageIndex, next.Bounds);
+        }
+
         return next;
     }
 
@@ -329,6 +376,22 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         {
             _ = Activate(field);
         }
+    }
+
+    /// <summary>Gives the field at a point the keyboard focus, and brings it into view.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="at">The point.</param>
+    /// <returns><see langword="true"/> when there was one that can be filled in.</returns>
+    public bool FocusAt(int page, PagePoint at)
+    {
+        if (HitTest(page, at) is not { } field)
+        {
+            return false;
+        }
+
+        Focus(field);
+        _owner.Surface.Follow(page, field.Bounds);
+        return true;
     }
 
     /// <summary>Acts on the focused field as Space does: ticks a check box or chooses a radio button.</summary>
@@ -375,75 +438,74 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         }
     }
 
+    /// <summary>Finds the misspelled words in text typed into a field.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="output">Receives each misspelled word's place; cleared first.</param>
+    public void FindMisspelled(string text, List<TextRange> output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        output.Clear();
+        if (string.IsNullOrEmpty(text) || !ChecksSpelling)
+        {
+            return;
+        }
+
+        SpellingWords.FindMisspelled(text, _owner.Services.SpellChecker, IgnoredWords(), output);
+    }
+
+    /// <summary>Gets corrections for the misspelled word at a place in any text, such as the words of a text box on the page.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="index">A character index in <paramref name="text"/>.</param>
+    /// <param name="suggestions">Receives the corrections, after it is cleared; it stays empty when the word is spelled correctly or there is none.</param>
+    /// <param name="word">The word found there, or an empty range.</param>
+    public void SuggestIn(string text, int index, List<string> suggestions, out TextRange word)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(suggestions);
+        suggestions.Clear();
+        word = SpellingWords.WordAt(text, index);
+        if (!ChecksSpelling || word.IsEmpty)
+        {
+            return;
+        }
+
+        var spelled = text.Substring(word.Start, word.Length);
+        var checker = _owner.Services.SpellChecker;
+        if (!checker.IsCorrect(spelled) && !IgnoredWords().Contains(spelled))
+        {
+            checker.Suggest(spelled, suggestions);
+        }
+    }
+
+    /// <summary>Keeps a word as it is spelled, here and in every field from now on.</summary>
+    /// <param name="word">The word.</param>
+    public void IgnoreWord(string word)
+    {
+        if (string.IsNullOrWhiteSpace(word) || IgnoredWords().Contains(word))
+        {
+            return;
+        }
+
+        _owner.Services.Settings.IgnoredWords.Add(word);
+        _ = IgnoredWords().Add(word);
+        _owner.Services.SaveSettings();
+        KeptWordsVersion++;
+    }
+
     /// <inheritdoc/>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_owner, visited);
 
-    /// <summary>Determines whether a field can be moved to with the keyboard and filled in.</summary>
+    /// <summary>Redraws the page of a changed field.</summary>
     /// <param name="field">The field.</param>
-    /// <returns><see langword="true"/> for fields that are not read-only and that the viewer fills.</returns>
-    private static bool IsFillable(FormField field) =>
-        !field.IsReadOnly && field.Kind is FormFieldKind.Text or FormFieldKind.CheckBox or FormFieldKind.RadioButton or FormFieldKind
-        .ComboBox or FormFieldKind.ListBox or FormFieldKind.PushButton;
-
-    /// <summary>Adds the fillable fields of one page in the page's tab order, then any the order does not list.</summary>
-    /// <param name="all">The fillable fields so far.</param>
-    /// <param name="fields">The fields of the page, in widget order.</param>
-    /// <param name="sequence">The widget indexes in tab order; empty when the page names none.</param>
-    private static void AddInTabOrder(List<FormField> all, List<FormField> fields, List<int> sequence)
+    /// <param name="changed">Whether it changed.</param>
+    private void Refresh(FormField field, bool changed)
     {
-        var added = new HashSet<int>();
-        foreach (var index in sequence)
+        if (changed)
         {
-            var field = fields.Find(candidate => candidate.Index == index);
-            if (field is not null && IsFillable(field) && added.Add(index))
-            {
-                all.Add(field);
-            }
-        }
-
-        foreach (var field in fields)
-        {
-            if (IsFillable(field) && added.Add(field.Index))
-            {
-                all.Add(field);
-            }
+            LastPageChange = LastPageChange.Next(field.PageIndex);
         }
     }
-
-    /// <summary>Explains why a typed value is refused by its field's keystroke or validate script.</summary>
-    /// <param name="scripts">The field's scripts.</param>
-    /// <param name="text">The typed value.</param>
-    /// <param name="host">The form that sandboxed programs run in.</param>
-    /// <returns>The explanation, or <see langword="null"/> when the value is accepted.</returns>
-    private static string? Problem(FieldScripts scripts, string text, IFormScriptHost host)
-    {
-        if (!FormScriptRuns.Accepts(scripts.Keystroke, text, host, out var refusal))
-        {
-            return scripts.Keystroke.Function switch
-            {
-                FormScriptFunction.Date => UiText.Format("Type a date like {0}.", FormScriptEngine.Format(scripts.Keystroke, "2026-03-07")),
-                FormScriptFunction.Time => UiText.Format("Type a time like {0}.", FormScriptEngine.Format(scripts.Keystroke, "13:45")),
-                FormScriptFunction.Special => UiText.Get("Type the number with the right count of digits."),
-                FormScriptFunction.Program => refusal,
-                _ => UiText.Get("Type a number."),
-            };
-        }
-
-        return FormScriptRuns.Validate(scripts.Validate, text, host, out var message) ? null : message;
-    }
-
-    /// <summary>Gives a script the form it runs in: the real one when the field has a sandboxed program, otherwise an empty form.</summary>
-    /// <param name="host">The real host, or <see langword="null"/>.</param>
-    /// <returns>The host to run scripts with.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static IFormScriptHost AsHost(FormsScriptHost? host) => host ?? (IFormScriptHost)EmptyFormScriptHost.Instance;
-
-    /// <summary>Ends the actions quietly when the tab or its document closed under them, and fails otherwise.</summary>
-    /// <param name="error">The failure.</param>
-    /// <returns>A signal giving nothing happened, or failing with the same error.</returns>
-    private static IObservable<FormActionResult> Closed(Exception error) =>
-        error is OperationCanceledException or InvalidOperationException ? Signal.Return(FormActionResult.None) : Signal.Throw<FormActionResult>(error);
 
     /// <summary>Runs one field's calculate script and writes the result to the field.</summary>
     /// <param name="scripts">The field's scripts.</param>
@@ -528,12 +590,6 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         }
     }
 
-    /// <summary>Picks a choice of a combo or list box.</summary>
-    /// <param name="choice">The field and option.</param>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ChooseOption(FormChoice choice) => Choose(choice.Field, choice.Option);
-
     /// <summary>Finds the fillable field after or before one, in page order, or the first or last when there is none.</summary>
     /// <param name="current">The current field, or <see langword="null"/>.</param>
     /// <param name="backwards">Whether to look backwards.</param>
@@ -569,7 +625,7 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
             filler.GetFields(page, _scratch);
             sequence.Clear();
             order?.GetTabOrder(page, sequence);
-            AddInTabOrder(all, _scratch, sequence);
+            FormFieldRules.AddInTabOrder(all, _scratch, sequence);
         }
 
         return all;
@@ -733,7 +789,7 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
                 .TakeUntil(_owner.LifetimeToken)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Do(RedrawWhenChanged)
-                .Catch<FormActionResult, Exception>(Closed);
+                .Catch<FormActionResult, Exception>(FormFieldRules.Closed);
 
     /// <summary>Redraws every page when the actions changed fields or layers.</summary>
     /// <param name="result">What the actions did.</param>
@@ -835,19 +891,88 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
         return fields;
     }
 
-    /// <summary>Redraws the page of a changed field.</summary>
-    /// <param name="field">The field.</param>
-    /// <param name="changed">Whether it changed.</param>
-    private void Refresh(FormField field, bool changed)
+    /// <summary>Keeps what the editor shows in step with the field being typed in or chosen for.</summary>
+    /// <returns>The watch.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IDisposable FollowOpenField() =>
+        this.WhenChanged(static f => f.Editing, static f => f.Choosing, static (editing, choosing) => new OpenField(editing, choosing))
+            .SubscribeSafe(Show, ErrorTrace.Write);
+
+    /// <summary>Shows the editor for what is open.</summary>
+    /// <param name="open">The fields.</param>
+    private void Show(OpenField open)
     {
-        if (changed)
-        {
-            LastPageChange = LastPageChange.Next(field.PageIndex);
-        }
+        TypesOneLine = open.Editing is { IsMultiline: false };
+        TypesLines = open.Editing is { IsMultiline: true };
+        ShowsChoices = open.Choosing is not null;
+        IsFieldOpen = open.Editing is not null || open.Choosing is not null;
     }
+
+    /// <summary>Shows the choices of a combo or list box.</summary>
+    /// <param name="box">The field.</param>
+    private void ShowChoices(FormField box)
+    {
+        Commit();
+        var choices = new FieldChoiceItem[box.Options.Length];
+        for (var i = 0; i < choices.Length; i++)
+        {
+            choices[i] = new(i, box.Options[i]);
+        }
+
+        Choices = choices;
+        MarkedChoice = (uint)box.SelectedOption < (uint)choices.Length ? choices[box.SelectedOption] : null;
+        Choosing = box;
+    }
+
+    /// <summary>Takes the marked choice and closes the list.</summary>
+    [ReactiveCommand]
+    private void TakeChoice()
+    {
+        if (Choosing is not { } box || MarkedChoice is not { } choice)
+        {
+            return;
+        }
+
+        Choosing = null;
+        Choose(box, choice.Index);
+    }
+
+    /// <summary>Takes what was typed or marked and closes the editor.</summary>
+    [ReactiveCommand]
+    private void FinishField()
+    {
+        TakeChoice();
+        Choosing = null;
+        Commit();
+    }
+
+    /// <summary>Closes the editor or the list without changing the field.</summary>
+    [ReactiveCommand]
+    private void AbandonField()
+    {
+        Choosing = null;
+        Cancel();
+    }
+
+    /// <summary>Writes the typed text into its field and moves to the next field, as Tab does.</summary>
+    [ReactiveCommand]
+    private void NextField()
+    {
+        Choosing = null;
+        _ = CommitAndMove(false);
+    }
+
+    /// <summary>Gets the words the reader chose to keep, read from the settings once.</summary>
+    /// <returns>The words, compared without case.</returns>
+    private HashSet<string> IgnoredWords() => _keptWords ??= new(_owner.Services.Settings.IgnoredWords, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>A page that is waiting to run its open or close actions.</summary>
     /// <param name="Page">The zero based page index.</param>
     /// <param name="Opened"><see langword="true"/> for the open actions, <see langword="false"/> for the close actions.</param>
     private readonly record struct PageTurn(int Page, bool Opened);
+
+    /// <summary>The fields the editor is open on.</summary>
+    /// <param name="Editing">The text field, or <see langword="null"/>.</param>
+    /// <param name="Choosing">The box, or <see langword="null"/>.</param>
+    private readonly record struct OpenField(FormField? Editing, FormField? Choosing);
 }

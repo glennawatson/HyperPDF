@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using HyperPdf.Desktop;
 using HyperPdf.ViewModels.Services;
@@ -9,7 +10,7 @@ using ReactiveUI.Primitives;
 
 namespace HyperPdf.Desktop.Tests;
 
-/// <summary>A second launch with files hands them to the first launch and ends, while a launch with no files starts a viewer of its own.</summary>
+/// <summary>A second launch hands its files to the first launch and ends, and a launch while no viewer runs becomes the viewer.</summary>
 [NotInParallel]
 public sealed class SingleInstanceTests
 {
@@ -28,6 +29,9 @@ public sealed class SingleInstanceTests
     /// <summary>The longest pipe name the tests allow, so the path stays under the macOS limit.</summary>
     private const int MaxPipeNameLength = 40;
 
+    /// <summary>The token the second launch was given.</summary>
+    private const string Token = "a-token";
+
     /// <summary>The file the second launch names.</summary>
     private const string SecondFile = "second.pdf";
 
@@ -37,21 +41,45 @@ public sealed class SingleInstanceTests
     public async Task SecondLaunchHandsItsFileToTheFirst()
     {
         var name = TestPipeName();
-        var received = new List<string>();
-        using var first = SingleInstance.Start([], name);
-        using var follow = first!.Requests.SubscribeSafe(received.Add, ErrorTrace.Write);
-        var second = SingleInstance.Start([SecondFile], name);
+        var received = new ConcurrentQueue<LaunchRequest>();
+        using var first = SingleInstance.Start([], NoToken, name);
+        using var follow = first!.Requests.SubscribeSafe(received.Enqueue, ErrorTrace.Write);
+        var second = SingleInstance.Start([SecondFile], static () => Token, name);
         var started = Stopwatch.GetTimestamp();
-        while (received.Count == 0 && Stopwatch.GetElapsedTime(started).TotalSeconds < TimeoutSeconds)
+        while (received.IsEmpty && Stopwatch.GetElapsedTime(started).TotalSeconds < TimeoutSeconds)
         {
             await Task.Delay(LookMilliseconds);
         }
 
         await Assert.That(first).IsNotNull();
         await Assert.That(second).IsNull();
-        await Assert.That(received.Count).IsEqualTo(1);
-        await Assert.That(Path.GetFileName(received[0])).IsEqualTo(SecondFile);
-        await Assert.That(Path.IsPathRooted(received[0])).IsTrue();
+        var request = received.Single();
+        var file = request.Paths.Single();
+        await Assert.That(request.ActivationToken).IsEqualTo(Token);
+        await Assert.That(Path.GetFileName(file)).IsEqualTo(SecondFile);
+        await Assert.That(Path.IsPathRooted(file)).IsTrue();
+    }
+
+    /// <summary>A second launch with no files ends too, and asks the first for its window.</summary>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task SecondLaunchWithNoFilesAsksForTheWindow()
+    {
+        var name = TestPipeName();
+        var received = new ConcurrentQueue<LaunchRequest>();
+        using var first = SingleInstance.Start([], NoToken, name);
+        using var follow = first!.Requests.SubscribeSafe(received.Enqueue, ErrorTrace.Write);
+        var started = Stopwatch.GetTimestamp();
+
+        // It looks for the first once, which may still be making its pipe.
+        while (received.IsEmpty && Stopwatch.GetElapsedTime(started).TotalSeconds < TimeoutSeconds)
+        {
+            SingleInstance.Start([], static () => Token, name)?.Dispose();
+            await Task.Delay(LookMilliseconds);
+        }
+
+        await Assert.That(received.First().Paths).IsEmpty();
+        await Assert.That(received.First().ActivationToken).IsEqualTo(Token);
     }
 
     /// <summary>A launch with files, while no viewer runs, becomes the viewer.</summary>
@@ -59,7 +87,7 @@ public sealed class SingleInstanceTests
     [Test]
     public async Task LaunchWithFilesBecomesTheViewerWhenNoneRuns()
     {
-        using var only = SingleInstance.Start([SecondFile], TestPipeName());
+        using var only = SingleInstance.Start([SecondFile], NoToken, TestPipeName());
         await Assert.That(only).IsNotNull();
     }
 
@@ -69,10 +97,10 @@ public sealed class SingleInstanceTests
     public async Task NewWindowLaunchKeepsItsFiles()
     {
         var name = TestPipeName();
-        var received = new List<string>();
-        using var first = SingleInstance.Start([], name);
-        using var follow = first!.Requests.SubscribeSafe(received.Add, ErrorTrace.Write);
-        using var window = SingleInstance.Start([SingleInstance.NewWindowOption, SecondFile], name);
+        var received = new ConcurrentQueue<LaunchRequest>();
+        using var first = SingleInstance.Start([], NoToken, name);
+        using var follow = first!.Requests.SubscribeSafe(received.Enqueue, ErrorTrace.Write);
+        using var window = SingleInstance.Start([SingleInstance.NewWindowOption, SecondFile], NoToken, name);
 
         await Assert.That(window).IsNotNull();
         await Assert.That(window!.IsNewWindow).IsTrue();
@@ -89,11 +117,15 @@ public sealed class SingleInstanceTests
     {
         var longName = new string('a', LongUserNameLength);
 
-        await Assert.That(SingleInstance.NameFor("glenn")).EndsWith("glenn");
-        await Assert.That(SingleInstance.NameFor(longName).Length).IsLessThanOrEqualTo(MaxPipeNameLength);
-        await Assert.That(SingleInstance.NameFor(longName)).IsEqualTo(SingleInstance.NameFor(longName));
-        await Assert.That(SingleInstance.NameFor(longName)).IsNotEqualTo(SingleInstance.NameFor($"{longName}b"));
+        await Assert.That(InstanceRequests.NameFor("glenn")).EndsWith("glenn");
+        await Assert.That(InstanceRequests.NameFor(longName).Length).IsLessThanOrEqualTo(MaxPipeNameLength);
+        await Assert.That(InstanceRequests.NameFor(longName)).IsEqualTo(InstanceRequests.NameFor(longName));
+        await Assert.That(InstanceRequests.NameFor(longName)).IsNotEqualTo(InstanceRequests.NameFor($"{longName}b"));
     }
+
+    /// <summary>Gives no token, as a system that needs none does.</summary>
+    /// <returns>Empty.</returns>
+    private static string NoToken() => string.Empty;
 
     /// <summary>Makes a pipe name for one test, short enough for a macOS socket path.</summary>
     /// <returns>The name.</returns>
