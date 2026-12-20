@@ -118,24 +118,22 @@ public sealed class WindowKeysTests
     /// <returns>A task that completes when the act is done.</returns>
     private static Task WithWindowAsync(Func<KeyedWindow, Task> act, CancellationToken cancellationToken) =>
         ToolBarViewsTests.WithMainAsync(
-            async (main, token) =>
+            async (main, _) =>
             {
                 using var backend = new CpuRenderBackend(static (_, _, _) => { });
                 backend.Resize(new(ViewPictures.Width, ViewPictures.Height));
                 var view = new MainView();
                 using var bindings = view.Bind(main, NullLogger.Instance);
                 using var keys = DesktopShortcuts.Create();
-                await ViewPictures.DrawAsync(
+                await ViewPictures.ActAsync(
                     backend,
                     view.Content,
-                    "window-keys.png",
                     async host =>
                     {
                         host.KeyBindings = keys;
                         using var following = WindowKeys.Follow(keys, host, view.Page, main);
                         await act(new(view, host, main));
-                    },
-                    token);
+                    });
             },
             cancellationToken);
 

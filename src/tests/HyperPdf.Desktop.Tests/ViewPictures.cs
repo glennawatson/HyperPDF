@@ -152,8 +152,9 @@ internal static class ViewPictures
     /// <summary>Lays out an element tree and acts on its host, without laying it out or drawing it again, so what the act starts on another thread is not measured half done.</summary>
     /// <param name="backend">The software backend whose surfaces the tree is measured with.</param>
     /// <param name="root">The tree.</param>
-    /// <param name="act">What to do once the tree is laid out, such as pressing keys.</param>
-    internal static void Act(CpuRenderBackend backend, IElement root, Action<ElementHost> act)
+    /// <param name="act">What to do once the tree is laid out, such as pressing keys, and to wait for.</param>
+    /// <returns>A task that completes when the act is done.</returns>
+    internal static async Task ActAsync(CpuRenderBackend backend, IElement root, Func<ElementHost, Task> act)
     {
         using var shapes = new ShapeCache(backend.Surfaces);
         using var text = new FontTextPainter(backend.Surfaces);
@@ -161,6 +162,6 @@ internal static class ViewPictures
         using var host = ElementHost.Attach(root, new(SoftPalettes.Light, ControlMetrics.Default, shapes, text) { Icons = icons });
         host.Resize(new(0, 0, Width, Height));
         _ = ElementLayout.Update(host);
-        act(host);
+        await act(host);
     }
 }
