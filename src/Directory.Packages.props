@@ -5,9 +5,9 @@
   </PropertyGroup>
 
   <PropertyGroup Label="Shared Version Variables">
-    <TUnitVersion>1.95.3</TUnitVersion>
+    <TUnitVersion>1.95.9</TUnitVersion>
     <!-- Every HyperCodecs package ships from one release pipeline and always shares a version. -->
-    <HyperCodecsVersion>5.2.0</HyperCodecsVersion>
+    <HyperCodecsVersion>5.3.0</HyperCodecsVersion>
     <!-- StyleSharp.Analyzers, PerformanceSharp.Analyzers and SecuritySharp.Analyzers ship from the
          same release pipeline and always share a version. -->
     <RoslynCommonAnalyzersVersion>5.6.2</RoslynCommonAnalyzersVersion>
@@ -31,8 +31,8 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <HyperPresentationVersion>7.1.0</HyperPresentationVersion>
-    <HyperPdfLibraryVersion>6.3.1</HyperPdfLibraryVersion>
+    <HyperPresentationVersion>8.0.0</HyperPresentationVersion>
+    <HyperPdfLibraryVersion>6.3.2</HyperPdfLibraryVersion>
   </PropertyGroup>
 
   <ItemGroup Label="HyperPresentation">
@@ -75,7 +75,6 @@
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
     <PackageVersion Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />
   </ItemGroup>
 
   <ItemGroup Label="Packaging tools">

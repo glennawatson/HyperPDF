@@ -2,25 +2,34 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Windows.Input;
+using HyperPdf.Core.Annotations;
 using HyperPdf.Desktop.Views;
 using HyperPdf.Localisation;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels;
 using HyperPdf.ViewModels.Dialogs;
+using HyperPdf.ViewModels.Markup;
 using HyperPdf.ViewModels.Sidebar;
+using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Core.Input;
 using HyperPresentation.Rendering.Cpu;
-using HyperPresentation.Windowing.Windows;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HyperPdf.Desktop.Tests;
 
-/// <summary>Draws the window with an article open, as the guide for people who use the app shows it, and checks each picture shows what it is about.</summary>
+/// <summary>Draws the window with a garden plan open, as the user guide shows it, and checks each picture shows what it is about.</summary>
 public sealed class GuidePicturesTests
 {
-    /// <summary>The article's pages.</summary>
-    private const int Pages = 3;
+    /// <summary>The page of the plan that is a form.</summary>
+    private const int FormPage = 2;
+
+    /// <summary>The page of the plan that is a map.</summary>
+    private const int MapPage = 1;
+
+    /// <summary>The comments in the plan.</summary>
+    private const int Comments = 3;
 
     /// <summary>The part of the window's width, in eighths, that is left of where the page is pressed.</summary>
     private const int PressEighths = 5;
@@ -51,7 +60,7 @@ public sealed class GuidePicturesTests
     public Task DocumentMenu_OpensFromTheMenuBar(CancellationToken cancellationToken) =>
         DrawAsync(
             "guide-menu.png",
-            static async (host, _, _) => await Assert.That(ElementInput.Handle(host, new(WindowEventKind.KeyDown, 0, 0, (uint)Key.D, (uint)KeyModifiers.Alt))).IsTrue(),
+            static async (host, _, _) => await Assert.That(ElementInput.KeyDown(host, new(Key.D, KeyModifiers.Alt))).IsTrue(),
             static async (host, _, _) => await Assert.That(host.IsMenuOpen).IsTrue(),
             cancellationToken);
 
@@ -62,9 +71,9 @@ public sealed class GuidePicturesTests
     public Task RightPressOnAPage_OpensThePageMenu(CancellationToken cancellationToken) =>
         DrawAsync(
             "guide-page-menu.png",
-            static async (host, _, _) => await Assert.That(ElementInput.Handle(
+            static async (host, _, _) => await Assert.That(ElementInput.PointerDown(
                 host,
-                new(WindowEventKind.PointerDown, ViewPictures.Width * PressEighths / Eighths, ViewPictures.Height >> 1, (uint)PointerButtons.Right, 0))).IsTrue(),
+                new(ViewPictures.Width * PressEighths / Eighths, ViewPictures.Height >> 1, PointerButtons.Right, KeyModifiers.None))).IsTrue(),
             static async (host, _, main) =>
             {
                 await Assert.That(host.IsMenuOpen).IsTrue();
@@ -112,7 +121,175 @@ public sealed class GuidePicturesTests
             },
             cancellationToken);
 
-    /// <summary>Opens an article with the page pictures beside it, acts on the window, draws it, then checks it.</summary>
+    /// <summary>Verifies the Annotate button opens its tools, and the side panel lists the comments in the document.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task Annotate_ShowsItsToolsAndTheComments(CancellationToken cancellationToken) =>
+        DrawAsync(
+            "guide-annotate.png",
+            (_, view, main) =>
+            {
+                view.Annotate.Click();
+                main.SelectedTab!.SidebarMode = SidebarMode.Annotations;
+                return TwoTabs.WaitAsync(() => main.SelectedTab.Annotations.Items.Count > 0, cancellationToken);
+            },
+            static async (_, view, main) =>
+            {
+                await Assert.That(view.Annotate.IsChecked).IsTrue();
+                await Assert.That(main.SelectedTab!.Annotations.Items.Count).IsEqualTo(Comments);
+            },
+            cancellationToken);
+
+    /// <summary>Verifies the Fill and Sign button opens its tools over the form.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task FillAndSign_ShowsItsToolsOverTheForm(CancellationToken cancellationToken) =>
+        DrawAsync(
+            "guide-fill-and-sign.png",
+            (_, view, main) =>
+            {
+                view.FillAndSign.Click();
+                return GoToAsync(main, FormPage, cancellationToken);
+            },
+            static async (_, view, main) =>
+            {
+                await Assert.That(view.FillAndSign.IsChecked).IsTrue();
+                await Assert.That(main.SelectedTab!.CurrentPageIndex).IsEqualTo(FormPage);
+            },
+            cancellationToken);
+
+    /// <summary>Verifies the Edit button opens the tools that change the page itself.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task Edit_ShowsItsTools(CancellationToken cancellationToken) =>
+        DrawAsync(
+            "guide-edit.png",
+            static (_, view, _) =>
+            {
+                view.Edit.Click();
+                return Task.CompletedTask;
+            },
+            static async (_, view, _) => await Assert.That(view.Edit.IsChecked).IsTrue(),
+            cancellationToken);
+
+    /// <summary>Verifies the Measure button opens its tools over the map.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task Measure_ShowsItsToolsOverTheMap(CancellationToken cancellationToken) =>
+        DrawAsync(
+            "guide-measure.png",
+            (_, view, main) =>
+            {
+                view.Measure.Click();
+                return GoToAsync(main, MapPage, cancellationToken);
+            },
+            static async (_, view, _) => await Assert.That(view.Measure.IsChecked).IsTrue(),
+            cancellationToken);
+
+    /// <summary>Verifies the Read Aloud button opens its controls.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task ReadAloud_ShowsItsControls(CancellationToken cancellationToken) =>
+        DrawAsync(
+            "guide-read-aloud.png",
+            static (_, view, _) =>
+            {
+                view.ReadAloud.Click();
+                return Task.CompletedTask;
+            },
+            static async (_, view, _) => await Assert.That(view.ReadAloud.IsChecked).IsTrue(),
+            cancellationToken);
+
+    /// <summary>Verifies a search marks its matches on the page and lists them at the side.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task Find_ListsWhatItFound(CancellationToken cancellationToken) =>
+        DrawAsync(
+            "guide-find.png",
+            (_, view, main) =>
+            {
+                view.Find.Click();
+                var tab = main.SelectedTab!;
+                tab.Search.Query = "beds";
+                tab.SidebarMode = SidebarMode.Search;
+                return TwoTabs.WaitAsync(() => tab.Search is { IsSearching: false, CurrentIndex: >= 0 }, cancellationToken);
+            },
+            static async (_, view, main) =>
+            {
+                await Assert.That(view.Find.IsChecked).IsTrue();
+                await Assert.That(main.SelectedTab!.Search.CurrentIndex).IsEqualTo(0);
+            },
+            cancellationToken);
+
+    /// <summary>Verifies Split View shows two places in the document at once.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task SplitView_ShowsTwoPlaces(CancellationToken cancellationToken) =>
+        DrawAsync(
+            "guide-split-view.png",
+            static (_, _, main) =>
+            {
+                ((ICommand)main.SelectedTab!.SplitViewCommand).Execute(null);
+                return Task.CompletedTask;
+            },
+            static async (_, view, _) => await Assert.That(view.SplitPane.IsVisible).IsTrue(),
+            cancellationToken);
+
+    /// <summary>Verifies Protect with Password asks for its choices over the document.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task Protect_AsksForItsChoices(CancellationToken cancellationToken) =>
+        DrawAsync(
+            "guide-protect.png",
+            (host, _, main) =>
+            {
+                ((ICommand)main.SelectedTab!.Copies.Protect.RunCommand).Execute(null);
+                return TwoTabs.WaitAsync(() => host.Dialog is not null, cancellationToken);
+            },
+            static async (host, _, _) => await Assert.That(host.Dialog).IsNotNull(),
+            cancellationToken);
+
+    /// <summary>Verifies the signature window shows a typed signature.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task Signature_IsShownAsItIsTyped(CancellationToken cancellationToken)
+    {
+        var view = new SignatureMarkView();
+        var mark = new SignatureMarkViewModel(SignatureMarkKind.Signature, null, static _ => null) { Style = SignatureMarkStyle.Typed, Text = "Sam Rivers" };
+        using var bindings = view.Bind(mark, NullLogger.Instance);
+        await DrawAsync(
+            "guide-signature.png",
+            async (host, _, main) =>
+            {
+                host.ShowDialog(view.Content);
+                await GoToAsync(main, FormPage, cancellationToken);
+            },
+            async (_, _, _) => await Assert.That(mark.Preview).IsNotNull(),
+            cancellationToken);
+    }
+
+    /// <summary>Goes to a page and waits until it is the one shown.</summary>
+    /// <param name="main">The window's view model.</param>
+    /// <param name="page">The page.</param>
+    /// <param name="cancellationToken">Ends the wait early.</param>
+    /// <returns>A task that completes when the page is shown.</returns>
+    private static Task GoToAsync(MainViewModel main, int page, CancellationToken cancellationToken)
+    {
+        var tab = main.SelectedTab!;
+        tab.GoToPage(page);
+        return TwoTabs.WaitAsync(() => tab.SelectedPageTile == page, cancellationToken);
+    }
+
+    /// <summary>Opens the plan with the page pictures beside it, acts on the window, draws it, then checks it.</summary>
     /// <param name="file">The picture's file name.</param>
     /// <param name="act">What to do once the pages are on screen.</param>
     /// <param name="check">The check.</param>
@@ -120,7 +297,7 @@ public sealed class GuidePicturesTests
     /// <returns>A task that completes when the check is done.</returns>
     private static Task DrawAsync(string file, Func<ElementHost, MainView, MainViewModel, Task> act, Func<ElementHost, MainView, MainViewModel, Task> check, CancellationToken cancellationToken) =>
         ToolBarViewsTests.WithMainAsync(
-            TestPdf.CreateArticle(Pages),
+            GuideDocument.Create(),
             async (main, token) =>
             {
                 using var backend = new CpuRenderBackend(static (_, _, _) => { });

@@ -6,6 +6,7 @@ using HyperPdf.Core.Presentation;
 using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Controls.Sheets;
+using HyperPresentation.Core.Input;
 using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives;
 
@@ -89,15 +90,15 @@ public sealed class PageSurfaceViewModelTests
         using var open = await OpenPages.TextAsync(Pages);
         var tools = open.Tab.PageTools;
         var nowhere = new SheetPoint(-1, 0, 0);
-        var press = new WindowEvent(WindowEventKind.PointerDown, 0, 0, 0, 0);
+        var press = new PointerInput(0, 0, PointerButtons.Left, KeyModifiers.None);
 
         tools.IsAutoScrolling = true;
         var usual = open.Surface.ScrollSpeed;
         _ = tools.ChangeAutoScrollSpeed(1);
         var faster = open.Surface.ScrollSpeed;
-        var taken = open.Surface.Keys.Handle(press, nowhere);
+        var taken = open.Surface.Keys.PointerDown(press, nowhere);
         var stopped = open.Surface.ScrollSpeed;
-        var left = open.Surface.Keys.Handle(press, nowhere);
+        var left = open.Surface.Keys.PointerDown(press, nowhere);
         tools.IsAutoScrolling = true;
         _ = await open.Surface.ReportScrollSpeedCommand.Execute(faster).ToTask();
         var going = tools.IsAutoScrolling;

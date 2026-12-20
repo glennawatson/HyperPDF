@@ -6,8 +6,8 @@ using System.Formats.Asn1;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Signals;
 using Refit;
 
@@ -166,7 +166,7 @@ internal static class RevocationRequests
     /// <returns>A cold signal giving the first usable reply, or <see langword="null"/> when no address gave one, once.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static IObservable<byte[]?> FirstUsable(List<Uri> addresses, Func<Uri, IObservable<byte[]?>> send, Func<byte[], bool> isUsable) =>
-        LazySequence.Concat(Requests(addresses, send))
+        new MaxConcurrentEnumerableBlendSignal<byte[]?>(Requests(addresses, send), 1)
             .Where(reply => reply is not null && isUsable(reply))
             .Take(1)
             .DefaultIfEmpty(null);

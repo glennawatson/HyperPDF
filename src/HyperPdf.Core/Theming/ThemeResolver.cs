@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using HyperCodecs.Imaging;
 using HyperPdf.Core.Platform;
 using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Settings;
@@ -65,12 +66,12 @@ public static class ThemeResolver
             Window = Rgb(desktop.WindowBackground),
             Header = Rgb(desktop.HeaderBackground),
             View = paper,
-            Canvas = ColorMath.Shade(Rgb(desktop.WindowBackground), desktop.IsDark ? DarkCanvasShade : LightCanvasShade),
+            Canvas = ColorMath.Mix(Rgb(desktop.WindowBackground), 0, desktop.IsDark ? DarkCanvasShade : LightCanvasShade),
             Text = Rgb(desktop.WindowForeground),
             InactiveText = Rgb(desktop.InactiveForeground),
-            Border = ColorMath.Mix(Rgb(desktop.WindowForeground), Rgb(desktop.WindowBackground), BorderMix),
+            Border = ColorMath.Mix(Rgb(desktop.WindowBackground), Rgb(desktop.WindowForeground), BorderMix),
             Accent = Rgb(desktop.Accent),
-            Selection = ColorMath.Mix(Rgb(desktop.Accent), Rgb(desktop.WindowBackground), SelectionMix),
+            Selection = ColorMath.Mix(Rgb(desktop.WindowBackground), Rgb(desktop.Accent), SelectionMix),
             PageTone = desktop.IsDark ? new(paper, ink) : ColorSchemes.SoftPaperTone,
         };
     }
@@ -101,7 +102,7 @@ public static class ThemeResolver
     /// <param name="scheme">The scheme the page tone follows.</param>
     /// <returns>The tone.</returns>
     private static PageTone ChooseTone(AppSettings settings, ColorScheme scheme) => settings.PageTone == PageToneChoice.Custom
-        ? new PageTone(settings.CustomPaperColor & ColorMath.RgbMask, settings.CustomInkColor & ColorMath.RgbMask)
+        ? new PageTone(settings.CustomPaperColor & ColorMath.ColorMask, settings.CustomInkColor & ColorMath.ColorMask)
         : GetTone(settings.PageTone, scheme);
 
     /// <summary>Decides whether motion is reduced.</summary>
@@ -130,5 +131,5 @@ public static class ThemeResolver
     /// <summary>Drops the alpha channel.</summary>
     /// <param name="argb">The colour as 0xAARRGGBB.</param>
     /// <returns>The colour as 0xRRGGBB.</returns>
-    private static uint Rgb(uint argb) => argb & ColorMath.RgbMask;
+    private static uint Rgb(uint argb) => argb & ColorMath.ColorMask;
 }

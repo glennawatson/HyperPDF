@@ -114,6 +114,8 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
         _subscriptions.Add(switches.Where(static on => on).SubscribeSafe(_ => Open(), ErrorTrace.Write));
         _subscriptions.Add(switches.Where(static on => !on).SubscribeSafe(_ => ReturnToPages(), ErrorTrace.Write));
 
+        _subscriptions.Add(TabTasks.Follow(owner, TabTask.Focus, this.WhenChanged(static x => x.IsOn)));
+
         // A jump made while Focus Mode is open, such as to a bookmark, a search result or a page, moves the text there.
         _subscriptions.Add(
             owner.WhenChanged(static tab => tab.Destination)
@@ -329,6 +331,10 @@ public sealed partial class FocusModeViewModel : ReactiveObject, IDisposable, IL
         LocalisationRefresh.RefreshCore(_owner, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
     }
+
+    /// <summary>Goes back to the pages, because a task that works on them has started.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void EndFocus() => IsOn = false;
 
     /// <summary>Creates the pages if needed and brings the place being viewed into view.</summary>
     private void Open()

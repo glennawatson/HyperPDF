@@ -1,0 +1,60 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.SettingsPreviewView",
+  "viewModel": "HyperPdf.ViewModels.Preferences.SettingsPreviewViewModel",
+  "root": {
+    "type": "TabView",
+    "name": "samples",
+    "selectedIndex": { "bind": "Sample", "mode": "twoWay" },
+    "children": [
+      {
+        "type": "TabPage",
+        "header": "Text",
+        "children": [
+          {
+            "type": "Grid",
+            "columns": 2,
+            "children": [
+              { "type": "Label", "text": "In use now" },
+              { "type": "Label", "text": "With your choices" },
+              { "type": "ImageView", "name": "textNow", "width": 320, "height": 176, "description": "Sample letters as they are drawn now", "image": { "bind": "Text.Now", "convert": "HyperPdf.Desktop.Views.PagePictures.ToImage" } },
+              { "type": "ImageView", "name": "textChosen", "width": 320, "height": 176, "description": "The same letters with your choices", "image": { "bind": "Text.Chosen", "convert": "HyperPdf.Desktop.Views.PagePictures.ToImage" } }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TabPage",
+        "header": "Lines and shapes",
+        "children": [
+          {
+            "type": "Grid",
+            "columns": 2,
+            "children": [
+              { "type": "Label", "text": "In use now" },
+              { "type": "Label", "text": "With your choices" },
+              { "type": "ImageView", "name": "linesNow", "width": 320, "height": 176, "description": "Sample lines and shapes as they are drawn now", "image": { "bind": "Lines.Now", "convert": "HyperPdf.Desktop.Views.PagePictures.ToImage" } },
+              { "type": "ImageView", "name": "linesChosen", "width": 320, "height": 176, "description": "The same lines and shapes with your choices", "image": { "bind": "Lines.Chosen", "convert": "HyperPdf.Desktop.Views.PagePictures.ToImage" } }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TabPage",
+        "header": "Pictures",
+        "children": [
+          {
+            "type": "Grid",
+            "columns": 2,
+            "children": [
+              { "type": "Label", "text": "In use now" },
+              { "type": "Label", "text": "With your choices" },
+              { "type": "ImageView", "name": "picturesNow", "width": 320, "height": 176, "description": "Sample pictures as they are drawn now", "image": { "bind": "Pictures.Now", "convert": "HyperPdf.Desktop.Views.PagePictures.ToImage" } },
+              { "type": "ImageView", "name": "picturesChosen", "width": 320, "height": 176, "description": "The same pictures with your choices", "image": { "bind": "Pictures.Chosen", "convert": "HyperPdf.Desktop.Views.PagePictures.ToImage" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

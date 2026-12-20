@@ -5,6 +5,7 @@
 using HyperPdf.Core.Settings;
 using HyperPdf.Speech.Kokoro;
 using HyperPdf.Speech.Melo;
+using ReactiveUI.Primitives;
 
 namespace HyperPdf.ViewModels.Tests;
 
@@ -45,16 +46,17 @@ public sealed class SpeechSetupTests
         await Assert.That(SpeechSetup.FilesFor(settings)).IsEqualTo(KokoroModel.Files);
     }
 
-    /// <summary>Preferences offers MeloTTS, Kokoro and Azure in that order and saves the choice.</summary>
+    /// <summary>Preferences offers MeloTTS, Kokoro and Azure in that order and saves the choice once it is applied.</summary>
     /// <returns>A task.</returns>
     [Test]
     public async Task PreferencesOffersEachEngine()
     {
         using var test = new TestServices();
-        var preferences = new PreferencesViewModel(test.Services);
+        using var preferences = new PreferencesViewModel(test.Services);
 
         var first = preferences.SpeechEngine;
         preferences.SpeechEngine = KokoroIndex;
+        _ = await preferences.ApplyCommand.Execute().ToTask();
         var kokoro = test.Services.Settings.SpeechEngine;
         preferences.SpeechEngine = AzureIndex;
 

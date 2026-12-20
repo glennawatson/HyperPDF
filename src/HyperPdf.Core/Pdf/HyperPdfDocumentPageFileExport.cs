@@ -7,8 +7,8 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Exporting;
 using HyperPdf.Core.Geometry;
 using HyperPdfLibrary.Export;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Engine;
@@ -191,7 +191,7 @@ internal static class HyperPdfDocumentPageFileExport
         RenderFlags flags,
         PdfPostScriptOptions postScript,
         Stream destination) =>
-        LazySequence.Concat(PreparePages(self, pages))
+        new MaxConcurrentEnumerableBlendSignal<RxVoid>(PreparePages(self, pages), 1)
             .Count()
             .SwitchMap(_ => Signal.FromAsync(async token =>
             {

@@ -258,6 +258,9 @@
   <data name="A ready-made set of the sharpness choices below. Custom means the choices below match no set." xml:space="preserve">
     <value>下方清晰度选项的一组预设。“自定义”表示下方选项与任何预设都不相符。</value>
   </data>
+  <data name="A sample page in the paper, ink and form field colours you chose" xml:space="preserve">
+    <value>使用您所选纸张、墨水和表单域颜色的示例页面</value>
+  </data>
   <data name="A script in this form was skipped. {0}" xml:space="preserve">
     <value>已跳过此表单中的一个脚本。{0}</value>
   </data>
@@ -915,6 +918,9 @@
   <data name="Boxes for one letter each, 0 for none" xml:space="preserve">
     <value>每格一个字母的方框数，0 表示无</value>
   </data>
+  <data name="Bright green" xml:space="preserve">
+    <value>亮绿色</value>
+  </data>
   <data name="Bring Forward One Step" xml:space="preserve">
     <value>上移一层</value>
   </data>
@@ -923,9 +929,6 @@
   </data>
   <data name="Bring it out one level" xml:space="preserve">
     <value>上移一级</value>
-  </data>
-  <data name="Bring my settings back from before that" xml:space="preserve">
-    <value>恢复我之前的设置</value>
   </data>
   <data name="Bring the Picked Object Forward One Step" xml:space="preserve">
     <value>将所选对象上移一层</value>
@@ -1149,8 +1152,8 @@
   <data name="Changed the line ends." xml:space="preserve">
     <value>已更改线条端点。</value>
   </data>
-  <data name="Changed the page numbers. Undo is in the Pages menu." xml:space="preserve">
-    <value>已更改页码。撤销在“页面”菜单中。</value>
+  <data name="Changed the page numbers. Undo is in the Edit menu." xml:space="preserve">
+    <value>已更改页码。撤销在“编辑”菜单中。</value>
   </data>
   <data name="Changed the paragraph." xml:space="preserve">
     <value>已更改段落。</value>
@@ -1167,8 +1170,8 @@
   <data name="Changed whether the field must be filled in." xml:space="preserve">
     <value>已更改字段是否必填。</value>
   </data>
-  <data name="Changed {0} pages. Undo is in the Pages menu." xml:space="preserve">
-    <value>已更改 {0} 页。撤销在“页面”菜单中。</value>
+  <data name="Changed {0} pages. Undo is in the Edit menu." xml:space="preserve">
+    <value>已更改 {0} 页。撤销在“编辑”菜单中。</value>
   </data>
   <data name="Changes apply straight away and are kept for next time." xml:space="preserve">
     <value>更改立即生效，并保留供下次使用。</value>
@@ -1536,9 +1539,6 @@
   <data name="Choose the font of the text you type, or of the text you picked. Each font is shown in its own letters." xml:space="preserve">
     <value>选择输入文本或所选文本的字体。每种字体均以自身字形显示。</value>
   </data>
-  <data name="Choose the interface language. Changes apply immediately." xml:space="preserve">
-    <value>选择界面语言。更改会立即生效。</value>
-  </data>
   <data name="Choose the kind of copy to save. Use the arrow keys to move between the choices." xml:space="preserve">
     <value>选择要保存的副本类型。使用方向键切换选项。</value>
   </data>
@@ -1550,6 +1550,9 @@
   </data>
   <data name="Choose the language a scanned document is written in, then find its words. Other languages download in one click." xml:space="preserve">
     <value>选择扫描文档的语言，然后识别文字。其他语言可一键下载。</value>
+  </data>
+  <data name="Choose the language of the menus, buttons and messages." xml:space="preserve">
+    <value>选择菜单、按钮和消息的语言。</value>
   </data>
   <data name="Choose the language of the viewer. You can change it later in the preferences." xml:space="preserve">
     <value>请选择查看器的语言。以后可以在首选项中更改。</value>
@@ -1776,8 +1779,8 @@
   <data name="Close" xml:space="preserve">
     <value>关闭</value>
   </data>
-  <data name="Close Preferences. Your changes are already kept. Shortcut: Esc" xml:space="preserve">
-    <value>关闭首选项。更改已保存。快捷键：Esc</value>
+  <data name="Close Preferences and forget the choices you did not apply. Shortcut: Esc" xml:space="preserve">
+    <value>关闭首选项并放弃未应用的选择。快捷键：Esc</value>
   </data>
   <data name="Close Read Aloud" xml:space="preserve">
     <value>关闭朗读</value>
@@ -2136,6 +2139,9 @@
   <data name="Could not undo the page edit." xml:space="preserve">
     <value>无法撤销页面编辑。</value>
   </data>
+  <data name="Cream" xml:space="preserve">
+    <value>奶油色</value>
+  </data>
   <data name="Create PDF from Clipboard _Text…" xml:space="preserve">
     <value>从剪贴板文本创建 PDF(_T)…</value>
   </data>
@@ -2244,6 +2250,15 @@
   <data name="Dark blue" xml:space="preserve">
     <value>深蓝色</value>
   </data>
+  <data name="Dark brown" xml:space="preserve">
+    <value>深棕色</value>
+  </data>
+  <data name="Dark green" xml:space="preserve">
+    <value>深绿色</value>
+  </data>
+  <data name="Dark grey" xml:space="preserve">
+    <value>深灰色</value>
+  </data>
   <data name="Darken" xml:space="preserve">
     <value>变暗</value>
   </data>
@@ -2294,6 +2309,9 @@
   </data>
   <data name="Delete this language from this computer to free space. You can download it again later." xml:space="preserve">
     <value>从此计算机删除此语言以释放空间。以后可以重新下载。</value>
+  </data>
+  <data name="Delete this voice from this computer to free space. You can download it again later." xml:space="preserve">
+    <value>从此计算机中删除该语音以释放空间。以后可以再次下载。</value>
   </data>
   <data name="Describe pictures" xml:space="preserve">
     <value>描述图片</value>
@@ -3387,6 +3405,9 @@
   <data name="How much darker small text is drawn." xml:space="preserve">
     <value>小号文字加深显示的程度。</value>
   </data>
+  <data name="How pages and form fields will look" xml:space="preserve">
+    <value>页面和表单域的外观</value>
+  </data>
   <data name="How sharp a picture is, in dots to the inch. Higher is sharper and the file is larger. Drawings ignore it." xml:space="preserve">
     <value>图像清晰度，以每英寸点数 (DPI) 表示。数值越高越清晰，文件也越大。绘图不受此设置影响。</value>
   </data>
@@ -3473,6 +3494,9 @@
   </data>
   <data name="In the bookmark list: F2 renames, Delete removes, Ctrl+Shift+Up and Ctrl+Shift+Down move, Ctrl+Shift+Right nests and Ctrl+Shift+Left un-nests the chosen bookmark." xml:space="preserve">
     <value>在书签列表中：F2 重命名，Delete 删除，Ctrl+Shift+Up 和 Ctrl+Shift+Down 移动，Ctrl+Shift+Right 嵌套，Ctrl+Shift+Left 取消嵌套所选书签。</value>
+  </data>
+  <data name="In use now" xml:space="preserve">
+    <value>当前使用</value>
   </data>
   <data name="Inches" xml:space="preserve">
     <value>英寸</value>
@@ -3624,6 +3648,9 @@
   <data name="Keep the note" xml:space="preserve">
     <value>保留注释</value>
   </data>
+  <data name="Keep the page you are reading in view in this list." xml:space="preserve">
+    <value>使正在阅读的页面在此列表中保持可见。</value>
+  </data>
   <data name="Keep the text you are typing. Shortcut: Ctrl+Enter." xml:space="preserve">
     <value>保留正在输入的文本。快捷键：Ctrl+Enter。</value>
   </data>
@@ -3641,6 +3668,12 @@
   </data>
   <data name="Keep what is on screen now and hide this message." xml:space="preserve">
     <value>保留当前屏幕内容并隐藏此消息。</value>
+  </data>
+  <data name="Keep your choices and close Preferences." xml:space="preserve">
+    <value>保留您的选择并关闭首选项。</value>
+  </data>
+  <data name="Keep your choices and go on choosing." xml:space="preserve">
+    <value>保留您的选择并继续选择。</value>
   </data>
   <data name="Keeps what would print. Items not marked to print are left out." xml:space="preserve">
     <value>保留将要打印的内容。未标记为打印的项目将被排除。</value>
@@ -3704,6 +3737,9 @@
   </data>
   <data name="Language, such as en-AU" xml:space="preserve">
     <value>语言，例如 en-AU</value>
+  </data>
+  <data name="Languages" xml:space="preserve">
+    <value>语言</value>
   </data>
   <data name="Large" xml:space="preserve">
     <value>大</value>
@@ -3935,6 +3971,9 @@
   </data>
   <data name="Lined up." xml:space="preserve">
     <value>已对齐。</value>
+  </data>
+  <data name="Lines and shapes" xml:space="preserve">
+    <value>线条和形状</value>
   </data>
   <data name="Lines and shapes are not changed, even under a mark." xml:space="preserve">
     <value>不更改线条和形状，即使它们位于标记下。</value>
@@ -4494,8 +4533,14 @@
   <data name="Name, licence or where it comes from" xml:space="preserve">
     <value>名称、许可证或来源</value>
   </data>
+  <data name="Navy" xml:space="preserve">
+    <value>海军蓝</value>
+  </data>
   <data name="Ne_xt Tab" xml:space="preserve">
     <value>下一个标签页(_X)</value>
+  </data>
+  <data name="Near black" xml:space="preserve">
+    <value>近黑色</value>
   </data>
   <data name="Nest" xml:space="preserve">
     <value>嵌套</value>
@@ -4635,6 +4680,9 @@
   <data name="Not approved" xml:space="preserve">
     <value>未批准</value>
   </data>
+  <data name="Not downloaded, about {0}" xml:space="preserve">
+    <value>未下载，约 {0}</value>
+  </data>
   <data name="Not downloaded, {0}" xml:space="preserve">
     <value>未下载，{0}</value>
   </data>
@@ -4701,6 +4749,9 @@
   <data name="Number these pages" xml:space="preserve">
     <value>为这些页面编号</value>
   </data>
+  <data name="OK" xml:space="preserve">
+    <value>确定</value>
+  </data>
   <data name="Off" xml:space="preserve">
     <value>关闭</value>
   </data>
@@ -4724,6 +4775,9 @@
   </data>
   <data name="On this computer" xml:space="preserve">
     <value>本机</value>
+  </data>
+  <data name="On this computer, {0}" xml:space="preserve">
+    <value>在此计算机上，{0}</value>
   </data>
   <data name="On this computer: Kokoro (American, British)" xml:space="preserve">
     <value>此计算机：Kokoro（美式、英式）</value>
@@ -5114,6 +5168,9 @@
   </data>
   <data name="Pages {0} to {1}" xml:space="preserve">
     <value>第 {0} 至 {1} 页</value>
+  </data>
+  <data name="Pale blue" xml:space="preserve">
+    <value>淡蓝色</value>
   </data>
   <data name="Paper" xml:space="preserve">
     <value>纸张</value>
@@ -6264,6 +6321,18 @@
   <data name="Sage" xml:space="preserve">
     <value>鼠尾草绿</value>
   </data>
+  <data name="Sample letters as they are drawn now" xml:space="preserve">
+    <value>按当前方式绘制的示例字母</value>
+  </data>
+  <data name="Sample lines and shapes as they are drawn now" xml:space="preserve">
+    <value>按当前方式绘制的示例线条和形状</value>
+  </data>
+  <data name="Sample pictures as they are drawn now" xml:space="preserve">
+    <value>按当前方式绘制的示例图片</value>
+  </data>
+  <data name="Sand" xml:space="preserve">
+    <value>沙色</value>
+  </data>
   <data name="Sans serif" xml:space="preserve">
     <value>无衬线</value>
   </data>
@@ -7125,6 +7194,9 @@
   <data name="Show the picture" xml:space="preserve">
     <value>显示图片</value>
   </data>
+  <data name="Show the settings of a new install. Nothing is kept until you choose OK or Apply." xml:space="preserve">
+    <value>显示全新安装时的设置。选择“确定”或“应用”之前不会保存任何内容。</value>
+  </data>
   <data name="Show the sheet before" xml:space="preserve">
     <value>显示上一页张</value>
   </data>
@@ -7154,6 +7226,9 @@
   </data>
   <data name="Show the tools to highlight, underline, draw, and add notes and text." xml:space="preserve">
     <value>显示高亮、下划线、绘图、批注和文本工具。</value>
+  </data>
+  <data name="Show the tools to measure distances, perimeters and areas on the page. Shortcut: Ctrl+Shift+M" xml:space="preserve">
+    <value>显示用于测量页面上距离、周长和面积的工具。快捷键：Ctrl+Shift+M</value>
   </data>
   <data name="Show the tools to move, turn, add and remove pages" xml:space="preserve">
     <value>显示用于移动、旋转、添加和删除页面的工具</value>
@@ -7623,6 +7698,9 @@
   <data name="Stop the step that is running. No file is saved." xml:space="preserve">
     <value>停止正在运行的步骤。不保存文件。</value>
   </data>
+  <data name="Stop the voice download. Download it again when you are ready." xml:space="preserve">
+    <value>停止下载语音。准备好后可再次下载。</value>
+  </data>
   <data name="Stop writing the copy. No file is saved." xml:space="preserve">
     <value>停止写入副本。不会保存文件。</value>
   </data>
@@ -7782,8 +7860,8 @@
   <data name="Take out of parent" xml:space="preserve">
     <value>移出父标签</value>
   </data>
-  <data name="Take out what you do not want to share. Your open file stays as it is until you save; Undo is in the Pages menu." xml:space="preserve">
-    <value>删除您不想分享的内容。在保存之前，已打开的文件保持不变；撤销在“页面”菜单中。</value>
+  <data name="Take out what you do not want to share. Your open file stays as it is until you save; Undo is in the Edit menu." xml:space="preserve">
+    <value>删除您不想分享的内容。在保存之前，已打开的文件保持不变；撤销在“编辑”菜单中。</value>
   </data>
   <data name="Take the paper out of the picture" xml:space="preserve">
     <value>去除图片中的纸张</value>
@@ -8019,11 +8097,11 @@
   <data name="The colour of new marks" xml:space="preserve">
     <value>新标记的颜色</value>
   </data>
-  <data name="The colour of the page background, as six hex digits such as 000000 for black." xml:space="preserve">
-    <value>页面背景颜色，使用六位十六进制数字，如黑色为 000000。</value>
+  <data name="The colour of the page background. The last swatch, with a plus, lets you choose any colour." xml:space="preserve">
+    <value>页面背景的颜色。最后一个带加号的色块可让您选择任意颜色。</value>
   </data>
-  <data name="The colour of the text and lines, as six hex digits such as FFFF00 for yellow." xml:space="preserve">
-    <value>文本和线条的颜色，使用六位十六进制数表示，例如黄色为 FFFF00。</value>
+  <data name="The colour of the text and lines. The last swatch, with a plus, lets you choose any colour." xml:space="preserve">
+    <value>文字和线条的颜色。最后一个带加号的色块可让您选择任意颜色。</value>
   </data>
   <data name="The colour that marks the fields of a form you can fill in." xml:space="preserve">
     <value>用于标记可填写表单域的颜色。</value>
@@ -8166,12 +8244,6 @@
   <data name="The language of this tag's content, such as en-AU, so a screen reader uses the right voice. Leave it empty to use the document's language." xml:space="preserve">
     <value>此标签内容的语言，如 en-AU，以便屏幕阅读器使用正确的语音。留空则使用文档语言。</value>
   </data>
-  <data name="The language pack could not be downloaded: {0}" xml:space="preserve">
-    <value>无法下载语言包：{0}</value>
-  </data>
-  <data name="The language pack could not be saved: {0}" xml:space="preserve">
-    <value>无法保存语言包：{0}</value>
-  </data>
   <data name="The language set for text recognition is not one the app knows. Choose the language of this document." xml:space="preserve">
     <value>应用不识别当前设置的文本识别语言。请选择此文档的语言。</value>
   </data>
@@ -8265,8 +8337,17 @@
   <data name="The redacted copy was not saved." xml:space="preserve">
     <value>未保存删改副本。</value>
   </data>
+  <data name="The same letters with your choices" xml:space="preserve">
+    <value>应用您的选择后的相同字母</value>
+  </data>
+  <data name="The same lines and shapes with your choices" xml:space="preserve">
+    <value>应用您的选择后的相同线条和形状</value>
+  </data>
   <data name="The same password again" xml:space="preserve">
     <value>再次输入相同的密码</value>
+  </data>
+  <data name="The same pictures with your choices" xml:space="preserve">
+    <value>应用您的选择后的相同图片</value>
   </data>
   <data name="The sheets that will print" xml:space="preserve">
     <value>将打印的纸张</value>
@@ -9159,6 +9240,9 @@
   <data name="Voice download progress" xml:space="preserve">
     <value>语音下载进度</value>
   </data>
+  <data name="Voices on this computer" xml:space="preserve">
+    <value>此计算机上的语音</value>
+  </data>
   <data name="Warning: people who use a screen reader will not be able to read this file. Leave this on unless you are sure no one needs it." xml:space="preserve">
     <value>警告：使用屏幕阅读器的人将无法阅读此文件。除非确定无人需要，请保留此权限。</value>
   </data>
@@ -9366,6 +9450,9 @@
   <data name="Width the lines wrap at, 0 for none" xml:space="preserve">
     <value>自动换行的宽度，0 表示不换行</value>
   </data>
+  <data name="With your choices" xml:space="preserve">
+    <value>应用您的选择</value>
+  </data>
   <data name="Words before the number, such as A-" xml:space="preserve">
     <value>编号前的文字，例如 A-</value>
   </data>
@@ -9407,9 +9494,6 @@
   </data>
   <data name="Write a short description of each picture as its alternate text, so a screen reader can say what it shows. A small model on this computer makes the description, and nothing is sent anywhere. The first time, it downloads the model from this project's release. The descriptions can be wrong, so check them. Needs the reading structure box." xml:space="preserve">
     <value>为每张图像撰写简短描述作为替代文本，以便屏幕阅读器读出图像内容。此计算机上的小型模型会生成描述，且不会向任何地方发送数据。首次使用时，会从此项目的发布页下载模型。描述可能有误，请检查。需要启用“阅读结构”选项。</value>
-  </data>
-  <data name="Write each colour as six hex digits, such as FFFF00." xml:space="preserve">
-    <value>每种颜色均使用六位十六进制数表示，例如 FFFF00。</value>
   </data>
   <data name="Write text with an arrow pointing at something. Drag from the thing to where the text goes." xml:space="preserve">
     <value>编写带箭头的文本指向某个内容。从目标位置拖动到文本位置。</value>

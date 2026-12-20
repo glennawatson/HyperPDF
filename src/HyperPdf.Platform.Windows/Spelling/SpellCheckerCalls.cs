@@ -18,6 +18,25 @@ internal static unsafe class SpellCheckerCalls
     /// <summary>The most suggestions offered.</summary>
     private const int MaxSuggestions = 5;
 
+    /// <summary>The in-process server context, CLSCTX_INPROC_SERVER.</summary>
+    private const uint InProcess = 1;
+
+    /// <summary>The spell checker factory's class, CLSID_SpellCheckerFactory.</summary>
+    private static readonly Guid FactoryClass = new("7AB36653-1796-484B-BDFA-E74F1DB7C1DC");
+
+    /// <summary>The spell checker factory's interface, IID_ISpellCheckerFactory.</summary>
+    private static readonly Guid FactoryInterface = new("8E018A9D-2415-4677-BF08-794EA61F94BB");
+
+    /// <summary>Makes the system's spell checker factory.</summary>
+    /// <returns>The factory, or null when Windows has none.</returns>
+    internal static void* CreateFactory()
+    {
+        var factoryClass = FactoryClass;
+        var factoryInterface = FactoryInterface;
+        nint created = 0;
+        return NativeMethods.CoCreateInstance(&factoryClass, null, InProcess, &factoryInterface, (void**)&created) < 0 ? null : (void*)Read(&created);
+    }
+
     /// <summary>Gets a function from an object's interface table.</summary>
     /// <param name="instance">The object.</param>
     /// <param name="slot">The slot.</param>

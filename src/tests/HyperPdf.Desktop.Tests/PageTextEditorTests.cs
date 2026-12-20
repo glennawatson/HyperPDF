@@ -10,7 +10,6 @@ using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Core.Input;
 using HyperPresentation.Rendering.Cpu;
-using HyperPresentation.Windowing.Windows;
 using Microsoft.Extensions.Logging.Abstractions;
 using ReactiveUI.Primitives;
 
@@ -72,7 +71,7 @@ public sealed class PageTextEditorTests
             {
                 Start(tab);
                 tab.Annotations.EditingText = Corrected;
-                _ = ElementInput.Handle(host, new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Escape, (uint)KeyModifiers.None));
+                _ = ElementInput.KeyDown(host, new(Key.Escape, KeyModifiers.None));
             },
             static async (tab, host) =>
             {
@@ -93,7 +92,7 @@ public sealed class PageTextEditorTests
             {
                 Start(tab);
                 tab.Annotations.EditingText = Corrected;
-                _ = ElementInput.Handle(host, new(WindowEventKind.PointerDown, ViewPictures.Width - Outside, ViewPictures.Height - Outside, (uint)PointerButtons.Left, 0));
+                _ = ElementInput.PointerDown(host, new(ViewPictures.Width - Outside, ViewPictures.Height - Outside, PointerButtons.Left, KeyModifiers.None));
             },
             static async (tab, host) =>
             {
@@ -174,7 +173,7 @@ public sealed class PageTextEditorTests
                         var afterCancel = host.Popup;
                         editing.ContentEdit.EditPickedTextCommand.Execute().Subscribe(static _ => { }).Dispose();
                         var again = host.Popup;
-                        _ = ElementInput.Handle(host, new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Escape, (uint)KeyModifiers.None));
+                        _ = ElementInput.KeyDown(host, new(Key.Escape, KeyModifiers.None));
 
                         await Assert.That(words).IsEqualTo(text.Text);
                         await Assert.That(afterCancel).IsNull();

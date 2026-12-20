@@ -6,8 +6,8 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Search;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI.Binding;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.Output;
@@ -168,7 +168,7 @@ public sealed partial class BatchActionsViewModel : ReactiveObject, IDisposable
         Results.Clear();
         Status = UiText.Format("Processing {0} files…", _inputs.Length);
         var token = run.Token;
-        return LazySequence.Concat(Files(_inputs, OutputFolder, Options(), token))
+        return new MaxConcurrentEnumerableBlendSignal<FileOutcome>(Files(_inputs, OutputFolder, Options(), token), 1)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(Record)
             .Count()

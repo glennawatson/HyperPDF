@@ -76,6 +76,38 @@ public sealed class LiveLocalisationTests
         }
     }
 
+    /// <summary>Verifies that the languages and voices of the open Preferences window follow the language of the app.</summary>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task OpenPreferences_FollowTheLanguage()
+    {
+        var previous = UiText.UICulture;
+        try
+        {
+            InterfaceCulture.Apply(UiText, CultureInfo.GetCultureInfo("en"));
+            using var test = new TestServices(new FakeOcr(true));
+            using var preferences = new PreferencesViewModel(test.Services);
+            var note = preferences.OcrLanguages.Note;
+            var state = preferences.Voices.Items[0].StatusText;
+            var told = new List<string?>();
+            preferences.OcrLanguages.PropertyChanged += (_, change) => told.Add(change.PropertyName);
+
+            InterfaceCulture.Apply(UiText, CultureInfo.GetCultureInfo("de"));
+            var visited = new HashSet<object>(ReferenceEqualityComparer.Instance);
+            LocalisationRefresh.RefreshCore(preferences, visited);
+
+            await Assert.That(preferences.OcrLanguages.Note).IsNotEqualTo(note);
+            await Assert.That(told).Contains(nameof(OcrLanguagesViewModel.Note));
+            await Assert.That(preferences.Voices.Items[0].StatusText).IsNotEqualTo(state);
+            await Assert.That(visited.Contains(preferences.OcrLanguages.Downloads)).IsTrue();
+            await Assert.That(visited.Contains(preferences.Voices.Downloads)).IsTrue();
+        }
+        finally
+        {
+            InterfaceCulture.Apply(UiText, previous);
+        }
+    }
+
     /// <summary>Page status and history captions refresh without replacing the document or selection.</summary>
     /// <param name="cultureName">The language selected on the existing page manager.</param>
     /// <returns>A task.</returns>

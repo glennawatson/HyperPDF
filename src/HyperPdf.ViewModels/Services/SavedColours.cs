@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Core.Forms;
+using HyperPdf.Core.Settings;
 
 namespace HyperPdf.ViewModels.Services;
 
@@ -14,5 +15,10 @@ internal static class SavedColours
     /// <returns>The tint; the default one before the settings exist.</returns>
     internal static FormHighlight ReadHighlight(AppServices? services) => services is null
         ? FormHighlight.Default
-        : new(services.Settings.FormHighlightColor, (byte)Math.Clamp(services.Settings.FormHighlightAlpha, 0, byte.MaxValue));
+        : ReadHighlight(services.Settings);
+
+    /// <summary>Reads the tint over fillable form fields from settings.</summary>
+    /// <param name="settings">The settings.</param>
+    /// <returns>The tint.</returns>
+    internal static FormHighlight ReadHighlight(AppSettings settings) => new(settings.FormHighlightColor, (byte)Math.Clamp(settings.FormHighlightAlpha, 0, byte.MaxValue));
 }

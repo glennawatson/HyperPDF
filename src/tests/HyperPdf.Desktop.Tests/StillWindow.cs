@@ -8,7 +8,8 @@ using HyperPresentation.Rendering.Cpu;
 using HyperPresentation.Windowing.Accessibility;
 using HyperPresentation.Windowing.Rendering;
 using HyperPresentation.Windowing.Windows;
-using ReactiveUI.Primitives.Signals;
+using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 
 namespace HyperPdf.Desktop.Tests;
 
@@ -44,7 +45,55 @@ internal sealed class StillWindow : IPlatformWindow
     public IAccessibilityBridge Accessibility => throw new NotSupportedException("No test reads the window aloud.");
 
     /// <inheritdoc/>
-    public IObservable<WindowEvent> Events => Signal.Never<WindowEvent>();
+    public IObservable<RxVoid> Exposed => ImmutableNeverSignal<RxVoid>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<SurfaceSize> Resized => ImmutableNeverSignal<SurfaceSize>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<RxVoid> CloseRequested => ImmutableNeverSignal<RxVoid>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<WindowStates> StateChanged => ImmutableNeverSignal<WindowStates>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<SurfaceSize> Reconnected => ImmutableNeverSignal<SurfaceSize>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<RxVoid> DisplaysChanged => ImmutableNeverSignal<RxVoid>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<KeyInput> KeyDown => ImmutableNeverSignal<KeyInput>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<KeyInput> KeyUp => ImmutableNeverSignal<KeyInput>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<TypedCharacter> TextInput => ImmutableNeverSignal<TypedCharacter>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<PointerInput> PointerDown => ImmutableNeverSignal<PointerInput>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<PointerInput> PointerUp => ImmutableNeverSignal<PointerInput>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<PointerInput> PointerMoved => ImmutableNeverSignal<PointerInput>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<PointerInput> PointerCancelled => ImmutableNeverSignal<PointerInput>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<RxVoid> PointerLeft => ImmutableNeverSignal<RxVoid>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<ScrollInput> Scrolled => ImmutableNeverSignal<ScrollInput>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<SurroundingDeletion> SurroundingDeleted => ImmutableNeverSignal<SurroundingDeletion>.Instance;
+
+    /// <inheritdoc/>
+    public IObservable<SurroundingSelection> SurroundingSelected => ImmutableNeverSignal<SurroundingSelection>.Instance;
 
     /// <summary>Gets the tokens the window was brought to the front with.</summary>
     internal List<string> Raised { get; } = [];

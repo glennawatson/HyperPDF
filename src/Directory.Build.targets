@@ -1,10 +1,12 @@
 <Project>
   <!--
     A platform test project names the operating system its tests run on in TestHostPlatform. Every system builds it, but
-    dotnet test only runs it on that one, so each CI job runs the portable tests and its own.
+    dotnet test only runs it on that one, so each CI job runs the portable tests and its own. Sonar goes by IsTestProject
+    unless told otherwise, and would count the tests of the other systems as product code.
   -->
   <PropertyGroup Condition="'$(TestHostPlatform)' != '' and !$([MSBuild]::IsOSPlatform('$(TestHostPlatform)'))">
     <IsTestProject>false</IsTestProject>
+    <SonarQubeTestProject>true</SonarQubeTestProject>
     <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
     <GenerateTestingPlatformEntryPoint>true</GenerateTestingPlatformEntryPoint>
     <GenerateSelfRegisteredExtensions>true</GenerateSelfRegisteredExtensions>

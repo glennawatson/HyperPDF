@@ -6763,5 +6763,95 @@
     "type": "HyperPresentation.Controls.Theming.ControlPalette",
     "frame": "HyperPresentation.Controls.Theming.ControlPalette.<Clone>$()",
     "reason": "The record is the window's colours for one colour scheme: one copy of the toolkit's palette of the scheme's brightness with the scheme's colours on it. It is made once each time the reader changes the colour scheme, never while drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Preferences.SettingsSample.",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. The arrays are the pictures handed to the window, which keeps them until the next choice, and the records hold them. Pictures a choice does not touch are used again."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.ViewModels.Preferences.SettingsLook.",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. The record is one set of choices, compared with the last so that nothing is drawn twice."
+  },
+  {
+    "type": "HyperPresentation.Controls.Sheets.SheetTone",
+    "frame": "HyperPdf.ViewModels.Rendering.PageToneValues.ToSheetTone",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. The toolkit's record of the paper and ink is made for that one drawing."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Core.Rendering.RenderSharpness.",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. Giving the sample document its sharpness makes a copy with every value in range. The runtime's tables of enum names are made once and kept."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Engine.HyperPdfDocumentRenderSharpness.ToQuality",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. The library takes the sharpness as a record of its own."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Engine.HyperPdfRendering.GetRenderer",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. A document makes a new page renderer when its sharpness or its form tint changes, and keeps it until the next change."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Rendering.PdfRenderOptions.<Clone>$",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. The new page renderer has a copy of the options with the new sharpness or tint."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Content.ContentText.OpSetFont",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. A new page renderer starts with an empty cache of fonts, which it then keeps."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Rendering.ObjectCache",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. A new page renderer starts with empty caches, which it then keeps."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Rendering.PictureWeight.",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. A new page renderer weighs the pictures it keeps, in a list that it grows once."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Rendering.AnnotationTintAppearance.",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. A form field's tint is drawn as an appearance of its own, made for the page drawn."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Rendering.AnnotationAppearances.CreateForm",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. A form field's appearance is made for the page drawn."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Fonts.PdfSimpleFont.BuildOutline",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. A new page renderer reads each letter's outline once and then keeps it."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Render.Managed.Pictures.PictureOpExtras.<Clone>$",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. The library's recording of the page keeps the less common details of a drawing step in a record of their own."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Render.Managed.ManagedRenderBackend.CreateImage",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. A new page renderer decodes the sample picture once and then keeps it."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Graphics.Images.PdfImageDecoder.DecodeFullColor",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. A new page renderer decodes the sample picture once and then keeps it."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdfLibrary.Graphics.Images.ImageBoxReduction.Reduce",
+    "reason": "Preferences draws its sample pages again when the reader changes a choice that they show, on a background thread and never while a frame is drawn. The sample shows a picture made smaller, which is worked out once for each sharpness."
+  },
+  {
+    "type": "",
+    "frame": "HyperPresentation.Controls.Sheets.RenderScheduler.IsResultUnwanted",
+    "reason": "A thread that renders pages asks whether its page is still wanted. The first time two threads ask at once, the runtime makes the lock a wait handle and keeps it, so it is made once for each lock and never on the window's thread."
   }
 ]

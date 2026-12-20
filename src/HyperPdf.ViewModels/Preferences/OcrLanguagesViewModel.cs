@@ -5,7 +5,9 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using HyperPdf.Core;
 using HyperPdf.Core.Ocr;
+using HyperPdf.Core.Settings;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -16,38 +18,44 @@ using ReactiveUI.SourceGenerators;
 namespace HyperPdf.ViewModels.Preferences;
 
 /// <summary>
-/// The text recognition languages in Preferences: every language pack offered, which are on this computer, and which
-/// are used. Ticking a language uses it at once; a language not yet downloaded is downloaded here or offered the next
-/// time text is recognised. Packs download one at a time with steady progress and can be stopped.
+/// The text recognition languages: every language pack offered, which are on this computer, and which are used. Which are used is a
+/// setting, so in Preferences it is kept when the window's choices are applied. Downloading and deleting a pack happen at once.
 /// </summary>
-[DebuggerDisplay("OcrLanguagesViewModel: Downloading={IsDownloading}")]
+[DebuggerDisplay("OcrLanguagesViewModel: {Downloads.IsDownloading}")]
 public sealed partial class OcrLanguagesViewModel : ReactiveObject, IDisposable, ILocalisationChildren
 {
     /// <summary>The application services.</summary>
     private readonly AppServices _services;
 
-    /// <summary>Subscriptions following each language's tick box.</summary>
-    private readonly MultipleDisposable _subscriptions = [];
+    /// <summary>The settings the ticked languages are written to.</summary>
+    private readonly AppSettings _settings;
 
-    /// <summary>Emits whether a download is running; enables Stop.</summary>
-    private readonly IObservable<bool> _isDownloading;
+    /// <summary>Tells the window that a choice changed.</summary>
+    private readonly Action _changed;
+
+    /// <summary>The download and the subscriptions following each language's tick box.</summary>
+    private readonly MultipleDisposable _subscriptions = [];
 
     /// <summary>Language codes in the settings that the catalogue does not offer, kept so they are not lost.</summary>
     private readonly List<string> _otherCodes = [];
 
-    /// <summary>Stops the download in progress, or <see langword="null"/> when none runs; the download owns its cancellation source.</summary>
-    private Action? _stopDownload;
-
-    /// <summary>The resource identity of the displayed StatusText.</summary>
-    private LocalizedMessage _localizedStatusText = LocalizedMessage.Literal(string.Empty);
-
     /// <summary>Initializes a new instance of the <see cref="OcrLanguagesViewModel"/> class.</summary>
-    /// <param name="services">The application services.</param>
+    /// <param name="services">The application services, whose settings the ticked languages are saved to at once.</param>
     public OcrLanguagesViewModel(AppServices services)
+        : this(services, Required.Value(services).Settings, services.SaveSettings)
     {
-        ArgumentNullException.ThrowIfNull(services);
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="OcrLanguagesViewModel"/> class over settings that may not be the ones in use.</summary>
+    /// <param name="services">The application services.</param>
+    /// <param name="settings">The settings the ticked languages are read from and written to.</param>
+    /// <param name="changed">Tells the window that a choice changed.</param>
+    internal OcrLanguagesViewModel(AppServices services, AppSettings settings, Action changed)
+    {
         _services = services;
-        foreach (var code in OcrLanguageCatalog.Parse(services.Settings.OcrLanguage))
+        _settings = settings;
+        _changed = changed;
+        foreach (var code in OcrLanguageCatalog.Parse(settings.OcrLanguage))
         {
             if (OcrLanguageCatalog.Find(code) is null)
             {
@@ -56,144 +64,51 @@ public sealed partial class OcrLanguagesViewModel : ReactiveObject, IDisposable,
         }
 
         IsEngineInstalled = services.Ocr.IsEngineInstalled();
-        Note = IsEngineInstalled
-            ? UiText.Get("English is included. Other languages download from the Tesseract project on GitHub when you choose them, ")
-            + UiText.Format("and are kept on this computer in {0}. Recognised text never leaves this computer.", services.Ocr.LanguageDirectory)
-            : OcrSetup.EngineUnavailableText;
-        _isDownloading = this.WhenChanged(static vm => vm.IsDownloading);
+        Downloads = new(Refresh);
 
         // Closing the window stops a download in progress.
-        _subscriptions.Add(Scope.Create(StopDownload));
+        _subscriptions.Add(Downloads);
     }
 
     /// <summary>Gets every language offered, English first, created when first read.</summary>
     public OcrLanguageItemViewModel[] Items => field ??= CreateItems();
 
+    /// <summary>Gets the download in progress and how the last one went.</summary>
+    public PackDownloadViewModel Downloads { get; }
+
     /// <summary>Gets a value indicating whether the text recogniser can run on this computer.</summary>
     public bool IsEngineInstalled { get; }
 
     /// <summary>Gets a note on where packs come from and where they are kept, or that the recogniser could not start.</summary>
-    public string Note { get; }
-
-    /// <summary>Gets a value indicating whether a pack is downloading.</summary>
-    [Reactive]
-    public partial bool IsDownloading { get; private set; }
-
-    /// <summary>Gets the download progress from 0 to 1.</summary>
-    [Reactive]
-    public partial double DownloadProgress { get; private set; }
-
-    /// <summary>Gets the outcome of the last download or removal, for example "German downloaded.".</summary>
-    public string StatusText { get => _localizedStatusText.Value ?? string.Empty; private set => SetStatusText(LocalizedMessage.Literal(value)); }
+    public string Note => IsEngineInstalled
+        ? UiText.Get("English is included. Other languages download from the Tesseract project on GitHub when you choose them, ")
+        + UiText.Format("and are kept on this computer in {0}. Recognised text never leaves this computer.", _services.Ocr.LanguageDirectory)
+        : OcrSetup.EngineUnavailableText;
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => _subscriptions.Dispose();
 
-    /// <summary>Sets the displayed StatusText while retaining its resource identity.</summary>
-    /// <param name="message">The message.</param>
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    public void SetStatusText(LocalizedMessage message) => this.RaiseAndSetIfChanged(ref _localizedStatusText, message, nameof(StatusText));
-
-    /// <summary>Ticks or unticks a language, and downloads it when it is ticked and not on this computer yet.</summary>
-    /// <param name="item">The language.</param>
-    public void Pick(OcrLanguageItemViewModel item)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        item.IsSelected = !item.IsSelected;
-        this.RaisePropertyChanged(nameof(Items));
-        if (item.IsSelected && item.CanDownload)
-        {
-            _subscriptions.Add(Download([item.Pack]).SubscribeSafe(static _ => { }, ErrorTrace.Write));
-        }
-    }
-
     /// <inheritdoc/>
     void ILocalisationChildren.Refresh(HashSet<object> visited)
     {
         this.RaisePropertyChanged(nameof(Items));
-        this.RaisePropertyChanged(nameof(StatusText));
+        this.RaisePropertyChanged(nameof(Note));
+        LocalisationRefresh.RefreshCore(Downloads, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
     }
 
-    /// <summary>Downloads packs, then refreshes each language's state.</summary>
-    /// <param name="packs">The packs.</param>
+    /// <summary>Downloads a language's pack.</summary>
+    /// <param name="pack">The pack.</param>
     /// <returns>A cold signal that completes when the download is over, and ends the download when unsubscribed.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal IObservable<RxVoid> Download(OcrLanguagePack[] packs) =>
-        Signal.Defer(() => IsDownloading
-            ? Signal.Return(RxVoid.Default)
-            : Signal.Using(static () => new CancellationDisposable(), download => StartDownload(packs, download)));
+    internal IObservable<RxVoid> Download(OcrLanguagePack pack) =>
+        Downloads.Run(OcrLanguageText.DescribePacks([pack]), progress => _services.Ocr.Download([pack], progress));
 
     /// <summary>Deletes a language's downloaded pack.</summary>
     /// <param name="item">The language.</param>
-    internal void Remove(OcrLanguageItemViewModel item)
-    {
-        try
-        {
-            _services.Ocr.Remove(item.Pack);
-            SetStatusText(LocalizedMessage.Format(UiText, "{0} removed.", item.Name));
-        }
-        catch (IOException ex)
-        {
-            SetStatusText(LocalizedMessage.Format(UiText, "{0} could not be removed: {1}", item.Name, ex.Message));
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            SetStatusText(LocalizedMessage.Format(UiText, "{0} could not be removed: {1}", item.Name, ex.Message));
-        }
-
-        Refresh();
-    }
-
-    /// <summary>Starts a download that the stop command can end.</summary>
-    /// <param name="packs">The packs.</param>
-    /// <param name="download">Ends the download.</param>
-    /// <returns>A signal that completes when the download is over.</returns>
-    private IObservable<RxVoid> StartDownload(OcrLanguagePack[] packs, CancellationDisposable download)
-    {
-        _stopDownload = download.Dispose;
-        IsDownloading = true;
-        DownloadProgress = 0;
-        Refresh();
-        SetStatusText(LocalizedMessage.Format(UiText, "Downloading {0}…", OcrLanguageText.DescribePacks(packs)));
-        var progress = new Progress<double>(fraction => DownloadProgress = fraction);
-
-        return _services.Ocr.Download([..packs], progress)
-            .ThrowWhenCancelled(download.Token)
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Do(_ => SetStatusText(LocalizedMessage.Format(UiText, "{0} downloaded.", OcrLanguageText.DescribePacks(packs))))
-            .Catch<RxVoid, Exception>(DownloadFailed)
-            .Finally(EndDownload);
-    }
-
-    /// <summary>Says why the download did not finish, or passes on a failure that is not expected.</summary>
-    /// <param name="error">The failure.</param>
-    /// <returns>A signal that completes for an expected failure, or fails with the same error.</returns>
-    private IObservable<RxVoid> DownloadFailed(Exception error)
-    {
-        if (error is not (OperationCanceledException or HttpRequestException or InvalidDataException or IOException or UnauthorizedAccessException))
-        {
-            return Signal.Throw<RxVoid>(error);
-        }
-
-        SetStatusText(error switch
-        {
-            OperationCanceledException => LocalizedMessage.Get(UiText, "The download stopped. Nothing was half saved; download again when you are ready."),
-            HttpRequestException => LocalizedMessage.Format(UiText, "The language pack could not be downloaded: {0}", error.Message),
-            InvalidDataException => LocalizedMessage.Literal(error.Message),
-            _ => LocalizedMessage.Format(UiText, "The language pack could not be saved: {0}", error.Message),
-        });
-        return Signal.Return(RxVoid.Default);
-    }
-
-    /// <summary>Puts the download controls back once the download is over.</summary>
-    private void EndDownload()
-    {
-        _stopDownload = null;
-        IsDownloading = false;
-        Refresh();
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void Remove(OcrLanguageItemViewModel item) => Downloads.Remove(item.Name, () => _services.Ocr.Remove(item.Pack));
 
     /// <summary>Deletes the downloaded packs of languages that are not ticked, to free the space they take.</summary>
     [ReactiveCommand]
@@ -208,16 +123,11 @@ public sealed partial class OcrLanguagesViewModel : ReactiveObject, IDisposable,
         }
     }
 
-    /// <summary>Stops the download in progress, keeping packs already finished.</summary>
-    [ReactiveCommand(CanExecute = nameof(_isDownloading))]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void StopDownload() => _stopDownload?.Invoke();
-
     /// <summary>Creates a row for each language offered, ticking the chosen ones, and follows each tick box.</summary>
     /// <returns>The rows.</returns>
     private OcrLanguageItemViewModel[] CreateItems()
     {
-        var chosen = OcrLanguageCatalog.Parse(_services.Settings.OcrLanguage);
+        var chosen = OcrLanguageCatalog.Parse(_settings.OcrLanguage);
         var items = new OcrLanguageItemViewModel[OcrLanguageCatalog.Packs.Length];
         for (var i = 0; i < items.Length; i++)
         {
@@ -229,7 +139,8 @@ public sealed partial class OcrLanguagesViewModel : ReactiveObject, IDisposable,
 
         // A tick or untick on any row writes the chosen languages to the settings.
         _subscriptions.Add(
-            Signal.Merge(Array.ConvertAll(items, static item => item.WhenChanged(static row => row.IsSelected).Skip(1))).SubscribeSafe(_ => SaveSelection(), ErrorTrace.Write));
+            Signal.Merge(Array.ConvertAll(items, static item => item.WhenChanged(static row => row.IsSelected).Skip(1)))
+                .SubscribeSafe(_ => TakeSelection(), ErrorTrace.Write));
         return items;
     }
 
@@ -242,20 +153,21 @@ public sealed partial class OcrLanguagesViewModel : ReactiveObject, IDisposable,
     private void Refresh(ReadOnlySpan<OcrLanguageItemViewModel> items)
     {
         var setup = _services.Ocr;
+        var busy = Downloads.IsDownloading;
         foreach (var item in items)
         {
             var downloaded = setup.IsDownloaded(item.Pack);
             var bundled = !downloaded && setup.IsBundled(item.Pack.Code);
             var onComputer = !downloaded && !bundled && setup.HasLanguage(item.Pack.Code);
             item.IsDownloaded = downloaded;
-            item.CanDownload = !downloaded && !bundled && !onComputer && !IsDownloading;
-            item.CanRemove = downloaded && !IsDownloading;
+            item.CanDownload = !downloaded && !bundled && !onComputer && !busy;
+            item.CanRemove = downloaded && !busy;
             item.SetStatusText(LocalizedMessage.Literal(OcrLanguageText.DescribeState(downloaded, bundled, onComputer, item.Pack)));
         }
     }
 
     /// <summary>Writes the ticked languages to the settings, in list order, keeping any languages the list does not offer.</summary>
-    private void SaveSelection()
+    private void TakeSelection()
     {
         var codes = new List<string>(Items.Length + _otherCodes.Count);
         foreach (var item in Items)
@@ -267,8 +179,8 @@ public sealed partial class OcrLanguagesViewModel : ReactiveObject, IDisposable,
         }
 
         codes.AddRange(_otherCodes);
-        _services.Settings.OcrLanguage = OcrLanguageCatalog.Format(CollectionsMarshal.AsSpan(codes));
-        SetStatusText(codes.Count == 0 ? LocalizedMessage.Get(UiText, "No language is ticked, so English is used.") : LocalizedMessage.Literal(string.Empty));
-        _services.SaveSettings();
+        _settings.OcrLanguage = OcrLanguageCatalog.Format(CollectionsMarshal.AsSpan(codes));
+        Downloads.Say(codes.Count == 0 ? LocalizedMessage.Get(UiText, "No language is ticked, so English is used.") : LocalizedMessage.Literal(string.Empty));
+        _changed();
     }
 }

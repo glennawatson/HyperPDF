@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using HyperCodecs.Imaging;
 using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Settings;
 using HyperPdf.Core.Theming;
@@ -84,27 +85,5 @@ public sealed class DocumentColourTests
         {
             File.Delete(path);
         }
-    }
-
-    /// <summary>Colours are read with or without a hash and written as six upper-case digits.</summary>
-    /// <param name="text">The text.</param>
-    /// <param name="valid">Whether it is a colour.</param>
-    /// <param name="expected">The colour when valid.</param>
-    /// <returns>A task.</returns>
-    [Test]
-    [Arguments("FFFF00", true, 0xFFFF00U)]
-    [Arguments("#102040", true, 0x102040U)]
-    [Arguments(" 00ff00 ", true, 0x00FF00U)]
-    [Arguments("FFF", false, 0U)]
-    [Arguments("GGGGGG", false, 0U)]
-    [Arguments("", false, 0U)]
-    [Arguments("-12345", false, 0U)]
-    public async Task HexColoursAreParsed(string text, bool valid, uint expected)
-    {
-        var ok = ColorMath.TryParseHex(text, out var rgb);
-
-        await Assert.That(ok).IsEqualTo(valid);
-        await Assert.That(rgb).IsEqualTo(expected);
-        await Assert.That(ColorMath.ToHex(0x00FF00U)).IsEqualTo("00FF00");
     }
 }

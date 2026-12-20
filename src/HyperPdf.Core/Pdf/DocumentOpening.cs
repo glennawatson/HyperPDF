@@ -4,6 +4,7 @@
 
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using HyperPdfLibrary;
 using HyperPdfLibrary.Creation;
@@ -18,6 +19,21 @@ internal static class DocumentOpening
 {
     /// <summary>The /Filter name of Adobe's ADEPT security handler, whose licence HyperPDF can check.</summary>
     private const string AdeptHandler = "EBX_HANDLER";
+
+    /// <summary>The embedded sample document, which is also its name.</summary>
+    private const string SettingsSampleResource = "HyperPdf.Engine.Samples.settings-sample.pdf";
+
+    /// <summary>Opens the sample document embedded in the app, whose pages show what the page settings change.</summary>
+    /// <param name="self">The engine's font and drawing services.</param>
+    /// <returns>The opened document.</returns>
+    internal static HyperPdfDocument OpenSettingsSample(HyperPdfEngine self)
+    {
+        using var packed = Required.Value(typeof(DocumentOpening).Assembly.GetManifestResourceStream(SettingsSampleResource));
+        var file = new byte[packed.Length];
+        packed.ReadExactly(file);
+        var document = PdfDocumentReader.OpenWith(file, new PdfOpenOptions { FontFactory = self.FontFactory, DrawingServices = self.DrawingServices });
+        return CreateOpened(document, SettingsSampleResource, self.AnnotationClock, self.FontState);
+    }
 
     /// <summary>Maps a library error to the viewer's open error.</summary>
     /// <param name="exception">The library exception.</param>

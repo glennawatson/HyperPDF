@@ -10,7 +10,6 @@ using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Controls.Sheets;
 using HyperPresentation.Core.Input;
-using HyperPresentation.Windowing.Windows;
 using ReactiveUI.Primitives;
 
 namespace HyperPdf.ViewModels.Tests;
@@ -125,7 +124,7 @@ internal sealed class OpenPages : IDisposable
     /// <param name="key">The key.</param>
     /// <param name="held">The modifiers held.</param>
     /// <returns>Whether the pages used it, so the view does not scroll with it.</returns>
-    internal bool Press(Key key, KeyModifiers held) => Surface.Keys.Handle(new(WindowEventKind.KeyDown, 0, 0, (uint)key, (uint)held), new(-1, 0, 0));
+    internal bool Press(Key key, KeyModifiers held) => Surface.Keys.KeyDown(new(key, held));
 
     /// <summary>Starts editing the content of the first page, and waits for the page to be read.</summary>
     /// <returns>The first text on the page.</returns>

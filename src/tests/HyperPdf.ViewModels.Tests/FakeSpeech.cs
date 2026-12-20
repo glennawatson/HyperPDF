@@ -5,6 +5,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using HyperCodecs.Platform.Audio;
+using HyperPdf.Core.Settings;
 using HyperPdf.Core.Speech;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
@@ -60,6 +61,9 @@ internal sealed class FakeSpeech : ISpeechEngine, IStreamingAudioOutput
     /// <summary>Gets the number of clips played to the end.</summary>
     internal int Played => Volatile.Read(ref _played);
 
+    /// <summary>Gets a value indicating whether each voice is a file in the voice folder, which a download writes and a removal deletes.</summary>
+    internal bool KeepsFiles { get; init; }
+
     /// <summary>Gets the number of times the voice was downloaded.</summary>
     internal int Downloads { get; private set; }
 
@@ -112,11 +116,36 @@ internal sealed class FakeSpeech : ISpeechEngine, IStreamingAudioOutput
     /// <summary>Creates a setup using this fake.</summary>
     /// <param name="directory">The voice folder.</param>
     /// <returns>The setup.</returns>
-    internal SpeechSetup CreateSetup(string directory) =>
-        new(directory, static _ => [], (_, _) => this, () => this, (_, progress) => Download(progress));
+    internal SpeechSetup CreateSetup(string directory) => KeepsFiles
+        ? new(
+            directory,
+            FakeVoiceFile.FilesFor,
+            (settings, folder) => new FakeVoiceFile(this, PathOf(settings, folder)),
+            () => this,
+            (settings, progress) => Write(PathOf(settings, directory), progress))
+        : new(directory, static _ => [], (_, _) => this, () => this, (_, progress) => Download(progress));
 
     /// <summary>Lets the clip being played finish.</summary>
     internal void Release() => _gate?.Release();
+
+    /// <summary>Gets the path of a voice's file.</summary>
+    /// <param name="settings">The settings that choose the voice.</param>
+    /// <param name="directory">The voice folder.</param>
+    /// <returns>The path.</returns>
+    private static string PathOf(AppSettings settings, string directory) => Path.Combine(directory, FakeVoiceFile.FilesFor(settings)[0].LocalName);
+
+    /// <summary>Pretends to download a voice by writing its file.</summary>
+    /// <param name="path">The voice's file.</param>
+    /// <param name="progress">The progress.</param>
+    /// <returns>A cold signal that writes the file when subscribed.</returns>
+    private IObservable<RxVoid> Write(string path, IProgress<double> progress) =>
+        Signal.Defer(() =>
+        {
+            Downloads++;
+            File.WriteAllBytes(path, new byte[FakeVoiceFile.Bytes]);
+            progress.Report(1);
+            return Signal.Return(RxVoid.Default);
+        });
 
     /// <summary>Pretends to download the voice.</summary>
     /// <param name="progress">The progress.</param>

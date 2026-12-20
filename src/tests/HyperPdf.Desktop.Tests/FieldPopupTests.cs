@@ -10,7 +10,6 @@ using HyperPresentation.Controls.Elements;
 using HyperPresentation.Controls.Sheets;
 using HyperPresentation.Core.Input;
 using HyperPresentation.Rendering.Cpu;
-using HyperPresentation.Windowing.Windows;
 using Microsoft.Extensions.Logging.Abstractions;
 using ReactiveUI.Primitives;
 
@@ -93,11 +92,9 @@ public sealed class FieldPopupTests
                     {
                         Click(tab, field);
                         tab.Forms.EditText = Typed;
-                        _ = ElementInput.Handle(
-                            host,
-                            escapes
-                                ? new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Escape, (uint)KeyModifiers.None)
-                                : new(WindowEventKind.PointerDown, ViewPictures.Width - Outside, ViewPictures.Height - Outside, (uint)PointerButtons.Left, 0));
+                        _ = escapes
+                            ? ElementInput.KeyDown(host, new(Key.Escape, KeyModifiers.None))
+                            : ElementInput.PointerDown(host, new(ViewPictures.Width - Outside, ViewPictures.Height - Outside, PointerButtons.Left, KeyModifiers.None));
                     },
                     token);
 
@@ -107,7 +104,7 @@ public sealed class FieldPopupTests
             },
             cancellationToken);
 
-    /// <summary>Verifies that clicking a drop down lists its choices, and taking one chooses it.</summary>
+    /// <summary>Verifies that clicking a drop down lists its choices, and opening the row of one chooses it.</summary>
     /// <param name="cancellationToken">Ends the test early.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -133,8 +130,9 @@ public sealed class FieldPopupTests
                         Click(tab, field);
                         opened = host.Popup;
                         listed = tab.Forms.Choices.Length;
-                        tab.Forms.MarkedChoice = tab.Forms.Choices[^1];
-                        tab.Forms.TakeChoiceCommand.Execute().Subscribe(static _ => { }).Dispose();
+                        var choices = (ListView)ShownRows.Find(opened!)!;
+                        choices.Choose(listed - 1);
+                        choices.Activate();
                     },
                     token);
 

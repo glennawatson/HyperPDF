@@ -11,7 +11,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+    <!-- Roslyn 5.0.0 so the generator loads in the oldest supported compiler. It is not in Directory.Packages.props
+         because a central entry would pin it for every project, and BenchmarkDotNet needs a newer Roslyn than that. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="5.0.0" PrivateAssets="all" />
   </ItemGroup>
 
   <!-- The shared props alias System.Threading.Lock, which netstandard2.0 does not have. -->

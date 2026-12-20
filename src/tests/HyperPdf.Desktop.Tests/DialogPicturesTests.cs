@@ -58,33 +58,38 @@ public sealed class DialogPicturesTests
             cancellationToken);
     }
 
-    /// <summary>Verifies that the Preferences window puts every setting back, and then offers to undo that.</summary>
+    /// <summary>Verifies that the Preferences window offers to apply only a change, and that putting every setting back waits to be applied.</summary>
     /// <param name="cancellationToken">Ends the test early.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task Preferences_PutsEverySettingBack_AndCanUndoIt(CancellationToken cancellationToken) =>
+    public Task Preferences_KeepWhatIsApplied(CancellationToken cancellationToken) =>
         ToolBarViewsTests.WithMainAsync(
             static async (main, token) =>
             {
                 using var backend = new CpuRenderBackend(static (_, _, _) => { });
                 backend.Resize(new(ViewPictures.Width, ViewPictures.Height));
+                var settings = main.SelectedTab!.Services.Settings;
                 using var preferences = new PreferencesViewModel(main.SelectedTab!.Services);
                 var spelling = preferences.CheckSpelling;
-                preferences.CheckSpelling = !spelling;
                 var view = new PreferencesView();
                 using var bindings = view.Bind(preferences, NullLogger.Instance);
-                var offeredFirst = view.BringBack.IsVisible;
+                var offeredFirst = view.Apply.IsEnabled;
+                preferences.CheckSpelling = !spelling;
+                var offeredThen = view.Apply.IsEnabled;
+                var waiting = settings.CheckSpelling;
+                view.Apply.Click();
+                var applied = settings.CheckSpelling;
 
                 view.ResetAll.Click();
                 var afterReset = preferences.CheckSpelling;
                 await ViewPictures.DrawAsync(backend, view.Content, "preferences.png", token);
-                var offeredAfter = view.BringBack.IsVisible;
-                view.BringBack.Click();
 
                 await Assert.That(offeredFirst).IsFalse();
+                await Assert.That(offeredThen).IsTrue();
+                await Assert.That(waiting).IsEqualTo(spelling);
+                await Assert.That(applied).IsEqualTo(!spelling);
                 await Assert.That(afterReset).IsEqualTo(spelling);
-                await Assert.That(offeredAfter).IsTrue();
-                await Assert.That(preferences.CheckSpelling).IsEqualTo(!spelling);
+                await Assert.That(settings.CheckSpelling).IsEqualTo(!spelling);
             },
             cancellationToken);
 

@@ -28,6 +28,7 @@ internal static class TabTasks
 
                 EndMarking(tab, task);
                 EndPageWork(tab, task);
+                EndReading(tab, task);
             },
             ErrorTrace.Write);
 
@@ -45,6 +46,20 @@ internal static class TabTasks
         {
             tab.FillAndSignIfMade?.EndFilling();
         }
+    }
+
+    /// <summary>Stops reading aloud and leaves Focus Mode, unless one of them is the task started: each goes with the other.</summary>
+    /// <param name="tab">The tab.</param>
+    /// <param name="kept">The task to keep.</param>
+    private static void EndReading(DocumentTabViewModel tab, TabTask kept)
+    {
+        if (kept is TabTask.ReadAloud or TabTask.Focus)
+        {
+            return;
+        }
+
+        tab.ReadAloudIfMade?.EndReading();
+        tab.FocusModeIfMade?.EndFocus();
     }
 
     /// <summary>Ends the tasks that work on the pages themselves, but for one, keeping what each has done.</summary>

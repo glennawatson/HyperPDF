@@ -160,7 +160,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         WindowName = FileName;
         ZoomMode = services.Settings.DefaultZoomMode;
         LayoutMode = services.Settings.DefaultLayoutMode;
-        SidebarVisible = services.Settings.ShowSidebar;
+        SidebarVisible = services.SidePanel.IsShown;
         PageTone = services.CurrentTheme.PageTone;
         IsCaretMode = services.Settings.KeepKeyboardCursor;
         _canGoBack = this.WhenChanged(static vm => vm.CanGoBack);
@@ -194,6 +194,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         // The annotation list is read again each time its panel opens.
         Subscriptions.Add(this.WhenChanged(static x => x.SidebarMode).Skip(1).SubscribeSafe(_ => ShowSidebarPane(), ErrorTrace.Write));
 
+        Subscriptions.Add(this.FollowSidePanel());
         Subscriptions.Add(this.FollowPicks());
         Subscriptions.Add(this.FollowPagePictures());
 
@@ -220,6 +221,9 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
         // The file watcher reports on its own thread; the tab answers on the UI thread.
         Subscriptions.Add(FileWatch.Changes.ObserveOn(RxSchedulers.MainThreadScheduler).SubscribeSafe(_ => CheckChangedFile(), ErrorTrace.Write));
     }
+
+    /// <summary>Gets the window's side panel, which every tab shares.</summary>
+    public SidePanelState SidePanel => KeptServices.SidePanel;
 
     /// <summary>Gets a value indicating whether the text format row is shown: while the Annotate or Fill &amp; Sign tools work on text.</summary>
     [ObservableAsProperty]
@@ -793,8 +797,8 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets or sets the character the text cursor is before, or one on page -1 until it is placed.</summary>
     internal CharacterPosition Caret { get; set; } = CaretNavigation.None();
 
-    /// <summary>Gets or sets a value indicating whether the sidebar was shown before read mode put it away.</summary>
-    internal bool SidebarBeforeReading { get; set; }
+    /// <summary>Gets or sets a value indicating whether changes to the tab's panel stay in this tab, rather than changing the window's.</summary>
+    internal bool KeepsOwnPanel { get; set; }
 
     /// <summary>Gets or sets a value indicating whether selecting an outline entry is part of an edit, so it must not move the reader.</summary>
     internal bool KeepingOutlineSelection { get; set; }
@@ -1721,6 +1725,11 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ToggleOrganisePages() => this.SwitchOrganising();
+
+    /// <summary>Brings the measuring tools out or puts them away.</summary>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void ToggleMeasuring() => DoneSignal.Instance.InvokeCommand(Measure.ToggleCommand).Dispose();
 
     /// <summary>Prints the document.</summary>
     [ReactiveCommand]

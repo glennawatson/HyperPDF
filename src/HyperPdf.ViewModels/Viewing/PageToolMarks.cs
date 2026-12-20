@@ -51,6 +51,12 @@ internal static class PageToolMarks
     /// <summary>Three dots, as a person about to speak shows in a chat, which a comment's badge reads.</summary>
     private const string Speech = "…";
 
+    /// <summary>The paper of a comment's badge, a soft yellow as a paper note has.</summary>
+    private const uint BadgePaper = 0xFFF2D675;
+
+    /// <summary>The ink of a comment's badge.</summary>
+    private const uint BadgeInk = 0xFF26221A;
+
     /// <summary>Adds the marks that stay as they are while the pointer moves.</summary>
     /// <param name="marks">The marks being collected.</param>
     /// <param name="tab">The tab.</param>
@@ -153,10 +159,14 @@ internal static class PageToolMarks
             tab.GetPageAnnotations(page, found);
             foreach (var comment in found)
             {
-                if (CommentBubbleMixins.HasCommentBadge(comment))
+                if (!CommentBubbleMixins.HasCommentBadge(comment))
                 {
-                    marks.Add(PageMarkLists.Over(page, CommentBubbleMixins.CommentBadgeBounds(comment), SheetMarkKind.Label) with { Text = Speech });
+                    continue;
                 }
+
+                var badge = CommentBubbleMixins.CommentBadgeBounds(comment);
+                marks.Add(PageMarkLists.Over(page, badge, SheetMarkKind.Fill) with { Color = BadgePaper });
+                marks.Add(PageMarkLists.Over(page, badge, SheetMarkKind.Text) with { Text = Speech, Color = BadgeInk });
             }
 
             AddPlacesToWrite(marks, tab.AnnotationsInUse, page);

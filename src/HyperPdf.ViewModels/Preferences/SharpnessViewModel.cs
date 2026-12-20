@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Rendering;
+using HyperPdf.Core.Settings;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -15,14 +16,20 @@ namespace HyperPdf.ViewModels.Preferences;
 
 /// <summary>
 /// The text and image sharpness choices. A named set (smooth, sharp or crisp) fills in the individual choices, and changing
-/// an individual choice moves the named set to the one that matches, or to Custom. Each choice applies at once and is saved;
-/// the list indexes match the explicit values of the render enums.
+/// an individual choice moves the named set to the one that matches, or to Custom. Choices are kept when the window applies them; the
+/// list indexes match the explicit values of the render enums.
 /// </summary>
 [DebuggerDisplay("SharpnessViewModel")]
 public sealed partial class SharpnessViewModel : ReactiveObject, IDisposable, ILocalisationChildren
 {
     /// <summary>The services.</summary>
     private readonly AppServices _services;
+
+    /// <summary>The settings each choice is written to.</summary>
+    private readonly AppSettings _settings;
+
+    /// <summary>Tells the window that a choice changed, and what it changes on a page.</summary>
+    private readonly Action<SharpnessDemonstration>? _changed;
 
     /// <summary>Subscriptions writing each choice to the settings.</summary>
     private readonly MultipleDisposable _subscriptions = [];
@@ -32,24 +39,19 @@ public sealed partial class SharpnessViewModel : ReactiveObject, IDisposable, IL
 
     /// <summary>Initializes a new instance of the <see cref="SharpnessViewModel"/> class.</summary>
     /// <param name="services">The application services.</param>
-    public SharpnessViewModel(AppServices services)
-        : this(services, null)
+    /// <param name="settings">The settings the choices are read from and written to.</param>
+    /// <param name="changed">Tells the window that a choice changed, or <see langword="null"/> to show the choices without writing anything back.</param>
+    internal SharpnessViewModel(AppServices services, AppSettings settings, Action<SharpnessDemonstration>? changed)
     {
-    }
-
-    /// <summary>Initializes a new instance of the <see cref="SharpnessViewModel"/> class that follows the settings, or only shows choices it is given.</summary>
-    /// <param name="services">The application services.</param>
-    /// <param name="shown">The choices to show without writing anything back, or <see langword="null"/> to follow the settings.</param>
-    private SharpnessViewModel(AppServices services, RenderSharpness? shown)
-    {
-        ArgumentNullException.ThrowIfNull(services);
         _services = services;
-        Load(shown ?? services.Settings.Sharpness);
+        _settings = settings;
+        _changed = changed;
+        Load(settings.Sharpness);
         _presetDescriptionHelper = this.WhenChanged(static x => x.Preset).Select(SharpnessText.DescribePreset).ToProperty(this, static x => x.PresetDescription);
         _subscriptions.Add(_presetDescriptionHelper);
-        if (shown is null)
+        if (changed is not null)
         {
-            Follow();
+            FollowChoices();
         }
     }
 
@@ -123,12 +125,9 @@ public sealed partial class SharpnessViewModel : ReactiveObject, IDisposable, IL
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     void ILocalisationChildren.Refresh(HashSet<object> visited) => LocalisationRefresh.RefreshCore(_services, visited);
 
-    /// <summary>Makes a view model that shows choices without following the settings, such as the choices of a new install.</summary>
-    /// <param name="services">The application services.</param>
-    /// <param name="shown">The choices to show.</param>
-    /// <returns>The view model.</returns>
+    /// <summary>Shows the choices the settings now hold, as after every setting is put back to its default.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static SharpnessViewModel Showing(AppServices services, RenderSharpness shown) => new(services, shown);
+    internal void Reload() => Load(_settings.Sharpness);
 
     /// <summary>Loads each choice.</summary>
     /// <param name="sharpness">The choices to show.</param>
@@ -162,26 +161,45 @@ public sealed partial class SharpnessViewModel : ReactiveObject, IDisposable, IL
     }
 
     /// <summary>Writes each later change of a choice to the settings.</summary>
-    private void Follow()
+    private void FollowChoices()
     {
         _subscriptions.Add(this.WhenChanged(static x => x.Preset).Skip(1).SubscribeSafe(ApplyPreset, ErrorTrace.Write));
-        Follow(this.WhenChanged(static x => x.TextEdges), static (s, index) => s with { TextEdges = (TextEdgeChoice)index });
-        Follow(this.WhenChanged(static x => x.SmoothGraphics), static (s, on) => s with { SmoothGraphics = on });
-        Follow(this.WhenChanged(static x => x.SmoothImages), static (s, on) => s with { SmoothImages = on });
-        Follow(this.WhenChanged(static x => x.StrokeAdjustment), static (s, index) => s with { StrokeAdjustment = (StrokeAdjustmentChoice)index });
-        Follow(this.WhenChanged(static x => x.MinimumLineWidth), static (s, pixels) => s with { MinimumLineWidth = pixels });
-        Follow(this.WhenChanged(static x => x.AreaImageReduction), static (s, on) => s with { AreaImageReduction = on });
-        Follow(this.WhenChanged(static x => x.SmallTextMasks), static (s, on) => s with { SmallTextMasks = on });
-        Follow(this.WhenChanged(static x => x.TextHinting), static (s, index) => s with { TextHinting = (TextHintingChoice)index });
-        Follow(this.WhenChanged(static x => x.TextContrast), static (s, level) => s with { TextDarkness = level });
+        TakeText();
+        TakeLines();
+        TakePictures();
     }
 
-    /// <summary>Applies each later value of a choice to the settings, then saves.</summary>
+    /// <summary>Writes later changes of the choices that change text to the settings.</summary>
+    private void TakeText()
+    {
+        Follow(SharpnessDemonstration.Text, this.WhenChanged(static x => x.TextEdges), static (s, index) => s with { TextEdges = (TextEdgeChoice)index });
+        Follow(SharpnessDemonstration.Text, this.WhenChanged(static x => x.SmallTextMasks), static (s, on) => s with { SmallTextMasks = on });
+        Follow(SharpnessDemonstration.Text, this.WhenChanged(static x => x.TextHinting), static (s, index) => s with { TextHinting = (TextHintingChoice)index });
+        Follow(SharpnessDemonstration.Text, this.WhenChanged(static x => x.TextContrast), static (s, level) => s with { TextDarkness = level });
+    }
+
+    /// <summary>Writes later changes of the choices that change lines and shapes to the settings.</summary>
+    private void TakeLines()
+    {
+        Follow(SharpnessDemonstration.Lines, this.WhenChanged(static x => x.SmoothGraphics), static (s, on) => s with { SmoothGraphics = on });
+        Follow(SharpnessDemonstration.Lines, this.WhenChanged(static x => x.StrokeAdjustment), static (s, index) => s with { StrokeAdjustment = (StrokeAdjustmentChoice)index });
+        Follow(SharpnessDemonstration.Lines, this.WhenChanged(static x => x.MinimumLineWidth), static (s, pixels) => s with { MinimumLineWidth = pixels });
+    }
+
+    /// <summary>Writes later changes of the choices that change pictures to the settings.</summary>
+    private void TakePictures()
+    {
+        Follow(SharpnessDemonstration.Pictures, this.WhenChanged(static x => x.SmoothImages), static (s, on) => s with { SmoothImages = on });
+        Follow(SharpnessDemonstration.Pictures, this.WhenChanged(static x => x.AreaImageReduction), static (s, on) => s with { AreaImageReduction = on });
+    }
+
+    /// <summary>Writes each later value of a choice to the settings, and has the demonstration of it shown.</summary>
     /// <typeparam name="T">The value type.</typeparam>
+    /// <param name="demonstration">What the choice changes on a page.</param>
     /// <param name="source">The choice's changes; the first value is the loaded one and is skipped.</param>
     /// <param name="change">Gives the choices with the value applied.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Follow<T>(IObservable<T> source, Func<RenderSharpness, T, RenderSharpness> change) =>
+    private void Follow<T>(SharpnessDemonstration demonstration, IObservable<T> source, Func<RenderSharpness, T, RenderSharpness> change) =>
         _subscriptions.Add(
         source.Skip(1).SubscribeSafe(
                 value =>
@@ -192,9 +210,9 @@ public sealed partial class SharpnessViewModel : ReactiveObject, IDisposable, IL
     }
 
     // The setter brings the value into range, so an out of range index still gives a working choice.
-    _services.Settings.Sharpness = change(_services.Settings.Sharpness, value);
-    _services.ApplySettings();
+    _settings.Sharpness = change(_settings.Sharpness, value);
     SelectMatchingPreset();
+    _changed?.Invoke(demonstration);
         },
             ErrorTrace.Write));
 
@@ -204,7 +222,7 @@ public sealed partial class SharpnessViewModel : ReactiveObject, IDisposable, IL
         _syncing = true;
         try
         {
-            Preset = (int)SharpnessPresets.Match(_services.Settings.Sharpness);
+            Preset = (int)SharpnessPresets.Match(_settings.Sharpness);
         }
         finally
         {
@@ -221,17 +239,18 @@ public sealed partial class SharpnessViewModel : ReactiveObject, IDisposable, IL
             return;
         }
 
-        _services.Settings.Sharpness = choices;
+        _settings.Sharpness = choices;
         _syncing = true;
         try
         {
-            Show(_services.Settings.Sharpness);
+            Show(_settings.Sharpness);
         }
         finally
         {
             _syncing = false;
         }
 
-        _services.ApplySettings();
+        // A named set changes everything, so the demonstration shown stays the one the person is looking at.
+        _changed?.Invoke(SharpnessDemonstration.Any);
     }
 }

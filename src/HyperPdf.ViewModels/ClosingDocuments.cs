@@ -4,8 +4,8 @@
 
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Forms;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 
 namespace HyperPdf.ViewModels;
 
@@ -17,7 +17,7 @@ internal static class ClosingDocuments
     /// <returns>A cold signal that ends once every tab's actions have run, one after another.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static IObservable<RxVoid> RunWillClose(List<DocumentTabViewModel> closing) =>
-        LazySequence.Concat(WillCloseEvents(closing)).Count().Select(static _ => RxVoid.Default);
+        new MaxConcurrentEnumerableBlendSignal<FormActionResult>(WillCloseEvents(closing), 1).Count().Select(static _ => RxVoid.Default);
 
     /// <summary>Makes the will-close actions of each tab, one at a time as the caller moves along.</summary>
     /// <param name="closing">The tabs.</param>

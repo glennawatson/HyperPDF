@@ -258,6 +258,9 @@
   <data name="A ready-made set of the sharpness choices below. Custom means the choices below match no set." xml:space="preserve">
     <value>مجموعة جاهزة من خيارات الحدّة أدناه. المخصَّص يعني أن الخيارات أدناه لا تطابق أي مجموعة.</value>
   </data>
+  <data name="A sample page in the paper, ink and form field colours you chose" xml:space="preserve">
+    <value>صفحة نموذجية بألوان الورق والحبر وحقول النماذج التي اخترتها</value>
+  </data>
   <data name="A script in this form was skipped. {0}" xml:space="preserve">
     <value>تم تخطي برنامج نصي في هذا النموذج. {0}</value>
   </data>
@@ -915,6 +918,9 @@
   <data name="Boxes for one letter each, 0 for none" xml:space="preserve">
     <value>مربعات لحرف واحد لكل منها، 0 لعدم وجودها</value>
   </data>
+  <data name="Bright green" xml:space="preserve">
+    <value>أخضر ساطع</value>
+  </data>
   <data name="Bring Forward One Step" xml:space="preserve">
     <value>تقديم خطوة واحدة</value>
   </data>
@@ -923,9 +929,6 @@
   </data>
   <data name="Bring it out one level" xml:space="preserve">
     <value>إخراجه مستوى واحدًا</value>
-  </data>
-  <data name="Bring my settings back from before that" xml:space="preserve">
-    <value>استعادة إعداداتي السابقة</value>
   </data>
   <data name="Bring the Picked Object Forward One Step" xml:space="preserve">
     <value>تقديم الكائن المحدد خطوة واحدة</value>
@@ -1149,8 +1152,8 @@
   <data name="Changed the line ends." xml:space="preserve">
     <value>تم تغيير أطراف الخط.</value>
   </data>
-  <data name="Changed the page numbers. Undo is in the Pages menu." xml:space="preserve">
-    <value>تم تغيير أرقام الصفحات. التراجع في قائمة الصفحات.</value>
+  <data name="Changed the page numbers. Undo is in the Edit menu." xml:space="preserve">
+    <value>تم تغيير أرقام الصفحات. التراجع في قائمة التحرير.</value>
   </data>
   <data name="Changed the paragraph." xml:space="preserve">
     <value>تم تغيير الفقرة.</value>
@@ -1167,8 +1170,8 @@
   <data name="Changed whether the field must be filled in." xml:space="preserve">
     <value>تم تغيير كون الحقل مطلوبًا.</value>
   </data>
-  <data name="Changed {0} pages. Undo is in the Pages menu." xml:space="preserve">
-    <value>تم تغيير {0} صفحة. التراجع في قائمة الصفحات.</value>
+  <data name="Changed {0} pages. Undo is in the Edit menu." xml:space="preserve">
+    <value>تم تغيير {0} صفحة. التراجع في قائمة التحرير.</value>
   </data>
   <data name="Changes apply straight away and are kept for next time." xml:space="preserve">
     <value>تُطبّق التغييرات فوراً وتُحفظ للاستخدام القادم.</value>
@@ -1536,9 +1539,6 @@
   <data name="Choose the font of the text you type, or of the text you picked. Each font is shown in its own letters." xml:space="preserve">
     <value>اختر خط النص الذي تكتبه أو النص المحدد. يُعرض كل خط بحروفه.</value>
   </data>
-  <data name="Choose the interface language. Changes apply immediately." xml:space="preserve">
-    <value>اختر لغة الواجهة. تُطبّق التغييرات فورًا.</value>
-  </data>
   <data name="Choose the kind of copy to save. Use the arrow keys to move between the choices." xml:space="preserve">
     <value>اختر نوع النسخة لحفظها. استخدم مفاتيح الأسهم للتنقل بين الخيارات.</value>
   </data>
@@ -1550,6 +1550,9 @@
   </data>
   <data name="Choose the language a scanned document is written in, then find its words. Other languages download in one click." xml:space="preserve">
     <value>اختر لغة المستند الممسوح ضوئيًا، ثم تعرّف على كلماته. تُنزّل اللغات الأخرى بنقرة واحدة.</value>
+  </data>
+  <data name="Choose the language of the menus, buttons and messages." xml:space="preserve">
+    <value>اختر لغة القوائم والأزرار والرسائل.</value>
   </data>
   <data name="Choose the language of the viewer. You can change it later in the preferences." xml:space="preserve">
     <value>اختر لغة العارض. يمكنك تغييرها لاحقًا من التفضيلات.</value>
@@ -1776,8 +1779,8 @@
   <data name="Close" xml:space="preserve">
     <value>إغلاق</value>
   </data>
-  <data name="Close Preferences. Your changes are already kept. Shortcut: Esc" xml:space="preserve">
-    <value>أغلق التفضيلات. حُفظت تغييراتك بالفعل. الاختصار: Esc</value>
+  <data name="Close Preferences and forget the choices you did not apply. Shortcut: Esc" xml:space="preserve">
+    <value>أغلق التفضيلات وتجاهل الخيارات التي لم تطبّقها. الاختصار: Esc</value>
   </data>
   <data name="Close Read Aloud" xml:space="preserve">
     <value>إغلاق القراءة بصوت عالٍ</value>
@@ -2136,6 +2139,9 @@
   <data name="Could not undo the page edit." xml:space="preserve">
     <value>تعذّر التراجع عن تحرير الصفحة.</value>
   </data>
+  <data name="Cream" xml:space="preserve">
+    <value>كريمي</value>
+  </data>
   <data name="Create PDF from Clipboard _Text…" xml:space="preserve">
     <value>إنشاء PDF من _نص الحافظة…</value>
   </data>
@@ -2244,6 +2250,15 @@
   <data name="Dark blue" xml:space="preserve">
     <value>أزرق داكن</value>
   </data>
+  <data name="Dark brown" xml:space="preserve">
+    <value>بني داكن</value>
+  </data>
+  <data name="Dark green" xml:space="preserve">
+    <value>أخضر داكن</value>
+  </data>
+  <data name="Dark grey" xml:space="preserve">
+    <value>رمادي داكن</value>
+  </data>
   <data name="Darken" xml:space="preserve">
     <value>تعتيم</value>
   </data>
@@ -2294,6 +2309,9 @@
   </data>
   <data name="Delete this language from this computer to free space. You can download it again later." xml:space="preserve">
     <value>احذف هذه اللغة من الكمبيوتر لتوفير مساحة. يمكنك تنزيلها مجددًا لاحقًا.</value>
+  </data>
+  <data name="Delete this voice from this computer to free space. You can download it again later." xml:space="preserve">
+    <value>احذف هذا الصوت من هذا الحاسوب لتوفير مساحة. يمكنك تنزيله مرة أخرى لاحقًا.</value>
   </data>
   <data name="Describe pictures" xml:space="preserve">
     <value>وصف الصور</value>
@@ -3387,6 +3405,9 @@
   <data name="How much darker small text is drawn." xml:space="preserve">
     <value>مقدار زيادة قتامة النص الصغير عند رسمه.</value>
   </data>
+  <data name="How pages and form fields will look" xml:space="preserve">
+    <value>كيف ستبدو الصفحات وحقول النماذج</value>
+  </data>
   <data name="How sharp a picture is, in dots to the inch. Higher is sharper and the file is larger. Drawings ignore it." xml:space="preserve">
     <value>مدى وضوح الصورة، بوحدة نقطة في البوصة. كلما زادت الدقة زاد الوضوح وحجم الملف. لا ينطبق ذلك على الرسومات.</value>
   </data>
@@ -3473,6 +3494,9 @@
   </data>
   <data name="In the bookmark list: F2 renames, Delete removes, Ctrl+Shift+Up and Ctrl+Shift+Down move, Ctrl+Shift+Right nests and Ctrl+Shift+Left un-nests the chosen bookmark." xml:space="preserve">
     <value>في قائمة الإشارات المرجعية: يعيد F2 التسمية، ويحذف Delete، وينقل Ctrl+Shift+Up وCtrl+Shift+Down، ويُداخل Ctrl+Shift+Right ويُخرج Ctrl+Shift+Left الإشارة المحددة.</value>
+  </data>
+  <data name="In use now" xml:space="preserve">
+    <value>المستخدم الآن</value>
   </data>
   <data name="Inches" xml:space="preserve">
     <value>بوصة</value>
@@ -3624,6 +3648,9 @@
   <data name="Keep the note" xml:space="preserve">
     <value>الاحتفاظ بالملاحظة</value>
   </data>
+  <data name="Keep the page you are reading in view in this list." xml:space="preserve">
+    <value>أبقِ الصفحة التي تقرؤها ظاهرة في هذه القائمة.</value>
+  </data>
   <data name="Keep the text you are typing. Shortcut: Ctrl+Enter." xml:space="preserve">
     <value>الاحتفاظ بالنص الذي تكتبه. الاختصار: Ctrl+Enter.</value>
   </data>
@@ -3641,6 +3668,12 @@
   </data>
   <data name="Keep what is on screen now and hide this message." xml:space="preserve">
     <value>احتفظ بما يظهر الآن على الشاشة وأخفِ هذه الرسالة.</value>
+  </data>
+  <data name="Keep your choices and close Preferences." xml:space="preserve">
+    <value>احتفظ بخياراتك وأغلق التفضيلات.</value>
+  </data>
+  <data name="Keep your choices and go on choosing." xml:space="preserve">
+    <value>احتفظ بخياراتك وتابع الاختيار.</value>
   </data>
   <data name="Keeps what would print. Items not marked to print are left out." xml:space="preserve">
     <value>يحتفظ بما سيُطبع، ويستبعد العناصر غير المحددة للطباعة.</value>
@@ -3704,6 +3737,9 @@
   </data>
   <data name="Language, such as en-AU" xml:space="preserve">
     <value>اللغة، مثل en-AU</value>
+  </data>
+  <data name="Languages" xml:space="preserve">
+    <value>اللغات</value>
   </data>
   <data name="Large" xml:space="preserve">
     <value>كبير</value>
@@ -3935,6 +3971,9 @@
   </data>
   <data name="Lined up." xml:space="preserve">
     <value>تمت المحاذاة.</value>
+  </data>
+  <data name="Lines and shapes" xml:space="preserve">
+    <value>الخطوط والأشكال</value>
   </data>
   <data name="Lines and shapes are not changed, even under a mark." xml:space="preserve">
     <value>لا تتغيّر الخطوط والأشكال، حتى تحت العلامة.</value>
@@ -4494,8 +4533,14 @@
   <data name="Name, licence or where it comes from" xml:space="preserve">
     <value>الاسم أو الترخيص أو المصدر</value>
   </data>
+  <data name="Navy" xml:space="preserve">
+    <value>أزرق كحلي</value>
+  </data>
   <data name="Ne_xt Tab" xml:space="preserve">
     <value>علامة التبويب ال_تالية</value>
+  </data>
+  <data name="Near black" xml:space="preserve">
+    <value>أسود تقريبًا</value>
   </data>
   <data name="Nest" xml:space="preserve">
     <value>تداخل</value>
@@ -4635,6 +4680,9 @@
   <data name="Not approved" xml:space="preserve">
     <value>غير معتمد</value>
   </data>
+  <data name="Not downloaded, about {0}" xml:space="preserve">
+    <value>لم يتم تنزيله، حوالي {0}</value>
+  </data>
   <data name="Not downloaded, {0}" xml:space="preserve">
     <value>غير مُنزّل، {0}</value>
   </data>
@@ -4701,6 +4749,9 @@
   <data name="Number these pages" xml:space="preserve">
     <value>ترقيم هذه الصفحات</value>
   </data>
+  <data name="OK" xml:space="preserve">
+    <value>موافق</value>
+  </data>
   <data name="Off" xml:space="preserve">
     <value>إيقاف</value>
   </data>
@@ -4724,6 +4775,9 @@
   </data>
   <data name="On this computer" xml:space="preserve">
     <value>على هذا الكمبيوتر</value>
+  </data>
+  <data name="On this computer, {0}" xml:space="preserve">
+    <value>على هذا الحاسوب، {0}</value>
   </data>
   <data name="On this computer: Kokoro (American, British)" xml:space="preserve">
     <value>على هذا الكمبيوتر: Kokoro (أمريكي، بريطاني)</value>
@@ -5114,6 +5168,9 @@
   </data>
   <data name="Pages {0} to {1}" xml:space="preserve">
     <value>الصفحات من {0} إلى {1}</value>
+  </data>
+  <data name="Pale blue" xml:space="preserve">
+    <value>أزرق باهت</value>
   </data>
   <data name="Paper" xml:space="preserve">
     <value>الورق</value>
@@ -6264,6 +6321,18 @@
   <data name="Sage" xml:space="preserve">
     <value>أخضر مريمي</value>
   </data>
+  <data name="Sample letters as they are drawn now" xml:space="preserve">
+    <value>حروف نموذجية كما تُرسم الآن</value>
+  </data>
+  <data name="Sample lines and shapes as they are drawn now" xml:space="preserve">
+    <value>خطوط وأشكال نموذجية كما تُرسم الآن</value>
+  </data>
+  <data name="Sample pictures as they are drawn now" xml:space="preserve">
+    <value>صور نموذجية كما تُرسم الآن</value>
+  </data>
+  <data name="Sand" xml:space="preserve">
+    <value>رملي</value>
+  </data>
   <data name="Sans serif" xml:space="preserve">
     <value>بلا زوائد</value>
   </data>
@@ -7125,6 +7194,9 @@
   <data name="Show the picture" xml:space="preserve">
     <value>إظهار الصورة</value>
   </data>
+  <data name="Show the settings of a new install. Nothing is kept until you choose OK or Apply." xml:space="preserve">
+    <value>اعرض إعدادات التثبيت الجديد. لا يُحفظ شيء حتى تختار موافق أو تطبيق.</value>
+  </data>
   <data name="Show the sheet before" xml:space="preserve">
     <value>إظهار الورقة السابقة</value>
   </data>
@@ -7154,6 +7226,9 @@
   </data>
   <data name="Show the tools to highlight, underline, draw, and add notes and text." xml:space="preserve">
     <value>إظهار أدوات التظليل والتسطير والرسم وإضافة الملاحظات والنصوص.</value>
+  </data>
+  <data name="Show the tools to measure distances, perimeters and areas on the page. Shortcut: Ctrl+Shift+M" xml:space="preserve">
+    <value>اعرض أدوات قياس المسافات والمحيطات والمساحات على الصفحة. الاختصار: Ctrl+Shift+M</value>
   </data>
   <data name="Show the tools to move, turn, add and remove pages" xml:space="preserve">
     <value>إظهار أدوات نقل الصفحات وتدويرها وإضافتها وإزالتها</value>
@@ -7623,6 +7698,9 @@
   <data name="Stop the step that is running. No file is saved." xml:space="preserve">
     <value>إيقاف الخطوة الجارية. لا يُحفظ ملف.</value>
   </data>
+  <data name="Stop the voice download. Download it again when you are ready." xml:space="preserve">
+    <value>أوقف تنزيل الصوت. نزّله مرة أخرى عندما تكون مستعدًا.</value>
+  </data>
   <data name="Stop writing the copy. No file is saved." xml:space="preserve">
     <value>أوقف كتابة النسخة. لا يُحفظ أي ملف.</value>
   </data>
@@ -7782,8 +7860,8 @@
   <data name="Take out of parent" xml:space="preserve">
     <value>إخراج من الوسم الأصل</value>
   </data>
-  <data name="Take out what you do not want to share. Your open file stays as it is until you save; Undo is in the Pages menu." xml:space="preserve">
-    <value>أزل ما لا تريد مشاركته. يبقى ملفك المفتوح كما هو حتى تحفظ؛ التراجع في قائمة الصفحات.</value>
+  <data name="Take out what you do not want to share. Your open file stays as it is until you save; Undo is in the Edit menu." xml:space="preserve">
+    <value>أزل ما لا تريد مشاركته. يبقى ملفك المفتوح كما هو حتى تحفظ؛ التراجع في قائمة التحرير.</value>
   </data>
   <data name="Take the paper out of the picture" xml:space="preserve">
     <value>إزالة الورق من الصورة</value>
@@ -8019,11 +8097,11 @@
   <data name="The colour of new marks" xml:space="preserve">
     <value>لون العلامات الجديدة</value>
   </data>
-  <data name="The colour of the page background, as six hex digits such as 000000 for black." xml:space="preserve">
-    <value>لون خلفية الصفحة بست خانات سداسية عشرية، مثل 000000 للأسود.</value>
+  <data name="The colour of the page background. The last swatch, with a plus, lets you choose any colour." xml:space="preserve">
+    <value>لون خلفية الصفحة. تتيح لك العينة الأخيرة ذات علامة الزائد اختيار أي لون.</value>
   </data>
-  <data name="The colour of the text and lines, as six hex digits such as FFFF00 for yellow." xml:space="preserve">
-    <value>لون النص والخطوط بست خانات سداسية عشرية، مثل FFFF00 للأصفر.</value>
+  <data name="The colour of the text and lines. The last swatch, with a plus, lets you choose any colour." xml:space="preserve">
+    <value>لون النص والخطوط. تتيح لك العينة الأخيرة ذات علامة الزائد اختيار أي لون.</value>
   </data>
   <data name="The colour that marks the fields of a form you can fill in." xml:space="preserve">
     <value>اللون الذي يميّز حقول النموذج التي يمكنك تعبئتها.</value>
@@ -8166,12 +8244,6 @@
   <data name="The language of this tag's content, such as en-AU, so a screen reader uses the right voice. Leave it empty to use the document's language." xml:space="preserve">
     <value>لغة محتوى هذا الوسم، مثل en-AU، ليستخدم قارئ الشاشة الصوت المناسب. اتركها فارغة لاستخدام لغة المستند.</value>
   </data>
-  <data name="The language pack could not be downloaded: {0}" xml:space="preserve">
-    <value>تعذّر تنزيل حزمة اللغة: {0}</value>
-  </data>
-  <data name="The language pack could not be saved: {0}" xml:space="preserve">
-    <value>تعذّر حفظ حزمة اللغة: {0}</value>
-  </data>
   <data name="The language set for text recognition is not one the app knows. Choose the language of this document." xml:space="preserve">
     <value>لا يعرف التطبيق اللغة المضبوطة للتعرّف على النص. اختر لغة المستند.</value>
   </data>
@@ -8265,8 +8337,17 @@
   <data name="The redacted copy was not saved." xml:space="preserve">
     <value>لم تُحفظ النسخة المنقّحة.</value>
   </data>
+  <data name="The same letters with your choices" xml:space="preserve">
+    <value>الحروف نفسها مع خياراتك</value>
+  </data>
+  <data name="The same lines and shapes with your choices" xml:space="preserve">
+    <value>الخطوط والأشكال نفسها مع خياراتك</value>
+  </data>
   <data name="The same password again" xml:space="preserve">
     <value>كلمة المرور نفسها مرة أخرى</value>
+  </data>
+  <data name="The same pictures with your choices" xml:space="preserve">
+    <value>الصور نفسها مع خياراتك</value>
   </data>
   <data name="The sheets that will print" xml:space="preserve">
     <value>الأوراق التي ستُطبع</value>
@@ -9159,6 +9240,9 @@
   <data name="Voice download progress" xml:space="preserve">
     <value>تقدم تنزيل الصوت</value>
   </data>
+  <data name="Voices on this computer" xml:space="preserve">
+    <value>الأصوات على هذا الحاسوب</value>
+  </data>
   <data name="Warning: people who use a screen reader will not be able to read this file. Leave this on unless you are sure no one needs it." xml:space="preserve">
     <value>تحذير: لن يتمكن مستخدمو قارئات الشاشة من قراءة هذا الملف. اترك هذا مفعّلًا ما لم تكن متأكدًا من أن لا أحد يحتاج إليه.</value>
   </data>
@@ -9366,6 +9450,9 @@
   <data name="Width the lines wrap at, 0 for none" xml:space="preserve">
     <value>عرض التفاف الأسطر، 0 لعدم الالتفاف</value>
   </data>
+  <data name="With your choices" xml:space="preserve">
+    <value>مع خياراتك</value>
+  </data>
   <data name="Words before the number, such as A-" xml:space="preserve">
     <value>كلمات قبل الرقم، مثل A-</value>
   </data>
@@ -9407,9 +9494,6 @@
   </data>
   <data name="Write a short description of each picture as its alternate text, so a screen reader can say what it shows. A small model on this computer makes the description, and nothing is sent anywhere. The first time, it downloads the model from this project's release. The descriptions can be wrong, so check them. Needs the reading structure box." xml:space="preserve">
     <value>اكتب وصفاً قصيراً لكل صورة كنص بديل، ليتمكن قارئ الشاشة من وصف محتواها. ينشئ الوصف نموذج صغير على هذا الكمبيوتر، ولا يُرسل أي شيء إلى أي جهة. في المرة الأولى، ينزّل النموذج من إصدار هذا المشروع. قد تكون الأوصاف غير صحيحة، لذا راجعها. يتطلب تفعيل مربع بنية القراءة.</value>
-  </data>
-  <data name="Write each colour as six hex digits, such as FFFF00." xml:space="preserve">
-    <value>اكتب كل لون بست خانات سداسية عشرية، مثل FFFF00.</value>
   </data>
   <data name="Write text with an arrow pointing at something. Drag from the thing to where the text goes." xml:space="preserve">
     <value>اكتب نصًا مع سهم يشير إلى شيء. اسحب من الشيء إلى موضع النص.</value>

@@ -116,7 +116,7 @@ public sealed partial class LayersViewModel : ReactiveObject, IDisposable, ILoca
 
         if (!HasLayers && _owner.IsLayersMode)
         {
-            _owner.SidebarMode = SidebarMode.Thumbnails;
+            _owner.ShowPagesInstead();
         }
     }
 

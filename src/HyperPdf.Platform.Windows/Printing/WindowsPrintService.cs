@@ -7,8 +7,8 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Platform;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Concurrency;
 using ReactiveUI.Primitives.Signals;
 
@@ -167,7 +167,7 @@ public sealed class WindowsPrintService : IPrintService
             var ended = false;
 
             // Each page is prepared and then drawn once the page before it is on the printer.
-            return LazySequence.Concat(WindowsPrinting.Pages(deviceContext, document, sizes, device, flags))
+            return new MaxConcurrentEnumerableBlendSignal<bool>(WindowsPrinting.Pages(deviceContext, document, sizes, device, flags), 1)
                 .TakeWhile(static drawn => drawn)
                 .Count()
                 .Select(drawn =>

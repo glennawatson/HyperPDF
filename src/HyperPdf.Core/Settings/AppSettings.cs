@@ -139,6 +139,9 @@ public sealed class AppSettings
     /// <summary>Gets or sets a value indicating whether the sidebar is shown.</summary>
     public bool ShowSidebar { get; set; } = true;
 
+    /// <summary>Gets or sets the width of the sidebar in units of the display scale, or <see langword="null"/> until the reader moves its divider.</summary>
+    public double? SidebarWidth { get; set; }
+
     /// <summary>Gets or sets the zoom mode for newly opened documents.</summary>
     public ZoomMode DefaultZoomMode { get; set; } = ZoomMode.FitPage;
 

@@ -22,6 +22,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Pdf\ScriptFonts\*.ttf.z" LogicalName="HyperPdf.Engine.ScriptFonts.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Pdf\ScriptFonts\LICENSE.txt" LogicalName="HyperPdf.Engine.ScriptFonts.LICENSE.txt" />
+    <EmbeddedResource Include="Pdf\Samples\settings-sample.pdf" LogicalName="HyperPdf.Engine.Samples.settings-sample.pdf" />
     <None Include="Pdf\ScriptFonts\LICENSE.txt" Pack="true" PackagePath="ScriptFonts-LICENSE.txt" Visible="false" />
   </ItemGroup>
 

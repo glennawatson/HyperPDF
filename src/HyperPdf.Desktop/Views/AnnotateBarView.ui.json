@@ -29,6 +29,7 @@
   "root": {
     "type": "ToolBar",
     "name": "annotateBar",
+    "accessibleName": "Annotate",
     "isVisible": { "bind": "IsAnnotating" },
     "children": [
       { "type": "ToolButton", "name": "select", "text": "Select", "showText": false, "iconName": "Cursor", "toolTip": "Select text, or click an annotation to pick it. Drag a picked annotation or its corner squares to move or resize it; arrow keys nudge it.", "isChecked": { "bind": "Tool", "equals": "Select" }, "clicked": { "command": "SetToolCommand", "parameter": "Select" } },

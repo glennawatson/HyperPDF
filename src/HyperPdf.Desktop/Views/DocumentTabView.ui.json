@@ -9,6 +9,7 @@
     "Close": { "file": "../Icons/Close.svg", "tone": "remove" },
     "Done": { "file": "../Icons/Done.svg", "tone": "add" },
     "Filter": { "file": "../Icons/Filter.svg", "tone": "navigation" },
+    "Follow": { "file": "../Icons/Follow.svg", "tone": "navigation" },
     "Focus": { "file": "../Icons/Focus.svg", "tone": "navigation" },
     "Indent": { "file": "../Icons/Indent.svg", "tone": "edit" },
     "Layers": { "file": "../Icons/Layers.svg", "tone": "navigation" },
@@ -216,6 +217,7 @@
             "padding": 0,
             "position": 0.24,
             "fixedPane": "first",
+            "fixedPaneSize": { "bind": "SidePanel.Width", "mode": "twoWay" },
             "children": [
               {
                 "type": "TabView",
@@ -232,7 +234,16 @@
                     "iconName": "Thumbnails",
                     "showText": false,
                     "padding": 0,
+                    "spacing": 0,
                     "children": [
+                      {
+                        "type": "ToolBar",
+                        "name": "pageTools",
+                        "accessibleName": "Pages",
+                        "children": [
+                          { "type": "ToolButton", "name": "followPage", "text": "Follow the page being read", "showText": true, "iconName": "Follow", "toolTip": "Keep the page you are reading in view in this list.", "isChecked": { "bind": "SidePanel.FollowsPage" }, "clicked": { "command": "SidePanel.ToggleFollowPageCommand" } }
+                        ]
+                      },
                       {
                         "type": "TileView",
                         "name": "pageList",
@@ -241,6 +252,7 @@
                         "tileSize": 160,
                         "tiles": { "bind": "PageTiles" },
                         "selectedIndex": { "bind": "SelectedPageTile", "mode": "twoWay" },
+                        "followsSelection": { "bind": "SidePanel.FollowsPage" },
                         "isMultiSelect": { "bind": "Pages.IsOrganising" },
                         "checkedIndices": { "bind": "Pages.TickedPages", "mode": "twoWay" },
                         "contextMenu": { "type": "Menu", "itemViews": "SidebarRows.Menu", "opened": { "command": "SidebarRows.PrepareMenuCommand" } }
@@ -260,6 +272,7 @@
                       {
                         "type": "ToolBar",
                         "name": "outlineTools",
+                        "accessibleName": "Bookmarks",
                         "children": [
                           { "type": "ToolButton", "name": "addBookmark", "text": "Add a bookmark here", "showText": false, "iconName": "Add", "toolTip": "Add a bookmark that goes to the page you are on. It goes below the chosen bookmark, or at the top when none is chosen.", "clicked": { "command": "OutlineEditing.AddCommand" } },
                           { "type": "ToolButton", "name": "renameBookmark", "text": "Rename the bookmark", "showText": false, "iconName": "Text", "toolTip": "Change the title of the chosen bookmark.", "clicked": { "command": "OutlineEditing.RenameCommand" } },
@@ -288,6 +301,7 @@
                       {
                         "type": "ToolBar",
                         "name": "searchTools",
+                        "accessibleName": "Search",
                         "children": [
                           { "type": "TextField", "name": "searchQuery", "grow": 1, "kind": "search", "placeholder": "Find in this document", "text": { "bind": "Search.Query", "mode": "twoWay" }, "toolTip": "Type the words to find. Press Enter for the next result or Shift+Enter for the one before." },
                           { "type": "ToolButton", "name": "searchOptions", "text": "Search options", "showText": false, "iconName": "Filter", "toolTip": "Choose what the search matches and where it looks", "clicked": { "command": "Search.ShowOptionsCommand" } }
@@ -318,6 +332,7 @@
                       {
                         "type": "ToolBar",
                         "name": "commentTools",
+                        "accessibleName": "Comments",
                         "children": [
                           { "type": "TextField", "name": "commentFilter", "grow": 1, "kind": "search", "placeholder": "Filter comments", "text": { "bind": "Annotations.FilterText", "mode": "twoWay" }, "toolTip": "Type words to show only the comments that contain them." },
                           { "type": "ToolButton", "name": "commentOptions", "text": "Filter and sort", "showText": false, "iconName": "Filter", "toolTip": "Filter and sort the comments", "clicked": { "command": "Annotations.ShowFilterCommand" } }
@@ -348,6 +363,7 @@
                       {
                         "type": "ToolBar",
                         "name": "attachmentTools",
+                        "accessibleName": "Attachments",
                         "children": [
                           { "type": "ToolButton", "name": "openAttachment", "text": "Open", "showText": true, "iconName": "Open", "toolTip": "Open the chosen attached file. A PDF opens in a new tab; other files open in their own app after you agree. Programs are never started.", "clicked": { "command": "Attachments.OpenSelectedCommand" } },
                           { "type": "ToolButton", "name": "saveAttachment", "text": "Save a copy", "showText": false, "iconName": "Save", "toolTip": "Save the chosen attachment as a file.", "clicked": { "command": "Attachments.SaveCommand" } },
@@ -374,6 +390,7 @@
                       {
                         "type": "ToolBar",
                         "name": "layerTools",
+                        "accessibleName": "Layers",
                         "children": [
                           { "type": "ToolButton", "name": "toggleLayer", "text": "Show or hide", "showText": true, "iconName": "Layers", "toolTip": "Show or hide this layer on screen. The file does not change.", "clicked": { "command": "Layers.ToggleLayerCommand", "parameter": { "bind": "Layers.SelectedLayer" } } },
                           { "type": "ToolButton", "name": "onlyLayer", "text": "Show only this", "showText": false, "iconName": "Focus", "toolTip": "Show only this layer", "clicked": { "command": "Layers.ShowOnlyCommand", "parameter": { "bind": "Layers.SelectedLayer" } } },
@@ -397,6 +414,7 @@
                       {
                         "type": "ToolBar",
                         "name": "tagTools",
+                        "accessibleName": "Tags",
                         "children": [
                           { "type": "ToolButton", "name": "checkTags", "text": "Check", "showText": true, "iconName": "Done", "toolTip": "Look for things a screen reader would struggle with, such as a picture with no description.", "clicked": { "command": "Tags.CheckCommand" } },
                           { "type": "ToolButton", "name": "editTag", "text": "Edit the tag", "showText": false, "iconName": "Text", "toolTip": "Edit the tag", "clicked": { "command": "Tags.EditCommand" } },
@@ -429,6 +447,7 @@
                       {
                         "type": "ToolBar",
                         "name": "partTools",
+                        "accessibleName": "Parts",
                         "isVisible": { "bind": "Parts.HasThreads" },
                         "children": [
                           { "type": "ToolButton", "name": "previousPlace", "text": "Previous place in the article", "showText": false, "iconName": "PageUp", "toolTip": "Go back to the place before this one in the chosen article.", "clicked": { "command": "Parts.PreviousPlaceCommand" } },
@@ -452,6 +471,7 @@
                       {
                         "type": "ToolBar",
                         "name": "mediaTools",
+                        "accessibleName": "Media",
                         "children": [
                           { "type": "ToolButton", "name": "playMedia", "text": "Play here", "showText": true, "iconName": "Play", "toolTip": "Play the chosen sound or video here. It starts only when you press this.", "clicked": { "command": "Media.ShowPlayerCommand" } },
                           { "type": "ToolButton", "name": "openMedia", "text": "Open with another app", "showText": false, "iconName": "Open", "toolTip": "Open the chosen sound or video with your system's player, after you agree. Nothing plays until you choose it.", "clicked": { "command": "Media.OpenSelectedCommand" } },

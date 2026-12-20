@@ -5,7 +5,7 @@
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
-using HyperPresentation.Core.Reactive;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Core.Search;
@@ -106,6 +106,6 @@ public static class DocumentSearch
         var window = Math.Clamp(Environment.ProcessorCount, 1, MaxPagesInFlight);
         return Signal.Using(
             () => new SearchWindow(document, query, options, first, includeBounds, window),
-            static pages => LazySequence.Concat(pages.Pages()));
+            static pages => new MaxConcurrentEnumerableBlendSignal<SearchPageResult>(pages.Pages(), 1));
     }
 }

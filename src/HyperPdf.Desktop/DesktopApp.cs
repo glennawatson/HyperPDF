@@ -100,22 +100,18 @@ public static class DesktopApp
     }
 
     /// <summary>Saves when the computer is about to sleep or the session is ending, which can stop the app without the window closing.</summary>
-    /// <param name="notices">What the system tells the window, on the window's thread.</param>
+    /// <param name="suspending">Tells, on the window's thread, that the computer is about to sleep.</param>
+    /// <param name="sessionEnding">Tells, on the window's thread, that the session is ending.</param>
     /// <param name="save">Saves what is remembered between runs.</param>
     /// <returns>The watch, which ends when disposed.</returns>
-    public static IDisposable SaveWhenTheSystemStops(IObservable<SystemNotice> notices, Action save)
+    public static IDisposable SaveWhenTheSystemStops(IObservable<SystemNotice> suspending, IObservable<SystemNotice> sessionEnding, Action save)
     {
-        ArgumentNullException.ThrowIfNull(notices);
+        ArgumentNullException.ThrowIfNull(suspending);
+        ArgumentNullException.ThrowIfNull(sessionEnding);
         ArgumentNullException.ThrowIfNull(save);
-        return notices.SubscribeSafe(
-            notice =>
-            {
-                if (notice.Kind is SystemNoticeKind.Suspending or SystemNoticeKind.SessionEnding)
-                {
-                    save();
-                }
-            },
-            ErrorTrace.Write);
+        return new MultipleDisposable(
+            suspending.SubscribeSafe(_ => save(), ErrorTrace.Write),
+            sessionEnding.SubscribeSafe(_ => save(), ErrorTrace.Write));
     }
 
     /// <summary>Makes the window's thread ReactiveUI's main thread, so view model work posted from other threads runs between frames.</summary>

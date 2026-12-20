@@ -9,7 +9,7 @@
       {
         "type": "Column",
         "children": [
-          { "type": "RichLabel", "text": "Take out what you do not want to share. Your open file stays as it is until you save; Undo is in the Pages menu." },
+          { "type": "RichLabel", "text": "Take out what you do not want to share. Your open file stays as it is until you save; Undo is in the Edit menu." },
           { "type": "CheckBox", "name": "metadata", "text": "Clear the title, author, subject, keywords and the program that made it", "isChecked": { "bind": "Metadata", "mode": "twoWay" } },
           { "type": "CheckBox", "name": "scripts", "text": "Remove scripts", "isChecked": { "bind": "Scripts", "mode": "twoWay" } },
           { "type": "CheckBox", "name": "attachments", "text": "Remove attached files", "isChecked": { "bind": "Attachments", "mode": "twoWay" } },

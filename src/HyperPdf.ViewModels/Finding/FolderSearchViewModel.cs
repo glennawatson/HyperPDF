@@ -8,9 +8,9 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Core;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Search;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.SourceGenerators;
 
@@ -180,7 +180,7 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
     {
         progress.Total = files.Count;
         var token = run.Token;
-        return LazySequence.Concat(FileSearches(files, query, options, index, token))
+        return new MaxConcurrentEnumerableBlendSignal<FolderSearchFile>(FileSearches(files, query, options, index, token), 1)
             .TakeUntil(token)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
 
@@ -387,7 +387,7 @@ public sealed partial class FolderSearchViewModel : ReactiveObject, IDisposable,
     {
         var index = FolderTextIndex.DirectoryFor(folder);
         var progress = new FolderSearchProgress { Total = files.Count };
-        return LazySequence.Concat(IndexEntries(index, files, run.Token))
+        return new MaxConcurrentEnumerableBlendSignal<bool>(IndexEntries(index, files, run.Token), 1)
             .TakeUntil(run.Token)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(saved => IndexProgress(saved, progress))

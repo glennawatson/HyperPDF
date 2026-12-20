@@ -3,8 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Http;
@@ -23,7 +23,7 @@ internal static class DownloadSequence
         Signal.Defer(() =>
         {
             var tally = new DownloadTally();
-            return LazySequence.Concat(Steps(missing, progress, download, tally))
+            return new MaxConcurrentEnumerableBlendSignal<long>(Steps(missing, progress, download, tally), 1)
                 .Count()
                 .Select(_ => Complete(progress, tally, missing.Bytes));
         });

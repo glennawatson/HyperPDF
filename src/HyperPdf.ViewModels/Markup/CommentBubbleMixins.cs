@@ -20,6 +20,9 @@ internal static class CommentBubbleMixins
     /// <summary>How far a comment indicator badge overlaps the top-right corner of its annotation, in points.</summary>
     private const float CommentBadgeOverlap = 6;
 
+    /// <summary>How far the badge stands above the comment's top, which keeps it between the lines of text.</summary>
+    private const float CommentBadgeRise = 10;
+
     /// <summary>Determines whether an annotation can open an on-page comment bubble.</summary>
     /// <param name="annotation">The annotation.</param>
     /// <returns><see langword="true"/> when it can hold a note and replies.</returns>
@@ -46,7 +49,7 @@ internal static class CommentBubbleMixins
     {
         ArgumentNullException.ThrowIfNull(annotation);
         var bounds = annotation.Bounds;
-        return new(bounds.Right - CommentBadgeOverlap, Math.Max(0, bounds.Top - CommentBadgeOverlap), CommentBadgeSide, CommentBadgeSide);
+        return new(bounds.Right - CommentBadgeOverlap, Math.Max(0, bounds.Top - CommentBadgeRise), CommentBadgeSide, CommentBadgeSide);
     }
 
     /// <summary>Finds a commented annotation whose badge is under a point, topmost first.</summary>

@@ -10,24 +10,22 @@ namespace HyperPdf.Desktop.Tests;
 /// <summary>Checks what the app saves when the system stops it, and what it does when it is started again.</summary>
 public sealed class DesktopAppTests
 {
-    /// <summary>Verifies that the session is saved when the computer sleeps or the session ends, and not for other notices.</summary>
-    /// <param name="kind">The notice.</param>
-    /// <param name="saves">How many times the session is saved.</param>
+    /// <summary>Verifies that the session is saved when the computer sleeps, and again when the session ends.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    [Arguments(SystemNoticeKind.Suspending, 1)]
-    [Arguments(SystemNoticeKind.SessionEnding, 1)]
-    [Arguments(SystemNoticeKind.Resumed, 0)]
-    [Arguments(SystemNoticeKind.PreferencesChanged, 0)]
-    public async Task SaveWhenTheSystemStops_SavesOnlyWhenTheAppMayStop(SystemNoticeKind kind, int saves)
+    public async Task SaveWhenTheSystemStops_SavesForSleepAndForTheSessionEnding()
     {
-        using var notices = new Signal<SystemNotice>();
+        using var suspending = new Signal<SystemNotice>();
+        using var sessionEnding = new Signal<SystemNotice>();
         var saved = 0;
-        using var watch = DesktopApp.SaveWhenTheSystemStops(notices, () => saved++);
+        using var watch = DesktopApp.SaveWhenTheSystemStops(suspending, sessionEnding, () => saved++);
 
-        notices.OnNext(new(kind, SystemPreferences.Unknown, null));
+        suspending.OnNext(new(null));
+        var afterSleep = saved;
+        sessionEnding.OnNext(new(null));
 
-        await Assert.That(saved).IsEqualTo(saves);
+        await Assert.That(afterSleep).IsEqualTo(1);
+        await Assert.That(saved).IsEqualTo(1 + 1);
     }
 
     /// <summary>Verifies that the watch ends when it is disposed.</summary>
@@ -37,9 +35,9 @@ public sealed class DesktopAppTests
     {
         using var notices = new Signal<SystemNotice>();
         var saved = 0;
-        DesktopApp.SaveWhenTheSystemStops(notices, () => saved++).Dispose();
+        DesktopApp.SaveWhenTheSystemStops(notices, notices, () => saved++).Dispose();
 
-        notices.OnNext(new(SystemNoticeKind.Suspending, SystemPreferences.Unknown, null));
+        notices.OnNext(new(null));
 
         await Assert.That(saved).IsEqualTo(0);
     }
