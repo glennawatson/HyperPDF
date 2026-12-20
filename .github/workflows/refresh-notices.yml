@@ -28,7 +28,7 @@ jobs:
           ref: ${{ github.ref_name }}
           token: ${{ steps.notices-token.outputs.token }}
       - name: Setup .NET
-        uses: glennawatson/actions-common/.github/actions/dotnet-environment@7ccf8aa015646c267f5b1236a15cbcedd2f27ed5 # main
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@68fd97462590a9015d34e18c69bd2a2cac6a6e89 # main
         with:
           src-folder: src
           solution-file: HyperPdf.slnx

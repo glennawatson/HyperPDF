@@ -31,7 +31,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <HyperPresentationVersion>8.0.0-local.1</HyperPresentationVersion>
+    <HyperPresentationVersion>8.0.0</HyperPresentationVersion>
     <HyperPdfLibraryVersion>6.3.2</HyperPdfLibraryVersion>
   </PropertyGroup>
 

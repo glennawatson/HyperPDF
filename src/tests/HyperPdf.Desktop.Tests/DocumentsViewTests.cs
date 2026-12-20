@@ -7,6 +7,7 @@ using HyperPdf.ViewModels.Finding;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Rendering.Cpu;
 using Microsoft.Extensions.Logging.Abstractions;
+using ReactiveUI.Primitives;
 
 namespace HyperPdf.Desktop.Tests;
 
@@ -113,6 +114,29 @@ public sealed class DocumentsViewTests
                 await Assert.That(found).IsSameReferenceAs(main.Tabs[0]);
                 await Assert.That(finder.Selected).IsNull();
                 await Assert.That(view.Documents.Items).IsEmpty();
+            },
+            cancellationToken);
+
+    /// <summary>Verifies opening a document's row, with Enter or a double click, answers to go to it.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task Finder_GoesToTheRowOpened(CancellationToken cancellationToken) =>
+        TwoTabs.WithAsync(
+            static async (main, _) =>
+            {
+                using var finder = new TabFinderViewModel(main.Tabs, main.SelectedTab);
+                var view = new TabFinderView();
+                using var bindings = view.Bind(finder, NullLogger.Instance);
+                var answers = new List<bool>();
+                using var answered = finder.Answered.Subscribe(answers.Add);
+
+                view.Documents.Choose(1);
+                view.Documents.Activate();
+                await WindowThread.SettleAsync();
+
+                await Assert.That(answers).IsEquivalentTo([true]);
+                await Assert.That(finder.Selected).IsSameReferenceAs(main.Tabs[1]);
             },
             cancellationToken);
 }

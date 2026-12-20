@@ -104,7 +104,7 @@ public sealed class FieldPopupTests
             },
             cancellationToken);
 
-    /// <summary>Verifies that clicking a drop down lists its choices, and taking one chooses it.</summary>
+    /// <summary>Verifies that clicking a drop down lists its choices, and opening the row of one chooses it.</summary>
     /// <param name="cancellationToken">Ends the test early.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -130,8 +130,9 @@ public sealed class FieldPopupTests
                         Click(tab, field);
                         opened = host.Popup;
                         listed = tab.Forms.Choices.Length;
-                        tab.Forms.MarkedChoice = tab.Forms.Choices[^1];
-                        tab.Forms.TakeChoiceCommand.Execute().Subscribe(static _ => { }).Dispose();
+                        var choices = (ListView)ShownRows.Find(opened!)!;
+                        choices.Choose(listed - 1);
+                        choices.Activate();
                     },
                     token);
 
