@@ -1,0 +1,22 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.VoicePackItemView",
+  "viewModel": "HyperPdf.ViewModels.Preferences.VoicePackItemViewModel",
+  "root": {
+    "type": "Row",
+    "children": [
+      {
+        "type": "Column",
+        "grow": 1,
+        "spacing": 2,
+        "children": [
+          { "type": "Label", "name": "voice", "text": { "bind": "Name", "mode": "oneTime" } },
+          { "type": "Label", "name": "accents", "kind": "hint", "text": { "bind": "Accents" } }
+        ]
+      },
+      { "type": "Label", "name": "status", "text": { "bind": "StatusText" } },
+      { "type": "Button", "name": "download", "text": "Download", "toolTip": "Download this voice so it can read aloud on this computer.", "isVisible": { "bind": "CanDownload" }, "clicked": { "command": "DownloadCommand" } },
+      { "type": "Button", "name": "remove", "text": "Remove", "toolTip": "Delete this voice from this computer to free space. You can download it again later.", "isVisible": { "bind": "CanRemove" }, "clicked": { "command": "RemoveCommand" } }
+    ]
+  }
+}

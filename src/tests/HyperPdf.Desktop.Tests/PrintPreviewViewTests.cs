@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperPdf.Desktop.Views;
+using HyperPdf.TestAssets;
 using HyperPdf.ViewModels.Output;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Rendering.Cpu;
@@ -21,9 +22,11 @@ public sealed class PrintPreviewViewTests
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public Task PrintWindow_ShowsItsSheets(CancellationToken cancellationToken) =>
-        ToolBarViewsTests.WithTabAsync(
-            static async (tab, token) =>
+        ToolBarViewsTests.WithMainAsync(
+            GuideDocument.Create(),
+            static async (main, token) =>
             {
+                var tab = main.SelectedTab!;
                 using var backend = new CpuRenderBackend(static (_, _, _) => { });
                 backend.Resize(new(ViewPictures.Width, ViewPictures.Height));
                 using var preview = new PrintPreviewViewModel(tab, tab.Services);

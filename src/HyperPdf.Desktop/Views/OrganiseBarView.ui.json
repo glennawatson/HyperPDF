@@ -25,6 +25,7 @@
   "root": {
     "type": "ToolBar",
     "name": "organiseBar",
+    "accessibleName": "Organise",
     "isVisible": { "bind": "IsOrganising" },
     "children": [
       {

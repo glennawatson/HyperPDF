@@ -7,7 +7,6 @@ using HyperPdf.ViewModels;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Core.Input;
 using HyperPresentation.Rendering.Cpu;
-using HyperPresentation.Windowing.Windows;
 using Microsoft.Extensions.Logging.Abstractions;
 using ReactiveUI.Primitives;
 
@@ -110,7 +109,7 @@ public sealed class WindowKeysTests
     /// <param name="host">The window's elements.</param>
     /// <param name="key">The key.</param>
     private static void Press(ElementHost host, Key key) =>
-        _ = ElementKeyBindings.Handle(host, new(WindowEventKind.KeyDown, 0, 0, (uint)key, (uint)KeyModifiers.Control));
+        _ = ElementKeyBindings.KeyDown(host, new(key, KeyModifiers.Control));
 
     /// <summary>Binds the main window to an open document, with the window's own keys followed.</summary>
     /// <param name="act">What to do with the window.</param>

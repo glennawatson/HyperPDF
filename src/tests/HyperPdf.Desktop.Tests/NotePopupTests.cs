@@ -7,7 +7,6 @@ using HyperPdf.ViewModels.Markup;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Core.Input;
 using HyperPresentation.Rendering.Cpu;
-using HyperPresentation.Windowing.Windows;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HyperPdf.Desktop.Tests;
@@ -74,7 +73,7 @@ public sealed class NotePopupTests
                     {
                         _ = tab.Annotations.BeginNoteBubble(0, new(NoteAt, NoteAt));
                         before = tab.Annotations.HasBubble;
-                        _ = ElementInput.Handle(host, new(WindowEventKind.KeyDown, 0, 0, (uint)Key.Escape, (uint)KeyModifiers.None));
+                        _ = ElementInput.KeyDown(host, new(Key.Escape, KeyModifiers.None));
                         after = host.Popup;
                     },
                     token);

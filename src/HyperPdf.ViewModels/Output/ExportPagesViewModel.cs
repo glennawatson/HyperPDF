@@ -7,10 +7,10 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Exporting;
 using HyperPdf.Core.Printing;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.SourceGenerators;
 
@@ -310,7 +310,7 @@ public sealed partial class ExportPagesViewModel : ReactiveObject, ICopyWindowRe
         var totals = new ExportTotals();
 
         // Each file is written after the one before; the first one that is refused ends the rest.
-        return LazySequence.Concat(Files(path, pages, perPage, totals, cancellationToken))
+        return new MaxConcurrentEnumerableBlendSignal<bool>(Files(path, pages, perPage, totals, cancellationToken), 1)
             .TakeWhile(static written => written)
             .Count()
             .Select(_ => totals.Refusal ?? new(jobs, totals.Skipped, totals.Approximated, path, null));

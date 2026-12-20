@@ -122,7 +122,7 @@ public sealed partial class PageLabelsViewModel : ReactiveObject
         }
 
         var style = (PdfPageLabelStyle)Math.Clamp(StyleIndex, 0, StyleNames.Count - 1);
-        Write(PageLabelMerger.Apply(PdfDocumentPageLabels.GetRanges(library), count, from - 1, to - 1, style, Prefix, first), UiText.Get("Changed the page numbers. Undo is in the Pages menu."));
+        Write(PageLabelMerger.Apply(PdfDocumentPageLabels.GetRanges(library), count, from - 1, to - 1, style, Prefix, first), UiText.Get("Changed the page numbers. Undo is in the Edit menu."));
     }
 
     /// <summary>Reads a page number the user typed.</summary>

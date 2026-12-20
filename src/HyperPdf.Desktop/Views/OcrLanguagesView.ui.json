@@ -19,14 +19,14 @@
               { "type": "Column", "name": "languages", "isEnabled": { "bind": "IsEngineInstalled", "mode": "oneTime" }, "itemViews": "Items" }
             ]
           },
-          { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsDownloading" }, "value": { "bind": "DownloadProgress" } },
-          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "StatusText" }, "isVisible": { "bind": "StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+          { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "Downloads.IsDownloading" }, "value": { "bind": "Downloads.Progress" } },
+          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "status", "text": { "bind": "Downloads.StatusText" }, "isVisible": { "bind": "Downloads.StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
           {
             "type": "DialogButtons",
             "children": [
               { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "accept" },
               { "type": "Button", "name": "removeUnticked", "text": "Remove unticked downloads", "clicked": { "command": "RemoveUntickedCommand" } },
-              { "type": "Button", "name": "stop", "text": "Stop download", "toolTip": "Stop the language download. Languages that already finished are kept.", "isVisible": { "bind": "IsDownloading" }, "clicked": { "command": "StopDownloadCommand" } }
+              { "type": "Button", "name": "stop", "text": "Stop download", "toolTip": "Stop the language download. Languages that already finished are kept.", "isVisible": { "bind": "Downloads.IsDownloading" }, "clicked": { "command": "Downloads.StopCommand" } }
             ]
           }
         ]

@@ -136,6 +136,11 @@ public sealed class HyperPdfEngine : IDocumentEngine, ICertificateDocumentEngine
         return DocumentOpening.OpenCore(this, Path.GetFullPath(path), password, null);
     }
 
+    /// <summary>Opens the sample document that comes with the app, whose pages show what the page settings change.</summary>
+    /// <returns>The document; the caller disposes it.</returns>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public IDocument OpenSettingsSample() => DocumentOpening.OpenSettingsSample(this);
+
     /// <inheritdoc/>
     public IDocument OpenWithCertificate(string path, string certificatePath, string certificatePassword)
     {

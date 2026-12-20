@@ -2,6 +2,7 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using HyperPresentation.Controls.Sheets;
 using HyperPresentation.Windowing.Windows;
 
@@ -12,14 +13,13 @@ namespace HyperPdf.ViewModels.Viewing;
 internal sealed class PageKeyOverlay(DocumentTabViewModel tab) : ISheetOverlay
 {
     /// <inheritdoc/>
-    public bool Handle(in WindowEvent windowEvent, in SheetPoint point)
-    {
-        if (windowEvent.Kind == WindowEventKind.KeyDown)
-        {
-            return PageKeys.Handle(tab, windowEvent.Key, windowEvent.Held);
-        }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public bool KeyDown(in KeyInput key) => PageKeys.Handle(tab, key.Key, key.Held);
 
-        if (windowEvent.Kind != WindowEventKind.PointerDown || !tab.PageTools.IsAutoScrolling)
+    /// <inheritdoc/>
+    public bool PointerDown(in PointerInput pointer, in SheetPoint point)
+    {
+        if (!tab.PageTools.IsAutoScrolling)
         {
             return false;
         }

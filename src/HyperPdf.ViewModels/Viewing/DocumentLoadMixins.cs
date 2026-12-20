@@ -226,6 +226,7 @@ internal static class DocumentLoadMixins
             // Requirements are checked before any action can run (ISO 32000-2 §12.11.1).
             tab.Notices.CheckRequirements(document);
             tab.ReadPageStructure(document);
+            tab.SelectThumbnailOf(tab.CurrentPageIndex);
             tab.SignaturesInUse?.Refresh();
             tab.Attachments.Refresh();
             tab.LayersInUse?.Refresh();

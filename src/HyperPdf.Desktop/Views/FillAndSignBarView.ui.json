@@ -15,34 +15,48 @@
     "Text": { "file": "../Icons/Text.svg", "tone": "edit" }
   },
   "root": {
-    "type": "ToolBar",
-    "name": "fillAndSignBar",
+    "type": "Column",
+    "spacing": 0,
     "isVisible": { "bind": "FillAndSignIfMade.IsActive" },
     "children": [
-      { "type": "ToolButton", "name": "addText", "text": "Add text", "showText": true, "iconName": "Text", "toolTip": "Click anywhere on the page and type, as on paper. Click a form field to fill it in.", "clicked": { "command": "FillAndSignIfMade.TypeTextCommand" } },
-      { "type": "ToolButton", "name": "signature", "text": "Signature", "showText": true, "iconName": "Signature", "toolTip": "Type, draw or choose a picture of your signature, then place it on the page.", "clicked": { "command": "FillAndSignIfMade.SignatureCommand" } },
-      { "type": "ToolButton", "name": "initials", "text": "Initials", "showText": true, "iconName": "Signature", "toolTip": "Type, draw or choose a picture of your initials, then place them on the page.", "clicked": { "command": "FillAndSignIfMade.InitialsCommand" } },
       {
-        "type": "MenuButton",
-        "name": "changeMarks",
-        "text": "Change",
-        "iconName": "Draw",
+        "type": "ToolBar",
+        "name": "fillAndSignBar",
+        "accessibleName": "Fill & Sign",
         "children": [
-          { "type": "MenuItem", "name": "changeSignature", "text": "Change signature…", "isVisible": { "bind": "FillAndSignIfMade.HasSavedSignature" }, "clicked": { "command": "FillAndSignIfMade.EditSignatureCommand" } },
-          { "type": "MenuItem", "name": "changeInitials", "text": "Change initials…", "isVisible": { "bind": "FillAndSignIfMade.HasSavedInitials" }, "clicked": { "command": "FillAndSignIfMade.EditInitialsCommand" } },
-          { "type": "MenuItem", "name": "adjust", "text": "Adjust the Mark", "iconName": "Cursor", "clicked": { "command": "FillAndSignIfMade.AdjustCommand" } }
+          { "type": "ToolButton", "name": "addText", "text": "Add text", "showText": true, "iconName": "Text", "toolTip": "Click anywhere on the page and type, as on paper. Click a form field to fill it in.", "clicked": { "command": "FillAndSignIfMade.TypeTextCommand" } },
+          { "type": "ToolButton", "name": "signature", "text": "Signature", "showText": true, "iconName": "Signature", "toolTip": "Type, draw or choose a picture of your signature, then place it on the page.", "clicked": { "command": "FillAndSignIfMade.SignatureCommand" } },
+          { "type": "ToolButton", "name": "initials", "text": "Initials", "showText": true, "iconName": "Signature", "toolTip": "Type, draw or choose a picture of your initials, then place them on the page.", "clicked": { "command": "FillAndSignIfMade.InitialsCommand" } },
+          {
+            "type": "MenuButton",
+            "name": "changeMarks",
+            "text": "Change",
+            "iconName": "Draw",
+            "children": [
+              { "type": "MenuItem", "name": "changeSignature", "text": "Change signature…", "isVisible": { "bind": "FillAndSignIfMade.HasSavedSignature" }, "clicked": { "command": "FillAndSignIfMade.EditSignatureCommand" } },
+              { "type": "MenuItem", "name": "changeInitials", "text": "Change initials…", "isVisible": { "bind": "FillAndSignIfMade.HasSavedInitials" }, "clicked": { "command": "FillAndSignIfMade.EditInitialsCommand" } },
+              { "type": "MenuItem", "name": "adjust", "text": "Adjust the Mark", "iconName": "Cursor", "clicked": { "command": "FillAndSignIfMade.AdjustCommand" } }
+            ]
+          },
+          { "type": "ToolButton", "name": "certificateSign", "text": "Sign with a certificate…", "showText": true, "iconName": "Certificate", "toolTip": "Sign a copy of the document with your digital certificate, a .p12 or .pfx file.", "clicked": { "command": "Signatures.SignWithCertificateCommand" } },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "place", "text": "Put it down", "showText": true, "iconName": "Done", "toolTip": "Put the signature on the page where the preview is. Shortcut: Enter", "isVisible": { "bind": "FillAndSignIfMade.IsPlacing" }, "clicked": { "command": "FillAndSignIfMade.PlaceCommand" } },
+          { "type": "ToolButton", "name": "bigger", "text": "Bigger", "showText": false, "iconName": "Increase", "toolTip": "Make the signature being placed bigger. Shortcut: +", "clicked": { "command": "FillAndSignIfMade.BiggerCommand" } },
+          { "type": "ToolButton", "name": "smaller", "text": "Smaller", "showText": false, "iconName": "Decrease", "toolTip": "Make the signature being placed smaller. Shortcut: -", "clicked": { "command": "FillAndSignIfMade.SmallerCommand" } },
+          { "type": "ToolButton", "name": "stopPlacing", "text": "Stop placing", "showText": false, "iconName": "Stop", "toolTip": "Stop placing the signature. The document is not changed. Shortcut: Escape", "isVisible": { "bind": "FillAndSignIfMade.IsPlacing" }, "clicked": { "command": "FillAndSignIfMade.CancelPlacementCommand" } },
+          { "type": "ToolButton", "name": "remove", "text": "Remove", "showText": false, "iconName": "Close", "toolTip": "Take the signature you just placed off the page.", "clicked": { "command": "FillAndSignIfMade.RemoveMarkCommand" } },
+          { "type": "Separator" },
+          { "type": "ToolButton", "name": "done", "text": "Done", "showText": true, "iconName": "Done", "toolTip": "Put the Fill & Sign tools away.", "clicked": { "command": "FillAndSignIfMade.DoneCommand" } }
         ]
       },
-      { "type": "ToolButton", "name": "certificateSign", "text": "Sign with a certificate…", "showText": true, "iconName": "Certificate", "toolTip": "Sign a copy of the document with your digital certificate, a .p12 or .pfx file.", "clicked": { "command": "Signatures.SignWithCertificateCommand" } },
-      { "type": "Separator" },
-      { "type": "ToolButton", "name": "place", "text": "Put it down", "showText": true, "iconName": "Done", "toolTip": "Put the signature on the page where the preview is. Shortcut: Enter", "isVisible": { "bind": "FillAndSignIfMade.IsPlacing" }, "clicked": { "command": "FillAndSignIfMade.PlaceCommand" } },
-      { "type": "ToolButton", "name": "bigger", "text": "Bigger", "showText": false, "iconName": "Increase", "toolTip": "Make the signature being placed bigger. Shortcut: +", "clicked": { "command": "FillAndSignIfMade.BiggerCommand" } },
-      { "type": "ToolButton", "name": "smaller", "text": "Smaller", "showText": false, "iconName": "Decrease", "toolTip": "Make the signature being placed smaller. Shortcut: -", "clicked": { "command": "FillAndSignIfMade.SmallerCommand" } },
-      { "type": "ToolButton", "name": "stopPlacing", "text": "Stop placing", "showText": false, "iconName": "Stop", "toolTip": "Stop placing the signature. The document is not changed. Shortcut: Escape", "isVisible": { "bind": "FillAndSignIfMade.IsPlacing" }, "clicked": { "command": "FillAndSignIfMade.CancelPlacementCommand" } },
-      { "type": "ToolButton", "name": "remove", "text": "Remove", "showText": false, "iconName": "Close", "toolTip": "Take the signature you just placed off the page.", "clicked": { "command": "FillAndSignIfMade.RemoveMarkCommand" } },
-      { "type": "Separator" },
-      { "type": "ToolButton", "name": "done", "text": "Done", "showText": true, "iconName": "Done", "toolTip": "Put the Fill & Sign tools away.", "clicked": { "command": "FillAndSignIfMade.DoneCommand" } },
-      { "type": "Label", "name": "hint", "kind": "hint", "text": { "bind": "FillAndSignIfMade.Hint" } }
+      {
+        "type": "ToolBar",
+        "name": "hintLine",
+        "isVisible": { "bind": "FillAndSignIfMade.Hint", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" },
+        "children": [
+          { "type": "Label", "name": "hint", "grow": 1, "wraps": true, "text": { "bind": "FillAndSignIfMade.Hint" } }
+        ]
+      }
     ]
   }
 }

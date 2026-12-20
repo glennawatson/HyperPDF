@@ -5,6 +5,7 @@
 using System.Windows.Input;
 using HyperPdf.Core.Settings;
 using HyperPdf.ViewModels.Preferences;
+using ReactiveUI.Primitives;
 
 namespace HyperPdf.ViewModels.Tests;
 
@@ -14,30 +15,37 @@ public sealed class PreferenceDefaultsTests
     /// <summary>A name the reader typed.</summary>
     private const string Author = "A Reader";
 
-    /// <summary>Verifies that the defaults replace every choice, keep what was typed, and can be undone.</summary>
+    /// <summary>A paper colour.</summary>
+    private const uint Paper = 0xFF123456U;
+
+    /// <summary>An ink colour.</summary>
+    private const uint Ink = 0xFF654321U;
+
+    /// <summary>Verifies that the defaults replace every choice, keep what was typed, and are kept only once they are applied.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task ResetAll_PutsEveryChoiceBack_AndCanBeUndone()
+    public async Task ResetAll_PutsEveryChoiceBack_OnceApplied()
     {
         using var services = new TestServices();
         using var preferences = new PreferencesViewModel(services.Services) { CommentAuthor = Author };
-        ((ICommand)preferences.BringBackCommand).Execute(null);
         var normal = Choices(preferences);
         ChangeEvery(preferences);
         var changed = Choices(preferences);
+        _ = await preferences.ApplyCommand.Execute().ToTask();
+        var used = services.Services.Settings.Motion;
 
         ((ICommand)preferences.ResetAllCommand).Execute(null);
-        var reset = Choices(preferences);
-        var offered = preferences.CanBringBack;
-        ((ICommand)preferences.BringBackCommand).Execute(null);
+        var waiting = services.Services.Settings.Motion;
+        _ = await preferences.ApplyCommand.Execute().ToTask();
+        using var again = new PreferencesViewModel(services.Services);
 
         await Assert.That(changed.Where((value, i) => value == normal[i])).IsEmpty();
-        await Assert.That(reset).IsEquivalentTo(normal);
-        await Assert.That(offered).IsTrue();
-        await Assert.That(Choices(preferences)).IsEquivalentTo(changed);
-        await Assert.That(preferences.CanBringBack).IsFalse();
+        await Assert.That(Choices(preferences)).IsEquivalentTo(normal);
+        await Assert.That(Choices(again)).IsEquivalentTo(normal);
+        await Assert.That(waiting).IsEqualTo(used);
+        await Assert.That(services.Services.Settings.Motion).IsNotEqualTo(used);
         await Assert.That(preferences.CommentAuthor).IsEqualTo(Author);
-        await Assert.That(services.Services.Settings.Motion).IsEqualTo((MotionPreference)preferences.Motion);
+        await Assert.That(services.Services.Settings.CommentAuthor).IsEqualTo(Author);
     }
 
     /// <summary>Gives every choice another value.</summary>
@@ -62,13 +70,13 @@ public sealed class PreferenceDefaultsTests
         preferences.ShowPreviewOnlyFonts = !preferences.ShowPreviewOnlyFonts;
         preferences.ColorScheme = Other(preferences.ColorScheme);
         preferences.PageTone = Other(preferences.PageTone);
-        preferences.CustomPaper = "123456";
-        preferences.CustomInk = "654321";
+        preferences.CustomPaper = Paper;
+        preferences.CustomInk = Ink;
         preferences.Toolbar = Other(preferences.Toolbar);
         preferences.Motion = Other(preferences.Motion);
         preferences.Caret = Other(preferences.Caret);
         preferences.FontSize = Other(preferences.FontSize);
-        preferences.FormHighlightColor = Other(preferences.FormHighlightColor);
+        preferences.FormHighlightColor = Paper;
         preferences.FormHighlightOpacity = Other(preferences.FormHighlightOpacity);
         preferences.Sharpness.TextEdges = Other(preferences.Sharpness.TextEdges);
         preferences.Sharpness.SmoothGraphics = !preferences.Sharpness.SmoothGraphics;

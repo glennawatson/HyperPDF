@@ -26,7 +26,7 @@
                         "type": "Column",
                         "children": [
                           { "type": "Label", "text": "Language" },
-                          { "type": "ComboBox", "name": "language", "toolTip": "Choose the interface language. Changes apply immediately.", "items": { "bind": "InterfaceLanguageOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "InterfaceLanguage", "mode": "twoWay" } },
+                          { "type": "ComboBox", "name": "language", "toolTip": "Choose the language of the menus, buttons and messages.", "items": { "bind": "InterfaceLanguageOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "InterfaceLanguage", "mode": "twoWay" } },
                           { "type": "Label", "text": "Zoom when a document opens" },
                           { "type": "ComboBox", "name": "openingZoom", "toolTip": "Choose the zoom for new documents. Fit page shows the whole page. Fit width fills the width.", "items": { "bind": "OpeningZoomOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "OpeningZoom", "mode": "twoWay" } },
                           { "type": "Label", "text": "When a document changes on disk" },
@@ -56,11 +56,11 @@
                           { "type": "ComboBox", "name": "colorScheme", "toolTip": "Choose the colours of the app, such as Calm, Dark or High contrast.", "items": { "bind": "ColorSchemeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "ColorScheme", "mode": "twoWay" } },
                           { "type": "Label", "text": "Page tone" },
                           { "type": "ComboBox", "name": "pageTone", "toolTip": "Choose the colour of the pages on screen, including high-contrast pairs or your own colours. Printed pages keep their own colours.", "items": { "bind": "PageToneOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "PageTone", "mode": "twoWay" } },
-                          { "type": "Label", "text": "Custom paper colour" },
-                          { "type": "TextField", "name": "customPaper", "text": { "bind": "CustomPaper", "mode": "twoWay" }, "toolTip": "The colour of the page background, as six hex digits such as 000000 for black." },
-                          { "type": "Label", "text": "Custom ink colour" },
-                          { "type": "TextField", "name": "customInk", "text": { "bind": "CustomInk", "mode": "twoWay" }, "toolTip": "The colour of the text and lines, as six hex digits such as FFFF00 for yellow." },
-                          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "customToneContrast", "text": { "bind": "CustomToneContrast" } },
+                          { "type": "Label", "text": "Custom paper colour", "isVisible": { "bind": "UsesCustomPageTone" } },
+                          { "type": "ColorPicker", "name": "customPaper", "allowCustom": true, "columns": 13, "accessibleName": "Custom paper colour", "toolTip": "The colour of the page background. The last swatch, with a plus, lets you choose any colour.", "isVisible": { "bind": "UsesCustomPageTone" }, "colors": { "bind": "PageColours", "mode": "oneTime" }, "colorNames": { "bind": "PageColourNames", "mode": "oneTime" }, "selectedColor": { "bind": "CustomPaper", "mode": "twoWay" } },
+                          { "type": "Label", "text": "Custom ink colour", "isVisible": { "bind": "UsesCustomPageTone" } },
+                          { "type": "ColorPicker", "name": "customInk", "allowCustom": true, "columns": 13, "accessibleName": "Custom ink colour", "toolTip": "The colour of the text and lines. The last swatch, with a plus, lets you choose any colour.", "isVisible": { "bind": "UsesCustomPageTone" }, "colors": { "bind": "PageColours", "mode": "oneTime" }, "colorNames": { "bind": "PageColourNames", "mode": "oneTime" }, "selectedColor": { "bind": "CustomInk", "mode": "twoWay" } },
+                          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "customToneContrast", "isVisible": { "bind": "UsesCustomPageTone" }, "text": { "bind": "CustomToneContrast" } },
                           { "type": "Label", "text": "Text size" },
                           { "type": "ComboBox", "name": "fontSize", "toolTip": "Choose the size of the text in the app's buttons, menus and lists.", "items": { "bind": "FontSizeOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FontSize", "mode": "twoWay" } },
                           { "type": "Label", "text": "Toolbar" },
@@ -70,14 +70,17 @@
                           { "type": "Label", "text": "Text cursor" },
                           { "type": "ComboBox", "name": "caret", "toolTip": "Choose whether the text cursor stays steady or blinks.", "items": { "bind": "CaretOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "Caret", "mode": "twoWay" } },
                           { "type": "Label", "text": "Form field highlight" },
-                          { "type": "ComboBox", "name": "formHighlightColor", "toolTip": "Choose the colour that marks the form fields you can fill in. It shows on top of each field.", "items": { "bind": "FormHighlightColorOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FormHighlightColor", "mode": "twoWay" } },
+                          { "type": "ColorPicker", "name": "formHighlightColor", "allowCustom": true, "columns": 13, "accessibleName": "Form field highlight", "toolTip": "Choose the colour that marks the form fields you can fill in. It shows on top of each field.", "colors": { "bind": "FormHighlightColors", "mode": "oneTime" }, "colorNames": { "bind": "FormHighlightColorNames", "mode": "oneTime" }, "selectedColor": { "bind": "FormHighlightColor", "mode": "twoWay" } },
                           { "type": "ComboBox", "name": "formHighlightOpacity", "toolTip": "Choose how strong the form field colour is. Off removes it, and a higher number makes it stronger.", "items": { "bind": "FormHighlightOpacityOptions", "mode": "oneTime" }, "selectedIndex": { "bind": "FormHighlightOpacity", "mode": "twoWay" } },
                           { "type": "CheckBox", "name": "ignoreOutlineColours", "text": "Ignore colours in the outline", "toolTip": "When ticked, every bookmark uses the colour of your theme, so none is hard to read. Bold and italic bookmarks stay bold and italic.", "isChecked": { "bind": "IgnoreOutlineColours", "mode": "twoWay" } },
                           { "type": "CheckBox", "name": "keepKeyboardCursor", "text": "Keep the keyboard cursor on the page", "toolTip": "When ticked, documents open with a text cursor on the page, so the arrow keys move through the words and a screen reader can follow. ", "isChecked": { "bind": "KeepKeyboardCursor", "mode": "twoWay" } }
                         ]
                       }
                     ]
-                  }
+                  },
+                  { "type": "Separator" },
+                  { "type": "Label", "text": "How pages and form fields will look" },
+                  { "type": "ImageView", "name": "pageSample", "width": 520, "height": 184, "description": "A sample page in the paper, ink and form field colours you chose", "image": { "bind": "Preview.Page", "convert": "HyperPdf.Desktop.Views.PagePictures.ToImage" } }
                 ]
               },
               {
@@ -123,9 +126,38 @@
                           { "type": "Label", "text": "Azure key", "isVisible": { "bind": "UsesAzure" } },
                           { "type": "TextField", "name": "azureKey", "kind": "password", "isVisible": { "bind": "UsesAzure" }, "text": { "bind": "AzureKey", "mode": "twoWay" }, "toolTip": "Type a key from your Azure Speech resource. Azure voices need it." },
                           { "type": "Label", "text": "Azure region", "isVisible": { "bind": "UsesAzure" } },
-                          { "type": "TextField", "name": "azureRegion", "isVisible": { "bind": "UsesAzure" }, "text": { "bind": "AzureRegion", "mode": "twoWay" }, "toolTip": "Type the region of your Azure Speech resource, such as uksouth." }
+                          { "type": "TextField", "name": "azureRegion", "isVisible": { "bind": "UsesAzure" }, "text": { "bind": "AzureRegion", "mode": "twoWay" }, "toolTip": "Type the region of your Azure Speech resource, such as uksouth." },
+                          { "type": "Label", "text": "Voices on this computer" },
+                          { "type": "Column", "name": "voices", "itemViews": "Voices.Items" },
+                          { "type": "ProgressBar", "name": "voiceProgress", "isVisible": { "bind": "Voices.Downloads.IsDownloading" }, "value": { "bind": "Voices.Downloads.Progress" } },
+                          { "type": "Button", "name": "stopVoice", "text": "Stop download", "toolTip": "Stop the voice download. Download it again when you are ready.", "isVisible": { "bind": "Voices.Downloads.IsDownloading" }, "clicked": { "command": "Voices.Downloads.StopCommand" } },
+                          { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "voiceStatus", "text": { "bind": "Voices.Downloads.StatusText" }, "isVisible": { "bind": "Voices.Downloads.StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } }
                         ]
                       }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "TabPage",
+                "header": "Languages",
+                "children": [
+                  { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "languagesNote", "text": { "bind": "OcrLanguages.Note", "mode": "oneTime" } },
+                  { "type": "Label", "text": "Tick the languages your documents are written in." },
+                  {
+                    "type": "ScrollView",
+                    "grow": 1,
+                    "children": [
+                      { "type": "Column", "name": "languages", "isEnabled": { "bind": "OcrLanguages.IsEngineInstalled", "mode": "oneTime" }, "itemViews": "OcrLanguages.Items" }
+                    ]
+                  },
+                  { "type": "ProgressBar", "name": "languageProgress", "isVisible": { "bind": "OcrLanguages.Downloads.IsDownloading" }, "value": { "bind": "OcrLanguages.Downloads.Progress" } },
+                  { "type": "Label", "wraps": true, "maxLineChars": 72, "name": "languageStatus", "text": { "bind": "OcrLanguages.Downloads.StatusText" }, "isVisible": { "bind": "OcrLanguages.Downloads.StatusText", "convert": "HyperPdf.Desktop.Views.TextValues.HasText" } },
+                  {
+                    "type": "Row",
+                    "children": [
+                      { "type": "Button", "name": "removeUnticked", "text": "Remove unticked downloads", "clicked": { "command": "OcrLanguages.RemoveUntickedCommand" } },
+                      { "type": "Button", "name": "stopLanguage", "text": "Stop download", "toolTip": "Stop the language download. Languages that already finished are kept.", "isVisible": { "bind": "OcrLanguages.Downloads.IsDownloading" }, "clicked": { "command": "OcrLanguages.Downloads.StopCommand" } }
                     ]
                   }
                 ]
@@ -148,7 +180,9 @@
                         ]
                       }
                     ]
-                  }
+                  },
+                  { "type": "Separator" },
+                  { "type": "Column", "name": "samples", "contentView": { "bind": "Preview", "view": "HyperPdf.Desktop.Views.SettingsPreviewView" } }
                 ]
               }
             ]
@@ -156,9 +190,10 @@
           {
             "type": "DialogButtons",
             "children": [
-              { "type": "Button", "name": "close", "text": "Close", "toolTip": "Close Preferences. Your changes are already kept. Shortcut: Esc", "isDefault": true, "dialogAction": "accept" },
-              { "type": "Button", "name": "bringBack", "text": "Bring my settings back from before that", "isVisible": { "bind": "CanBringBack" }, "clicked": { "command": "BringBackCommand" } },
-              { "type": "Button", "name": "resetAll", "text": "Put every setting back to its default", "clicked": { "command": "ResetAllCommand" } }
+              { "type": "Button", "name": "accept", "text": "OK", "toolTip": "Keep your choices and close Preferences.", "isDefault": true, "clicked": { "command": "AcceptCommand" }, "dialogAction": "accept" },
+              { "type": "Button", "name": "apply", "text": "Apply", "toolTip": "Keep your choices and go on choosing.", "clicked": { "command": "ApplyCommand" } },
+              { "type": "Button", "name": "cancel", "text": "Cancel", "toolTip": "Close Preferences and forget the choices you did not apply. Shortcut: Esc", "dialogAction": "cancel" },
+              { "type": "Button", "name": "resetAll", "text": "Put every setting back to its default", "toolTip": "Show the settings of a new install. Nothing is kept until you choose OK or Apply.", "clicked": { "command": "ResetAllCommand" } }
             ]
           }
         ]

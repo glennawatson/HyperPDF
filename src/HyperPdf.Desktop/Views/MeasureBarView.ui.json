@@ -13,6 +13,7 @@
   "root": {
     "type": "ToolBar",
     "name": "measureBar",
+    "accessibleName": "Measure",
     "isVisible": { "bind": "IsOn" },
     "children": [
       { "type": "ToolButton", "name": "distance", "text": "Distance", "iconName": "Ruler", "showText": true, "toolTip": "Click two points on the page to measure the distance between them.", "isChecked": { "bind": "Mode", "equals": "Distance" }, "clicked": { "command": "SetModeCommand", "parameter": "Distance" } },

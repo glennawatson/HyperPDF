@@ -2,7 +2,6 @@
 // Glenn Watson and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using HyperPdf.Core.Settings;
 using HyperPdf.ViewModels;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -274,22 +273,18 @@ public sealed class MainViewModelTests
         await Assert.That(main.Tabs).IsEmpty();
     }
 
-    /// <summary>Whether the page list follows reading is kept, and a file manager that is missing is told.</summary>
+    /// <summary>A file manager that is missing is told.</summary>
     /// <param name="token">Cancels the test.</param>
     /// <returns>A task.</returns>
     [Test]
-    public async Task KeepsTheSidebarChoice(CancellationToken token)
+    public async Task MissingFileManager_IsTold(CancellationToken token)
     {
         using var test = new TestServices();
         using var main = new MainViewModel(test.Services);
-        var follows = !main.SidebarFollowsPage;
 
-        main.SidebarFollowsPage = follows;
-        main.SidebarFollowsPage = follows;
         main.Open([test.CreateDocument("folder.pdf", Pages)]);
         _ = await main.ShowInFolderCommand.Execute().ToTask(token);
 
-        await Assert.That(new SettingsStore(Path.Combine(test.Directory, "settings.json")).Load().SidebarFollowsPage).IsEqualTo(follows);
         await Assert.That(main.StatusMessage).IsEqualTo("No file manager is available.");
     }
 

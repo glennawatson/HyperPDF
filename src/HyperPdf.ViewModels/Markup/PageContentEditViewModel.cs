@@ -10,10 +10,10 @@ using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Controls.Sheets;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.SourceGenerators;
 
@@ -717,7 +717,7 @@ public sealed partial class PageContentEditViewModel : ReactiveObject, IDisposab
     private IObservable<int> ReadAgain(PageObjectPick picked, PageRect expected)
     {
         var state = new RereadState();
-        return LazySequence.Concat(Rereads(picked, expected, state))
+        return new MaxConcurrentEnumerableBlendSignal<RxVoid>(Rereads(picked, expected, state), 1)
             .TakeWhile(_ => !state.Finished)
             .Count()
             .Select(_ => Resolved(picked.Page, state));

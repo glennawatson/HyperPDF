@@ -266,6 +266,7 @@ public sealed class AnnotationUndoTests
 
         _ = annotations.AddShape(0, AnnotationKind.Rectangle, From, To);
         preferences.CommentAuthor = Reviewer;
+        _ = await preferences.ApplyCommand.Execute().ToTask();
         _ = annotations.AddShape(0, AnnotationKind.Ellipse, From, To);
 
         await Assert.That(test.Services.Settings.CommentAuthor).IsEqualTo(Reviewer);

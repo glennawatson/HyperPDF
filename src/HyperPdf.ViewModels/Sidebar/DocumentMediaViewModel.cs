@@ -113,7 +113,7 @@ public sealed partial class DocumentMediaViewModel : ReactiveObject, IDisposable
         HasMedia = Items.Count > 0;
         if (!HasMedia && _owner.IsMediaMode)
         {
-            _owner.SidebarMode = SidebarMode.Thumbnails;
+            _owner.ShowPagesInstead();
         }
     }
 

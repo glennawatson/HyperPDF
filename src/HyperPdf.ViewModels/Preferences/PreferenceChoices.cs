@@ -10,15 +10,6 @@ namespace HyperPdf.ViewModels.Preferences;
 /// <summary>Finds the choice nearest to a saved setting.</summary>
 internal static class PreferenceChoices
 {
-    /// <summary>The bits in a colour channel.</summary>
-    private const int ChannelBits = 8;
-
-    /// <summary>The bits in a 0xRRGGBB colour.</summary>
-    private const int ColorBits = 24;
-
-    /// <summary>The mask of one colour channel.</summary>
-    private const uint ChannelMask = 0xFF;
-
     /// <summary>Gets the persisted culture code for a language selector index.</summary>
     /// <param name="index">The selected language index.</param>
     /// <returns>The culture code, or an empty string to follow the desktop.</returns>
@@ -62,28 +53,6 @@ internal static class PreferenceChoices
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static int GetInterfaceLanguageIndex(string code) => Math.Max(0, PreferencesViewModel.InterfaceLanguageCodes.IndexOf(code));
 
-    /// <summary>Finds the offered colour closest to a saved one, so a value from an older settings file still shows a choice.</summary>
-    /// <param name="color">The saved colour as 0xRRGGBB.</param>
-    /// <returns>The index of the closest offered colour.</returns>
-    internal static int NearestColor(uint color)
-    {
-        var best = 0;
-        var bestDistance = long.MaxValue;
-        for (var i = 0; i < PreferencesViewModel.HighlightColors.Length; i++)
-        {
-            var distance = ColorDistance(color, PreferencesViewModel.HighlightColors[i]);
-            if (distance >= bestDistance)
-            {
-                continue;
-            }
-
-            best = i;
-            bestDistance = distance;
-        }
-
-        return best;
-    }
-
     /// <summary>Finds the offered opacity closest to a saved one.</summary>
     /// <param name="alpha">The saved opacity, 0 to 255.</param>
     /// <returns>The index of the closest offered opacity.</returns>
@@ -96,21 +65,5 @@ internal static class PreferenceChoices
         }
 
         return best;
-    }
-
-    /// <summary>Measures how far apart two colours are: the sum of the squared differences of their channels.</summary>
-    /// <param name="first">The first colour as 0xRRGGBB.</param>
-    /// <param name="second">The second colour as 0xRRGGBB.</param>
-    /// <returns>The distance.</returns>
-    private static long ColorDistance(uint first, uint second)
-    {
-        long total = 0;
-        for (var shift = 0; shift < ColorBits; shift += ChannelBits)
-        {
-            var difference = (long)((first >> shift) & ChannelMask) - (long)((second >> shift) & ChannelMask);
-            total += difference * difference;
-        }
-
-        return total;
     }
 }

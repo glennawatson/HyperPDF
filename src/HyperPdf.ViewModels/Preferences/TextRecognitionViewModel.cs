@@ -8,10 +8,10 @@ using System.Runtime.InteropServices;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Ocr;
 using HyperPdf.Core.Reactive;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.SourceGenerators;
 
@@ -374,7 +374,7 @@ public sealed partial class TextRecognitionViewModel : ReactiveObject, IDisposab
         }
 
         var state = new RecognitionState(!confirmed);
-        return LazySequence.Concat(PageRuns(document, writer, engine, state, cancellation))
+        return new MaxConcurrentEnumerableBlendSignal<RxVoid>(PageRuns(document, writer, engine, state, cancellation), 1)
             .TakeWhile(_ => !state.Done)
             .Count()
             .Select(_ => Reported(document, state.Run, cancellation));

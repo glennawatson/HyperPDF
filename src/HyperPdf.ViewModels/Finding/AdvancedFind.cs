@@ -8,7 +8,7 @@ using HyperPdf.Core.Annotations;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
 using HyperPdf.Core.Search;
-using HyperPresentation.Core.Reactive;
+using ReactiveUI.Primitives.Advanced;
 
 namespace HyperPdf.ViewModels.Finding;
 
@@ -26,7 +26,7 @@ internal sealed class AdvancedFind(IDocument document, FindQuery query, bool boo
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal IObservable<FindPage> Search(int start) =>
         Signal.Start(ReadBookmarks, TaskPoolSequencer.Default)
-            .SwitchMap(index => LazySequence.Concat(ReadPages(start, index)));
+            .SwitchMap(index => new MaxConcurrentEnumerableBlendSignal<FindPage>(ReadPages(start, index), 1));
 
     /// <summary>Matches page text and notes, reusing the bookmark index built for the search.</summary>
     /// <param name="start">Where to begin.</param>

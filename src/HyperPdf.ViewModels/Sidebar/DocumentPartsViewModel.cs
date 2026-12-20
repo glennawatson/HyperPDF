@@ -111,7 +111,7 @@ public sealed partial class DocumentPartsViewModel : ReactiveObject, IDisposable
 
         if (!HasStructure && _owner.IsPartsMode)
         {
-            _owner.SidebarMode = SidebarMode.Thumbnails;
+            _owner.ShowPagesInstead();
         }
     }
 

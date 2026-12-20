@@ -83,7 +83,7 @@ public sealed partial class OcrLanguageItemViewModel : ReactiveObject, ILocalisa
     /// <returns>A signal that completes when the download is over.</returns>
     [ReactiveCommand(CanExecute = nameof(_canDownload))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IObservable<RxVoid> Download() => _owner.Download([Pack]);
+    private IObservable<RxVoid> Download() => _owner.Download(Pack);
 
     /// <summary>Deletes this language's downloaded pack.</summary>
     [ReactiveCommand(CanExecute = nameof(_canRemove))]

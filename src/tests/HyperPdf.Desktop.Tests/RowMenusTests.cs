@@ -9,7 +9,6 @@ using HyperPdf.ViewModels.Viewing;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Core.Input;
 using HyperPresentation.Rendering.Cpu;
-using HyperPresentation.Windowing.Windows;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HyperPdf.Desktop.Tests;
@@ -56,7 +55,7 @@ public sealed class RowMenusTests
                     host =>
                     {
                         window = host;
-                        var list = FindRows(view.Content)!;
+                        var list = ShownRows.Find(view.Content)!;
                         _ = Press(host, list.Bounds.X + IntoFirstRow, list.Bounds.Y + IntoFirstRow, PointerButtons.Right);
                         usable = host.IsMenuOpen && host.Menus[0].At(0)!.IsEnabled;
                     },
@@ -136,37 +135,6 @@ public sealed class RowMenusTests
             },
             cancellationToken);
 
-    /// <summary>Finds the first shown list, tree or tile view.</summary>
-    /// <param name="element">Where to look.</param>
-    /// <returns>The list, or <see langword="null"/>.</returns>
-    private static IElement? FindRows(IElement element)
-    {
-        if (!element.IsVisible)
-        {
-            return null;
-        }
-
-        if (element is IRowView or ListView)
-        {
-            return element;
-        }
-
-        if (element is not IPanel panel)
-        {
-            return null;
-        }
-
-        foreach (var child in panel.Children)
-        {
-            if ((panel is not TabView tabs || tabs.SelectedPage == child) && FindRows(child) is { } found)
-            {
-                return found;
-            }
-        }
-
-        return null;
-    }
-
     /// <summary>Presses a button of the pointer.</summary>
     /// <param name="host">The window.</param>
     /// <param name="x">Across.</param>
@@ -174,5 +142,5 @@ public sealed class RowMenusTests
     /// <param name="button">The button.</param>
     /// <returns><see langword="true"/> when the press was used.</returns>
     private static bool Press(ElementHost host, double x, double y, PointerButtons button) =>
-        ElementInput.Handle(host, new(WindowEventKind.PointerDown, (int)x, (int)y, (uint)button, 0));
+        ElementInput.PointerDown(host, new((int)x, (int)y, button, KeyModifiers.None));
 }

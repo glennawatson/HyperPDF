@@ -10,10 +10,10 @@ using HyperPdf.ViewModels.Markup;
 using HyperPdf.ViewModels.Output;
 using HyperPdf.ViewModels.Rendering;
 using HyperPdf.ViewModels.Sidebar;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.SourceGenerators;
 
@@ -660,7 +660,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
         }
 
         var pages = CopySelectedPages();
-        return LazySequence.Concat(SplitFiles(manager, folder, pages))
+        return new MaxConcurrentEnumerableBlendSignal<bool>(SplitFiles(manager, folder, pages), 1)
             .Count()
             .Select(written => SplitDone(written, folder));
     }
@@ -971,7 +971,7 @@ public sealed partial class PageManagementViewModel : ReactiveObject, IDisposabl
         }
 
         var starts = PageSplitWriting.PartStarts(_owner.Outline, _owner.PageCount);
-        return LazySequence.Concat(PartFiles(manager, folder, starts))
+        return new MaxConcurrentEnumerableBlendSignal<bool>(PartFiles(manager, folder, starts), 1)
             .Count()
             .Select(written => PartsDone(written, folder));
     }

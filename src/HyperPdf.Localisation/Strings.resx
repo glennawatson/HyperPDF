@@ -258,6 +258,9 @@
   <data name="A ready-made set of the sharpness choices below. Custom means the choices below match no set." xml:space="preserve">
     <value>A ready-made set of the sharpness choices below. Custom means the choices below match no set.</value>
   </data>
+  <data name="A sample page in the paper, ink and form field colours you chose" xml:space="preserve">
+    <value>A sample page in the paper, ink and form field colours you chose</value>
+  </data>
   <data name="A script in this form was skipped. {0}" xml:space="preserve">
     <value>A script in this form was skipped. {0}</value>
   </data>
@@ -915,6 +918,9 @@
   <data name="Boxes for one letter each, 0 for none" xml:space="preserve">
     <value>Boxes for one letter each, 0 for none</value>
   </data>
+  <data name="Bright green" xml:space="preserve">
+    <value>Bright green</value>
+  </data>
   <data name="Bring Forward One Step" xml:space="preserve">
     <value>Bring Forward One Step</value>
   </data>
@@ -923,9 +929,6 @@
   </data>
   <data name="Bring it out one level" xml:space="preserve">
     <value>Bring it out one level</value>
-  </data>
-  <data name="Bring my settings back from before that" xml:space="preserve">
-    <value>Bring my settings back from before that</value>
   </data>
   <data name="Bring the Picked Object Forward One Step" xml:space="preserve">
     <value>Bring the Picked Object Forward One Step</value>
@@ -1149,8 +1152,8 @@
   <data name="Changed the line ends." xml:space="preserve">
     <value>Changed the line ends.</value>
   </data>
-  <data name="Changed the page numbers. Undo is in the Pages menu." xml:space="preserve">
-    <value>Changed the page numbers. Undo is in the Pages menu.</value>
+  <data name="Changed the page numbers. Undo is in the Edit menu." xml:space="preserve">
+    <value>Changed the page numbers. Undo is in the Edit menu.</value>
   </data>
   <data name="Changed the paragraph." xml:space="preserve">
     <value>Changed the paragraph.</value>
@@ -1167,8 +1170,8 @@
   <data name="Changed whether the field must be filled in." xml:space="preserve">
     <value>Changed whether the field must be filled in.</value>
   </data>
-  <data name="Changed {0} pages. Undo is in the Pages menu." xml:space="preserve">
-    <value>Changed {0} pages. Undo is in the Pages menu.</value>
+  <data name="Changed {0} pages. Undo is in the Edit menu." xml:space="preserve">
+    <value>Changed {0} pages. Undo is in the Edit menu.</value>
   </data>
   <data name="Changes apply straight away and are kept for next time." xml:space="preserve">
     <value>Changes apply straight away and are kept for next time.</value>
@@ -1536,9 +1539,6 @@
   <data name="Choose the font of the text you type, or of the text you picked. Each font is shown in its own letters." xml:space="preserve">
     <value>Choose the font of the text you type, or of the text you picked. Each font is shown in its own letters.</value>
   </data>
-  <data name="Choose the interface language. Changes apply immediately." xml:space="preserve">
-    <value>Choose the interface language. Changes apply immediately.</value>
-  </data>
   <data name="Choose the kind of copy to save. Use the arrow keys to move between the choices." xml:space="preserve">
     <value>Choose the kind of copy to save. Use the arrow keys to move between the choices.</value>
   </data>
@@ -1550,6 +1550,9 @@
   </data>
   <data name="Choose the language a scanned document is written in, then find its words. Other languages download in one click." xml:space="preserve">
     <value>Choose the language a scanned document is written in, then find its words. Other languages download in one click.</value>
+  </data>
+  <data name="Choose the language of the menus, buttons and messages." xml:space="preserve">
+    <value>Choose the language of the menus, buttons and messages.</value>
   </data>
   <data name="Choose the language of the viewer. You can change it later in the preferences." xml:space="preserve">
     <value>Choose the language of the viewer. You can change it later in the preferences.</value>
@@ -1776,8 +1779,8 @@
   <data name="Close" xml:space="preserve">
     <value>Close</value>
   </data>
-  <data name="Close Preferences. Your changes are already kept. Shortcut: Esc" xml:space="preserve">
-    <value>Close Preferences. Your changes are already kept. Shortcut: Esc</value>
+  <data name="Close Preferences and forget the choices you did not apply. Shortcut: Esc" xml:space="preserve">
+    <value>Close Preferences and forget the choices you did not apply. Shortcut: Esc</value>
   </data>
   <data name="Close Read Aloud" xml:space="preserve">
     <value>Close Read Aloud</value>
@@ -2136,6 +2139,9 @@
   <data name="Could not undo the page edit." xml:space="preserve">
     <value>Could not undo the page edit.</value>
   </data>
+  <data name="Cream" xml:space="preserve">
+    <value>Cream</value>
+  </data>
   <data name="Create PDF from Clipboard _Text…" xml:space="preserve">
     <value>Create PDF from Clipboard _Text…</value>
   </data>
@@ -2244,6 +2250,15 @@
   <data name="Dark blue" xml:space="preserve">
     <value>Dark blue</value>
   </data>
+  <data name="Dark brown" xml:space="preserve">
+    <value>Dark brown</value>
+  </data>
+  <data name="Dark green" xml:space="preserve">
+    <value>Dark green</value>
+  </data>
+  <data name="Dark grey" xml:space="preserve">
+    <value>Dark grey</value>
+  </data>
   <data name="Darken" xml:space="preserve">
     <value>Darken</value>
   </data>
@@ -2294,6 +2309,9 @@
   </data>
   <data name="Delete this language from this computer to free space. You can download it again later." xml:space="preserve">
     <value>Delete this language from this computer to free space. You can download it again later.</value>
+  </data>
+  <data name="Delete this voice from this computer to free space. You can download it again later." xml:space="preserve">
+    <value>Delete this voice from this computer to free space. You can download it again later.</value>
   </data>
   <data name="Describe pictures" xml:space="preserve">
     <value>Describe pictures</value>
@@ -3387,6 +3405,9 @@
   <data name="How much darker small text is drawn." xml:space="preserve">
     <value>How much darker small text is drawn.</value>
   </data>
+  <data name="How pages and form fields will look" xml:space="preserve">
+    <value>How pages and form fields will look</value>
+  </data>
   <data name="How sharp a picture is, in dots to the inch. Higher is sharper and the file is larger. Drawings ignore it." xml:space="preserve">
     <value>How sharp a picture is, in dots to the inch. Higher is sharper and the file is larger. Drawings ignore it.</value>
   </data>
@@ -3473,6 +3494,9 @@
   </data>
   <data name="In the bookmark list: F2 renames, Delete removes, Ctrl+Shift+Up and Ctrl+Shift+Down move, Ctrl+Shift+Right nests and Ctrl+Shift+Left un-nests the chosen bookmark." xml:space="preserve">
     <value>In the bookmark list: F2 renames, Delete removes, Ctrl+Shift+Up and Ctrl+Shift+Down move, Ctrl+Shift+Right nests and Ctrl+Shift+Left un-nests the chosen bookmark.</value>
+  </data>
+  <data name="In use now" xml:space="preserve">
+    <value>In use now</value>
   </data>
   <data name="Inches" xml:space="preserve">
     <value>Inches</value>
@@ -3624,6 +3648,9 @@
   <data name="Keep the note" xml:space="preserve">
     <value>Keep the note</value>
   </data>
+  <data name="Keep the page you are reading in view in this list." xml:space="preserve">
+    <value>Keep the page you are reading in view in this list.</value>
+  </data>
   <data name="Keep the text you are typing. Shortcut: Ctrl+Enter." xml:space="preserve">
     <value>Keep the text you are typing. Shortcut: Ctrl+Enter.</value>
   </data>
@@ -3641,6 +3668,12 @@
   </data>
   <data name="Keep what is on screen now and hide this message." xml:space="preserve">
     <value>Keep what is on screen now and hide this message.</value>
+  </data>
+  <data name="Keep your choices and close Preferences." xml:space="preserve">
+    <value>Keep your choices and close Preferences.</value>
+  </data>
+  <data name="Keep your choices and go on choosing." xml:space="preserve">
+    <value>Keep your choices and go on choosing.</value>
   </data>
   <data name="Keeps what would print. Items not marked to print are left out." xml:space="preserve">
     <value>Keeps what would print. Items not marked to print are left out.</value>
@@ -3704,6 +3737,9 @@
   </data>
   <data name="Language, such as en-AU" xml:space="preserve">
     <value>Language, such as en-AU</value>
+  </data>
+  <data name="Languages" xml:space="preserve">
+    <value>Languages</value>
   </data>
   <data name="Large" xml:space="preserve">
     <value>Large</value>
@@ -3935,6 +3971,9 @@
   </data>
   <data name="Lined up." xml:space="preserve">
     <value>Lined up.</value>
+  </data>
+  <data name="Lines and shapes" xml:space="preserve">
+    <value>Lines and shapes</value>
   </data>
   <data name="Lines and shapes are not changed, even under a mark." xml:space="preserve">
     <value>Lines and shapes are not changed, even under a mark.</value>
@@ -4494,8 +4533,14 @@
   <data name="Name, licence or where it comes from" xml:space="preserve">
     <value>Name, licence or where it comes from</value>
   </data>
+  <data name="Navy" xml:space="preserve">
+    <value>Navy</value>
+  </data>
   <data name="Ne_xt Tab" xml:space="preserve">
     <value>Ne_xt Tab</value>
+  </data>
+  <data name="Near black" xml:space="preserve">
+    <value>Near black</value>
   </data>
   <data name="Nest" xml:space="preserve">
     <value>Nest</value>
@@ -4635,6 +4680,9 @@
   <data name="Not approved" xml:space="preserve">
     <value>Not approved</value>
   </data>
+  <data name="Not downloaded, about {0}" xml:space="preserve">
+    <value>Not downloaded, about {0}</value>
+  </data>
   <data name="Not downloaded, {0}" xml:space="preserve">
     <value>Not downloaded, {0}</value>
   </data>
@@ -4701,6 +4749,9 @@
   <data name="Number these pages" xml:space="preserve">
     <value>Number these pages</value>
   </data>
+  <data name="OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
   <data name="Off" xml:space="preserve">
     <value>Off</value>
   </data>
@@ -4724,6 +4775,9 @@
   </data>
   <data name="On this computer" xml:space="preserve">
     <value>On this computer</value>
+  </data>
+  <data name="On this computer, {0}" xml:space="preserve">
+    <value>On this computer, {0}</value>
   </data>
   <data name="On this computer: Kokoro (American, British)" xml:space="preserve">
     <value>On this computer: Kokoro (American, British)</value>
@@ -5114,6 +5168,9 @@
   </data>
   <data name="Pages {0} to {1}" xml:space="preserve">
     <value>Pages {0} to {1}</value>
+  </data>
+  <data name="Pale blue" xml:space="preserve">
+    <value>Pale blue</value>
   </data>
   <data name="Paper" xml:space="preserve">
     <value>Paper</value>
@@ -6264,6 +6321,18 @@
   <data name="Sage" xml:space="preserve">
     <value>Sage</value>
   </data>
+  <data name="Sample letters as they are drawn now" xml:space="preserve">
+    <value>Sample letters as they are drawn now</value>
+  </data>
+  <data name="Sample lines and shapes as they are drawn now" xml:space="preserve">
+    <value>Sample lines and shapes as they are drawn now</value>
+  </data>
+  <data name="Sample pictures as they are drawn now" xml:space="preserve">
+    <value>Sample pictures as they are drawn now</value>
+  </data>
+  <data name="Sand" xml:space="preserve">
+    <value>Sand</value>
+  </data>
   <data name="Sans serif" xml:space="preserve">
     <value>Sans serif</value>
   </data>
@@ -7125,6 +7194,9 @@
   <data name="Show the picture" xml:space="preserve">
     <value>Show the picture</value>
   </data>
+  <data name="Show the settings of a new install. Nothing is kept until you choose OK or Apply." xml:space="preserve">
+    <value>Show the settings of a new install. Nothing is kept until you choose OK or Apply.</value>
+  </data>
   <data name="Show the sheet before" xml:space="preserve">
     <value>Show the sheet before</value>
   </data>
@@ -7154,6 +7226,9 @@
   </data>
   <data name="Show the tools to highlight, underline, draw, and add notes and text." xml:space="preserve">
     <value>Show the tools to highlight, underline, draw, and add notes and text.</value>
+  </data>
+  <data name="Show the tools to measure distances, perimeters and areas on the page. Shortcut: Ctrl+Shift+M" xml:space="preserve">
+    <value>Show the tools to measure distances, perimeters and areas on the page. Shortcut: Ctrl+Shift+M</value>
   </data>
   <data name="Show the tools to move, turn, add and remove pages" xml:space="preserve">
     <value>Show the tools to move, turn, add and remove pages</value>
@@ -7623,6 +7698,9 @@
   <data name="Stop the step that is running. No file is saved." xml:space="preserve">
     <value>Stop the step that is running. No file is saved.</value>
   </data>
+  <data name="Stop the voice download. Download it again when you are ready." xml:space="preserve">
+    <value>Stop the voice download. Download it again when you are ready.</value>
+  </data>
   <data name="Stop writing the copy. No file is saved." xml:space="preserve">
     <value>Stop writing the copy. No file is saved.</value>
   </data>
@@ -7782,8 +7860,8 @@
   <data name="Take out of parent" xml:space="preserve">
     <value>Take out of parent</value>
   </data>
-  <data name="Take out what you do not want to share. Your open file stays as it is until you save; Undo is in the Pages menu." xml:space="preserve">
-    <value>Take out what you do not want to share. Your open file stays as it is until you save; Undo is in the Pages menu.</value>
+  <data name="Take out what you do not want to share. Your open file stays as it is until you save; Undo is in the Edit menu." xml:space="preserve">
+    <value>Take out what you do not want to share. Your open file stays as it is until you save; Undo is in the Edit menu.</value>
   </data>
   <data name="Take the paper out of the picture" xml:space="preserve">
     <value>Take the paper out of the picture</value>
@@ -8019,11 +8097,11 @@
   <data name="The colour of new marks" xml:space="preserve">
     <value>The colour of new marks</value>
   </data>
-  <data name="The colour of the page background, as six hex digits such as 000000 for black." xml:space="preserve">
-    <value>The colour of the page background, as six hex digits such as 000000 for black.</value>
+  <data name="The colour of the page background. The last swatch, with a plus, lets you choose any colour." xml:space="preserve">
+    <value>The colour of the page background. The last swatch, with a plus, lets you choose any colour.</value>
   </data>
-  <data name="The colour of the text and lines, as six hex digits such as FFFF00 for yellow." xml:space="preserve">
-    <value>The colour of the text and lines, as six hex digits such as FFFF00 for yellow.</value>
+  <data name="The colour of the text and lines. The last swatch, with a plus, lets you choose any colour." xml:space="preserve">
+    <value>The colour of the text and lines. The last swatch, with a plus, lets you choose any colour.</value>
   </data>
   <data name="The colour that marks the fields of a form you can fill in." xml:space="preserve">
     <value>The colour that marks the fields of a form you can fill in.</value>
@@ -8166,12 +8244,6 @@
   <data name="The language of this tag's content, such as en-AU, so a screen reader uses the right voice. Leave it empty to use the document's language." xml:space="preserve">
     <value>The language of this tag's content, such as en-AU, so a screen reader uses the right voice. Leave it empty to use the document's language.</value>
   </data>
-  <data name="The language pack could not be downloaded: {0}" xml:space="preserve">
-    <value>The language pack could not be downloaded: {0}</value>
-  </data>
-  <data name="The language pack could not be saved: {0}" xml:space="preserve">
-    <value>The language pack could not be saved: {0}</value>
-  </data>
   <data name="The language set for text recognition is not one the app knows. Choose the language of this document." xml:space="preserve">
     <value>The language set for text recognition is not one the app knows. Choose the language of this document.</value>
   </data>
@@ -8265,8 +8337,17 @@
   <data name="The redacted copy was not saved." xml:space="preserve">
     <value>The redacted copy was not saved.</value>
   </data>
+  <data name="The same letters with your choices" xml:space="preserve">
+    <value>The same letters with your choices</value>
+  </data>
+  <data name="The same lines and shapes with your choices" xml:space="preserve">
+    <value>The same lines and shapes with your choices</value>
+  </data>
   <data name="The same password again" xml:space="preserve">
     <value>The same password again</value>
+  </data>
+  <data name="The same pictures with your choices" xml:space="preserve">
+    <value>The same pictures with your choices</value>
   </data>
   <data name="The sheets that will print" xml:space="preserve">
     <value>The sheets that will print</value>
@@ -9159,6 +9240,9 @@
   <data name="Voice download progress" xml:space="preserve">
     <value>Voice download progress</value>
   </data>
+  <data name="Voices on this computer" xml:space="preserve">
+    <value>Voices on this computer</value>
+  </data>
   <data name="Warning: people who use a screen reader will not be able to read this file. Leave this on unless you are sure no one needs it." xml:space="preserve">
     <value>Warning: people who use a screen reader will not be able to read this file. Leave this on unless you are sure no one needs it.</value>
   </data>
@@ -9366,6 +9450,9 @@
   <data name="Width the lines wrap at, 0 for none" xml:space="preserve">
     <value>Width the lines wrap at, 0 for none</value>
   </data>
+  <data name="With your choices" xml:space="preserve">
+    <value>With your choices</value>
+  </data>
   <data name="Words before the number, such as A-" xml:space="preserve">
     <value>Words before the number, such as A-</value>
   </data>
@@ -9407,9 +9494,6 @@
   </data>
   <data name="Write a short description of each picture as its alternate text, so a screen reader can say what it shows. A small model on this computer makes the description, and nothing is sent anywhere. The first time, it downloads the model from this project's release. The descriptions can be wrong, so check them. Needs the reading structure box." xml:space="preserve">
     <value>Write a short description of each picture as its alternate text, so a screen reader can say what it shows. A small model on this computer makes the description, and nothing is sent anywhere. The first time, it downloads the model from this project's release. The descriptions can be wrong, so check them. Needs the reading structure box.</value>
-  </data>
-  <data name="Write each colour as six hex digits, such as FFFF00." xml:space="preserve">
-    <value>Write each colour as six hex digits, such as FFFF00.</value>
   </data>
   <data name="Write text with an arrow pointing at something. Drag from the thing to where the text goes." xml:space="preserve">
     <value>Write text with an arrow pointing at something. Drag from the thing to where the text goes.</value>

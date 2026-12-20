@@ -6,7 +6,6 @@ using HyperPdf.Desktop.Views;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Core.Input;
 using HyperPresentation.Rendering.Cpu;
-using HyperPresentation.Windowing.Windows;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HyperPdf.Desktop.Tests;
@@ -44,7 +43,7 @@ public sealed class ShortcutTests
                     view.Content,
                     host =>
                     {
-                        _ = ElementInput.Handle(host, new(WindowEventKind.KeyDown, 0, 0, (uint)key, (uint)KeyModifiers.Control));
+                        _ = ElementInput.KeyDown(host, new(key, KeyModifiers.Control));
                         return Task.CompletedTask;
                     });
 

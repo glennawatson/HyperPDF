@@ -8,10 +8,10 @@ using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using HyperPdf.Core.Documents;
 using HyperPdf.Core.Geometry;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.SourceGenerators;
 
@@ -435,7 +435,10 @@ public sealed partial class TagsViewModel : ReactiveObject, IDisposable, ILocali
     /// <returns>A cold signal that gives <see langword="true"/> for each change the document accepted.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<bool> Changes(DocumentTag tag, TagEditRun run) =>
-        Signal.Concat(LazySequence.Concat(TypeChanges(tag, run)), LazySequence.Concat(SpanChanges(tag, run)), LazySequence.Concat(AttributeChanges(tag, run)));
+        Signal.Concat(
+            new MaxConcurrentEnumerableBlendSignal<bool>(TypeChanges(tag, run), 1),
+            new MaxConcurrentEnumerableBlendSignal<bool>(SpanChanges(tag, run), 1),
+            new MaxConcurrentEnumerableBlendSignal<bool>(AttributeChanges(tag, run), 1));
 
     /// <summary>Makes the type and header scope changes in the form that differ from the tag's.</summary>
     /// <param name="tag">The chosen tag.</param>

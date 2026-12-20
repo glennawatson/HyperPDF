@@ -43,11 +43,8 @@ internal static class TabOpenHints
     /// <param name="fileName">The file name.</param>
     /// <param name="settings">The reader's settings.</param>
     /// <returns>The title.</returns>
-    internal static string TitleOf(DocumentMetadata? metadata, string fileName, AppSettings settings)
-    {
-        var showsTitle = settings.FollowDisplayDocTitle && metadata?.OpenHints.DisplayDocTitle == true;
-        return showsTitle && !string.IsNullOrWhiteSpace(metadata?.Title) ? metadata.Title : fileName;
-    }
+    internal static string TitleOf(DocumentMetadata? metadata, string fileName, AppSettings settings) =>
+        settings.FollowDisplayDocTitle && metadata is { OpenHints.DisplayDocTitle: true, Title: var title } && !string.IsNullOrWhiteSpace(title) ? title : fileName;
 
     /// <summary>Shows the sidebar panel a document asks for.</summary>
     /// <param name="tab">The tab.</param>

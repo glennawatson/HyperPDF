@@ -73,6 +73,7 @@ public sealed class LanguageChoiceTests
         using var preferences = new PreferencesViewModel(test.Services);
 
         preferences.InterfaceLanguage = French;
+        _ = await preferences.ApplyCommand.Execute().ToTask();
 
         await Assert.That(test.Services.Settings.InterfaceLanguage).IsEqualTo("fr");
         await Assert.That(LanguageChoiceViewModel.IsNeeded(test.Services)).IsFalse();

@@ -29,7 +29,6 @@ internal static class RequestFailureMixins
     internal static HttpRequestException Unwrap(ApiRequestException error) => error.InnerException switch
     {
         HttpRequestException http => http,
-        { } inner => new(inner.Message, inner),
-        null => new(error.Message, error),
+        var inner => new((inner ?? error).Message, inner ?? error),
     };
 }

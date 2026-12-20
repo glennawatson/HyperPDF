@@ -48,6 +48,9 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     /// <summary>The latest desktop palette, if any.</summary>
     private DesktopPalette? _palette;
 
+    /// <summary>The settings whose look is being tried, or <see langword="null"/> while the ones in use are shown.</summary>
+    private AppSettings? _tried;
+
     /// <summary>The settings the speech engine was made for.</summary>
     private SpeechEngineKey _speechEngineFor;
 
@@ -101,6 +104,7 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
         Downloader = new(Path.Combine(Path.GetTempPath(), "hyperpdf-downloads"));
         CurrentTheme = ThemeResolver.Resolve(Settings, null);
         Speech = SpeechSetup.CreateDefault(platform);
+        SidePanel = new(Settings.ShowSidebar, Settings.SidebarWidth, Settings.SidebarFollowsPage);
         Theme = this.WhenChanged(static services => services.CurrentTheme);
         _subscriptions.Add(SheetRenderer);
         _subscriptions.Add(Pool);
@@ -118,6 +122,9 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
 
     /// <summary>Gets the user settings.</summary>
     public AppSettings Settings { get; }
+
+    /// <summary>Gets the window's side panel, which every open document shares.</summary>
+    public SidePanelState SidePanel { get; }
 
     /// <summary>Gets the store for the remembered signature and initials.</summary>
     public SignatureMarkStore SignatureMarkStore { get; }
@@ -199,6 +206,10 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     [Reactive]
     public partial int SettingsVersion { get; private set; }
 
+    /// <summary>Gets a number that changes each time a voice is downloaded or deleted.</summary>
+    [Reactive]
+    public partial int VoicesVersion { get; private set; }
+
     /// <summary>Gets the notices owned by this application lifetime.</summary>
     internal LicenceNotices LicenceNotices => _licenceNotices ??= new(Head.NoticesFolder);
 
@@ -248,6 +259,32 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
         return engine;
     }
 
+    /// <summary>Tells whatever offers voices that one was downloaded or deleted. Call on the UI thread.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void TellVoicesChanged() => VoicesVersion++;
+
+    /// <summary>Deletes a voice from this computer. Reading pauses and the engine lets go of its files first, as an open file cannot be deleted on Windows.</summary>
+    /// <param name="voice">Settings that choose the voice.</param>
+    public void RemoveVoice(AppSettings voice)
+    {
+        ArgumentNullException.ThrowIfNull(voice);
+        if (voice.SpeechEngine == Settings.SpeechEngine)
+        {
+            _reader?.Pause();
+            SpeechEngine = null;
+        }
+
+        try
+        {
+            Speech.RemoveVoice(voice);
+        }
+        finally
+        {
+            // Some of its files may be gone even when one could not be deleted.
+            TellVoicesChanged();
+        }
+    }
+
     /// <summary>Records which tab is reading aloud, pausing the one that was.</summary>
     /// <param name="reader">The tab's reader.</param>
     public void ClaimSpeech(ReadAloudViewModel reader)
@@ -270,6 +307,14 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     public void SetDesktopPalette(DesktopPalette? palette)
     {
         _palette = palette;
+        RefreshTheme();
+    }
+
+    /// <summary>Shows the look some settings give without keeping it, so a choice can be seen before it is applied. Call on the UI thread.</summary>
+    /// <param name="settings">The settings to try, or <see langword="null"/> to go back to the ones in use.</param>
+    public void PreviewLook(AppSettings? settings)
+    {
+        _tried = settings;
         RefreshTheme();
     }
 
@@ -337,7 +382,7 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
 
     /// <summary>Resolves the theme again; the reactive property tells subscribers only when the theme changed.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void RefreshTheme() => CurrentTheme = ThemeResolver.Resolve(Settings, _palette);
+    private void RefreshTheme() => CurrentTheme = ThemeResolver.Resolve(_tried ?? Settings, _palette);
 
     /// <summary>Hands a service to the owner so it is released with the rest, when it has anything to release.</summary>
     /// <typeparam name="T">The service type.</typeparam>

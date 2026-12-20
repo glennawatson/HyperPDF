@@ -4,6 +4,7 @@
 
 using HyperPdf.Core.Settings;
 using HyperPdf.ViewModels.Preferences;
+using ReactiveUI.Primitives;
 
 namespace HyperPdf.ViewModels.Tests;
 
@@ -36,6 +37,7 @@ public sealed class RenderBackendChoiceTests
         var last = PreferencesViewModel.RenderBackendOptions.Count - 1;
 
         preferences.RenderBackend = last;
+        _ = await preferences.ApplyCommand.Execute().ToTask();
         using var again = new PreferencesViewModel(test.Services);
 
         await Assert.That(test.Services.Settings.RenderBackend).IsEqualTo(RenderBackendSetting.Processor);

@@ -58,6 +58,28 @@ public sealed class SpeechModelDownloaderTests
         await Assert.That(whenCurrent).IsEqualTo(0);
     }
 
+    /// <summary>A removed voice's file and its recorded hash are deleted, other files stay, and removing what is not there does nothing.</summary>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task RemovesOnlyTheVoice()
+    {
+        using var downloader = new SpeechModelDownloader();
+        using var folder = new TemporaryFolder();
+        var path = Path.Combine(folder.Path, Name);
+        var other = Path.Combine(folder.Path, "other.onnx");
+        var file = FileOf(Size, Pinned);
+        SpeechModelFile nested = new(file.Source, Path.Combine("voices", Name), Size, Pinned);
+        await File.WriteAllBytesAsync(path, new byte[Size]);
+        await File.WriteAllTextAsync($"{path}.sha256", Pinned);
+        await File.WriteAllBytesAsync(other, new byte[Size]);
+
+        downloader.Remove([file, nested], folder.Path);
+        downloader.Remove([file], Path.Combine(folder.Path, "missing"));
+
+        await Assert.That(Directory.GetFiles(folder.Path)).IsEquivalentTo([other]);
+        await Assert.That(downloader.Missing([file], folder.Path).Count).IsEqualTo(1);
+    }
+
     /// <summary>Describes the test file.</summary>
     /// <param name="bytes">Its pinned size.</param>
     /// <param name="sha256">Its pinned hash.</param>

@@ -16,7 +16,7 @@ internal static class SanitizeText
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static string Describe(SanitizeSummary summary) =>
         UiText.Format(
-            "Removed {0} scripts, {1} attachments and {2} comments. The details were cleared: {3}. Undo is in the Pages menu.",
+            "Removed {0} scripts, {1} attachments and {2} comments. The details were cleared: {3}. Undo is in the Edit menu.",
             summary.Scripts,
             summary.Attachments,
             summary.Comments,

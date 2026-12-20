@@ -4,9 +4,9 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using HyperCodecs.Imaging;
 using HyperPdf.Core.Layout;
 using HyperPdf.Core.Settings;
-using HyperPdf.Core.Theming;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
@@ -16,8 +16,8 @@ using ReactiveUI.SourceGenerators;
 namespace HyperPdf.ViewModels.Preferences;
 
 /// <summary>
-/// The comfort settings (docs/COMFORT.md, rule 12). Each choice applies at once and is saved; the list indexes match the
-/// explicit values of the settings enums.
+/// The comfort settings (docs/COMFORT.md, rule 12). The window tries choices out: how the app and its pages would look shows at once, and
+/// nothing is kept until the choices are applied. The list indexes match the explicit values of the settings enums.
 /// </summary>
 [DebuggerDisplay("PreferencesViewModel: Preferences")]
 public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, ILocalisationChildren
@@ -46,14 +46,17 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     /// <summary>The services.</summary>
     private readonly AppServices _services;
 
-    /// <summary>Subscriptions writing each choice to the settings.</summary>
+    /// <summary>The settings being tried, which become the app's when they are applied.</summary>
+    private readonly AppSettings _draft;
+
+    /// <summary>Subscriptions writing each choice to the settings being tried.</summary>
     private readonly MultipleDisposable _subscriptions = [];
 
-    /// <summary>The choices of a new install, made the first time they are asked for.</summary>
-    private PreferencesViewModel? _defaults;
+    /// <summary>Emits whether there is something to apply; enables Apply.</summary>
+    private readonly IObservable<bool> _canApply;
 
-    /// <summary>The choices from before every setting was put back, until they are brought back.</summary>
-    private PreferencesViewModel? _before;
+    /// <summary>Whether the choices are being shown from the settings, which chooses nothing.</summary>
+    private bool _loading;
 
     /// <summary>Initializes a new instance of the <see cref="PreferencesViewModel"/> class.</summary>
     /// <param name="services">The application services.</param>
@@ -61,27 +64,19 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     {
         ArgumentNullException.ThrowIfNull(services);
         _services = services;
-        OcrLanguages = new(services);
+        _draft = PreferenceSettings.Draft(services.Settings);
+        _canApply = this.WhenChanged(static vm => vm.HasChanges);
+        Preview = new(services);
+        OcrLanguages = new(services, _draft, TellChanged);
+        Voices = new(services);
+        Sharpness = new(services, _draft, ShowSharpness);
+        _subscriptions.Add(Preview);
         _subscriptions.Add(OcrLanguages);
-        Sharpness = new(services);
+        _subscriptions.Add(Voices);
         _subscriptions.Add(Sharpness);
-        Load(services.Settings);
+        Load(_draft);
         Follow();
-    }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="PreferencesViewModel"/> class that shows settings without following them:
-    /// it reads each choice once and writes nothing back. It is how the choices of a new install are read.
-    /// </summary>
-    /// <param name="live">The preferences whose services and recognition languages it shares.</param>
-    /// <param name="shown">The settings to show.</param>
-    private PreferencesViewModel(PreferencesViewModel live, AppSettings shown)
-    {
-        _services = live._services;
-        OcrLanguages = live.OcrLanguages;
-        Sharpness = SharpnessViewModel.Showing(_services, shown.Sharpness);
-        _subscriptions.Add(Sharpness);
-        Load(shown);
+        Preview.Show(services.Settings, _draft);
     }
 
     /// <summary>Gets the interface languages, named in their own language.</summary>
@@ -116,8 +111,19 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets the interface text size choices.</summary>
     public static IReadOnlyList<string> FontSizeOptions { get; } = UiText.CreateChoices([FollowDesktopKey, "9 pt", "10 pt", "11 pt", "12 pt", "14 pt", "16 pt"]);
 
-    /// <summary>Gets the colours that can mark fillable form fields, in the order of <see cref="HighlightColors"/>.</summary>
-    public static IReadOnlyList<string> FormHighlightColorOptions { get; } = UiText.CreateChoices(["Soft blue", "Soft yellow", "Soft green", "Soft pink", "Soft lilac", "Soft grey"]);
+    /// <summary>Gets the colours offered to mark fillable form fields, as 0xAARRGGBB; the first is the default.</summary>
+    public static IReadOnlyList<uint> FormHighlightColors { get; } = [0xFF7FB2E5U, 0xFFEBDC96U, 0xFFB4DCB4U, 0xFFE6B4C8U, 0xFFCDB9E6U, 0xFFC8C8C8U];
+
+    /// <summary>Gets the names of <see cref="FormHighlightColors"/>.</summary>
+    public static IReadOnlyList<string> FormHighlightColorNames { get; } = UiText.CreateChoices(["Soft blue", "Soft yellow", "Soft green", "Soft pink", "Soft lilac", "Soft grey"]);
+
+    /// <summary>Gets the colours offered for custom paper and ink, as 0xAARRGGBB: light ones, then dark ones.</summary>
+    public static IReadOnlyList<uint> PageColours { get; } =
+        [0xFFFFFFFFU, 0xFFFBF6E9U, 0xFFF4ECD8U, 0xFFE4EEF6U, 0xFFFFFF00U, 0xFF33FF33U, 0xFF000000U, 0xFF1E1E1EU, 0xFF3A3A3AU, 0xFF4B3621U, 0xFF102040U, 0xFF123524U];
+
+    /// <summary>Gets the names of <see cref="PageColours"/>.</summary>
+    public static IReadOnlyList<string> PageColourNames { get; } =
+        UiText.CreateChoices(["White", "Cream", "Sand", "Pale blue", "Yellow", "Bright green", "Black", "Near black", "Dark grey", "Dark brown", "Navy", "Dark green"]);
 
     /// <summary>Gets how strongly fillable form fields are marked, in the order of <see cref="HighlightOpacities"/>.</summary>
     public static IReadOnlyList<string> FormHighlightOpacityOptions { get; } = UiText.CreateChoices(["Off", "10%", "20%", "25% (standard)", "40%", "60%", "80%"]);
@@ -134,25 +140,25 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets the text recognition languages: which are used, and their packs to download or remove.</summary>
     public OcrLanguagesViewModel OcrLanguages { get; }
 
+    /// <summary>Gets the voices that run on this computer, to download or delete.</summary>
+    public VoicePacksViewModel Voices { get; }
+
     /// <summary>Gets the text and image sharpness choices.</summary>
     public SharpnessViewModel Sharpness { get; }
 
-    /// <summary>
-    /// Gets the same choices as a new install has them, so a window can say what each setting starts as and put one back.
-    /// Changing it changes nothing: it is only read.
-    /// </summary>
-    public PreferencesViewModel Defaults => _defaults ??= new(this, new());
+    /// <summary>Gets the sample pages drawn with the choices being tried.</summary>
+    public SettingsPreviewViewModel Preview { get; }
 
-    /// <summary>Gets a value indicating whether the choices from before every one was put back can be brought back.</summary>
+    /// <summary>Gets a value indicating whether a choice was changed and not applied yet.</summary>
     [Reactive]
-    public partial bool CanBringBack { get; private set; }
+    public partial bool HasChanges { get; private set; }
 
     /// <summary>Gets or sets the Read Aloud engine index.</summary>
     [Reactive(nameof(UsesAzure))]
     public partial int SpeechEngine { get; set; }
 
     /// <summary>Gets a value indicating whether Azure AI Speech is chosen, which shows its key and region.</summary>
-    public bool UsesAzure => _services.Settings.SpeechEngine == SpeechEngineChoice.Azure;
+    public bool UsesAzure => _draft.SpeechEngine == SpeechEngineChoice.Azure;
 
     /// <summary>Gets or sets the Azure Speech key.</summary>
     [Reactive]
@@ -233,25 +239,20 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     /// <summary>Gets a value indicating whether the custom page colours are chosen, which shows their boxes.</summary>
     public bool UsesCustomPageTone => PageTone == (int)PageToneChoice.Custom;
 
-    /// <summary>Gets or sets the custom paper colour as six hex digits.</summary>
+    /// <summary>Gets or sets the custom paper colour as 0xAARRGGBB.</summary>
     [Reactive(nameof(CustomToneContrast))]
-    public partial string CustomPaper { get; set; } = string.Empty;
+    public partial uint CustomPaper { get; set; }
 
-    /// <summary>Gets or sets the custom ink colour as six hex digits.</summary>
+    /// <summary>Gets or sets the custom ink colour as 0xAARRGGBB.</summary>
     [Reactive(nameof(CustomToneContrast))]
-    public partial string CustomInk { get; set; } = string.Empty;
+    public partial uint CustomInk { get; set; }
 
-    /// <summary>Gets what to tell the user about the custom colours: their contrast, or how to write them.</summary>
+    /// <summary>Gets what to tell the user about the custom colours: how well the ink shows on the paper.</summary>
     public string CustomToneContrast
     {
         get
         {
-            if (!ColorMath.TryParseHex(CustomPaper, out var paper) || !ColorMath.TryParseHex(CustomInk, out var ink))
-            {
-                return UiText.Get("Write each colour as six hex digits, such as FFFF00.");
-            }
-
-            var ratio = ColorMath.Contrast(paper, ink);
+            var ratio = ColorMath.Contrast(PreferenceColours.ToRgb(CustomPaper), PreferenceColours.ToRgb(CustomInk));
             return UiText.Format("Contrast {0:0.0} to 1. {1}", ratio, (ratio >= ReadableContrast ? UiText.Get("Easy to read.") : UiText.Get("Below 7 to 1, which can be hard to read.")));
         }
     }
@@ -280,16 +281,13 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     [Reactive]
     public partial int FontSize { get; set; }
 
-    /// <summary>Gets or sets the index of the colour that marks fillable form fields.</summary>
+    /// <summary>Gets or sets the colour that marks fillable form fields, as 0xAARRGGBB.</summary>
     [Reactive]
-    public partial int FormHighlightColor { get; set; }
+    public partial uint FormHighlightColor { get; set; }
 
     /// <summary>Gets or sets the index of how strongly fillable form fields are marked.</summary>
     [Reactive]
     public partial int FormHighlightOpacity { get; set; }
-
-    /// <summary>Gets the form field tint colours offered as 0xRRGGBB, in the order of <see cref="FormHighlightColorOptions"/>; the first is the default.</summary>
-    internal static ReadOnlySpan<uint> HighlightColors => [0x7FB2E5U, 0xEBDC96U, 0xB4DCB4U, 0xE6B4C8U, 0xCDB9E6U, 0xC8C8C8U];
 
     /// <summary>Gets the form field tint opacities offered, 0 to 255, in the order of <see cref="FormHighlightOpacityOptions"/>.</summary>
     internal static ReadOnlySpan<int> HighlightOpacities => TintOpacities;
@@ -300,16 +298,10 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     /// <inheritdoc/>
     public void Dispose()
     {
-        _before?.Dispose();
-        _defaults?.Dispose();
         _subscriptions.Dispose();
-    }
 
-    /// <summary>Asks the window to close; the choices are already applied.</summary>
-    [ReactiveCommand]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static void Close()
-    {
+        // Choices that were tried and not applied are forgotten, so the app looks as its settings say.
+        _services.PreviewLook(null);
     }
 
     /// <inheritdoc/>
@@ -318,37 +310,73 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         this.RaisePropertyChanged(nameof(CustomToneContrast));
         LocalisationRefresh.RefreshCore(_services, visited);
         LocalisationRefresh.RefreshCore(OcrLanguages, visited);
+        LocalisationRefresh.RefreshCore(Voices, visited);
         LocalisationRefresh.RefreshCore(Sharpness, visited);
     }
 
-    /// <summary>Puts every choice back to what a new install has, and remembers what each was so that can be undone.</summary>
+    /// <summary>Keeps the choices and goes on with the window open.</summary>
+    [ReactiveCommand(CanExecute = nameof(_canApply))]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void Apply() => Keep();
+
+    /// <summary>Keeps the choices as the window closes.</summary>
+    [ReactiveCommand]
+    private void Accept()
+    {
+        if (HasChanges)
+        {
+            Keep();
+        }
+    }
+
+    /// <summary>Puts every choice back to what a new install has. Like any other change, it is kept only when it is applied.</summary>
     [ReactiveCommand]
     private void ResetAll()
     {
-        _before?.Dispose();
-        _before = new(this, _services.Settings);
-        PreferenceValues.Copy(this, Defaults);
-        CanBringBack = true;
+        PreferenceSettings.Reset(_draft);
+        Load(_draft);
+        Sharpness.Reload();
+        TellChanged();
     }
 
-    /// <summary>Brings the choices back to what they were before every one was put back.</summary>
-    [ReactiveCommand]
-    private void BringBack()
+    /// <summary>Makes the choices the app's settings, and saves them.</summary>
+    private void Keep()
     {
-        if (_before is not { } before)
-        {
-            return;
-        }
-
-        PreferenceValues.Copy(this, before);
-        before.Dispose();
-        _before = null;
-        CanBringBack = false;
+        PreferenceSettings.Copy(_services.Settings, _draft);
+        HasChanges = false;
+        _services.ApplySettings();
+        Preview.Show(_services.Settings, _draft);
     }
 
-    /// <summary>Loads each choice from settings.</summary>
+    /// <summary>Shows how the app and its pages look with the choices as they now are.</summary>
+    private void TellChanged()
+    {
+        HasChanges = true;
+        _services.PreviewLook(_draft);
+        Preview.Show(_services.Settings, _draft);
+    }
+
+    /// <summary>Shows how pages look with the sharpness choices as they now are, on the sample that has what changed.</summary>
+    /// <param name="demonstration">What changed.</param>
+    private void ShowSharpness(SharpnessDemonstration demonstration)
+    {
+        Preview.Bring(demonstration);
+        TellChanged();
+    }
+
+    /// <summary>Shows settings as the choices made, without that counting as choosing.</summary>
     /// <param name="settings">The settings to show.</param>
     private void Load(AppSettings settings)
+    {
+        _loading = true;
+        LoadBehaviour(settings);
+        LoadLook(settings);
+        _loading = false;
+    }
+
+    /// <summary>Shows the choices about what the app does.</summary>
+    /// <param name="settings">The settings to show.</param>
+    private void LoadBehaviour(AppSettings settings)
     {
         InterfaceLanguage = PreferenceChoices.GetInterfaceLanguageIndex(settings.InterfaceLanguage);
         SpeechEngine = Math.Max(0, Array.IndexOf(SpeechEngineChoices, settings.SpeechEngine));
@@ -368,18 +396,24 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         KeepKeyboardCursor = settings.KeepKeyboardCursor;
         ShowPreviewOnlyFonts = settings.ShowPreviewOnlyFonts;
         AzureRegion = settings.AzureSpeechRegion;
+        OpeningZoom = (int)settings.DefaultZoomMode;
+        FileChange = (int)settings.FileChangeAction;
+    }
+
+    /// <summary>Shows the choices about how the app and its pages look.</summary>
+    /// <param name="settings">The settings to show.</param>
+    private void LoadLook(AppSettings settings)
+    {
         ColorScheme = (int)settings.ColorScheme;
         RenderBackend = Math.Max(0, Array.IndexOf(RenderBackends, settings.RenderBackend));
         PageTone = (int)settings.PageTone;
-        CustomPaper = ColorMath.ToHex(settings.CustomPaperColor);
-        CustomInk = ColorMath.ToHex(settings.CustomInkColor);
+        CustomPaper = PreferenceColours.ToArgb(settings.CustomPaperColor);
+        CustomInk = PreferenceColours.ToArgb(settings.CustomInkColor);
         Toolbar = (int)settings.ToolbarStyle;
-        OpeningZoom = (int)settings.DefaultZoomMode;
-        FileChange = (int)settings.FileChangeAction;
         Motion = (int)settings.Motion;
         Caret = (int)settings.Caret;
         FontSize = settings.InterfaceFontSizePoints is { } points ? Math.Max(0, Array.IndexOf(FontSizes, points)) : 0;
-        FormHighlightColor = PreferenceChoices.NearestColor(settings.FormHighlightColor);
+        FormHighlightColor = PreferenceColours.ToArgb(settings.FormHighlightColor);
         FormHighlightOpacity = PreferenceChoices.NearestOpacity(settings.FormHighlightAlpha);
     }
 
@@ -400,7 +434,7 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         FontSize = 0;
     }
     });
-        Follow(this.WhenChanged(static x => x.FormHighlightColor), index => settings.FormHighlightColor = HighlightColors[Math.Clamp(index, 0, HighlightColors.Length - 1)]);
+        Follow(this.WhenChanged(static x => x.FormHighlightColor), argb => settings.FormHighlightColor = PreferenceColours.ToRgb(argb));
         Follow(
             this.WhenChanged(static x => x.FormHighlightOpacity),
                 index => settings.FormHighlightAlpha = HighlightOpacities[Math.Clamp(index, 0, HighlightOpacities.Length - 1)]);
@@ -458,10 +492,10 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         });
     }
 
-    /// <summary>Writes each later change of a choice to the settings, re-themes and saves.</summary>
+    /// <summary>Writes each later change of a choice to the settings being tried, and shows how it looks.</summary>
     private void Follow()
     {
-        var settings = _services.Settings;
+        var settings = _draft;
         Follow(
             this.WhenChanged(static x => x.InterfaceLanguage),
             index =>
@@ -478,8 +512,8 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
             settings.PageTone = (PageToneChoice)index;
             settings.PageToneEnabled = true;
         });
-        Follow(this.WhenChanged(static x => x.CustomPaper), text => settings.CustomPaperColor = ColorMath.TryParseHex(text, out var rgb) ? rgb : settings.CustomPaperColor);
-        Follow(this.WhenChanged(static x => x.CustomInk), text => settings.CustomInkColor = ColorMath.TryParseHex(text, out var rgb) ? rgb : settings.CustomInkColor);
+        Follow(this.WhenChanged(static x => x.CustomPaper), argb => settings.CustomPaperColor = PreferenceColours.ToRgb(argb));
+        Follow(this.WhenChanged(static x => x.CustomInk), argb => settings.CustomInkColor = PreferenceColours.ToRgb(argb));
         Follow(this.WhenChanged(static x => x.Toolbar), index => settings.ToolbarStyle = (ToolbarStyle)index);
         Follow(this.WhenChanged(static x => x.OpeningZoom), index =>
         {
@@ -494,7 +528,7 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         FollowDisplay(settings);
     }
 
-    /// <summary>Applies each later value of a choice, then re-themes and saves.</summary>
+    /// <summary>Takes each later value of a choice, then shows how it looks.</summary>
     /// <typeparam name="T">The value type.</typeparam>
     /// <param name="source">The choice's changes; the first value is the loaded one and is skipped.</param>
     /// <param name="change">Writes the value to the settings.</param>
@@ -503,8 +537,13 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         _subscriptions.Add(source.Skip(1).SubscribeSafe(
             value =>
             {
+                if (_loading)
+                {
+                    return;
+                }
+
                 change(value);
-                _services.ApplySettings();
+                TellChanged();
             },
             ErrorTrace.Write));
 }

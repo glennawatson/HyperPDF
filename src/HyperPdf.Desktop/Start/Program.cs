@@ -43,7 +43,7 @@ internal static class Program
                 static () => PlatformDesktop.CreateSpellChecker(CultureInfo.CurrentUICulture, DesktopApp.DictionaryDirectory));
 
             // The computer sleeping or the session ending can stop the app without the window closing.
-            using var ending = DesktopApp.SaveWhenTheSystemStops(window.SystemNotices, () => session.Save(window.Platform));
+            using var ending = DesktopApp.SaveWhenTheSystemStops(window.Suspending, window.SessionEnding, () => session.Save(window.Platform));
             window.Run();
             session.Save(window.Platform);
         }

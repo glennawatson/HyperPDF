@@ -252,7 +252,7 @@ public sealed class PagePointerTests
         annotations.CloseBubble();
         _ = DocumentFeature<IAnnotationEditor>.Get(open.Tab.TryGetDocument())!.SetContents(0, picked.Index, "Check this");
         open.Tab.RemakePageMarks();
-        var badge = open.Marks.Single(static mark => mark.Kind == SheetMarkKind.Label);
+        var badge = open.Marks.Single(static mark => mark.Kind == SheetMarkKind.Text);
         await open.ClickAsync(new(0, badge.X + 1, badge.Y + 1));
         var opened = annotations.HasBubble;
         await open.ClickAsync(Blank);

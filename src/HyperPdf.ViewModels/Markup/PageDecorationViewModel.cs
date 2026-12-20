@@ -420,7 +420,7 @@ public sealed partial class PageDecorationViewModel : ReactiveObject, IDisposabl
             _owner.ReportPageChange(page);
         }
 
-        _owner.SetNotice(LocalizedMessage.Literal(UiText.Format("Changed {0} pages. Undo is in the Pages menu.", pages.Length)));
+        _owner.SetNotice(LocalizedMessage.Literal(UiText.Format("Changed {0} pages. Undo is in the Edit menu.", pages.Length)));
     }
 
     /// <summary>Calls the feature for the kind being added.</summary>

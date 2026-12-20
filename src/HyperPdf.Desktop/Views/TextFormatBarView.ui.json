@@ -19,6 +19,7 @@
   "root": {
     "type": "ToolBar",
     "name": "textFormatBar",
+    "accessibleName": "Text format",
     "isVisible": { "bind": "IsTextFormatShown" },
     "children": [
       { "type": "ComboBox", "name": "fontFamily", "accessibleName": "Font", "toolTip": "Choose the typeface for the text.", "items": { "bind": "AnnotationsInUse.FontFamilies" }, "selectedIndex": { "bind": "AnnotationsInUse.FontFamilyIndex", "mode": "twoWay" } },

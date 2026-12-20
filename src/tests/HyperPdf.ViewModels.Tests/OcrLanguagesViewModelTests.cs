@@ -12,18 +12,19 @@ namespace HyperPdf.ViewModels.Tests;
 /// <summary>Checks the window that ticks, downloads and removes the languages text can be recognised in.</summary>
 public sealed class OcrLanguagesViewModelTests
 {
-    /// <summary>Pressing a language that is not on this computer ticks it, saves the choice and downloads it.</summary>
+    /// <summary>Ticking a language saves the choice at once in the window of languages, and its button downloads it.</summary>
     /// <param name="cancellationToken">Cancels the test.</param>
     /// <returns>A task.</returns>
     [Test]
-    public async Task PressingALanguageTicksItAndDownloadsIt(CancellationToken cancellationToken)
+    public async Task TickedLanguage_IsSaved_AndDownloads(CancellationToken cancellationToken)
     {
         using var test = new TestServices(new FakeOcr(true));
         using var languages = new OcrLanguagesViewModel(test.Services);
         var other = languages.Items.First(static item => item.CanDownload);
 
         var downloaded = other.WhenChanged(static item => item.IsDownloaded).Where(static ready => ready).Take(1).ToTask(cancellationToken);
-        languages.Pick(other);
+        other.IsSelected = true;
+        _ = await other.DownloadCommand.Execute().ToTask(cancellationToken);
 
         await Assert.That(other.IsSelected).IsTrue();
         await Assert.That(test.Services.Settings.OcrLanguage).Contains(other.Pack.Code);

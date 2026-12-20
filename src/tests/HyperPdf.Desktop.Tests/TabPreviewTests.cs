@@ -4,8 +4,8 @@
 
 using HyperPdf.Desktop.Views;
 using HyperPresentation.Controls.Elements;
+using HyperPresentation.Core.Input;
 using HyperPresentation.Rendering.Cpu;
-using HyperPresentation.Windowing.Windows;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HyperPdf.Desktop.Tests;
@@ -100,5 +100,5 @@ public sealed class TabPreviewTests
     /// <param name="host">The window.</param>
     /// <param name="x">Across.</param>
     /// <param name="y">Down.</param>
-    private static void Move(ElementHost host, int x, int y) => _ = ElementInput.Handle(host, new(WindowEventKind.PointerMoved, x, y, 0, 0));
+    private static void Move(ElementHost host, int x, int y) => _ = ElementInput.PointerMoved(host, new(x, y, PointerButtons.None, KeyModifiers.None));
 }

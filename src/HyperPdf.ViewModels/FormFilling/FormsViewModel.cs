@@ -13,10 +13,10 @@ using HyperPdf.Core.Reading;
 using HyperPdf.Core.Spelling;
 using HyperPdf.ViewModels.Dialogs;
 using HyperPdfLibrary.Forms.Scripting;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.SourceGenerators;
 
 namespace HyperPdf.ViewModels.FormFilling;
@@ -846,7 +846,7 @@ public sealed partial class FormsViewModel : ReactiveObject, IDisposable, ILocal
     private IObservable<RxVoid> PageTurned(int pageIndex)
     {
         _ = pageIndex;
-        return LazySequence.Concat(Turns()).Count().Select(static _ => RxVoid.Default);
+        return new MaxConcurrentEnumerableBlendSignal<FormActionResult>(Turns(), 1).Count().Select(static _ => RxVoid.Default);
     }
 
     /// <summary>Makes the run of each waiting turn, one at a time as the caller moves along, so turns queued meanwhile are run too.</summary>

@@ -58,6 +58,27 @@ public sealed class SpeechModelDownloader : IDisposable
         return missing;
     }
 
+    /// <summary>Deletes downloaded files; one that is not there is passed over.</summary>
+    /// <param name="files">The files.</param>
+    /// <param name="directory">The voice folder.</param>
+    public void Remove(ReadOnlySpan<SpeechModelFile> files, string directory)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(directory);
+        if (!Directory.Exists(directory))
+        {
+            return;
+        }
+
+        foreach (var file in files)
+        {
+            var kept = _files.For(directory, file.LocalName);
+            if (Directory.Exists(kept.Folder))
+            {
+                kept.Delete();
+            }
+        }
+    }
+
     /// <summary>Downloads the missing files.</summary>
     /// <param name="files">The files.</param>
     /// <param name="directory">The voice folder.</param>

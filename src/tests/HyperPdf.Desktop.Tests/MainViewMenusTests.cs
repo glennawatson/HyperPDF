@@ -11,7 +11,6 @@ using HyperPdf.ViewModels.Services;
 using HyperPresentation.Controls.Elements;
 using HyperPresentation.Core.Input;
 using HyperPresentation.Rendering.Cpu;
-using HyperPresentation.Windowing.Windows;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HyperPdf.Desktop.Tests;
@@ -43,7 +42,7 @@ public sealed class MainViewMenusTests
                 "main-file-menu.png",
                 host =>
                 {
-                    _ = ElementInput.Handle(host, new(WindowEventKind.KeyDown, 0, 0, (uint)Key.F, (uint)KeyModifiers.Alt));
+                    _ = ElementInput.KeyDown(host, new(Key.F, KeyModifiers.Alt));
                     open = host.IsMenuOpen;
                     lit = host.MenuFocus;
                 },

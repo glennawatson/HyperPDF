@@ -113,6 +113,9 @@ public sealed class ToolBarViewsTests
             using var services = new AppServices(new SettingsStore(Path.Combine(folder, "settings.json")), new HyperPdfEngine(), new FallbackPlatform(), new CpuRenderHead(backend))
             {
                 CreateSpellChecker = static () => FakeSpellChecker.Instance,
+
+                // A folder of its own, so a voice on this computer does not change what is shown.
+                Speech = SpeechSetup.CreateDefault(new FallbackPlatform()) with { VoiceDirectory = Path.Combine(folder, "voices") },
             };
             using var main = new MainViewModel(services);
             var path = Path.Combine(folder, "pages.pdf");

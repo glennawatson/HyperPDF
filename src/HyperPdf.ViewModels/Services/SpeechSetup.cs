@@ -87,6 +87,17 @@ public sealed record SpeechSetup(
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public long MissingBytesFor(AppSettings settings) => SpeechModelDownloader.TotalBytes(CollectionsMarshal.AsSpan(Downloads.Missing(VoiceFilesFor(settings), VoiceDirectory)));
 
+    /// <summary>Gets about how many bytes the chosen voice takes on this computer.</summary>
+    /// <param name="settings">The settings, which choose the voice.</param>
+    /// <returns>The approximate size.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public long SizeOf(AppSettings settings) => SpeechModelDownloader.TotalBytes(VoiceFilesFor(settings));
+
+    /// <summary>Deletes the files of the chosen voice from the voice folder.</summary>
+    /// <param name="settings">The settings, which choose the voice.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void RemoveVoice(AppSettings settings) => Downloads.Remove(VoiceFilesFor(settings), VoiceDirectory);
+
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => Downloads.Dispose();

@@ -10,10 +10,10 @@ using HyperPdf.Core.Reactive;
 using HyperPdf.Core.Reading;
 using HyperPdf.Core.Settings;
 using HyperPdf.Core.Speech;
-using HyperPresentation.Core.Reactive;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Primitives.Signals;
@@ -52,6 +52,9 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
 
     /// <summary>Emits whether the voice is not downloading; enables Download Voice.</summary>
     private readonly IObservable<bool> _canDownloadVoice;
+
+    /// <summary>Emits whether there is a voice to read with; enables Play and the commands that start reading.</summary>
+    private readonly IObservable<bool> _canRead;
 
     /// <summary>The sentences of the page being read.</summary>
     private readonly List<SpeechSentence> _sentences = [];
@@ -92,6 +95,12 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     /// <summary>Whether reading is being cancelled only to start again.</summary>
     private bool _restarting;
 
+    /// <summary>The voice last checked or read with.</summary>
+    private VoiceUse _checked;
+
+    /// <summary>Whether reading was asked for and waits for a voice, so it starts as soon as there is one.</summary>
+    private bool _waitsForVoice;
+
     /// <summary>The resource identity of the displayed StatusText.</summary>
     private LocalizedMessage _localizedStatusText = LocalizedMessage.Literal(string.Empty);
 
@@ -112,6 +121,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         _listing = false;
 
         _canDownloadVoice = this.WhenChanged(static vm => vm.IsDownloading).Select(static busy => !busy);
+        _canRead = this.WhenChanged(static vm => vm.CanDownloadVoice, static vm => vm.IsPlaying, static (missing, playing) => playing || !missing);
         _playPauseTextHelper = this.WhenChanged(static vm => vm.IsPlaying).Select(
             static playing => playing
                 ? UiText
@@ -125,6 +135,12 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         var openings = this.WhenChanged(static vm => vm.IsOpen).Skip(1);
         _subscriptions.Add(openings.Where(static open => open).SubscribeSafe(_ => Begin(), ErrorTrace.Write));
         _subscriptions.Add(openings.Where(static open => !open).SubscribeSafe(_ => Stop(), ErrorTrace.Write));
+        _subscriptions.Add(TabTasks.Follow(owner, TabTask.ReadAloud, this.WhenChanged(static vm => vm.IsOpen)));
+
+        // Preferences may choose another voice, download one or delete one while the bar is open.
+        _subscriptions.Add(
+            services.WhenChanged(static s => s.SettingsVersion, static s => s.VoicesVersion, static (settings, voices) => new VoiceVersions(settings, voices))
+                .Skip(1).Where(_ => IsOpen && !IsDownloading && _checked != VoiceInUse()).SubscribeSafe(_ => CheckChosenVoice(), ErrorTrace.Write));
 
         // A voice or speed the reader picks is remembered and used at once; setting up the lists picks nothing. The filter
         // reads the view model's own flag: a constructor cannot hand 'this' to a state-passing operator.
@@ -327,6 +343,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     /// <summary>Pauses reading, keeping the place.</summary>
     public void Pause()
     {
+        _waitsForVoice = false;
         CancelWork();
         IsPlaying = false;
         _services.SaveSettings();
@@ -353,9 +370,13 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         LocalisationRefresh.RefreshCore(_services, visited);
     }
 
+    /// <summary>Stops reading and puts the bar away, because another task has started.</summary>
+    internal void EndReading() => IsOpen = false;
+
     /// <summary>Starts reading from the requested place, or the top of the current page.</summary>
     private void Begin()
     {
+        _checked = VoiceInUse();
         Restart();
         RefreshVoices();
         _pageOnly = _pageOnlyNext;
@@ -394,7 +415,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     private void ReadFromCharacter(CharacterPosition start) => StartAt(start.Page, start.Char);
 
     /// <summary>Reads the page in view, from its top, and stops at its end.</summary>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(_canRead))]
     private void ReadThisPage()
     {
         _pageOnlyNext = true;
@@ -402,12 +423,12 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     }
 
     /// <summary>Reads from the page in view to the end of the document.</summary>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(_canRead))]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ReadToEnd() => StartAt(Math.Max(0, _owner.CurrentPageIndex), 0);
 
     /// <summary>Plays or pauses; with the bar closed there is nothing to play or pause.</summary>
-    [ReactiveCommand]
+    [ReactiveCommand(CanExecute = nameof(_canRead))]
     private void PlayPause()
     {
         if (!IsOpen)
@@ -489,6 +510,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     /// <summary>Stops reading and clears the mark.</summary>
     private void Stop()
     {
+        _waitsForVoice = false;
         CancelWork();
         IsPlaying = false;
         SpokenBounds = [];
@@ -502,7 +524,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     /// <summary>Closes the bar.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Close() => IsOpen = false;
+    private void Close() => EndReading();
 
     /// <summary>Starts the reading loop from the current place.</summary>
     private void Play()
@@ -573,11 +595,34 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
             return;
         }
 
-        // A voice picked while the bar waits for a voice is tried at once, as one picked while reading is.
-        if (IsOpen && (IsPlaying || NeedsVoice))
+        CheckChosenVoice();
+    }
+
+    /// <summary>
+    /// Shows whether the chosen voice is on this computer, and offers to download it when it is not. Reading carries on with it, and starts
+    /// with it when it was waiting for a voice; a reader who has paused stays paused.
+    /// </summary>
+    private void CheckChosenVoice()
+    {
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        _checked = VoiceInUse();
+        RefreshVoices();
+        if (IsPlaying || _waitsForVoice)
         {
             Play();
+            return;
         }
+
+        if (LacksAzureKey || !CheckReady(_services.GetSpeechEngine()))
+        {
+            return;
+        }
+
+        SetStatusText(LocalizedMessage.Get(UiText, "Paused"));
     }
 
     /// <summary>
@@ -588,6 +633,8 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     {
         CancelWork();
         SetPlaying(false);
+        NeedsVoice = true;
+        CanDownloadVoice = false;
         SetStatusText(LocalizedMessage.Get(UiText, "Enter your Azure Speech key and region in the Read Aloud settings, or choose a voice that runs on this computer."));
         _subscriptions.Add(ShowSettingsInteraction.Handle(this).ToSignal().SubscribeSafe(_ => PlayIfReady(), ErrorTrace.Write));
     }
@@ -698,10 +745,12 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         var engine = _services.GetSpeechEngine();
         if (!CheckReady(engine) || _owner.TryGetDocument() is not { } document)
         {
+            _waitsForVoice = NeedsVoice;
             SetPlaying(false);
             return Signal.Return(RxVoid.Default);
         }
 
+        _waitsForVoice = false;
         SetPlaying(true);
 
         // Pausing or stopping cancels the token, which unsubscribes the voice and the sound output straight away.
@@ -769,7 +818,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         var speed = Speed;
         return Signal.Using(
             static () => new SpeechPrefetch(),
-            prefetch => LazySequence.Concat(Sentences(document, engine, voice, speed, prefetch, token))
+            prefetch => new MaxConcurrentEnumerableBlendSignal<bool>(Sentences(document, engine, voice, speed, prefetch, token), 1)
                 .TakeWhile(static more => more)
                 .Count()
                 .Select(static _ => RxVoid.Default));
@@ -950,7 +999,7 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
     private IObservable<bool> LoadPage(IDocument document, CancellationToken cancellationToken)
     {
         var state = new PageLoadState();
-        return LazySequence.Concat(PageLoads(document, state, cancellationToken)).Count().Select(_ => state.More);
+        return new MaxConcurrentEnumerableBlendSignal<RxVoid>(PageLoads(document, state, cancellationToken), 1).Count().Select(_ => state.More);
     }
 
     /// <summary>Makes the load of each page that has to be read before a sentence can be, one at a time as the caller moves along.</summary>
@@ -1087,10 +1136,8 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
         IsDownloading = false;
         NeedsVoice = false;
         CanDownloadVoice = false;
-        if (IsOpen)
-        {
-            Play();
-        }
+        _waitsForVoice = IsOpen;
+        _services.TellVoicesChanged();
 
         return RxVoid.Default;
     }
@@ -1141,4 +1188,25 @@ public sealed partial class ReadAloudViewModel : ReactiveObject, IDisposable, IL
 
         work.Dispose();
     }
+
+    /// <summary>Gets what the settings and the voices on this computer now give, to tell whether either changed.</summary>
+    /// <returns>The voice in use.</returns>
+    private VoiceUse VoiceInUse()
+    {
+        var settings = _services.Settings;
+        return new(settings.SpeechEngine, settings.SpeechVoice, settings.AzureSpeechKey, settings.AzureSpeechRegion, _services.VoicesVersion);
+    }
+
+    /// <summary>The versions of what decides the voice, so that a change to either is seen.</summary>
+    /// <param name="Settings">The version of the settings.</param>
+    /// <param name="Voices">The version of the voices on this computer.</param>
+    private readonly record struct VoiceVersions(int Settings, int Voices);
+
+    /// <summary>What decides the voice that reads and whether it can.</summary>
+    /// <param name="Engine">The engine.</param>
+    /// <param name="Voice">The voice of that engine.</param>
+    /// <param name="Key">The Azure speech key.</param>
+    /// <param name="Region">The Azure speech region.</param>
+    /// <param name="Voices">The version of the voices on this computer.</param>
+    private readonly record struct VoiceUse(SpeechEngineChoice Engine, string Voice, string Key, string Region, int Voices);
 }

@@ -21,4 +21,10 @@ internal enum TabTask
 
     /// <summary>Measuring on the pages.</summary>
     Measure = 4,
+
+    /// <summary>Listening to the document.</summary>
+    ReadAloud = 5,
+
+    /// <summary>Reading the text on its own in Focus Mode, which can be listened to as well.</summary>
+    Focus = 6,
 }

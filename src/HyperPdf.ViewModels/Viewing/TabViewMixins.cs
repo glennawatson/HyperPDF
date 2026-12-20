@@ -65,14 +65,13 @@ internal static class TabViewMixins
 
             if (reading)
             {
-                tab.SidebarBeforeReading = tab.SidebarVisible;
-                tab.SidebarVisible = false;
                 tab.IsReading = true;
+                tab.SidebarVisible = false;
                 return;
             }
 
             tab.IsReading = false;
-            tab.SidebarVisible = tab.SidebarBeforeReading;
+            tab.TakeSidePanel();
         }
 
         /// <summary>Starts or ends presenting, keeping the tab's own view to restore afterwards.</summary>
@@ -86,11 +85,11 @@ internal static class TabViewMixins
 
             if (presenting)
             {
-                tab.BeforePresenting = new(tab.ZoomMode, tab.Zoom, tab.IsPageByPage, tab.SidebarVisible);
-                tab.SidebarVisible = false;
+                tab.BeforePresenting = new(tab.ZoomMode, tab.Zoom, tab.IsPageByPage);
                 tab.IsPageByPage = true;
                 tab.ZoomMode = ZoomMode.FitPage;
                 tab.IsPresenting = true;
+                tab.SidebarVisible = false;
 
                 // The presentation turns its own pages when the document asks for timed turning.
                 _ = tab.PagePresentation;
