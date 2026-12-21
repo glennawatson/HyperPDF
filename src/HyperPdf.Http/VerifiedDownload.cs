@@ -5,9 +5,9 @@
 using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
-using HyperPdf.Core.Reactive;
 using HyperPdf.Http.Remote;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 
 namespace HyperPdf.Http;
 
@@ -45,20 +45,22 @@ internal static class VerifiedDownload
             .WithHttpFailures()
 
             // Copying the body to disk blocks on the network and the disk for as long as the file takes, so it gets a thread of its own.
-            .SelectMany(message => DedicatedThread.Run("HyperPdf download", token => Receive(message, file, sha256, hashes, progress, token)));
+            // The copy disposes the response, so it starts even when it was already cancelled.
+            .SelectMany(message => new FromAsyncSignal<long>(token => Task.Factory.StartNew(
+                static copy => Receive((CheckedCopy)copy!),
+                new CheckedCopy(message, file, sha256, hashes, progress, token),
+                CancellationToken.None,
+                TaskCreationOptions.LongRunning,
+                TaskScheduler.Default)));
 
     /// <summary>Copies a response to disk, checking its hash, on the calling thread.</summary>
-    /// <param name="message">The response; it is disposed here.</param>
-    /// <param name="file">Where the file is kept.</param>
-    /// <param name="sha256">Its expected SHA-256 as lowercase hexadecimal.</param>
-    /// <param name="hashes">The hash contexts owned by the download service.</param>
-    /// <param name="progress">Counts the bytes received.</param>
-    /// <param name="token">Stops the copy, deleting the partial file.</param>
+    /// <param name="copy">The response, which is disposed here, and where it goes.</param>
     /// <returns>The bytes received.</returns>
     /// <exception cref="HttpRequestException">Thrown when the server fails the request.</exception>
     /// <exception cref="InvalidDataException">Thrown when the download does not match its SHA-256.</exception>
-    private static long Receive(HttpResponseMessage message, DownloadFile file, string sha256, DownloadHashes hashes, DownloadProgress progress, CancellationToken token)
+    private static long Receive(CheckedCopy copy)
     {
+        var (message, file, sha256, hashes, progress, token) = copy;
         using (message)
         {
             _ = message.EnsureSuccessStatusCode();
@@ -152,4 +154,13 @@ internal static class VerifiedDownload
         var written = hash.GetHashAndReset(digest);
         return Convert.TryToHexStringLower(digest[..written], hex, out var chars) && hex[..chars].SequenceEqual(sha256);
     }
+
+    /// <summary>A response being copied to disk and checked.</summary>
+    /// <param name="Message">The response.</param>
+    /// <param name="File">Where the file is kept.</param>
+    /// <param name="Sha256">Its expected SHA-256 as lowercase hexadecimal.</param>
+    /// <param name="Hashes">The hash contexts owned by the download service.</param>
+    /// <param name="Progress">Counts the bytes received.</param>
+    /// <param name="Token">Stops the copy, deleting the partial file.</param>
+    private sealed record CheckedCopy(HttpResponseMessage Message, DownloadFile File, string Sha256, DownloadHashes Hashes, DownloadProgress Progress, CancellationToken Token);
 }

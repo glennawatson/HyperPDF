@@ -20,9 +20,6 @@ namespace HyperPdf.Core.Documents;
 [DebuggerDisplay("DocumentSource: {FilePath} (open: {IsOpen})")]
 public sealed class DocumentSource
 {
-    /// <summary>The last identifier handed out.</summary>
-    private static int _lastId;
-
     /// <summary>The owning pool.</summary>
     private readonly DocumentPool _pool;
 
@@ -47,14 +44,15 @@ public sealed class DocumentSource
         _pool = pool;
         FilePath = filePath;
         Password = password;
-        Id = Interlocked.Increment(ref _lastId);
+        TileId = pool.NewId();
+        Id = pool.NewId();
     }
 
     /// <summary>Gets an identifier that changes whenever the file is reloaded or its pages are rearranged, so work started before the change can be told apart.</summary>
     public int Id { get; private set; }
 
     /// <summary>Gets the identifier the document's cached tiles are kept under, which never changes, so a view of the pages stays with its document through every edit.</summary>
-    public int TileId { get; } = NewTileId();
+    public int TileId { get; }
 
     /// <summary>Gets the file path.</summary>
     public string FilePath { get; }
@@ -82,11 +80,6 @@ public sealed class DocumentSource
 
     /// <summary>Gets the time the document was last acquired, in <see cref="Environment.TickCount64"/> units.</summary>
     public long LastUsed { get; private set; }
-
-    /// <summary>Gets a new identifier to key cached tiles of a document that has no source, such as a print preview; no source ever takes it.</summary>
-    /// <returns>The identifier.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int NewTileId() => Interlocked.Increment(ref _lastId);
 
     /// <summary>Uses a certificate file for this tab's next open and any cache reopen.</summary>
     /// <param name="certificatePath">The PKCS #12 file path.</param>
@@ -129,7 +122,7 @@ public sealed class DocumentSource
         PageSizes = [];
         Outline = null;
         Metadata = null;
-        Id = Interlocked.Increment(ref _lastId);
+        Id = _pool.NewId();
     }
 
     /// <summary>Refreshes page sizes and navigation after editing the open document, preserving its unsaved changes.</summary>
@@ -139,7 +132,7 @@ public sealed class DocumentSource
         PageSizes = document.GetPageSizes();
         Outline = document.GetOutline();
         Metadata = document.GetMetadata();
-        Id = Interlocked.Increment(ref _lastId);
+        Id = _pool.NewId();
     }
 
     /// <summary>Opens the native document when it is not already open.</summary>

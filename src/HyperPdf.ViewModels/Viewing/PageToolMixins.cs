@@ -10,6 +10,7 @@ using HyperPdf.ViewModels.Reading;
 using HyperPresentation.Controls.Sheets;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.ViewModels.Viewing;
@@ -48,14 +49,14 @@ internal static class PageToolMixins
         {
             if (tab.TryGetDocument() is not { IsDisposed: false } document)
             {
-                return DoneSignal.Instance;
+                return ImmutableReturnRxVoidSignal.Instance;
             }
 
             var isFirst = tab.Drawing.IsFirst(span);
             if (PageDrags.Task(tab, span, isFirst))
             {
                 tab.RefreshPageMarks();
-                return DoneSignal.Instance;
+                return ImmutableReturnRxVoidSignal.Instance;
             }
 
             if (tab.AnnotationsInUse is { } annotations && annotations.Tool != AnnotationTool.Select)
@@ -68,7 +69,7 @@ internal static class PageToolMixins
             if (tab.PageTools.PageTool == PageTool.SelectText && CommentDrags.Follow(tab, document, span, isFirst))
             {
                 tab.RefreshPageMarks();
-                return DoneSignal.Instance;
+                return ImmutableReturnRxVoidSignal.Instance;
             }
 
             return tab.ChooseWithPageTool(document, span);
@@ -127,12 +128,12 @@ internal static class PageToolMixins
                     tab.RefreshPageMarks();
                 }
 
-                return DoneSignal.Instance;
+                return ImmutableReturnRxVoidSignal.Instance;
             }
 
             if (tool is not (PageTool.ZoomArea or PageTool.Snapshot))
             {
-                return DoneSignal.Instance;
+                return ImmutableReturnRxVoidSignal.Instance;
             }
 
             var area = SheetArea.Between(span.Start, span.End);
@@ -140,7 +141,7 @@ internal static class PageToolMixins
             tab.RefreshPageMarks();
             if (!span.IsFinished || !area.IsUsable)
             {
-                return DoneSignal.Instance;
+                return ImmutableReturnRxVoidSignal.Instance;
             }
 
             if (tool == PageTool.Snapshot)
@@ -149,7 +150,7 @@ internal static class PageToolMixins
             }
 
             tab.ShownArea = area;
-            return DoneSignal.Instance;
+            return ImmutableReturnRxVoidSignal.Instance;
         }
 
         /// <summary>Asks where to save a snapshot of an area, then renders and writes it there on the pool.</summary>
@@ -165,7 +166,7 @@ internal static class PageToolMixins
                 .Catch<RxVoid, Exception>(static error =>
                 {
                     ErrorTrace.Write(error);
-                    return DoneSignal.Instance;
+                    return ImmutableReturnRxVoidSignal.Instance;
                 });
     }
 }

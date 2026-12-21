@@ -80,6 +80,9 @@ public sealed class HyperPdfDocument : IDocument
     /// <summary>The reusable writer report owned by this document.</summary>
     private HyperPdfLibrary.Writing.PdfSaveReport? _saveReport;
 
+    /// <summary>The buffers for reading tagged blocks, taken by one reader at a time.</summary>
+    private TaggedBuffers? _taggedBuffers;
+
     /// <summary>The tint over fillable fields, packed by <see cref="HyperPdfFormRuntime.Pack"/> so one atomic write publishes it.</summary>
     private long _highlight = HyperPdfFormRuntime.Pack(FormHighlight.Default);
 
@@ -181,6 +184,9 @@ public sealed class HyperPdfDocument : IDocument
 
     /// <summary>Gets the spare writer report for this document's saves.</summary>
     internal ref HyperPdfLibrary.Writing.PdfSaveReport? SaveReport => ref _saveReport;
+
+    /// <summary>Gets the spare buffers for reading tagged blocks, or <see langword="null"/> while a reader has them.</summary>
+    internal ref TaggedBuffers? TaggedBuffers => ref _taggedBuffers;
 
     /// <summary>Gets the gate that keeps a cache publish and the drop after a change from interleaving, so a stale value is never visible.</summary>
     internal Lock CacheGate { get; } = new();

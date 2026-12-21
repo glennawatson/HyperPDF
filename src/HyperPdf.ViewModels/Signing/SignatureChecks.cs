@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using HyperPdf.Core.Settings;
 using HyperPdf.Core.Signatures;
@@ -67,31 +68,12 @@ internal static class SignatureChecks
             : UiText.Format("Checked {0} signatures ({1} valid and trusted).", checkedSignatures.Count, valid);
     }
 
-    /// <summary>Validates signatures synchronously on the subscribed worker thread with cooperative cancellation on unsubscribe.</summary>
+    /// <summary>Validates a document's signatures on the pool.</summary>
     /// <param name="source">The signature source.</param>
-    /// <param name="observer">Receives the validated signatures.</param>
-    /// <returns>A disposable that cancels verification when disposed.</returns>
-    internal static CancellationDisposable RunVerify(ISignatureSource source, IObserver<DocumentSignature[]> observer)
-    {
-        var cancellation = new CancellationDisposable();
-        try
-        {
-            var checkedSignatures = source.ValidateSignatures(cancellation.Token);
-            if (!cancellation.Token.IsCancellationRequested)
-            {
-                observer.OnNext(checkedSignatures);
-                observer.OnCompleted();
-            }
-        }
-        catch (OperationCanceledException) when (cancellation.Token.IsCancellationRequested)
-        {
-            observer.OnCompleted();
-        }
-        catch (Exception error)
-        {
-            observer.OnError(error);
-        }
-
-        return cancellation;
-    }
+    /// <returns>A cold signal giving the validated signatures once; unsubscribing cancels the check.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static IObservable<DocumentSignature[]> Verify(ISignatureSource source) =>
+        Signal.Using(
+            static () => new CancellationDisposable(),
+            stop => Signal.Start(() => source.ValidateSignatures(stop.Token), TaskPoolSequencer.Default));
 }

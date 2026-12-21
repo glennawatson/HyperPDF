@@ -27,6 +27,7 @@ using HyperPresentation.Controls.Sheets;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
@@ -1656,7 +1657,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Turns Focus Mode on or off.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ToggleFocusMode() => DoneSignal.Instance.InvokeCommand(FocusMode.ToggleCommand).Dispose();
+    private void ToggleFocusMode() => ImmutableReturnRxVoidSignal.Instance.InvokeCommand(FocusMode.ToggleCommand).Dispose();
 
     /// <summary>Starts or ends marking the pages.</summary>
     [ReactiveCommand]
@@ -1666,12 +1667,12 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Starts or ends Fill and Sign.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ToggleFillAndSign() => DoneSignal.Instance.InvokeCommand(FillAndSign.ToggleCommand).Dispose();
+    private void ToggleFillAndSign() => ImmutableReturnRxVoidSignal.Instance.InvokeCommand(FillAndSign.ToggleCommand).Dispose();
 
     /// <summary>Starts or ends editing the page's own content.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ToggleContentEditing() => DoneSignal.Instance.InvokeCommand(ContentEdit.ToggleEditingCommand).Dispose();
+    private void ToggleContentEditing() => ImmutableReturnRxVoidSignal.Instance.InvokeCommand(ContentEdit.ToggleEditingCommand).Dispose();
 
     /// <summary>Goes where a link or a bookmark points.</summary>
     /// <param name="target">The place.</param>
@@ -1705,7 +1706,7 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     private IObservable<RxVoid> CopySelection()
     {
         var text = Selection.GetText(TryGetDocument());
-        return text.Length == 0 ? DoneSignal.Instance : CopyText(text);
+        return text.Length == 0 ? ImmutableReturnRxVoidSignal.Instance : CopyText(text);
     }
 
     /// <summary>Fills the page menu for what is under the point a right click or the Menu key asks for, before the menu opens.</summary>
@@ -1729,15 +1730,15 @@ public sealed partial class DocumentTabViewModel : ReactiveObject, IDisposable, 
     /// <summary>Brings the measuring tools out or puts them away.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ToggleMeasuring() => DoneSignal.Instance.InvokeCommand(Measure.ToggleCommand).Dispose();
+    private void ToggleMeasuring() => ImmutableReturnRxVoidSignal.Instance.InvokeCommand(Measure.ToggleCommand).Dispose();
 
     /// <summary>Prints the document.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Print() => DoneSignal.Instance.InvokeCommand(Printing.PrintCommand).Dispose();
+    private void Print() => ImmutableReturnRxVoidSignal.Instance.InvokeCommand(Printing.PrintCommand).Dispose();
 
     /// <summary>Opens or closes Read Aloud.</summary>
     [ReactiveCommand]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ToggleReadAloud() => DoneSignal.Instance.InvokeCommand(ReadAloud.ToggleCommand).Dispose();
+    private void ToggleReadAloud() => ImmutableReturnRxVoidSignal.Instance.InvokeCommand(ReadAloud.ToggleCommand).Dispose();
 }

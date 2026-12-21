@@ -4,8 +4,7 @@
 
 using System.Diagnostics;
 using HyperPdf.Core.Platform;
-using ReactiveUI.Primitives.Disposables;
-using ReactiveUI.Primitives.Signals;
+using ReactiveUI.Primitives.Advanced;
 
 namespace HyperPdf.Platform.Windows.Shell;
 
@@ -17,18 +16,37 @@ public sealed class ExplorerFileManagerLauncher : IFileManagerLauncher
     public IObservable<bool> ShowItem(string filePath)
     {
         ArgumentException.ThrowIfNullOrEmpty(filePath);
+        return new FromAsyncSignal<bool>(_ => ShowOnOwnThread(filePath));
+    }
 
-        // The shell call needs a single-threaded apartment, so it runs on a thread of its own, started by the subscription.
-        return Signal.Create<bool>(observer =>
+    /// <summary>Shows the file from a new thread, as the shell call needs a single-threaded apartment, which no pool thread has.</summary>
+    /// <param name="filePath">The file.</param>
+    /// <returns>Whether Explorer showed it.</returns>
+    private static Task<bool> ShowOnOwnThread(string filePath)
+    {
+        var request = new ShowRequest(Path.GetFullPath(filePath), new(TaskCreationOptions.RunContinuationsAsynchronously));
+        var thread = new Thread(static shown => ((ShowRequest)shown!).Run()) { IsBackground = true, Name = "Show in Explorer" };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start(request);
+        return request.Shown.Task;
+    }
+
+    /// <summary>A file to show.</summary>
+    /// <param name="FilePath">The full path of the file.</param>
+    /// <param name="Shown">Told whether Explorer showed it.</param>
+    private sealed record ShowRequest(string FilePath, TaskCompletionSource<bool> Shown)
+    {
+        /// <summary>Shows the file from this thread.</summary>
+        internal void Run()
         {
-            var thread = new Thread(() =>
+            try
             {
-                observer.OnNext(ExplorerCalls.Show(Path.GetFullPath(filePath)));
-                observer.OnCompleted();
-            }) { IsBackground = true, Name = "Show in Explorer" };
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
-            return Scope.Create(static () => { });
-        });
+                Shown.SetResult(ExplorerCalls.Show(FilePath));
+            }
+            catch (Exception error)
+            {
+                Shown.SetException(error);
+            }
+        }
     }
 }

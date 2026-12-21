@@ -6,8 +6,8 @@ using System.Diagnostics;
 using System.IO.Pipes;
 using System.Runtime.CompilerServices;
 using HyperPdf.Core.Diagnostics;
-using HyperPdf.Core.Reactive;
 using HyperPdf.ViewModels.Services;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.Desktop;
@@ -106,7 +106,23 @@ public sealed class SingleInstance : IDisposable
         // Waiting for a launch blocks, so it gets a thread of its own, which unsubscribing ends.
         Signal.Using(
             () => new NamedPipeServerStream(_name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly),
-            server => DedicatedThread.Run("HyperPdf single instance", ended => InstanceRequests.ReadRequest(server, ended))
+            server => new FromAsyncSignal<LaunchRequest>(ended => Task.Factory.StartNew(
+                    static wait => ((LaunchWait)wait!).Read(),
+                    new LaunchWait(server, ended),
+                    CancellationToken.None,
+                    TaskCreationOptions.LongRunning,
+                    TaskScheduler.Default))
                 .Do(_requests.OnNext)
                 .Select(static _ => RxVoid.Default));
+
+    /// <summary>The wait for one second launch.</summary>
+    /// <param name="Server">The pipe it connects to.</param>
+    /// <param name="Ended">Cancelled when the viewer ends.</param>
+    private sealed record LaunchWait(NamedPipeServerStream Server, CancellationToken Ended)
+    {
+        /// <summary>Waits for the launch.</summary>
+        /// <returns>What it handed over.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal LaunchRequest Read() => InstanceRequests.ReadRequest(Server, Ended);
+    }
 }

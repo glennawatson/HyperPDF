@@ -3,8 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 
 using HyperCodecs.Platform.Audio;
-using HyperPdf.Core.Reactive;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 
 namespace HyperPdf.Core.Speech;
 
@@ -24,24 +24,23 @@ public static class SpeechPlayback
         ArgumentNullException.ThrowIfNull(audio);
 
         // Waiting for the clip to be heard blocks, so it gets a thread of its own rather than holding a pool thread.
-        return DedicatedThread.Run(
-            "HyperPdf speech",
-            token =>
-            {
-                PlayBlocking(output, audio, token);
-                return RxVoid.Default;
-            });
+        return new FromAsyncSignal<RxVoid>(token => Task.Factory.StartNew(
+            static clip => PlayBlocking((PlayingClip)clip!),
+            new PlayingClip(output, audio, token),
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default));
     }
 
     /// <summary>Writes the clip, waits for what the device still holds to be heard, then closes the stream.</summary>
-    /// <param name="output">The sound output.</param>
-    /// <param name="audio">The clip.</param>
-    /// <param name="cancellationToken">Stops the clip; the sound not yet heard is thrown away.</param>
-    private static void PlayBlocking(IStreamingAudioOutput output, SpeechAudio audio, CancellationToken cancellationToken)
+    /// <param name="clip">The clip and where it plays.</param>
+    /// <returns>Nothing, once the clip was heard or stopped.</returns>
+    private static RxVoid PlayBlocking(PlayingClip clip)
     {
+        var (output, audio, cancellationToken) = clip;
         if (!output.Start(audio.SampleRate, Mono))
         {
-            return;
+            return RxVoid.Default;
         }
 
         try
@@ -62,5 +61,13 @@ public static class SpeechPlayback
 
             output.Close();
         }
+
+        return RxVoid.Default;
     }
+
+    /// <summary>A clip being played.</summary>
+    /// <param name="Output">The sound output.</param>
+    /// <param name="Audio">The clip.</param>
+    /// <param name="CancellationToken">Stops the clip; the sound not yet heard is thrown away.</param>
+    private sealed record PlayingClip(IStreamingAudioOutput Output, SpeechAudio Audio, CancellationToken CancellationToken);
 }
