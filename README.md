@@ -51,6 +51,7 @@ The tool bar holds the tools you always need. Choose a mode, and a second bar op
 | [Scanned pages](docs/scanned-pages.md) | Making scans searchable, correcting the text and cleaning the paper |
 | [Protect, save and print](docs/saving-and-printing.md) | Passwords, redaction, smaller copies, archives, export and print |
 | [Preferences](docs/preferences.md) | Colours, text size, motion, voices, languages and sharpness |
+| [Updates](docs/updates.md) | How you hear of a new version, and how each kind of install updates |
 | [Keyboard shortcuts](docs/shortcuts.md) | Every shortcut |
 | [Screen readers](docs/SCREEN-READERS.md) | What Narrator, NVDA, JAWS, VoiceOver and Orca are given |
 

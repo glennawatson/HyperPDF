@@ -59,6 +59,27 @@ public static class ShellLauncher
         return Start(start);
     }
 
+    /// <summary>
+    /// Starts the new version an update put in place, once this one has let go of being the running viewer. An app bundle starts
+    /// through macOS's own launcher, as a new copy, since this one may not have ended yet.
+    /// </summary>
+    /// <param name="program">The AppImage file or app bundle the update replaced.</param>
+    /// <returns><see langword="true"/> when the new version was started.</returns>
+    [ExcludeFromCodeCoverage(Justification = "Starts another copy of the program, which a test run must not do.")]
+    public static bool Relaunch(string program)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(program);
+        if (Directory.Exists(program))
+        {
+            var bundle = new ProcessStartInfo("/usr/bin/open") { UseShellExecute = false };
+            bundle.ArgumentList.Add("-n");
+            bundle.ArgumentList.Add(program);
+            return Start(bundle);
+        }
+
+        return File.Exists(program) && Start(new(program) { UseShellExecute = false });
+    }
+
     /// <summary>Hands a target to the desktop's launcher.</summary>
     /// <param name="target">The address or file path.</param>
     /// <returns><see langword="true"/> when the desktop took it.</returns>

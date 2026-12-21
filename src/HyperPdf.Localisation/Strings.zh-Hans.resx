@@ -222,6 +222,9 @@
   <data name="A line or shape is removed only when a mark covers all of it." xml:space="preserve">
     <value>只有标记完全覆盖线条或形状时，才将其删除。</value>
   </data>
+  <data name="A new version of the viewer is out. Choose to see what is new and how to update. Nothing changes until you choose." xml:space="preserve">
+    <value>查看器有新版本了。选择此项可查看新内容以及如何更新。在你选择之前不会有任何改变。</value>
+  </data>
   <data name="A one layer picture that opens in Photoshop and similar programs." xml:space="preserve">
     <value>可在 Photoshop 等程序中打开的单图层图像。</value>
   </data>
@@ -747,6 +750,9 @@
   <data name="As it prints" xml:space="preserve">
     <value>打印效果</value>
   </data>
+  <data name="Ask GitHub again whether a new version is out." xml:space="preserve">
+    <value>再次询问 GitHub 是否有新版本。</value>
+  </data>
   <data name="Ask before reloading" xml:space="preserve">
     <value>重新加载前询问</value>
   </data>
@@ -1199,6 +1205,9 @@
   </data>
   <data name="Check again" xml:space="preserve">
     <value>再次检查</value>
+  </data>
+  <data name="Check for _Updates…" xml:space="preserve">
+    <value>检查更新(_U)…</value>
   </data>
   <data name="Check signatures" xml:space="preserve">
     <value>检查签名</value>
@@ -1824,6 +1833,9 @@
   <data name="Close the second view" xml:space="preserve">
     <value>关闭第二视图</value>
   </data>
+  <data name="Close the viewer and open the new version. You are asked first about anything not saved, and your tabs open again." xml:space="preserve">
+    <value>关闭查看器并打开新版本。会先询问你如何处理未保存的内容，你的标签页会重新打开。</value>
+  </data>
   <data name="Close this comment bubble. Shortcut: Esc" xml:space="preserve">
     <value>关闭此批注气泡。快捷键：Esc</value>
   </data>
@@ -2024,6 +2036,9 @@
   </data>
   <data name="Could not insert pages." xml:space="preserve">
     <value>无法插入页面。</value>
+  </data>
+  <data name="Could not look for a new version: {0}" xml:space="preserve">
+    <value>无法检查新版本：{0}</value>
   </data>
   <data name="Could not make an image of the area." xml:space="preserve">
     <value>无法创建此区域的图片。</value>
@@ -2475,11 +2490,20 @@
   <data name="Download a voice" xml:space="preserve">
     <value>下载语音</value>
   </data>
+  <data name="Download and open the installer" xml:space="preserve">
+    <value>下载并打开安装程序</value>
+  </data>
   <data name="Download failed: {0}" xml:space="preserve">
     <value>下载失败：{0}</value>
   </data>
   <data name="Download language pack" xml:space="preserve">
     <value>下载语言包</value>
+  </data>
+  <data name="Download the new version from its release page, then use it in place of this copy." xml:space="preserve">
+    <value>从发布页面下载新版本，然后用它替换此副本。</value>
+  </data>
+  <data name="Download the new version, check that it arrived whole, and install it." xml:space="preserve">
+    <value>下载新版本，检查其完整无损，然后安装。</value>
   </data>
   <data name="Download this language and keep it on this computer, so words in it can be found." xml:space="preserve">
     <value>下载此语言并保留在此计算机上，以便识别其中的词语。</value>
@@ -2498,6 +2522,9 @@
   </data>
   <data name="Downloading the voice…" xml:space="preserve">
     <value>正在下载语音…</value>
+  </data>
+  <data name="Downloading version {0}…" xml:space="preserve">
+    <value>正在下载版本 {0}…</value>
   </data>
   <data name="Downloading {0}. It stays on this computer for next time." xml:space="preserve">
     <value>正在下载 {0}。将保留在本机以便下次使用。</value>
@@ -3378,6 +3405,9 @@
   <data name="Hide this message about the repaired file. It comes back next time the document opens." xml:space="preserve">
     <value>隐藏有关文件修复的消息。下次打开文档时会再次显示。</value>
   </data>
+  <data name="Hide this message for this version. The Update available button stays on the tool bar." xml:space="preserve">
+    <value>不再为此版本显示此消息。“有可用更新”按钮仍留在工具栏上。</value>
+  </data>
   <data name="Hide this message." xml:space="preserve">
     <value>隐藏此消息。</value>
   </data>
@@ -3443,6 +3473,9 @@
   </data>
   <data name="Hyper PDF Viewer" xml:space="preserve">
     <value>Hyper PDF Viewer</value>
+  </data>
+  <data name="Hyper PDF Viewer updates" xml:space="preserve">
+    <value>Hyper PDF Viewer 更新</value>
   </data>
   <data name="HyperPDF fixed the saved file so it still meets {0}." xml:space="preserve">
     <value>HyperPDF 已修复保存的文件，使其仍符合 {0}。</value>
@@ -3566,6 +3599,9 @@
   </data>
   <data name="Insertion point" xml:space="preserve">
     <value>插入点</value>
+  </data>
+  <data name="Install the update" xml:space="preserve">
+    <value>安装更新</value>
   </data>
   <data name="Integrity protection (PDF MAC)" xml:space="preserve">
     <value>完整性保护（PDF MAC）</value>
@@ -4050,6 +4086,12 @@
   <data name="Look" xml:space="preserve">
     <value>外观</value>
   </data>
+  <data name="Look again" xml:space="preserve">
+    <value>再次检查</value>
+  </data>
+  <data name="Look for new versions" xml:space="preserve">
+    <value>检查新版本</value>
+  </data>
   <data name="Look for things a screen reader would struggle with, such as a picture with no description." xml:space="preserve">
     <value>查找可能给屏幕阅读器带来困难的内容，如没有说明的图片。</value>
   </data>
@@ -4061,6 +4103,9 @@
   </data>
   <data name="Look to keep" xml:space="preserve">
     <value>要保留的外观</value>
+  </data>
+  <data name="Looking for a new version…" xml:space="preserve">
+    <value>正在检查新版本…</value>
   </data>
   <data name="Looking for repeated content" xml:space="preserve">
     <value>正在查找重复内容</value>
@@ -4662,6 +4707,9 @@
   <data name="No timestamp server is set. Type its address in Preferences, then try again." xml:space="preserve">
     <value>尚未设置时间戳服务器。请在首选项中输入其地址，然后重试。</value>
   </data>
+  <data name="No web browser opened. The release is at {0}" xml:space="preserve">
+    <value>没有打开网页浏览器。发布页面位于 {0}</value>
+  </data>
   <data name="None" xml:space="preserve">
     <value>无</value>
   </data>
@@ -4880,6 +4928,9 @@
   </data>
   <data name="Open the menu for tabs and settings, such as Preferences, page colour and closed tabs." xml:space="preserve">
     <value>打开标签页及设置菜单，例如首选项、页面颜色和已关闭标签页。</value>
+  </data>
+  <data name="Open the release page in your web browser. It lists what changed and every file of the release." xml:space="preserve">
+    <value>在网页浏览器中打开发布页面。页面列出了更改内容和该版本的所有文件。</value>
   </data>
   <data name="Open the tabs you closed again. Shortcut: Ctrl+Shift+T" xml:space="preserve">
     <value>重新打开已关闭的标签页。快捷键：Ctrl+Shift+T</value>
@@ -6177,6 +6228,12 @@
   <data name="Restart HyperPDF to apply the interface language." xml:space="preserve">
     <value>重新启动 HyperPDF 以应用界面语言。</value>
   </data>
+  <data name="Restart now" xml:space="preserve">
+    <value>立即重新启动</value>
+  </data>
+  <data name="Restart to update" xml:space="preserve">
+    <value>重新启动以更新</value>
+  </data>
   <data name="Restore" xml:space="preserve">
     <value>还原</value>
   </data>
@@ -6867,6 +6924,15 @@
   <data name="See details about this document, such as its title, author and size. Shortcut: Alt+Enter" xml:space="preserve">
     <value>查看文档标题、作者、大小等详情。快捷键：Alt+Enter</value>
   </data>
+  <data name="See the update" xml:space="preserve">
+    <value>查看更新</value>
+  </data>
+  <data name="See what is new" xml:space="preserve">
+    <value>查看新内容</value>
+  </data>
+  <data name="See what is new and how this copy updates. Nothing changes until you choose." xml:space="preserve">
+    <value>查看新内容以及此副本的更新方式。在你选择之前，不会有任何更改。</value>
+  </data>
   <data name="Select" xml:space="preserve">
     <value>选择</value>
   </data>
@@ -7398,6 +7464,9 @@
   <data name="Size of the copy" xml:space="preserve">
     <value>副本大小</value>
   </data>
+  <data name="Skip this version" xml:space="preserve">
+    <value>跳过此版本</value>
+  </data>
   <data name="Skip to the next sentence. Shortcut: Ctrl+Shift+Period" xml:space="preserve">
     <value>跳到下一句。快捷键：Ctrl+Shift+Period</value>
   </data>
@@ -7659,6 +7728,9 @@
   <data name="Stop download" xml:space="preserve">
     <value>停止下载</value>
   </data>
+  <data name="Stop downloading. Nothing is changed." xml:space="preserve">
+    <value>停止下载。不会更改任何内容。</value>
+  </data>
   <data name="Stop exporting. Files already finished stay saved." xml:space="preserve">
     <value>停止导出。已完成的文件仍会保留。</value>
   </data>
@@ -7685,6 +7757,9 @@
   </data>
   <data name="Stop searching the folder." xml:space="preserve">
     <value>停止搜索文件夹。</value>
+  </data>
+  <data name="Stop showing Update available for this version. A later version is shown again." xml:space="preserve">
+    <value>不再为此版本显示“有可用更新”。之后的版本会再次显示。</value>
   </data>
   <data name="Stop the download" xml:space="preserve">
     <value>停止下载</value>
@@ -8154,8 +8229,14 @@
   <data name="The document's pages. Page Up and Page Down move a page at a time. F7 turns on a text cursor for the arrow keys. The value is the current page's text." xml:space="preserve">
     <value>文档页面。Page Up 和 Page Down 每次移动一页。F7 启用文本光标，以便使用方向键。其值为当前页的文本。</value>
   </data>
+  <data name="The download did not finish: {0}" xml:space="preserve">
+    <value>下载未完成：{0}</value>
+  </data>
   <data name="The download stopped. Download Voice carries on where it left off." xml:space="preserve">
     <value>下载已停止。“下载语音”会从中断处继续。</value>
+  </data>
+  <data name="The download stopped. Nothing was changed." xml:space="preserve">
+    <value>下载已停止。没有更改任何内容。</value>
   </data>
   <data name="The download stopped. Nothing was half saved." xml:space="preserve">
     <value>下载已停止。未保留不完整的文件。</value>
@@ -8225,6 +8306,12 @@
   </data>
   <data name="The ink colour of the custom page colours." xml:space="preserve">
     <value>自定义页面颜色中的墨水颜色。</value>
+  </data>
+  <data name="The installer could not be opened. It is saved at {0}." xml:space="preserve">
+    <value>无法打开安装程序。它已保存在 {0}。</value>
+  </data>
+  <data name="The installer is open. Follow its steps to finish the update." xml:space="preserve">
+    <value>安装程序已打开。按照其步骤完成更新。</value>
   </data>
   <data name="The language arrived damaged and was thrown away. Press the button to try again." xml:space="preserve">
     <value>下载的语言已损坏并丢弃。按按钮重试。</value>
@@ -8424,6 +8511,9 @@
   <data name="The two reading passwords are not the same. Type the reading password again." xml:space="preserve">
     <value>两次阅读密码不一致。请再次输入阅读密码。</value>
   </data>
+  <data name="The update could not be put in place: {0}" xml:space="preserve">
+    <value>无法放置更新：{0}</value>
+  </data>
   <data name="The value must be at least {0}." xml:space="preserve">
     <value>该值必须至少为 {0}。</value>
   </data>
@@ -8435,6 +8525,18 @@
   </data>
   <data name="The video playing" xml:space="preserve">
     <value>正在播放的视频</value>
+  </data>
+  <data name="The viewer downloads the new package, checks it and opens it in your software installer." xml:space="preserve">
+    <value>查看器会下载新软件包，检查后在你的软件安装程序中打开。</value>
+  </data>
+  <data name="The viewer downloads the new version, checks it and opens it. Drag the app into the folder this copy is in." xml:space="preserve">
+    <value>查看器会下载新版本，检查后将其打开。请把应用拖到此副本所在的文件夹中。</value>
+  </data>
+  <data name="The viewer downloads the new version, checks it and opens the Windows installer. The installer may ask you to close the viewer." xml:space="preserve">
+    <value>查看器会下载新版本，检查后打开 Windows 安装程序。安装程序可能会要求你关闭查看器。</value>
+  </data>
+  <data name="The viewer downloads the new version, checks it and puts it in place of this copy. It starts the next time you open the viewer." xml:space="preserve">
+    <value>查看器会下载新版本，检查后用它替换此副本。下次打开查看器时将启动新版本。</value>
   </data>
   <data name="The voice could not be downloaded: {0}" xml:space="preserve">
     <value>无法下载语音：{0}</value>
@@ -8741,6 +8843,9 @@
   </data>
   <data name="This password gives every permission and can change or remove the protection. " xml:space="preserve">
     <value>此密码授予所有权限，并可更改或移除保护。 </value>
+  </data>
+  <data name="This release has no checked file for this computer yet. Download it from its release page." xml:space="preserve">
+    <value>此版本还没有适用于这台计算机的已校验文件。请从发布页面下载。</value>
   </data>
   <data name="This signature could not be checked on this computer: it uses a method this computer cannot check. It is not known to be valid or invalid." xml:space="preserve">
     <value>无法在此计算机上验证此签名：它使用了此计算机无法验证的方法。尚不清楚签名是否有效。</value>
@@ -9099,8 +9204,14 @@
   <data name="Up one folder" xml:space="preserve">
     <value>上一级文件夹</value>
   </data>
+  <data name="Update available" xml:space="preserve">
+    <value>有可用更新</value>
+  </data>
   <data name="Update preview" xml:space="preserve">
     <value>更新预览</value>
+  </data>
+  <data name="Updates" xml:space="preserve">
+    <value>更新</value>
   </data>
   <data name="Updating pages…" xml:space="preserve">
     <value>正在更新页面…</value>
@@ -9227,6 +9338,21 @@
   </data>
   <data name="Version {0}" xml:space="preserve">
     <value>版本 {0}</value>
+  </data>
+  <data name="Version {0} is in place. It starts the next time you open the viewer, or choose Restart now." xml:space="preserve">
+    <value>版本 {0} 已就位。下次打开查看器时启动，或选择“立即重新启动”。</value>
+  </data>
+  <data name="Version {0} is in place. Restart the viewer to use it." xml:space="preserve">
+    <value>版本 {0} 已就绪。重新启动查看器即可使用。</value>
+  </data>
+  <data name="Version {0} is out." xml:space="preserve">
+    <value>版本 {0} 已发布。</value>
+  </data>
+  <data name="Version {0} of Hyper PDF Viewer is out." xml:space="preserve">
+    <value>Hyper PDF Viewer 版本 {0} 已发布。</value>
+  </data>
+  <data name="Version {0} will not be offered again. Help, Check for Updates still shows it." xml:space="preserve">
+    <value>将不再提示版本 {0}。“帮助 &gt; 检查更新”仍会显示它。</value>
   </data>
   <data name="View" xml:space="preserve">
     <value>视图</value>
@@ -9381,6 +9507,9 @@
   <data name="When ticked, the print window starts with the copies, two-sided choice and scaling the document asks for. You can change them." xml:space="preserve">
     <value>勾选后，打印窗口将采用文档要求的份数、双面及缩放设置。您可以更改。</value>
   </data>
+  <data name="When ticked, the viewer asks GitHub once a day whether a new version is out, and shows Update available on the tool bar when one is. Nothing about you or your documents is sent." xml:space="preserve">
+    <value>勾选后，查看器每天向 GitHub 询问一次是否有新版本，有新版本时在工具栏上显示“有可用更新”。不会发送任何关于你或你的文档的信息。</value>
+  </data>
   <data name="Where it is signed" xml:space="preserve">
     <value>签名位置</value>
   </data>
@@ -9533,6 +9662,12 @@
   </data>
   <data name="You can reopen them together with Reopen Closed Tabs (Ctrl+Shift+T)." xml:space="preserve">
     <value>可通过“重新打开已关闭标签页”（Ctrl+Shift+T）一起重新打开。</value>
+  </data>
+  <data name="You have the newest version." xml:space="preserve">
+    <value>你使用的是最新版本。</value>
+  </data>
+  <data name="You have version {0}." xml:space="preserve">
+    <value>你的版本是 {0}。</value>
   </data>
   <data name="Your Initials" xml:space="preserve">
     <value>你的姓名缩写</value>

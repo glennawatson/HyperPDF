@@ -17,7 +17,7 @@ Downloads and removals of voices and languages happen at once.
 
 ## General
 
-The language of the app, the zoom for new documents, what happens when an open file changes, whether documents reopen at the last page you read, spelling, and your name on comments.
+The language of the app, the zoom for new documents, what happens when an open file changes, whether documents reopen at the last page you read, spelling, your name on comments, and whether the viewer looks for new versions. See [Updates](updates.md).
 
 ## Appearance
 

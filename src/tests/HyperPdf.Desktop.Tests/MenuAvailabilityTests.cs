@@ -35,6 +35,7 @@ public sealed class MenuAvailabilityTests
                         "Page Tone",
                         "Full Screen",
                         "New Window",
+                        "Check for Updates…",
                         "About and Licences…",
                     ],
                     CollectionOrdering.Matching);

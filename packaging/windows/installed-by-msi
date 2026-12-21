@@ -1,0 +1,2 @@
+This file tells Hyper PDF Viewer that Windows Installer put it here, so it updates through a new MSI.
+The MSI and the zip otherwise ship the same files. Only the MSI's payload carries this file.

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using HyperPdf.Http.Remote;
 using HyperPdf.Http.Signatures;
 using HyperPdf.Http.Speech;
+using HyperPdf.Http.Updates;
 using Refit;
 
 namespace HyperPdf.Http;
@@ -52,6 +53,15 @@ public static class RefitClients
     {
         ArgumentNullException.ThrowIfNull(httpClient);
         return RestService.ForGenerated<IRevocationApi>(httpClient, HttpJsonContext.Default);
+    }
+
+    /// <summary>Creates a client that lists this repository's GitHub releases.</summary>
+    /// <param name="httpClient">The HTTP client with its base address set to <c>https://api.github.com</c>.</param>
+    /// <returns>The client.</returns>
+    public static IGitHubReleasesApi CreateGitHubReleasesApi(HttpClient httpClient)
+    {
+        ArgumentNullException.ThrowIfNull(httpClient);
+        return RestService.ForGenerated<IGitHubReleasesApi>(httpClient, HttpJsonContext.Default);
     }
 
     /// <summary>Gets the path and query of an address as the download client takes them, relative to its host.</summary>

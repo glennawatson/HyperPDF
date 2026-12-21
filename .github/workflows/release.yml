@@ -357,10 +357,16 @@ jobs:
         min-version: 10.0.19041.0
         file-types: .pdf
         file-type-name: PDF document
+    - name: Stage the MSI payloads
+      run: |
+        cp -R artifacts/win-x64 artifacts/msi-win-x64
+        cp -R artifacts/win-arm64 artifacts/msi-win-arm64
+        cp packaging/windows/installed-by-msi artifacts/msi-win-x64/installed-by-msi
+        cp packaging/windows/installed-by-msi artifacts/msi-win-arm64/installed-by-msi
     - name: Build the x64 MSI
       uses: glennawatson/actions-common/.github/actions/msi-build@b51ee383e537ca9cde9c636d35e96b5be66e7d9a # main
       with:
-        source: artifacts/win-x64
+        source: artifacts/msi-win-x64
         output: release/hyperpdf-${{ needs.version.outputs.version }}-win-x64.msi
         product-name: Hyper PDF Viewer
         manufacturer: Glenn Watson
@@ -374,7 +380,7 @@ jobs:
     - name: Build the ARM64 MSI
       uses: glennawatson/actions-common/.github/actions/msi-build@b51ee383e537ca9cde9c636d35e96b5be66e7d9a # main
       with:
-        source: artifacts/win-arm64
+        source: artifacts/msi-win-arm64
         output: release/hyperpdf-${{ needs.version.outputs.version }}-win-arm64.msi
         product-name: Hyper PDF Viewer
         manufacturer: Glenn Watson
@@ -537,6 +543,7 @@ jobs:
         package: packages\hyperpdf-${{ needs.version.outputs.version }}-${{ matrix.rid }}.msi
         expect-files: |
           %ProgramFiles%\Glenn Watson\Hyper PDF Viewer\hyperpdf.exe
+          %ProgramFiles%\Glenn Watson\Hyper PDF Viewer\installed-by-msi
     - name: Verify the MSIX
       uses: glennawatson/actions-common/.github/actions/msix-verify@b51ee383e537ca9cde9c636d35e96b5be66e7d9a # main
       with:

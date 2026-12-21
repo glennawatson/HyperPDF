@@ -52,6 +52,7 @@ internal static class PreferenceSettings
         to.CommentAuthor = from.CommentAuthor;
         to.TimestampServer = from.TimestampServer;
         to.OcrLanguage = from.OcrLanguage;
+        to.CheckForUpdates = from.CheckForUpdates;
         CopyReading(to, from);
         CopyLook(to, from);
         CopySpeech(to, from);

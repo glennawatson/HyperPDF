@@ -212,6 +212,18 @@ public sealed class AppSettings
     /// </summary>
     public bool SidebarFollowsPage { get; set; } = true;
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the viewer asks GitHub, once at start and then once a day, whether a newer release is
+    /// out. Only the list of releases is fetched; nothing about the reader or their documents is sent.
+    /// </summary>
+    public bool CheckForUpdates { get; set; } = true;
+
+    /// <summary>Gets or sets the release the reader chose to skip, so it is no longer offered; empty offers every newer release.</summary>
+    public string SkippedUpdateVersion { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the release whose banner the reader closed, so the banner shows once for each release; the tool bar button stays.</summary>
+    public string ClosedUpdateBannerVersion { get; set; } = string.Empty;
+
     /// <summary>Gets the page each recent document was closed at, newest last.</summary>
     [JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
     public List<LastViewedPage> LastPages { get; } = [];

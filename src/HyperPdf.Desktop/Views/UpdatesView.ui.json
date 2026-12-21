@@ -1,0 +1,42 @@
+{
+  "$schema": "https://github.com/glennawatson/HyperPresentation/blob/main/src/HyperPresentation.Controls/Declarative/hyperpresentation-layout.schema.json",
+  "class": "HyperPdf.Desktop.Views.UpdatesView",
+  "viewModel": "HyperPdf.ViewModels.Updates.UpdatesViewModel",
+  "icons": {
+    "Stop": { "file": "../Icons/Stop.svg", "tone": "navigation" },
+    "Update": { "file": "../Icons/Update.svg", "tone": "add" }
+  },
+  "root": {
+    "type": "Dialog",
+    "title": "Updates",
+    "children": [
+      {
+        "type": "Column",
+        "children": [
+          { "type": "Label", "name": "heading", "kind": "heading", "wraps": true, "maxLineChars": 72, "text": { "bind": "HeadingText" } },
+          { "type": "Label", "name": "currentVersion", "wraps": true, "maxLineChars": 72, "text": { "bind": "CurrentVersionText" } },
+          { "type": "Label", "name": "howItUpdates", "wraps": true, "maxLineChars": 72, "isVisible": { "bind": "HasOffer" }, "text": { "bind": "HowItUpdatesText" } },
+          { "type": "ProgressBar", "name": "progress", "isVisible": { "bind": "IsDownloading" }, "value": { "bind": "Progress" } },
+          { "type": "Label", "name": "status", "wraps": true, "maxLineChars": 72, "text": { "bind": "StatusText" } },
+          {
+            "type": "Row",
+            "children": [
+              { "type": "Button", "name": "install", "text": { "bind": "InstallText" }, "iconName": "Update", "isVisible": { "bind": "CanInstall" }, "toolTip": "Download the new version, check that it arrived whole, and install it.", "clicked": { "command": "InstallCommand" } },
+              { "type": "Button", "name": "stop", "text": "Stop the download", "iconName": "Stop", "isVisible": { "bind": "IsDownloading" }, "toolTip": "Stop downloading. Nothing is changed.", "clicked": { "command": "StopCommand" } },
+              { "type": "Button", "name": "restart", "text": "Restart now", "isVisible": { "bind": "CanRestart" }, "toolTip": "Close the viewer and open the new version. You are asked first about anything not saved, and your tabs open again.", "clicked": { "command": "RestartCommand" } },
+              { "type": "Button", "name": "releasePage", "text": "See what is new", "toolTip": "Open the release page in your web browser. It lists what changed and every file of the release.", "clicked": { "command": "OpenReleasePageCommand" } }
+            ]
+          },
+          {
+            "type": "DialogButtons",
+            "children": [
+              { "type": "Button", "name": "lookAgain", "text": "Look again", "isEnabled": { "bind": "IsChecking", "invert": true }, "toolTip": "Ask GitHub again whether a new version is out.", "clicked": { "command": "LookAgainCommand" } },
+              { "type": "Button", "name": "skip", "text": "Skip this version", "isVisible": { "bind": "HasOffer" }, "toolTip": "Stop showing Update available for this version. A later version is shown again.", "clicked": { "command": "SkipCommand" } },
+              { "type": "Button", "name": "close", "text": "Close", "isDefault": true, "dialogAction": "accept" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

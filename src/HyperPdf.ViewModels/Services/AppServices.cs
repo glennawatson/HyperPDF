@@ -174,6 +174,9 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
     /// <summary>Gets how pictures are described and the model fetched; tests replace it with fakes.</summary>
     public PictureDescriptionSetup PictureDescription { get; init; } = PictureDescriptionSetup.CreateDefault();
 
+    /// <summary>Gets how the viewer learns of new versions and puts them in place; tests replace it with fakes.</summary>
+    public UpdateSetup Updates { get; init; } = UpdateSetup.CreateDefault();
+
     /// <summary>Gets how the spell checker is made; tests replace it with fakes.</summary>
     public Func<ISpellChecker> CreateSpellChecker { get; init; } = static () => NullSpellChecker.Instance;
 
@@ -373,6 +376,7 @@ public sealed partial class AppServices : ReactiveObject, IDisposable, ILocalisa
             Ocr.Dispose();
             Speech.Dispose();
             PictureDescription.Dispose();
+            Updates.Dispose();
         }
     }
 
