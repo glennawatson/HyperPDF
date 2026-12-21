@@ -222,6 +222,9 @@
   <data name="A line or shape is removed only when a mark covers all of it." xml:space="preserve">
     <value>Une ligne ou forme n’est supprimée que si une marque la recouvre entièrement.</value>
   </data>
+  <data name="A new version of the viewer is out. Choose to see what is new and how to update. Nothing changes until you choose." xml:space="preserve">
+    <value>Une nouvelle version de la visionneuse est sortie. Choisissez ce bouton pour voir les nouveautés et comment mettre à jour. Rien ne change tant que vous n’avez pas choisi.</value>
+  </data>
   <data name="A one layer picture that opens in Photoshop and similar programs." xml:space="preserve">
     <value>Une image à un seul calque, qui s’ouvre dans Photoshop et les logiciels similaires.</value>
   </data>
@@ -747,6 +750,9 @@
   <data name="As it prints" xml:space="preserve">
     <value>Comme à l’impression</value>
   </data>
+  <data name="Ask GitHub again whether a new version is out." xml:space="preserve">
+    <value>Demander de nouveau à GitHub si une nouvelle version est sortie.</value>
+  </data>
   <data name="Ask before reloading" xml:space="preserve">
     <value>Demander avant de recharger</value>
   </data>
@@ -1199,6 +1205,9 @@
   </data>
   <data name="Check again" xml:space="preserve">
     <value>Vérifier de nouveau</value>
+  </data>
+  <data name="Check for _Updates…" xml:space="preserve">
+    <value>Rechercher des _mises à jour…</value>
   </data>
   <data name="Check signatures" xml:space="preserve">
     <value>Vérifier les signatures</value>
@@ -1824,6 +1833,9 @@
   <data name="Close the second view" xml:space="preserve">
     <value>Fermer la seconde vue</value>
   </data>
+  <data name="Close the viewer and open the new version. You are asked first about anything not saved, and your tabs open again." xml:space="preserve">
+    <value>Fermer la visionneuse et ouvrir la nouvelle version. On vous demande d’abord ce qu’il faut faire de ce qui n’est pas enregistré, et vos onglets se rouvrent.</value>
+  </data>
   <data name="Close this comment bubble. Shortcut: Esc" xml:space="preserve">
     <value>Fermer cette bulle de commentaire. Raccourci : Échap</value>
   </data>
@@ -2024,6 +2036,9 @@
   </data>
   <data name="Could not insert pages." xml:space="preserve">
     <value>Impossible d’insérer les pages.</value>
+  </data>
+  <data name="Could not look for a new version: {0}" xml:space="preserve">
+    <value>Impossible de rechercher une nouvelle version : {0}</value>
   </data>
   <data name="Could not make an image of the area." xml:space="preserve">
     <value>Impossible de créer une image de la zone.</value>
@@ -2475,11 +2490,20 @@
   <data name="Download a voice" xml:space="preserve">
     <value>Télécharger une voix</value>
   </data>
+  <data name="Download and open the installer" xml:space="preserve">
+    <value>Télécharger et ouvrir le programme d’installation</value>
+  </data>
   <data name="Download failed: {0}" xml:space="preserve">
     <value>Échec du téléchargement : {0}</value>
   </data>
   <data name="Download language pack" xml:space="preserve">
     <value>Télécharger le module linguistique</value>
+  </data>
+  <data name="Download the new version from its release page, then use it in place of this copy." xml:space="preserve">
+    <value>Téléchargez la nouvelle version depuis sa page de publication, puis utilisez-la à la place de cette copie.</value>
+  </data>
+  <data name="Download the new version, check that it arrived whole, and install it." xml:space="preserve">
+    <value>Télécharger la nouvelle version, vérifier qu’elle est arrivée entière et l’installer.</value>
   </data>
   <data name="Download this language and keep it on this computer, so words in it can be found." xml:space="preserve">
     <value>Téléchargez cette langue sur cet ordinateur pour permettre la recherche de ses mots.</value>
@@ -2498,6 +2522,9 @@
   </data>
   <data name="Downloading the voice…" xml:space="preserve">
     <value>Téléchargement de la voix…</value>
+  </data>
+  <data name="Downloading version {0}…" xml:space="preserve">
+    <value>Téléchargement de la version {0}…</value>
   </data>
   <data name="Downloading {0}. It stays on this computer for next time." xml:space="preserve">
     <value>Téléchargement de {0}. Il restera sur cet ordinateur pour la prochaine fois.</value>
@@ -3378,6 +3405,9 @@
   <data name="Hide this message about the repaired file. It comes back next time the document opens." xml:space="preserve">
     <value>Masquez ce message sur le fichier réparé. Il réapparaîtra à la prochaine ouverture du document.</value>
   </data>
+  <data name="Hide this message for this version. The Update available button stays on the tool bar." xml:space="preserve">
+    <value>Masquer ce message pour cette version. Le bouton Mise à jour disponible reste dans la barre d'outils.</value>
+  </data>
   <data name="Hide this message." xml:space="preserve">
     <value>Masquer ce message.</value>
   </data>
@@ -3443,6 +3473,9 @@
   </data>
   <data name="Hyper PDF Viewer" xml:space="preserve">
     <value>Hyper PDF Viewer</value>
+  </data>
+  <data name="Hyper PDF Viewer updates" xml:space="preserve">
+    <value>Mises à jour de Hyper PDF Viewer</value>
   </data>
   <data name="HyperPDF fixed the saved file so it still meets {0}." xml:space="preserve">
     <value>HyperPDF a corrigé le fichier enregistré pour qu’il respecte toujours {0}.</value>
@@ -3566,6 +3599,9 @@
   </data>
   <data name="Insertion point" xml:space="preserve">
     <value>Point d’insertion</value>
+  </data>
+  <data name="Install the update" xml:space="preserve">
+    <value>Installer la mise à jour</value>
   </data>
   <data name="Integrity protection (PDF MAC)" xml:space="preserve">
     <value>Protection de l’intégrité (PDF MAC)</value>
@@ -4050,6 +4086,12 @@
   <data name="Look" xml:space="preserve">
     <value>Apparence</value>
   </data>
+  <data name="Look again" xml:space="preserve">
+    <value>Rechercher de nouveau</value>
+  </data>
+  <data name="Look for new versions" xml:space="preserve">
+    <value>Rechercher les nouvelles versions</value>
+  </data>
   <data name="Look for things a screen reader would struggle with, such as a picture with no description." xml:space="preserve">
     <value>Recherchez les obstacles à la lecture d’écran, comme une image sans description.</value>
   </data>
@@ -4061,6 +4103,9 @@
   </data>
   <data name="Look to keep" xml:space="preserve">
     <value>Aspect à conserver</value>
+  </data>
+  <data name="Looking for a new version…" xml:space="preserve">
+    <value>Recherche d’une nouvelle version…</value>
   </data>
   <data name="Looking for repeated content" xml:space="preserve">
     <value>Recherche de contenu répété</value>
@@ -4662,6 +4707,9 @@
   <data name="No timestamp server is set. Type its address in Preferences, then try again." xml:space="preserve">
     <value>Aucun serveur d’horodatage configuré. Saisissez son adresse dans les Préférences, puis réessayez.</value>
   </data>
+  <data name="No web browser opened. The release is at {0}" xml:space="preserve">
+    <value>Aucun navigateur web ne s’est ouvert. La publication se trouve à {0}</value>
+  </data>
   <data name="None" xml:space="preserve">
     <value>Aucun</value>
   </data>
@@ -4880,6 +4928,9 @@
   </data>
   <data name="Open the menu for tabs and settings, such as Preferences, page colour and closed tabs." xml:space="preserve">
     <value>Ouvrir le menu des onglets et paramètres, comme Préférences, couleur des pages et onglets fermés.</value>
+  </data>
+  <data name="Open the release page in your web browser. It lists what changed and every file of the release." xml:space="preserve">
+    <value>Ouvrir la page de publication dans votre navigateur web. Elle indique ce qui a changé et tous les fichiers de la publication.</value>
   </data>
   <data name="Open the tabs you closed again. Shortcut: Ctrl+Shift+T" xml:space="preserve">
     <value>Rouvrez les onglets fermés. Raccourci : Ctrl+Maj+T</value>
@@ -6177,6 +6228,12 @@
   <data name="Restart HyperPDF to apply the interface language." xml:space="preserve">
     <value>Redémarrez HyperPDF pour appliquer la langue de l’interface.</value>
   </data>
+  <data name="Restart now" xml:space="preserve">
+    <value>Redémarrer maintenant</value>
+  </data>
+  <data name="Restart to update" xml:space="preserve">
+    <value>Redémarrer pour mettre à jour</value>
+  </data>
   <data name="Restore" xml:space="preserve">
     <value>Restaurer</value>
   </data>
@@ -6867,6 +6924,15 @@
   <data name="See details about this document, such as its title, author and size. Shortcut: Alt+Enter" xml:space="preserve">
     <value>Consultez les détails du document : titre, auteur et taille. Raccourci : Alt+Entrée</value>
   </data>
+  <data name="See the update" xml:space="preserve">
+    <value>Voir la mise à jour</value>
+  </data>
+  <data name="See what is new" xml:space="preserve">
+    <value>Voir les nouveautés</value>
+  </data>
+  <data name="See what is new and how this copy updates. Nothing changes until you choose." xml:space="preserve">
+    <value>Voir les nouveautés et la façon dont cette copie se met à jour. Rien ne change tant que vous ne l'avez pas choisi.</value>
+  </data>
   <data name="Select" xml:space="preserve">
     <value>Sélectionner</value>
   </data>
@@ -7398,6 +7464,9 @@
   <data name="Size of the copy" xml:space="preserve">
     <value>Taille de la copie</value>
   </data>
+  <data name="Skip this version" xml:space="preserve">
+    <value>Ignorer cette version</value>
+  </data>
   <data name="Skip to the next sentence. Shortcut: Ctrl+Shift+Period" xml:space="preserve">
     <value>Passez à la phrase suivante. Raccourci : Ctrl+Maj+Point</value>
   </data>
@@ -7659,6 +7728,9 @@
   <data name="Stop download" xml:space="preserve">
     <value>Arrêter le téléchargement</value>
   </data>
+  <data name="Stop downloading. Nothing is changed." xml:space="preserve">
+    <value>Arrêter le téléchargement. Rien n’est modifié.</value>
+  </data>
   <data name="Stop exporting. Files already finished stay saved." xml:space="preserve">
     <value>Arrêter l’exportation. Les fichiers déjà terminés restent enregistrés.</value>
   </data>
@@ -7685,6 +7757,9 @@
   </data>
   <data name="Stop searching the folder." xml:space="preserve">
     <value>Arrêtez la recherche dans le dossier.</value>
+  </data>
+  <data name="Stop showing Update available for this version. A later version is shown again." xml:space="preserve">
+    <value>Ne plus afficher « Mise à jour disponible » pour cette version. Une version plus récente sera de nouveau affichée.</value>
   </data>
   <data name="Stop the download" xml:space="preserve">
     <value>Arrêter le téléchargement</value>
@@ -8154,8 +8229,14 @@
   <data name="The document's pages. Page Up and Page Down move a page at a time. F7 turns on a text cursor for the arrow keys. The value is the current page's text." xml:space="preserve">
     <value>Pages du document. Page précédente et Page suivante changent de page. F7 active un curseur de texte utilisable avec les flèches. La valeur est le texte de la page actuelle.</value>
   </data>
+  <data name="The download did not finish: {0}" xml:space="preserve">
+    <value>Le téléchargement n’a pas abouti : {0}</value>
+  </data>
   <data name="The download stopped. Download Voice carries on where it left off." xml:space="preserve">
     <value>Le téléchargement s’est arrêté. Télécharger la voix reprend là où il s’est arrêté.</value>
+  </data>
+  <data name="The download stopped. Nothing was changed." xml:space="preserve">
+    <value>Le téléchargement s’est arrêté. Rien n’a été modifié.</value>
   </data>
   <data name="The download stopped. Nothing was half saved." xml:space="preserve">
     <value>Le téléchargement s’est arrêté. Aucun enregistrement partiel.</value>
@@ -8225,6 +8306,12 @@
   </data>
   <data name="The ink colour of the custom page colours." xml:space="preserve">
     <value>La couleur de l’encre pour les couleurs de page personnalisées.</value>
+  </data>
+  <data name="The installer could not be opened. It is saved at {0}." xml:space="preserve">
+    <value>Le programme d’installation n’a pas pu être ouvert. Il est enregistré dans {0}.</value>
+  </data>
+  <data name="The installer is open. Follow its steps to finish the update." xml:space="preserve">
+    <value>Le programme d’installation est ouvert. Suivez ses étapes pour terminer la mise à jour.</value>
   </data>
   <data name="The language arrived damaged and was thrown away. Press the button to try again." xml:space="preserve">
     <value>La langue téléchargée était endommagée et a été supprimée. Appuyez sur le bouton pour réessayer.</value>
@@ -8424,6 +8511,9 @@
   <data name="The two reading passwords are not the same. Type the reading password again." xml:space="preserve">
     <value>Les deux mots de passe de lecture diffèrent. Saisissez à nouveau le mot de passe de lecture.</value>
   </data>
+  <data name="The update could not be put in place: {0}" xml:space="preserve">
+    <value>La mise à jour n’a pas pu être mise en place : {0}</value>
+  </data>
   <data name="The value must be at least {0}." xml:space="preserve">
     <value>La valeur doit être au moins égale à {0}.</value>
   </data>
@@ -8435,6 +8525,18 @@
   </data>
   <data name="The video playing" xml:space="preserve">
     <value>La vidéo en cours</value>
+  </data>
+  <data name="The viewer downloads the new package, checks it and opens it in your software installer." xml:space="preserve">
+    <value>La visionneuse télécharge le nouveau paquet, le vérifie et l’ouvre dans votre installateur de logiciels.</value>
+  </data>
+  <data name="The viewer downloads the new version, checks it and opens it. Drag the app into the folder this copy is in." xml:space="preserve">
+    <value>La visionneuse télécharge la nouvelle version, la vérifie et l’ouvre. Faites glisser l’app dans le dossier où se trouve cette copie.</value>
+  </data>
+  <data name="The viewer downloads the new version, checks it and opens the Windows installer. The installer may ask you to close the viewer." xml:space="preserve">
+    <value>La visionneuse télécharge la nouvelle version, la vérifie et ouvre le programme d’installation de Windows. Celui-ci peut vous demander de fermer la visionneuse.</value>
+  </data>
+  <data name="The viewer downloads the new version, checks it and puts it in place of this copy. It starts the next time you open the viewer." xml:space="preserve">
+    <value>La visionneuse télécharge la nouvelle version, la vérifie et la met à la place de cette copie. Elle démarre la prochaine fois que vous ouvrez la visionneuse.</value>
   </data>
   <data name="The voice could not be downloaded: {0}" xml:space="preserve">
     <value>Impossible de télécharger la voix : {0}</value>
@@ -8741,6 +8843,9 @@
   </data>
   <data name="This password gives every permission and can change or remove the protection. " xml:space="preserve">
     <value>Ce mot de passe accorde toutes les autorisations et permet de modifier ou supprimer la protection. </value>
+  </data>
+  <data name="This release has no checked file for this computer yet. Download it from its release page." xml:space="preserve">
+    <value>Cette publication n’a pas encore de fichier vérifié pour cet ordinateur. Téléchargez-la depuis sa page de publication.</value>
   </data>
   <data name="This signature could not be checked on this computer: it uses a method this computer cannot check. It is not known to be valid or invalid." xml:space="preserve">
     <value>Cette signature n’a pas pu être vérifiée sur cet ordinateur : il ne peut pas vérifier la méthode utilisée. Sa validité reste inconnue.</value>
@@ -9099,8 +9204,14 @@
   <data name="Up one folder" xml:space="preserve">
     <value>Dossier parent</value>
   </data>
+  <data name="Update available" xml:space="preserve">
+    <value>Mise à jour disponible</value>
+  </data>
   <data name="Update preview" xml:space="preserve">
     <value>Actualiser l'aperçu</value>
+  </data>
+  <data name="Updates" xml:space="preserve">
+    <value>Mises à jour</value>
   </data>
   <data name="Updating pages…" xml:space="preserve">
     <value>Mise à jour des pages…</value>
@@ -9227,6 +9338,21 @@
   </data>
   <data name="Version {0}" xml:space="preserve">
     <value>Version {0}</value>
+  </data>
+  <data name="Version {0} is in place. It starts the next time you open the viewer, or choose Restart now." xml:space="preserve">
+    <value>La version {0} est en place. Elle démarre la prochaine fois que vous ouvrez la visionneuse, ou choisissez « Redémarrer maintenant ».</value>
+  </data>
+  <data name="Version {0} is in place. Restart the viewer to use it." xml:space="preserve">
+    <value>La version {0} est installée. Redémarrez la visionneuse pour l'utiliser.</value>
+  </data>
+  <data name="Version {0} is out." xml:space="preserve">
+    <value>La version {0} est sortie.</value>
+  </data>
+  <data name="Version {0} of Hyper PDF Viewer is out." xml:space="preserve">
+    <value>La version {0} de Hyper PDF Viewer est disponible.</value>
+  </data>
+  <data name="Version {0} will not be offered again. Help, Check for Updates still shows it." xml:space="preserve">
+    <value>La version {0} ne sera plus proposée. Aide, Rechercher des mises à jour l’affiche toujours.</value>
   </data>
   <data name="View" xml:space="preserve">
     <value>Affichage</value>
@@ -9381,6 +9507,9 @@
   <data name="When ticked, the print window starts with the copies, two-sided choice and scaling the document asks for. You can change them." xml:space="preserve">
     <value>Si cette case est cochée, la fenêtre d’impression reprend le nombre de copies, le recto verso et l’échelle demandés par le document. Vous pouvez les modifier.</value>
   </data>
+  <data name="When ticked, the viewer asks GitHub once a day whether a new version is out, and shows Update available on the tool bar when one is. Nothing about you or your documents is sent." xml:space="preserve">
+    <value>Si cette case est cochée, la visionneuse demande à GitHub une fois par jour si une nouvelle version est sortie, et affiche alors « Mise à jour disponible » dans la barre d’outils. Rien sur vous ou vos documents n’est envoyé.</value>
+  </data>
   <data name="Where it is signed" xml:space="preserve">
     <value>Où il est signé</value>
   </data>
@@ -9533,6 +9662,12 @@
   </data>
   <data name="You can reopen them together with Reopen Closed Tabs (Ctrl+Shift+T)." xml:space="preserve">
     <value>Vous pouvez les rouvrir ensemble avec Rouvrir les onglets fermés (Ctrl+Maj+T).</value>
+  </data>
+  <data name="You have the newest version." xml:space="preserve">
+    <value>Vous avez la version la plus récente.</value>
+  </data>
+  <data name="You have version {0}." xml:space="preserve">
+    <value>Vous avez la version {0}.</value>
   </data>
   <data name="Your Initials" xml:space="preserve">
     <value>Vos initiales</value>

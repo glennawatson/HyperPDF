@@ -6853,5 +6853,25 @@
     "type": "",
     "frame": "HyperPresentation.Controls.Sheets.RenderScheduler.IsResultUnwanted",
     "reason": "A thread that renders pages asks whether its page is still wanted. The first time two threads ask at once, the runtime makes the lock a wait handle and keeps it, so it is made once for each lock and never on the window's thread."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Http.Updates.ReleaseChoice.",
+    "reason": "The update check makes the offer it returns: the release's page and file addresses, the file's name and SHA-256, and the records that hold them. It runs once at start and once a day, never while drawing, and nothing is made for the releases it passes over."
+  },
+  {
+    "type": "",
+    "frame": "HyperPdf.Core.Updates.ReleaseAssetNames.For",
+    "reason": "The name of the release file the update check looks for, and the first time only the pooled buffer it is built in. The name is kept in the offer the check returns, which runs once at start and once a day, never while drawing."
+  },
+  {
+    "type": "Microsoft.Win32.SafeHandles.SafeFileHandle",
+    "frame": "HyperPdf.Core.Updates.UpdateLooks.Open",
+    "reason": "Each hour a window opens the file every window shares to see whether the day's look for new versions is due. The handle must be opened and let go each time, as holding it would stop the other windows claiming the look. It is never made while drawing."
+  },
+  {
+    "type": "System.String",
+    "frame": "HyperPdf.Core.Updates.ReleaseVersions.TryParse",
+    "reason": "The pre-release identifiers of a version are kept as text in its record. The update check reads them only for releases a pre-release copy may take, and never while drawing."
   }
 ]

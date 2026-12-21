@@ -20,11 +20,25 @@ internal static class Program
     [ExcludeFromCodeCoverage(Justification = "Runs the window until the reader closes it.")]
     private static void Main(string[] args)
     {
+        // The new version an update put in place starts only once this one has stopped being the running viewer, or it would hand
+        // its launch to this one and end.
+        if (Run(args) is { } relaunch)
+        {
+            _ = ShellLauncher.Relaunch(relaunch);
+        }
+    }
+
+    /// <summary>Runs the viewer until its window closes.</summary>
+    /// <param name="args">The files or addresses to open.</param>
+    /// <returns>The new version to start once this one has ended, or <see langword="null"/>.</returns>
+    [ExcludeFromCodeCoverage(Justification = "Runs the window until the reader closes it.")]
+    private static string? Run(string[] args)
+    {
         // A second launch hands its files to the viewer that is already running and ends.
         using var instance = SingleInstance.Start(args, PlatformDesktop.TakeForegroundRight);
         if (instance is null)
         {
-            return;
+            return null;
         }
 
         // Before the settings are read, as they may be in a folder of the app's old name.
@@ -46,6 +60,7 @@ internal static class Program
             using var ending = DesktopApp.SaveWhenTheSystemStops(window.Suspending, window.SessionEnding, () => session.Save(window.Platform));
             window.Run();
             session.Save(window.Platform);
+            return session.RelaunchProgram;
         }
     }
 }

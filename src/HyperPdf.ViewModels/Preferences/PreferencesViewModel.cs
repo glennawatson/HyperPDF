@@ -216,6 +216,10 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
     [Reactive]
     public partial bool CheckSpelling { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the viewer looks for new versions by itself.</summary>
+    [Reactive]
+    public partial bool CheckForUpdates { get; set; }
+
     /// <summary>Gets or sets a value indicating whether fonts that cannot be saved in a PDF are offered for typing, shown on screen only.</summary>
     [Reactive]
     public partial bool ShowPreviewOnlyFonts { get; set; }
@@ -393,6 +397,7 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         FollowPageTransitions = settings.FollowPageTransitions;
         FollowPageTimings = settings.FollowPageTimings;
         CheckSpelling = settings.CheckSpelling;
+        CheckForUpdates = settings.CheckForUpdates;
         KeepKeyboardCursor = settings.KeepKeyboardCursor;
         ShowPreviewOnlyFonts = settings.ShowPreviewOnlyFonts;
         AzureRegion = settings.AzureSpeechRegion;
@@ -455,6 +460,7 @@ public sealed partial class PreferencesViewModel : ReactiveObject, IDisposable, 
         Follow(this.WhenChanged(static x => x.FollowPageTransitions), follow => settings.FollowPageTransitions = follow);
         Follow(this.WhenChanged(static x => x.FollowPageTimings), follow => settings.FollowPageTimings = follow);
         Follow(this.WhenChanged(static x => x.CheckSpelling), check => settings.CheckSpelling = check);
+        Follow(this.WhenChanged(static x => x.CheckForUpdates), check => settings.CheckForUpdates = check);
         Follow(this.WhenChanged(static x => x.KeepKeyboardCursor), keep => settings.KeepKeyboardCursor = keep);
         Follow(this.WhenChanged(static x => x.ShowPreviewOnlyFonts), show => settings.ShowPreviewOnlyFonts = show);
     }

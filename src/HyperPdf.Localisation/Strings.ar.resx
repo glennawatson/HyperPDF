@@ -222,6 +222,9 @@
   <data name="A line or shape is removed only when a mark covers all of it." xml:space="preserve">
     <value>لا يُحذف الخط أو الشكل إلا إذا غطته علامة بالكامل.</value>
   </data>
+  <data name="A new version of the viewer is out. Choose to see what is new and how to update. Nothing changes until you choose." xml:space="preserve">
+    <value>صدر إصدار جديد من العارض. اختر هذا لترى ما الجديد وكيف تحدّث. لا يتغير شيء حتى تختار.</value>
+  </data>
   <data name="A one layer picture that opens in Photoshop and similar programs." xml:space="preserve">
     <value>صورة بطبقة واحدة تفتح في Photoshop والبرامج المشابهة.</value>
   </data>
@@ -747,6 +750,9 @@
   <data name="As it prints" xml:space="preserve">
     <value>كما يظهر عند الطباعة</value>
   </data>
+  <data name="Ask GitHub again whether a new version is out." xml:space="preserve">
+    <value>اسأل GitHub مرة أخرى عن صدور إصدار جديد.</value>
+  </data>
   <data name="Ask before reloading" xml:space="preserve">
     <value>السؤال قبل إعادة التحميل</value>
   </data>
@@ -1199,6 +1205,9 @@
   </data>
   <data name="Check again" xml:space="preserve">
     <value>تحقق مرة أخرى</value>
+  </data>
+  <data name="Check for _Updates…" xml:space="preserve">
+    <value>البحث عن _تحديثات…</value>
   </data>
   <data name="Check signatures" xml:space="preserve">
     <value>التحقق من التوقيعات</value>
@@ -1824,6 +1833,9 @@
   <data name="Close the second view" xml:space="preserve">
     <value>إغلاق العرض الثاني</value>
   </data>
+  <data name="Close the viewer and open the new version. You are asked first about anything not saved, and your tabs open again." xml:space="preserve">
+    <value>أغلق العارض وافتح الإصدار الجديد. ستُسأل أولًا عن أي شيء لم يُحفظ، وتُفتح علاماتك مرة أخرى.</value>
+  </data>
   <data name="Close this comment bubble. Shortcut: Esc" xml:space="preserve">
     <value>إغلاق فقاعة التعليق هذه. الاختصار: Esc</value>
   </data>
@@ -2024,6 +2036,9 @@
   </data>
   <data name="Could not insert pages." xml:space="preserve">
     <value>تعذّر إدراج الصفحات.</value>
+  </data>
+  <data name="Could not look for a new version: {0}" xml:space="preserve">
+    <value>تعذّر البحث عن إصدار جديد: {0}</value>
   </data>
   <data name="Could not make an image of the area." xml:space="preserve">
     <value>تعذّر إنشاء صورة للمنطقة.</value>
@@ -2475,11 +2490,20 @@
   <data name="Download a voice" xml:space="preserve">
     <value>تنزيل صوت</value>
   </data>
+  <data name="Download and open the installer" xml:space="preserve">
+    <value>تنزيل برنامج التثبيت وفتحه</value>
+  </data>
   <data name="Download failed: {0}" xml:space="preserve">
     <value>فشل التنزيل: {0}</value>
   </data>
   <data name="Download language pack" xml:space="preserve">
     <value>تنزيل حزمة اللغة</value>
+  </data>
+  <data name="Download the new version from its release page, then use it in place of this copy." xml:space="preserve">
+    <value>نزّل الإصدار الجديد من صفحة إصداره، ثم استخدمه بدلًا من هذه النسخة.</value>
+  </data>
+  <data name="Download the new version, check that it arrived whole, and install it." xml:space="preserve">
+    <value>نزّل الإصدار الجديد، وتحقق من وصوله كاملًا، ثم ثبّته.</value>
   </data>
   <data name="Download this language and keep it on this computer, so words in it can be found." xml:space="preserve">
     <value>نزّل هذه اللغة واحتفظ بها على هذا الكمبيوتر لتتمكن من العثور على كلماتها.</value>
@@ -2498,6 +2522,9 @@
   </data>
   <data name="Downloading the voice…" xml:space="preserve">
     <value>جارٍ تنزيل الصوت…</value>
+  </data>
+  <data name="Downloading version {0}…" xml:space="preserve">
+    <value>جارٍ تنزيل الإصدار {0}…</value>
   </data>
   <data name="Downloading {0}. It stays on this computer for next time." xml:space="preserve">
     <value>جارٍ تنزيل {0}. سيبقى على هذا الكمبيوتر للمرة القادمة.</value>
@@ -3378,6 +3405,9 @@
   <data name="Hide this message about the repaired file. It comes back next time the document opens." xml:space="preserve">
     <value>أخفِ هذه الرسالة عن الملف الذي أُصلح. تظهر مجددًا عند فتح المستند لاحقًا.</value>
   </data>
+  <data name="Hide this message for this version. The Update available button stays on the tool bar." xml:space="preserve">
+    <value>أخفِ هذه الرسالة لهذا الإصدار. يبقى زر يتوفر تحديث في شريط الأدوات.</value>
+  </data>
   <data name="Hide this message." xml:space="preserve">
     <value>إخفاء هذه الرسالة.</value>
   </data>
@@ -3443,6 +3473,9 @@
   </data>
   <data name="Hyper PDF Viewer" xml:space="preserve">
     <value>Hyper PDF Viewer</value>
+  </data>
+  <data name="Hyper PDF Viewer updates" xml:space="preserve">
+    <value>تحديثات Hyper PDF Viewer</value>
   </data>
   <data name="HyperPDF fixed the saved file so it still meets {0}." xml:space="preserve">
     <value>أصلح HyperPDF الملف المحفوظ ليظل مطابقًا لـ {0}.</value>
@@ -3566,6 +3599,9 @@
   </data>
   <data name="Insertion point" xml:space="preserve">
     <value>نقطة الإدراج</value>
+  </data>
+  <data name="Install the update" xml:space="preserve">
+    <value>تثبيت التحديث</value>
   </data>
   <data name="Integrity protection (PDF MAC)" xml:space="preserve">
     <value>حماية السلامة (PDF MAC)</value>
@@ -4050,6 +4086,12 @@
   <data name="Look" xml:space="preserve">
     <value>المظهر</value>
   </data>
+  <data name="Look again" xml:space="preserve">
+    <value>ابحث مرة أخرى</value>
+  </data>
+  <data name="Look for new versions" xml:space="preserve">
+    <value>البحث عن إصدارات جديدة</value>
+  </data>
   <data name="Look for things a screen reader would struggle with, such as a picture with no description." xml:space="preserve">
     <value>ابحث عن أشياء قد تصعب قراءتها بقارئ الشاشة، كصورة بلا وصف.</value>
   </data>
@@ -4061,6 +4103,9 @@
   </data>
   <data name="Look to keep" xml:space="preserve">
     <value>المظهر المراد الحفاظ عليه</value>
+  </data>
+  <data name="Looking for a new version…" xml:space="preserve">
+    <value>جارٍ البحث عن إصدار جديد…</value>
   </data>
   <data name="Looking for repeated content" xml:space="preserve">
     <value>جارٍ البحث عن محتوى مكرر</value>
@@ -4662,6 +4707,9 @@
   <data name="No timestamp server is set. Type its address in Preferences, then try again." xml:space="preserve">
     <value>لم يُضبط خادم طوابع زمنية. اكتب عنوانه في التفضيلات ثم حاول مجددًا.</value>
   </data>
+  <data name="No web browser opened. The release is at {0}" xml:space="preserve">
+    <value>لم يُفتح أي متصفح ويب. الإصدار موجود في {0}</value>
+  </data>
   <data name="None" xml:space="preserve">
     <value>بلا</value>
   </data>
@@ -4880,6 +4928,9 @@
   </data>
   <data name="Open the menu for tabs and settings, such as Preferences, page colour and closed tabs." xml:space="preserve">
     <value>فتح قائمة علامات التبويب والإعدادات، مثل التفضيلات ولون الصفحة وعلامات التبويب المغلقة.</value>
+  </data>
+  <data name="Open the release page in your web browser. It lists what changed and every file of the release." xml:space="preserve">
+    <value>افتح صفحة الإصدار في متصفح الويب. تعرض ما تغيّر وكل ملفات الإصدار.</value>
   </data>
   <data name="Open the tabs you closed again. Shortcut: Ctrl+Shift+T" xml:space="preserve">
     <value>أعد فتح علامات التبويب التي أغلقتها. الاختصار: Ctrl+Shift+T</value>
@@ -6177,6 +6228,12 @@
   <data name="Restart HyperPDF to apply the interface language." xml:space="preserve">
     <value>أعد تشغيل HyperPDF لتطبيق لغة الواجهة.</value>
   </data>
+  <data name="Restart now" xml:space="preserve">
+    <value>أعد التشغيل الآن</value>
+  </data>
+  <data name="Restart to update" xml:space="preserve">
+    <value>أعد التشغيل للتحديث</value>
+  </data>
   <data name="Restore" xml:space="preserve">
     <value>استعادة</value>
   </data>
@@ -6867,6 +6924,15 @@
   <data name="See details about this document, such as its title, author and size. Shortcut: Alt+Enter" xml:space="preserve">
     <value>اعرض تفاصيل المستند كالعنوان والمؤلف والحجم. الاختصار: Alt+Enter</value>
   </data>
+  <data name="See the update" xml:space="preserve">
+    <value>اطّلع على التحديث</value>
+  </data>
+  <data name="See what is new" xml:space="preserve">
+    <value>اطّلع على الجديد</value>
+  </data>
+  <data name="See what is new and how this copy updates. Nothing changes until you choose." xml:space="preserve">
+    <value>اطّلع على الجديد وكيف تُحدَّث هذه النسخة. لا يتغير شيء حتى تختار.</value>
+  </data>
   <data name="Select" xml:space="preserve">
     <value>تحديد</value>
   </data>
@@ -7398,6 +7464,9 @@
   <data name="Size of the copy" xml:space="preserve">
     <value>حجم النسخة</value>
   </data>
+  <data name="Skip this version" xml:space="preserve">
+    <value>تخطَّ هذا الإصدار</value>
+  </data>
   <data name="Skip to the next sentence. Shortcut: Ctrl+Shift+Period" xml:space="preserve">
     <value>انتقل إلى الجملة التالية. الاختصار: Ctrl+Shift+Period</value>
   </data>
@@ -7659,6 +7728,9 @@
   <data name="Stop download" xml:space="preserve">
     <value>إيقاف التنزيل</value>
   </data>
+  <data name="Stop downloading. Nothing is changed." xml:space="preserve">
+    <value>أوقف التنزيل. لا يتغير شيء.</value>
+  </data>
   <data name="Stop exporting. Files already finished stay saved." xml:space="preserve">
     <value>إيقاف التصدير. تبقى الملفات التي اكتمل حفظها محفوظة.</value>
   </data>
@@ -7685,6 +7757,9 @@
   </data>
   <data name="Stop searching the folder." xml:space="preserve">
     <value>أوقف البحث في المجلد.</value>
+  </data>
+  <data name="Stop showing Update available for this version. A later version is shown again." xml:space="preserve">
+    <value>توقف عن عرض «يتوفر تحديث» لهذا الإصدار. يُعرض الإصدار الأحدث مرة أخرى.</value>
   </data>
   <data name="Stop the download" xml:space="preserve">
     <value>إيقاف التنزيل</value>
@@ -8154,8 +8229,14 @@
   <data name="The document's pages. Page Up and Page Down move a page at a time. F7 turns on a text cursor for the arrow keys. The value is the current page's text." xml:space="preserve">
     <value>صفحات المستند. ينتقل Page Up وPage Down صفحة واحدة في كل مرة. يفعّل F7 مؤشر النص لمفاتيح الأسهم. القيمة هي نص الصفحة الحالية.</value>
   </data>
+  <data name="The download did not finish: {0}" xml:space="preserve">
+    <value>لم يكتمل التنزيل: {0}</value>
+  </data>
   <data name="The download stopped. Download Voice carries on where it left off." xml:space="preserve">
     <value>توقف التنزيل. يتابع تنزيل الصوت من حيث توقف.</value>
+  </data>
+  <data name="The download stopped. Nothing was changed." xml:space="preserve">
+    <value>توقف التنزيل. لم يتغير شيء.</value>
   </data>
   <data name="The download stopped. Nothing was half saved." xml:space="preserve">
     <value>توقف التنزيل. لم يُحفظ أي شيء جزئيًا.</value>
@@ -8225,6 +8306,12 @@
   </data>
   <data name="The ink colour of the custom page colours." xml:space="preserve">
     <value>لون الحبر ضمن ألوان الصفحة المخصصة.</value>
+  </data>
+  <data name="The installer could not be opened. It is saved at {0}." xml:space="preserve">
+    <value>تعذّر فتح برنامج التثبيت. وهو محفوظ في {0}.</value>
+  </data>
+  <data name="The installer is open. Follow its steps to finish the update." xml:space="preserve">
+    <value>برنامج التثبيت مفتوح. اتبع خطواته لإكمال التحديث.</value>
   </data>
   <data name="The language arrived damaged and was thrown away. Press the button to try again." xml:space="preserve">
     <value>وصلت اللغة تالفة فحُذفت. اضغط الزر لإعادة المحاولة.</value>
@@ -8424,6 +8511,9 @@
   <data name="The two reading passwords are not the same. Type the reading password again." xml:space="preserve">
     <value>كلمتا مرور القراءة غير متطابقتين. اكتب كلمة مرور القراءة مجددًا.</value>
   </data>
+  <data name="The update could not be put in place: {0}" xml:space="preserve">
+    <value>تعذّر وضع التحديث في مكانه: {0}</value>
+  </data>
   <data name="The value must be at least {0}." xml:space="preserve">
     <value>يجب ألا تقل القيمة عن {0}.</value>
   </data>
@@ -8435,6 +8525,18 @@
   </data>
   <data name="The video playing" xml:space="preserve">
     <value>الفيديو قيد التشغيل</value>
+  </data>
+  <data name="The viewer downloads the new package, checks it and opens it in your software installer." xml:space="preserve">
+    <value>ينزّل العارض الحزمة الجديدة ويتحقق منها ثم يفتحها في مثبّت البرامج لديك.</value>
+  </data>
+  <data name="The viewer downloads the new version, checks it and opens it. Drag the app into the folder this copy is in." xml:space="preserve">
+    <value>ينزّل العارض الإصدار الجديد ويتحقق منه ثم يفتحه. اسحب التطبيق إلى المجلد الذي توجد فيه هذه النسخة.</value>
+  </data>
+  <data name="The viewer downloads the new version, checks it and opens the Windows installer. The installer may ask you to close the viewer." xml:space="preserve">
+    <value>ينزّل العارض الإصدار الجديد ويتحقق منه ثم يفتح مثبّت Windows. قد يطلب منك المثبّت إغلاق العارض.</value>
+  </data>
+  <data name="The viewer downloads the new version, checks it and puts it in place of this copy. It starts the next time you open the viewer." xml:space="preserve">
+    <value>ينزّل العارض الإصدار الجديد ويتحقق منه ثم يضعه مكان هذه النسخة. يبدأ في المرة القادمة التي تفتح فيها العارض.</value>
   </data>
   <data name="The voice could not be downloaded: {0}" xml:space="preserve">
     <value>تعذّر تنزيل الصوت: {0}</value>
@@ -8741,6 +8843,9 @@
   </data>
   <data name="This password gives every permission and can change or remove the protection. " xml:space="preserve">
     <value>تمنح كلمة المرور هذه كل الأذونات وتتيح تغيير الحماية أو إزالتها. </value>
+  </data>
+  <data name="This release has no checked file for this computer yet. Download it from its release page." xml:space="preserve">
+    <value>لا يحتوي هذا الإصدار بعد على ملف متحقَّق منه لهذا الحاسوب. نزّله من صفحة إصداره.</value>
   </data>
   <data name="This signature could not be checked on this computer: it uses a method this computer cannot check. It is not known to be valid or invalid." xml:space="preserve">
     <value>تعذر التحقق من هذا التوقيع على هذا الكمبيوتر: يستخدم طريقة لا يستطيع الكمبيوتر التحقق منها. لا يُعرف إن كان صالحاً أم لا.</value>
@@ -9099,8 +9204,14 @@
   <data name="Up one folder" xml:space="preserve">
     <value>مجلد واحد للأعلى</value>
   </data>
+  <data name="Update available" xml:space="preserve">
+    <value>يتوفر تحديث</value>
+  </data>
   <data name="Update preview" xml:space="preserve">
     <value>تحديث المعاينة</value>
+  </data>
+  <data name="Updates" xml:space="preserve">
+    <value>التحديثات</value>
   </data>
   <data name="Updating pages…" xml:space="preserve">
     <value>جارٍ تحديث الصفحات…</value>
@@ -9227,6 +9338,21 @@
   </data>
   <data name="Version {0}" xml:space="preserve">
     <value>الإصدار {0}</value>
+  </data>
+  <data name="Version {0} is in place. It starts the next time you open the viewer, or choose Restart now." xml:space="preserve">
+    <value>الإصدار {0} في مكانه. يبدأ في المرة القادمة التي تفتح فيها العارض، أو اختر «أعد التشغيل الآن».</value>
+  </data>
+  <data name="Version {0} is in place. Restart the viewer to use it." xml:space="preserve">
+    <value>الإصدار {0} مثبّت. أعد تشغيل العارض لاستخدامه.</value>
+  </data>
+  <data name="Version {0} is out." xml:space="preserve">
+    <value>صدر الإصدار {0}.</value>
+  </data>
+  <data name="Version {0} of Hyper PDF Viewer is out." xml:space="preserve">
+    <value>صدر الإصدار {0} من Hyper PDF Viewer.</value>
+  </data>
+  <data name="Version {0} will not be offered again. Help, Check for Updates still shows it." xml:space="preserve">
+    <value>لن يُعرض الإصدار {0} مرة أخرى. لا يزال «تعليمات، البحث عن تحديثات» يعرضه.</value>
   </data>
   <data name="View" xml:space="preserve">
     <value>عرض</value>
@@ -9381,6 +9507,9 @@
   <data name="When ticked, the print window starts with the copies, two-sided choice and scaling the document asks for. You can change them." xml:space="preserve">
     <value>عند تحديده، تبدأ نافذة الطباعة بعدد النسخ وخيار الوجهين والمقياس التي يطلبها المستند. يمكنك تغييرها.</value>
   </data>
+  <data name="When ticked, the viewer asks GitHub once a day whether a new version is out, and shows Update available on the tool bar when one is. Nothing about you or your documents is sent." xml:space="preserve">
+    <value>عند التحديد، يسأل العارض GitHub مرة يوميًا عن صدور إصدار جديد، ويعرض «يتوفر تحديث» في شريط الأدوات عند صدوره. لا يُرسل أي شيء عنك أو عن مستنداتك.</value>
+  </data>
   <data name="Where it is signed" xml:space="preserve">
     <value>مكان التوقيع</value>
   </data>
@@ -9533,6 +9662,12 @@
   </data>
   <data name="You can reopen them together with Reopen Closed Tabs (Ctrl+Shift+T)." xml:space="preserve">
     <value>يمكنك إعادة فتحها معًا عبر إعادة فتح علامات التبويب المغلقة (Ctrl+Shift+T).</value>
+  </data>
+  <data name="You have the newest version." xml:space="preserve">
+    <value>لديك أحدث إصدار.</value>
+  </data>
+  <data name="You have version {0}." xml:space="preserve">
+    <value>لديك الإصدار {0}.</value>
   </data>
   <data name="Your Initials" xml:space="preserve">
     <value>الأحرف الأولى من اسمك</value>

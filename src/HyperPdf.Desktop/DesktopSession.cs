@@ -26,6 +26,9 @@ public sealed class DesktopSession : IDisposable
     /// <summary>Gets the window's view model, once the session has started.</summary>
     public MainViewModel? Main { get; internal set; }
 
+    /// <summary>Gets the AppImage file or app bundle to start once the window has closed, or <see langword="null"/> when the viewer just ends.</summary>
+    public string? RelaunchProgram { get; internal set; }
+
     /// <summary>Gets the main layout.</summary>
     internal MainView View { get; } = new();
 

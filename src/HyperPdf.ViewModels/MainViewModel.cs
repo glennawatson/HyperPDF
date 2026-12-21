@@ -12,6 +12,7 @@ using HyperPdf.Core.Platform;
 using HyperPdf.Core.Rendering;
 using HyperPdf.Core.Settings;
 using HyperPdf.Http.Remote;
+using HyperPdf.ViewModels.Updates;
 using HyperPdfLibrary;
 using ReactiveUI;
 using ReactiveUI.Binding;
@@ -76,6 +77,8 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         var lifetime = new CancellationDisposable();
         _lifetime = lifetime.Token;
         _subscriptions.Add(lifetime);
+        Updates = new(services);
+        _subscriptions.Add(Updates);
         _subscriptions.Add(services.Theme.Select(static theme => theme.PageTone).SubscribeSafe(ShareTone, ErrorTrace.Write));
 
         // The window made last answers a request to open a document, so it opens once. The handler needs this view model.
@@ -137,6 +140,12 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
 
     /// <summary>Gets the interaction asking the view to show the About and Licences window.</summary>
     public Interaction<LicencesViewModel, RxVoid> ShowLicencesInteraction { get; } = new();
+
+    /// <summary>Gets the interaction asking the view to show the window about new versions.</summary>
+    public Interaction<UpdatesViewModel, RxVoid> ShowUpdatesInteraction { get; } = new();
+
+    /// <summary>Gets what is known of new versions, and how this copy updates.</summary>
+    public UpdatesViewModel Updates { get; }
 
     /// <summary>Gets the interaction asking the view to show document properties.</summary>
     public Interaction<DocumentTabViewModel, RxVoid> ShowPropertiesInteraction { get; } = new();
@@ -505,6 +514,7 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
         this.RaisePropertyChanged(nameof(StatusMessage));
         LocalisationRefresh.RefreshCore(_folderSearch, visited);
         LocalisationRefresh.RefreshCore(_services, visited);
+        LocalisationRefresh.RefreshCore(Updates, visited);
         LocalisationRefresh.RefreshCore(_activeTab, visited);
         LocalisationRefresh.RefreshCore(Tabs, visited);
     }
@@ -864,6 +874,23 @@ public sealed partial class MainViewModel : ReactiveObject, IDisposable, ILocali
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<RxVoid> Licences() =>
         Signal.Using(() => new LicencesViewModel(_services.LicenceNotices.Load()), licences => ShowLicencesInteraction.Handle(licences).ToSignal().Select(static _ => RxVoid.Default));
+
+    /// <summary>Shows what is known of the newer version and how to update, as the tool bar's update button and the banner ask; the banner has done its job.</summary>
+    /// <returns>A signal that ends when the window is put away.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> ShowUpdates() =>
+        Signal.Defer(() =>
+        {
+            Updates.HideBanner();
+            return ShowUpdatesInteraction.Handle(Updates).ToSignal();
+        });
+
+    /// <summary>Looks for a newer version and shows the outcome, as Help, Check for Updates asks.</summary>
+    /// <returns>A signal that ends when the window is put away and the look is over.</returns>
+    [ReactiveCommand]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private IObservable<RxVoid> CheckForUpdates() => Signal.Merge(Updates.LookNow(), ShowUpdatesInteraction.Handle(Updates).ToSignal());
 
     /// <summary>Shows the selected document in the file manager.</summary>
     /// <returns>A signal that ends once the file manager was asked.</returns>

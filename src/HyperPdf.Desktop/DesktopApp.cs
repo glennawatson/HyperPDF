@@ -52,6 +52,7 @@ public static class DesktopApp
         // The tree is in the window before it binds, so the layout's title reaches the window.
         subscriptions.Add(session.View.Bind(main, NullLogger.Instance));
         subscriptions.Add(WindowClosing.AskFirst(ui.CloseRequested, main, ui.Close));
+        subscriptions.Add(UpdateRestart.Follow(main, session, ui.Close));
         subscriptions.Add(WindowKeys.Follow(session.Keys, ui.Host, session.View.Page, main));
         subscriptions.Add(OpenRequests(instance.Requests, main, ui.Platform));
         subscriptions.Add(ShowFailures(failures, main));
@@ -70,6 +71,7 @@ public static class DesktopApp
 
         main.Open(instance.Paths);
         subscriptions.Add(main.AskForLanguageCommand.Execute().SubscribeSafe(static _ => { }, ErrorTrace.Write));
+        main.Updates.StartLooking();
     }
 
     /// <summary>Opens the files of later launches in the window, and brings it to the front.</summary>
