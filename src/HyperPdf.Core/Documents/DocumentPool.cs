@@ -30,6 +30,9 @@ public sealed class DocumentPool : IDisposable
     /// <summary>The capacity the open documents were last held to, so a changed capacity is applied the next time a document is asked for.</summary>
     private int _trimmedCapacity;
 
+    /// <summary>The last identifier handed out.</summary>
+    private int _lastId;
+
     /// <summary>Initializes a new instance of the <see cref="DocumentPool"/> class.</summary>
     /// <param name="engine">The document engine.</param>
     public DocumentPool(IDocumentEngine engine)
@@ -83,6 +86,11 @@ public sealed class DocumentPool : IDisposable
         _sources.Add(source);
         return source;
     }
+
+    /// <summary>Gets an identifier that nothing else of this pool has, such as for the cached tiles of a print preview, which has no source.</summary>
+    /// <returns>The identifier.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public int NewId() => Interlocked.Increment(ref _lastId);
 
     /// <summary>Closes a source and stops tracking it.</summary>
     /// <param name="source">The source.</param>

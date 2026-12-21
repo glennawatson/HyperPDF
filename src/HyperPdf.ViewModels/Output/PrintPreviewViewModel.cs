@@ -463,7 +463,7 @@ public sealed partial class PrintPreviewViewModel : ReactiveObject, IDisposable,
         Preview = preview;
 
         // Each build is a new file, so its sheets take a new identity and never reuse the tiles drawn for the one before.
-        SheetSource = new DocumentSheets(preview.Document, DocumentSource.NewTileId());
+        SheetSource = new DocumentSheets(preview.Document, _services.Pool.NewId());
         var sizes = preview.Document.GetPageSizes();
         for (var i = 0; i < sizes.Length; i++)
         {

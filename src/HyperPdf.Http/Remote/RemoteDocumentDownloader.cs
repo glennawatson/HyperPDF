@@ -6,8 +6,8 @@ using System.Buffers;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-using HyperPdf.Core.Reactive;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 
 namespace HyperPdf.Http.Remote;
 
@@ -51,8 +51,14 @@ public sealed class RemoteDocumentDownloader : IDisposable
         return _clients.For(uri).Download(RefitClients.RequestPathOf(uri))
             .WithHttpFailures()
 
-            // Copying the body to disk blocks for as long as the file takes, so it gets a thread of its own.
-            .SelectMany(response => DedicatedThread.Run("HyperPdf download", token => Save(response, uri, token)));
+            // Copying the body to disk blocks for as long as the file takes, so it gets a thread of its own. The copy disposes the
+            // response, so it starts even when it was already cancelled.
+            .SelectMany(response => new FromAsyncSignal<string>(token => Task.Factory.StartNew(
+                static copy => Save((ResponseCopy)copy!),
+                new ResponseCopy(response, uri, _downloadDirectory, token),
+                CancellationToken.None,
+                TaskCreationOptions.LongRunning,
+                TaskScheduler.Default)));
     }
 
     /// <inheritdoc/>
@@ -60,14 +66,13 @@ public sealed class RemoteDocumentDownloader : IDisposable
     public void Dispose() => _clients.Dispose();
 
     /// <summary>Copies a response to a file in the download folder, on the calling thread.</summary>
-    /// <param name="response">The response; it is disposed here.</param>
-    /// <param name="uri">The document URI, which names the file.</param>
-    /// <param name="token">Stops the copy.</param>
+    /// <param name="copy">The response, which is disposed here, and where it goes.</param>
     /// <returns>The path of the file.</returns>
     /// <exception cref="HttpRequestException">Thrown when the server fails the request.</exception>
     /// <exception cref="InvalidDataException">Thrown when the document is too large.</exception>
-    private string Save(HttpResponseMessage response, Uri uri, CancellationToken token)
+    private static string Save(ResponseCopy copy)
     {
+        var (response, uri, folder, token) = copy;
         using (response)
         {
             _ = response.EnsureSuccessStatusCode();
@@ -76,9 +81,9 @@ public sealed class RemoteDocumentDownloader : IDisposable
                 throw new InvalidDataException("The document is too large to download.");
             }
 
-            _ = Directory.CreateDirectory(_downloadDirectory);
+            _ = Directory.CreateDirectory(folder);
             var name = Path.GetFileName(uri.LocalPath);
-            var target = Path.Combine(_downloadDirectory, string.IsNullOrWhiteSpace(name) ? $"{Guid.NewGuid():N}.pdf" : name);
+            var target = Path.Combine(folder, string.IsNullOrWhiteSpace(name) ? $"{Guid.NewGuid():N}.pdf" : name);
             using var source = response.Content.ReadAsStream(token);
             using var output = File.Create(target);
             var buffer = ArrayPool<byte>.Shared.Rent(VerifiedDownload.BufferSize);
@@ -99,4 +104,11 @@ public sealed class RemoteDocumentDownloader : IDisposable
             return target;
         }
     }
+
+    /// <summary>A response being copied to a file.</summary>
+    /// <param name="Response">The response.</param>
+    /// <param name="Uri">The document URI, which names the file.</param>
+    /// <param name="Folder">The folder the file goes in.</param>
+    /// <param name="Token">Stops the copy.</param>
+    private sealed record ResponseCopy(HttpResponseMessage Response, Uri Uri, string Folder, CancellationToken Token);
 }

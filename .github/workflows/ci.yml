@@ -17,7 +17,7 @@ jobs:
       contents: read
       actions: write
       pull-requests: write
-    uses: glennawatson/actions-common/.github/workflows/workflow-common-setup-and-build.yml@68fd97462590a9015d34e18c69bd2a2cac6a6e89 # main
+    uses: glennawatson/actions-common/.github/workflows/workflow-common-setup-and-build.yml@b51ee383e537ca9cde9c636d35e96b5be66e7d9a # main
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -28,7 +28,6 @@ jobs:
       minverTagPrefix: ''
       testTimeout: '45m'
       uploadCodecov: false
-      macosRunner: macos-26
       dotnetVersions: 11.x
       # Tests, benchmarks and the repository's tools are not product code, so they need no coverage.
       sonarCoverageExclusions: '**/tests/**,**/benchmarks/**,**/tools/**'
@@ -44,7 +43,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup .NET
-        uses: glennawatson/actions-common/.github/actions/dotnet-environment@68fd97462590a9015d34e18c69bd2a2cac6a6e89 # main
+        uses: glennawatson/actions-common/.github/actions/dotnet-environment@b51ee383e537ca9cde9c636d35e96b5be66e7d9a # main
         with:
           src-folder: src
           solution-file: HyperPdf.slnx
@@ -55,7 +54,7 @@ jobs:
   # The shared build covers x64 Linux, x64 and ARM64 Windows, and ARM64 macOS. This runner covers Linux on ARM.
   build-arm:
     name: Build and test Linux ARM64
-    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@68fd97462590a9015d34e18c69bd2a2cac6a6e89 # main
+    uses: glennawatson/actions-common/.github/workflows/workflow-common-build-and-test.yml@b51ee383e537ca9cde9c636d35e96b5be66e7d9a # main
     with:
       runner: ubuntu-24.04-arm
       srcFolder: 'src'

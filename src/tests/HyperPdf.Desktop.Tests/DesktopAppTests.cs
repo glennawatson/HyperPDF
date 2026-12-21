@@ -62,4 +62,26 @@ public sealed class DesktopAppTests
                 await Assert.That(window.Raised).IsEquivalentTo(["a-token"]);
             },
             cancellationToken);
+
+    /// <summary>Verifies that a failed action is told to the reader in plain words, and one whose document closed says so.</summary>
+    /// <param name="cancellationToken">Ends the test early.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public Task ShowFailures_TellsTheReaderWhatWentWrong(CancellationToken cancellationToken) =>
+        TwoTabs.WithAsync(
+            static async (main, token) =>
+            {
+                const string Failed = "That action did not finish: Broken.";
+                const string Closed = "That action stopped because the document was closed or reloaded.";
+                using var failures = new Signal<Exception>();
+                using var watch = DesktopApp.ShowFailures(failures, main);
+
+                failures.OnNext(new NotSupportedException("Broken."));
+                await TwoTabs.WaitAsync(() => main.SelectedTab?.Notice == Failed, token);
+                failures.OnNext(new ObjectDisposedException("document"));
+                await TwoTabs.WaitAsync(() => main.SelectedTab?.Notice == Closed, token);
+
+                await Assert.That(main.SelectedTab?.Notice).IsEqualTo(Closed);
+            },
+            cancellationToken);
 }

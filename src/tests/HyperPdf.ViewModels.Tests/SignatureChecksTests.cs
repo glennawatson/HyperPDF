@@ -6,7 +6,6 @@ using System.Security.Cryptography;
 using HyperPdf.Core.Settings;
 using HyperPdf.Core.Signatures;
 using ReactiveUI.Primitives;
-using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.ViewModels.Tests;
 
@@ -68,10 +67,25 @@ public sealed class SignatureChecksTests
         var good = new CheckedSignatures([signature], null);
         var bad = new CheckedSignatures([], new CryptographicException("Damaged"));
 
-        var checkedSignatures = await Signal.Create<DocumentSignature[]>(observer => SignatureChecks.RunVerify(good, observer)).ToTask(token);
+        var checkedSignatures = await SignatureChecks.Verify(good).ToTask(token);
 
         await Assert.That(checkedSignatures.Single()).IsEqualTo(signature);
-        await Assert.That(() => Signal.Create<DocumentSignature[]>(observer => SignatureChecks.RunVerify(bad, observer)).ToTask(token)).Throws<CryptographicException>();
+        await Assert.That(() => SignatureChecks.Verify(bad).ToTask(token)).Throws<CryptographicException>();
+    }
+
+    /// <summary>Unsubscribing stops a check that is still running.</summary>
+    /// <param name="token">Cancels the test.</param>
+    /// <returns>A task.</returns>
+    [Test]
+    public async Task UnsubscribingStopsTheCheck(CancellationToken token)
+    {
+        var source = new EndlessCheck(new(TaskCreationOptions.RunContinuationsAsynchronously), new(TaskCreationOptions.RunContinuationsAsynchronously));
+
+        var check = SignatureChecks.Verify(source).SubscribeSafe(static _ => { }, static _ => { });
+        await source.Started.Task.WaitAsync(TimeSpan.FromMinutes(1), token);
+        check.Dispose();
+
+        await source.Stopped.Task.WaitAsync(TimeSpan.FromMinutes(1), token);
     }
 
     /// <summary>Makes a checked signature.</summary>
@@ -97,5 +111,35 @@ public sealed class SignatureChecksTests
 
         /// <inheritdoc/>
         public DocumentSignature[] ValidateSignatures(CancellationToken cancellationToken) => Failure is null ? Signatures : throw Failure;
+    }
+
+    /// <summary>A check that runs until it is cancelled.</summary>
+    /// <param name="Started">Set once the check runs.</param>
+    /// <param name="Stopped">Set once the check was cancelled.</param>
+    private sealed record EndlessCheck(TaskCompletionSource Started, TaskCompletionSource Stopped) : ISignatureSource
+    {
+        /// <inheritdoc/>
+        public Core.Documents.IDocument Document => throw new NotSupportedException();
+
+        /// <inheritdoc/>
+        public int SignatureCount => 0;
+
+        /// <inheritdoc/>
+        public RawSignature[] GetSignatures() => [];
+
+        /// <inheritdoc/>
+        public DocumentSignature[] ValidateSignatures(CancellationToken cancellationToken)
+        {
+            Started.SetResult();
+
+            // Cancelling sets the wait handle before it runs registered callbacks, so a callback could be unregistered
+            // before it runs. The wait's own result says whether the check was stopped.
+            if (cancellationToken.WaitHandle.WaitOne(TimeSpan.FromMinutes(1)))
+            {
+                Stopped.SetResult();
+            }
+
+            throw new OperationCanceledException(cancellationToken);
+        }
     }
 }

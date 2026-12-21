@@ -8,6 +8,7 @@ using HyperPdf.Core.Geometry;
 using HyperPdf.ViewModels.Reading;
 using HyperPresentation.Controls.Sheets;
 using HyperPresentation.Core.Input;
+using ReactiveUI.Primitives.Advanced;
 
 namespace HyperPdf.ViewModels.Markup;
 
@@ -44,16 +45,16 @@ public static class PageDrawing
         if (AnnotationToolKinds.GetMarkupKind(tool) is { } markup)
         {
             MarkText(annotations, selection, document, span, markup);
-            return DoneSignal.Instance;
+            return ImmutableReturnRxVoidSignal.Instance;
         }
 
         if (tool is AnnotationTool.Draw or AnnotationTool.FreehandHighlight)
         {
             Trace(annotations, drawing, span, tool == AnnotationTool.Draw ? AnnotationKind.Ink : AnnotationKind.FreehandHighlight);
-            return DoneSignal.Instance;
+            return ImmutableReturnRxVoidSignal.Instance;
         }
 
-        return AnnotationToolKinds.GetShapeKind(tool) is { } shape ? Shape(annotations, drawing, span, shape) : DoneSignal.Instance;
+        return AnnotationToolKinds.GetShapeKind(tool) is { } shape ? Shape(annotations, drawing, span, shape) : ImmutableReturnRxVoidSignal.Instance;
     }
 
     /// <summary>Acts on a click for a click tool, or adds a corner for a polygon tool.</summary>
@@ -160,13 +161,13 @@ public static class PageDrawing
     {
         if (!span.Start.IsOnSheet)
         {
-            return DoneSignal.Instance;
+            return ImmutableReturnRxVoidSignal.Instance;
         }
 
         drawing.Drag(span, kind);
         if (!span.IsFinished)
         {
-            return DoneSignal.Instance;
+            return ImmutableReturnRxVoidSignal.Instance;
         }
 
         var page = drawing.Page;
@@ -176,7 +177,7 @@ public static class PageDrawing
         drawing.Clear();
         if (!isDrawn)
         {
-            return DoneSignal.Instance;
+            return ImmutableReturnRxVoidSignal.Instance;
         }
 
         if (kind == AnnotationKind.Callout)
@@ -185,6 +186,6 @@ public static class PageDrawing
         }
 
         _ = annotations.AddShape(page, kind, start, end);
-        return DoneSignal.Instance;
+        return ImmutableReturnRxVoidSignal.Instance;
     }
 }

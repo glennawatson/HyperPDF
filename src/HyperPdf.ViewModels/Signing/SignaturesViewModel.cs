@@ -265,8 +265,7 @@ public sealed partial class SignaturesViewModel(DocumentTabViewModel owner, AppS
         }
 
         IsChecking = true;
-        return Signal.Create<DocumentSignature[]>(observer => SignatureChecks.RunVerify(source, observer))
-            .SubscribeOn(TaskPoolSequencer.Default)
+        return SignatureChecks.Verify(source)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Catch<DocumentSignature[], Exception>(VerificationFailed)
             .Do(ShowChecked)

@@ -18,14 +18,6 @@ internal static class HyperPdfTagged
     /// <summary>The minimum marked-content coverage for a usable reading order.</summary>
     internal const double MinimumMarked = 0.5;
 
-    /// <summary>The characters of the page this thread is reading.</summary>
-    [ThreadStatic]
-    private static List<PageCharacter>? _characters;
-
-    /// <summary>The block walker this thread reuses.</summary>
-    [ThreadStatic]
-    private static TaggedBlockWalker? _walker;
-
     /// <summary>
     /// Gets a page's block-level elements in logical order from the managed structure reader, as
     /// <see cref="ITaggedStructureSource.GetTaggedBlocks"/> describes them: coverage checks, kinds,
@@ -53,16 +45,18 @@ internal static class HyperPdfTagged
             return false;
         }
 
-        // Each thread keeps one character list for the page being read, emptied after use.
-        var characters = _characters ??= [];
+        // The document keeps one set of buffers. A second thread reading at the same time makes its own.
+        var buffers = Interlocked.Exchange(ref self.TaggedBuffers, null) ?? new([], new());
         try
         {
-            HyperPdfDocumentCharacterLayout.GetCharacters(self, pageIndex, characters);
-            return WalkBlocks(page, TaggedCharacterMap.Create(content, characters), marked, PdfDocumentTagged.GetStructureTree(self.Document)?.Language, output);
+            HyperPdfDocumentCharacterLayout.GetCharacters(self, pageIndex, buffers.Characters);
+            var map = TaggedCharacterMap.Create(content, buffers.Characters);
+            return WalkBlocks(page, buffers.Walker, map, marked, PdfDocumentTagged.GetStructureTree(self.Document)?.Language, output);
         }
         finally
         {
-            characters.Clear();
+            buffers.Characters.Clear();
+            Volatile.Write(ref self.TaggedBuffers, buffers);
         }
     }
 
@@ -79,17 +73,15 @@ internal static class HyperPdfTagged
 
     /// <summary>Walks a page's tagged nodes into blocks, keeping them only when they cover enough of the marked text.</summary>
     /// <param name="page">The page's nodes.</param>
+    /// <param name="walker">Makes the blocks; the walk empties it after use.</param>
     /// <param name="map">Each glyph's characters.</param>
     /// <param name="marked">The marked characters on the page.</param>
     /// <param name="documentLanguage">The document's language, or <see langword="null"/>.</param>
     /// <param name="output">Receives the blocks; left as it was when the page is not covered well enough.</param>
     /// <returns><see langword="true"/> when the blocks were kept.</returns>
-    private static bool WalkBlocks(PdfSemanticPage page, GlyphCharacters[] map, int marked, string? documentLanguage, List<TaggedBlock> output)
+    private static bool WalkBlocks(PdfSemanticPage page, TaggedBlockWalker walker, GlyphCharacters[] map, int marked, string? documentLanguage, List<TaggedBlock> output)
     {
         var start = output.Count;
-
-        // Each thread keeps one walker with its index buffers, which a walk empties after use.
-        var walker = _walker ??= new();
         walker.Begin(map, output, documentLanguage);
         try
         {

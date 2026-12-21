@@ -7,6 +7,7 @@ using HyperPdf.ViewModels.Markup;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Advanced;
 using ReactiveUI.Primitives.Signals;
 
 namespace HyperPdf.ViewModels.Viewing;
@@ -23,7 +24,7 @@ internal static class SelectionKeyMixins
             return;
         }
 
-        DoneSignal.Instance.InvokeCommand(command).Dispose();
+        ImmutableReturnRxVoidSignal.Instance.InvokeCommand(command).Dispose();
     }
 
     /// <summary>Runs the keys that act on whatever is picked.</summary>
